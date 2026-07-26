@@ -1,0 +1,9 @@
+﻿apps/api/.venv/
+apps/api/__pycache__/
+apps/api/app/__pycache__/
+apps/api/app/core/__pycache__/
+**/__pycache__/
+*.pyc
+apps/api/.env
+node_modules/
+.next/
