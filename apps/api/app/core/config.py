@@ -1,0 +1,16 @@
+﻿from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    ENVIRONMENT: str = "development"
+
+    SUPABASE_URL: str
+    SUPABASE_ANON_KEY: str
+    DATABASE_URL: str
+
+    CORS_ORIGINS: list[str] = ["http://localhost:3000"]
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+
+settings = Settings()
