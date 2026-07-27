@@ -1,4 +1,4 @@
-﻿from fastapi import FastAPI, Depends, HTTPException
+﻿from fastapi import FastAPI, Depends, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
@@ -12,6 +12,7 @@ from app.services.chat.conversations import (
     get_messages,
     save_message,
 )
+from app.services.chat.titles import generate_and_save_title
 
 app = FastAPI(
     title="Phantom AI API",
@@ -56,13 +57,11 @@ async def get_me(user: dict = Depends(get_current_user)):
 
 @app.get("/api/conversations")
 async def list_conversations(user: dict = Depends(get_current_user)):
-    """Returns all conversations belonging to the logged-in user, newest first."""
     return get_conversations(user.get("sub"))
 
 
 @app.post("/api/conversations")
 async def new_conversation(user: dict = Depends(get_current_user)):
-    """Creates a new empty conversation and returns it."""
     return create_conversation(user.get("sub"))
 
 
@@ -70,7 +69,6 @@ async def new_conversation(user: dict = Depends(get_current_user)):
 async def conversation_messages(
     conversation_id: str, user: dict = Depends(get_current_user)
 ):
-    """Returns all messages in a conversation, oldest first."""
     return get_messages(conversation_id)
 
 
@@ -82,15 +80,18 @@ class ChatRequest(BaseModel):
 @app.post("/api/chat")
 async def chat(
     request: ChatRequest,
+    background_tasks: BackgroundTasks,
     user: dict = Depends(get_current_user),
 ):
     """
-    Streaming chat endpoint. Saves the user's message immediately, streams
-    back the AI response, then saves the complete assistant response once
-    streaming finishes.
+    Streaming chat endpoint. Saves the user's message, streams back the
+    AI response, saves the complete response, and -- if this was the
+    first message in the conversation -- kicks off background title
+    generation without blocking the response.
     """
     provider = GroqProvider()
 
+    is_first_message = len(request.messages) == 1
     last_user_message = request.messages[-1]
     save_message(request.conversation_id, "user", last_user_message["content"])
 
@@ -100,5 +101,12 @@ async def chat(
             full_response += chunk
             yield chunk
         save_message(request.conversation_id, "assistant", full_response)
+
+        if is_first_message:
+            background_tasks.add_task(
+                generate_and_save_title,
+                request.conversation_id,
+                last_user_message["content"],
+            )
 
     return StreamingResponse(event_stream(), media_type="text/plain")
