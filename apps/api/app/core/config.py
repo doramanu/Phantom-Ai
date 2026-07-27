@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     SUPABASE_JWT_SECRET: str
     DATABASE_URL: str
 
+    GROQ_API_KEY: str
+    GEMINI_API_KEY: str
+
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
