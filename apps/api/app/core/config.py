@@ -6,6 +6,7 @@ class Settings(BaseSettings):
 
     SUPABASE_URL: str
     SUPABASE_ANON_KEY: str
+    SUPABASE_JWT_SECRET: str
     DATABASE_URL: str
 
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
