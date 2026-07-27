@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import Sidebar from "@/components/Sidebar";
+import MessageContent from "@/components/MessageContent";
 
 type Message = {
   role: "user" | "assistant";
@@ -148,8 +149,13 @@ export default function ChatConversationPage() {
                       : "bg-gray-100 text-black"
                   }`}
                 >
-                  {msg.content ||
-                    (streaming && i === messages.length - 1 ? "..." : "")}
+                  {msg.content ? (
+                    <MessageContent content={msg.content} />
+                  ) : streaming && i === messages.length - 1 ? (
+                    "..."
+                  ) : (
+                    ""
+                  )}
                 </div>
               </div>
             ))}
