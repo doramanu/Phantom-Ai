@@ -14,14 +14,37 @@ export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // On first load, create a fresh conversation to chat in.
+  useEffect(() => {
+    if (!user) return;
+
+    const initConversation = async () => {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/conversations`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      const conversation = await res.json();
+      setConversationId(conversation.id);
+    };
+
+    initConversation();
+  }, [user]);
+
   const sendMessage = async () => {
-    if (!input.trim() || streaming) return;
+    if (!input.trim() || streaming || !conversationId) return;
 
     const userMessage: Message = { role: "user", content: input };
     const newMessages = [...messages, userMessage];
@@ -42,7 +65,10 @@ export default function ChatPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ messages: newMessages }),
+        body: JSON.stringify({
+          conversation_id: conversationId,
+          messages: newMessages,
+        }),
       });
 
       if (!res.body) throw new Error("No response body");
@@ -127,11 +153,11 @@ export default function ChatPage() {
           onKeyDown={(e) => e.key === "Enter" && sendMessage()}
           placeholder="Message Phantom AI..."
           className="flex-1 rounded border p-2"
-          disabled={streaming}
+          disabled={streaming || !conversationId}
         />
         <button
           onClick={sendMessage}
-          disabled={streaming}
+          disabled={streaming || !conversationId}
           className="rounded bg-black px-4 py-2 text-white disabled:opacity-50"
         >
           Send

@@ -1,4 +1,4 @@
-﻿from fastapi import FastAPI, Depends
+﻿from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
@@ -6,6 +6,12 @@ from app.core.config import settings
 from app.core.security import get_current_user
 from app.core.supabase_client import supabase_admin
 from app.services.llm.groq_provider import GroqProvider
+from app.services.chat.conversations import (
+    create_conversation,
+    get_conversations,
+    get_messages,
+    save_message,
+)
 
 app = FastAPI(
     title="Phantom AI API",
@@ -34,7 +40,6 @@ async def health_check():
 @app.get("/api/me")
 async def get_me(user: dict = Depends(get_current_user)):
     user_id = user.get("sub")
-
     result = (
         supabase_admin.table("profiles")
         .select("*")
@@ -42,7 +47,6 @@ async def get_me(user: dict = Depends(get_current_user)):
         .single()
         .execute()
     )
-
     return {
         "user_id": user_id,
         "email": user.get("email"),
@@ -50,7 +54,28 @@ async def get_me(user: dict = Depends(get_current_user)):
     }
 
 
+@app.get("/api/conversations")
+async def list_conversations(user: dict = Depends(get_current_user)):
+    """Returns all conversations belonging to the logged-in user, newest first."""
+    return get_conversations(user.get("sub"))
+
+
+@app.post("/api/conversations")
+async def new_conversation(user: dict = Depends(get_current_user)):
+    """Creates a new empty conversation and returns it."""
+    return create_conversation(user.get("sub"))
+
+
+@app.get("/api/conversations/{conversation_id}/messages")
+async def conversation_messages(
+    conversation_id: str, user: dict = Depends(get_current_user)
+):
+    """Returns all messages in a conversation, oldest first."""
+    return get_messages(conversation_id)
+
+
 class ChatRequest(BaseModel):
+    conversation_id: str
     messages: list[dict]
 
 
@@ -60,16 +85,20 @@ async def chat(
     user: dict = Depends(get_current_user),
 ):
     """
-    Protected streaming chat endpoint. Takes a list of {role, content}
-    messages and streams back the AI response chunk by chunk using
-    Server-Sent Events style plain text streaming. Currently wired to
-    Groq -- swapping to Gemini or any future provider is a one-line
-    change here, thanks to the LLMProvider interface.
+    Streaming chat endpoint. Saves the user's message immediately, streams
+    back the AI response, then saves the complete assistant response once
+    streaming finishes.
     """
     provider = GroqProvider()
 
+    last_user_message = request.messages[-1]
+    save_message(request.conversation_id, "user", last_user_message["content"])
+
     async def event_stream():
+        full_response = ""
         async for chunk in provider.stream_chat(request.messages):
+            full_response += chunk
             yield chunk
+        save_message(request.conversation_id, "assistant", full_response)
 
     return StreamingResponse(event_stream(), media_type="text/plain")
