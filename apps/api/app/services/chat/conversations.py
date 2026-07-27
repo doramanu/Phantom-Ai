@@ -1,0 +1,51 @@
+﻿from app.core.supabase_client import supabase_admin
+
+
+def create_conversation(user_id: str, title: str = "New Chat") -> dict:
+    result = (
+        supabase_admin.table("conversations")
+        .insert({"user_id": user_id, "title": title})
+        .execute()
+    )
+    return result.data[0]
+
+
+def get_conversations(user_id: str) -> list[dict]:
+    result = (
+        supabase_admin.table("conversations")
+        .select("*")
+        .eq("user_id", user_id)
+        .order("updated_at", desc=True)
+        .execute()
+    )
+    return result.data
+
+
+def get_messages(conversation_id: str) -> list[dict]:
+    result = (
+        supabase_admin.table("messages")
+        .select("*")
+        .eq("conversation_id", conversation_id)
+        .order("created_at")
+        .execute()
+    )
+    return result.data
+
+
+def save_message(conversation_id: str, role: str, content: str) -> dict:
+    result = (
+        supabase_admin.table("messages")
+        .insert(
+            {
+                "conversation_id": conversation_id,
+                "role": role,
+                "content": content,
+            }
+        )
+        .execute()
+    )
+    # touch the conversation's updated_at so it sorts to the top
+    supabase_admin.table("conversations").update(
+        {"updated_at": "now()"}
+    ).eq("id", conversation_id).execute()
+    return result.data[0]
