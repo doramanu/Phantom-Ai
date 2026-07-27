@@ -1,6 +1,7 @@
-from fastapi import FastAPI
+﻿from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
+from app.core.security import get_current_user
 
 app = FastAPI(
     title="Phantom AI API",
@@ -23,4 +24,16 @@ async def health_check():
         "status": "ok",
         "service": "phantom-ai-api",
         "environment": settings.ENVIRONMENT,
+    }
+
+
+@app.get("/api/me")
+async def get_me(user: dict = Depends(get_current_user)):
+    """
+    Protected route -- only reachable with a valid Supabase JWT.
+    Returns the authenticated user's ID and email straight from the token.
+    """
+    return {
+        "user_id": user.get("sub"),
+        "email": user.get("email"),
     }
