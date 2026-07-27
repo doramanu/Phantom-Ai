@@ -2,6 +2,7 @@
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.security import get_current_user
+from app.core.supabase_client import supabase_admin
 
 app = FastAPI(
     title="Phantom AI API",
@@ -30,10 +31,22 @@ async def health_check():
 @app.get("/api/me")
 async def get_me(user: dict = Depends(get_current_user)):
     """
-    Protected route -- only reachable with a valid Supabase JWT.
-    Returns the authenticated user's ID and email straight from the token.
+    Protected route. Fetches the authenticated user's profile row from
+    the database, rather than just returning raw JWT claims -- this is
+    the real pattern we will reuse for every future protected route.
     """
+    user_id = user.get("sub")
+
+    result = (
+        supabase_admin.table("profiles")
+        .select("*")
+        .eq("id", user_id)
+        .single()
+        .execute()
+    )
+
     return {
-        "user_id": user.get("sub"),
+        "user_id": user_id,
         "email": user.get("email"),
+        "profile": result.data,
     }
