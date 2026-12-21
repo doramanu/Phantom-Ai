@@ -1,5 +1,7 @@
-﻿from google import genai
-from typing import AsyncIterator
+from collections.abc import AsyncIterator
+
+from google import genai
+
 from app.core.config import settings
 from app.services.llm.base import LLMProvider
 
