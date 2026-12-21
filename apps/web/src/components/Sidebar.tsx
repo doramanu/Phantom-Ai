@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
@@ -19,7 +19,7 @@ export default function Sidebar() {
   const { signOut } = useAuth();
   const activeId = params?.conversationId as string | undefined;
 
-  const loadConversations = async () => {
+  const loadConversations = useCallback(async () => {
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
 
@@ -30,11 +30,13 @@ export default function Sidebar() {
     const list = await res.json();
     setConversations(list);
     setLoadingList(false);
-  };
+  }, []);
 
   useEffect(() => {
-    loadConversations();
-  }, []);
+    // Defer so state is never set synchronously inside the effect body.
+    const timer = setTimeout(loadConversations, 0);
+    return () => clearTimeout(timer);
+  }, [loadConversations]);
 
   const startNewChat = async () => {
     const { data } = await supabase.auth.getSession();

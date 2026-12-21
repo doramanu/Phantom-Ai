@@ -1,4 +1,4 @@
-﻿from app.core.supabase_client import supabase_admin
+from app.core.supabase_client import supabase_admin
 
 
 def create_conversation(user_id: str, title: str = "New Chat") -> dict:
@@ -19,6 +19,23 @@ def get_conversations(user_id: str) -> list[dict]:
         .execute()
     )
     return result.data
+
+
+def user_owns_conversation(conversation_id: str, user_id: str) -> bool:
+    """True only if the conversation exists AND belongs to this user.
+
+    The backend talks to Supabase with the service-role key (RLS is bypassed),
+    so every route that takes a conversation_id MUST call this first.
+    """
+    result = (
+        supabase_admin.table("conversations")
+        .select("id")
+        .eq("id", conversation_id)
+        .eq("user_id", user_id)
+        .limit(1)
+        .execute()
+    )
+    return bool(result.data)
 
 
 def get_messages(conversation_id: str) -> list[dict]:
@@ -45,7 +62,7 @@ def save_message(conversation_id: str, role: str, content: str) -> dict:
         .execute()
     )
     # touch the conversation's updated_at so it sorts to the top
-    supabase_admin.table("conversations").update(
-        {"updated_at": "now()"}
-    ).eq("id", conversation_id).execute()
+    supabase_admin.table("conversations").update({"updated_at": "now()"}).eq(
+        "id", conversation_id
+    ).execute()
     return result.data[0]

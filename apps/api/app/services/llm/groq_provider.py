@@ -1,5 +1,7 @@
-﻿from groq import AsyncGroq
-from typing import AsyncIterator
+from collections.abc import AsyncIterator
+
+from groq import AsyncGroq
+
 from app.core.config import settings
 from app.services.llm.base import LLMProvider
 

@@ -1,4 +1,5 @@
-﻿from supabase import create_client, Client
+from supabase import Client, create_client
+
 from app.core.config import settings
 
 # Uses the service_role key -- this bypasses RLS entirely, which is safe
