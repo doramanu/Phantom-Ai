@@ -371,3 +371,59 @@ def test_memory_constraints_and_cascade(mem):
     mem.execute("delete from auth.users where id = %s", (USER_A,))
     assert mem.execute("select count(*) from public.user_memories").fetchone()[0] == 0
     mem.execute("insert into auth.users (id) values (%s)", (USER_A,))  # restore
+
+
+def add_trace(conn, user, kind="chat", status="ok"):
+    conn.execute(
+        "insert into public.traces (id, user_id, kind, status, duration_ms, spans)"
+        " values (gen_random_uuid(), %s, %s, %s, 120, '[]'::jsonb)",
+        (user, kind, status),
+    )
+
+
+@pytest.fixture
+def tr(conn):
+    conn.execute("truncate public.traces")
+    return conn
+
+
+def test_trace_rls_shows_users_only_their_own_traces(tr):
+    add_trace(tr, USER_A)
+    add_trace(tr, USER_B)
+    as_role(tr, "authenticated", USER_A)
+
+    rows = tr.execute("select user_id from public.traces").fetchall()
+
+    assert [str(r[0]) for r in rows] == [USER_A]
+
+
+def test_anon_sees_no_traces(tr):
+    add_trace(tr, USER_A)
+    as_role(tr, "anon")
+    assert tr.execute("select count(*) from public.traces").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize("statement", ["insert", "update", "delete"])
+def test_browser_roles_cannot_write_traces(tr, statement):
+    add_trace(tr, USER_A)
+    as_role(tr, "authenticated", USER_A)
+    sql = {
+        "insert": "insert into public.traces (id, user_id, kind, status, duration_ms)"
+        f" values (gen_random_uuid(), '{USER_A}', 'chat', 'ok', 1)",
+        "update": "update public.traces set status = 'error'",
+        "delete": "delete from public.traces",
+    }[statement]
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        tr.execute(sql)
+
+
+def test_trace_constraints_and_cascade(tr):
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_trace(tr, USER_A, kind="nonsense")
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_trace(tr, USER_A, status="maybe")
+
+    add_trace(tr, USER_A)
+    tr.execute("delete from auth.users where id = %s", (USER_A,))
+    assert tr.execute("select count(*) from public.traces").fetchone()[0] == 0
+    tr.execute("insert into auth.users (id) values (%s)", (USER_A,))  # restore
