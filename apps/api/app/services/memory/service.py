@@ -7,6 +7,7 @@ import asyncio
 import logging
 
 from app.core.config import settings
+from app.services import tracing
 from app.services.llm.router import LLMRouter
 from app.services.memory import store
 from app.services.memory.extract import EXTRACT_PROMPT, parse_memories, worth_extracting
@@ -22,6 +23,13 @@ MEMORY_HEADER = (
 
 
 async def recall(user_id: str, query: str, embedder: Embedder) -> list[str]:
+    with tracing.span("memory.recall", "memory") as sp:
+        found = await _recall(user_id, query, embedder)
+        sp.set(memories=len(found))
+        return found
+
+
+async def _recall(user_id: str, query: str, embedder: Embedder) -> list[str]:
     """The user's remembered facts most relevant to `query` (empty on any problem)."""
     try:
         if not await asyncio.to_thread(store.is_enabled, user_id):

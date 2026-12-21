@@ -53,3 +53,13 @@ def no_memory_by_default(monkeypatch):
 
     monkeypatch.setattr(main, "recall", no_recall)
     monkeypatch.setattr(main, "remember", no_remember)
+
+
+@pytest.fixture(autouse=True)
+def saved_traces(monkeypatch):
+    """Collects finished traces instead of writing them to the database."""
+    from app.services import trace_store
+
+    rows: list[dict] = []
+    monkeypatch.setattr(trace_store, "submit", lambda row: row and rows.append(row))
+    return rows

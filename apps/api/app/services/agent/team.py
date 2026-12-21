@@ -5,10 +5,12 @@ report, and a critic checks it against the sources and can send it back once."""
 import asyncio
 import logging
 import re
+import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from datetime import date
 
+from app.services import tracing
 from app.services.agent.loop import _complete, _first_json_object, gather_evidence
 from app.services.agent.tools import Tool, ToolContext
 from app.services.llm.router import AllProvidersFailed, LLMRouter, StreamInterrupted
@@ -208,11 +210,15 @@ async def run_research(
 
     # 1. Plan
     try:
-        raw_plan = await _complete(
-            router,
-            [{"role": "system", "content": planner_prompt(max_questions)}, *messages],
-            **options,
-        )
+        with tracing.span("research.plan", "stage"):
+            raw_plan = await _complete(
+                router,
+                [
+                    {"role": "system", "content": planner_prompt(max_questions)},
+                    *messages,
+                ],
+                **options,
+            )
     except (AllProvidersFailed, StreamInterrupted):
         yield {"type": "error", "message": "AI providers are unavailable."}
         return
@@ -227,19 +233,22 @@ async def run_research(
     async def worker(i: int, question: str) -> None:
         try:
             async with semaphore:
-                results[i] = await _research_one(
-                    i,
-                    question,
-                    request,
-                    router=router,
-                    tools=tools,
-                    ctx=ctx,
-                    conversation_id=conversation_id,
-                    max_steps=max_steps_per_researcher,
-                    tool_timeout_s=tool_timeout_s,
-                    emit=queue.put,
-                    today=today,
-                )
+                with tracing.span(
+                    "research.researcher", "stage", n=i + 1, question=question
+                ):
+                    results[i] = await _research_one(
+                        i,
+                        question,
+                        request,
+                        router=router,
+                        tools=tools,
+                        ctx=ctx,
+                        conversation_id=conversation_id,
+                        max_steps=max_steps_per_researcher,
+                        tool_timeout_s=tool_timeout_s,
+                        emit=queue.put,
+                        today=today,
+                    )
         except Exception:
             logger.exception("Researcher %d crashed", i + 1)
             results[i] = ResearcherResult(i, question, NOTES_UNAVAILABLE, ok=False)
@@ -278,7 +287,8 @@ async def run_research(
     writer = {"role": "system", "content": writer_prompt(finished, sources)}
     try:
         yield {"type": "stage", "name": "writing"}
-        draft = (await _complete(router, [writer, *messages], **options)).strip()
+        with tracing.span("research.write", "stage"):
+            draft = (await _complete(router, [writer, *messages], **options)).strip()
         critique = None
         if max_revisions > 0 and draft:
             yield {"type": "stage", "name": "reviewing"}
@@ -286,9 +296,11 @@ async def run_research(
                 "role": "user",
                 "content": critic_prompt(request, finished, sources, draft),
             }
-            verdict, issues = parse_verdict(
-                await _complete(router, [reviewer], **options)
-            )
+            with tracing.span("research.critique", "stage") as critic_span:
+                verdict, issues = parse_verdict(
+                    await _complete(router, [reviewer], **options)
+                )
+                critic_span.set(verdict=verdict, issues=len(issues))
             critique = {"verdict": verdict, "issues": issues}
             yield {"type": "critique", **critique}
     except (AllProvidersFailed, StreamInterrupted):
@@ -309,6 +321,7 @@ async def run_research(
                 f"the answer fixing them, keeping valid citations:\n{feedback}",
             },
         ]
+        revise_started = time.perf_counter()
         try:
             async for chunk in router.stream_chat(
                 revise_messages, purpose="agent", tier="smart", **options
@@ -324,6 +337,8 @@ async def run_research(
                 "type": "token",
                 "text": "\n\n_[Response interrupted -- please try again.]_",
             }
+    if critique and critique["verdict"] == "revise":
+        tracing.add_span("research.revise", "stage", revise_started)
     if not answer:
         answer = draft
         for start in range(0, len(draft), 80):

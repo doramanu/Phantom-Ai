@@ -4,6 +4,7 @@ prompt construction with numbered, citable context."""
 import asyncio
 from dataclasses import dataclass
 
+from app.services import tracing
 from app.services.rag import store
 from app.services.rag.embeddings import Embedder
 
@@ -69,16 +70,26 @@ async def retrieve(
     top_k: int,
     document_ids: list[str] | None = None,
 ) -> list[Hit]:
-    embedding = (await embedder.embed([query], query=True))[0]
-    vector_rows, keyword_rows = await asyncio.gather(
-        asyncio.to_thread(
-            store.search_vector, user_id, embedding, CANDIDATES, document_ids
-        ),
-        asyncio.to_thread(
-            store.search_keyword, user_id, query, CANDIDATES, document_ids
-        ),
-    )
-    return rrf_fuse(vector_rows, keyword_rows, top_k)
+    with tracing.span("rag.retrieve", "retrieval", top_k=top_k) as outer:
+        with tracing.span("rag.embed_query", "retrieval"):
+            embedding = (await embedder.embed([query], query=True))[0]
+        with tracing.span("rag.search", "retrieval") as searching:
+            vector_rows, keyword_rows = await asyncio.gather(
+                asyncio.to_thread(
+                    store.search_vector, user_id, embedding, CANDIDATES, document_ids
+                ),
+                asyncio.to_thread(
+                    store.search_keyword, user_id, query, CANDIDATES, document_ids
+                ),
+            )
+            searching.set(vector_rows=len(vector_rows), keyword_rows=len(keyword_rows))
+        hits = rrf_fuse(vector_rows, keyword_rows, top_k)
+        outer.set(
+            hits=len(hits),
+            files=sorted({h.filename for h in hits}),
+            top_score=hits[0].score if hits else None,
+        )
+        return hits
 
 
 def _label(hit: Hit) -> str:

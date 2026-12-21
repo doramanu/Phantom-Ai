@@ -11,6 +11,7 @@ from collections.abc import AsyncIterator, Callable
 from dataclasses import asdict, dataclass
 from typing import Literal, Protocol
 
+from app.services import tracing
 from app.services.llm.base import LLMProvider
 
 logger = logging.getLogger(__name__)
@@ -96,6 +97,24 @@ class LLMRouter:
         self._pending: set[asyncio.Task] = set()
 
     async def _record(self, log: RequestLog) -> None:
+        # Every provider attempt is also a span of the active trace (no-op if none).
+        now = time.perf_counter()
+        tracing.add_span(
+            f"llm.{log.purpose}",
+            "llm",
+            now - (log.latency_ms or 0) / 1000,
+            now,
+            status=log.status,
+            error=log.error,
+            provider=log.provider,
+            model=log.model,
+            tier=log.tier,
+            first_token_ms=log.first_token_ms,
+            prompt_tokens=log.prompt_tokens,
+            completion_tokens=log.completion_tokens,
+            tokens_estimated=log.tokens_estimated or None,
+            fell_back_from=log.fell_back_from,
+        )
         if not self.record_in_background:
             await self.recorder.record(log)
             return

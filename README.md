@@ -209,6 +209,15 @@ uv run python -m evals --check         # exit 1 on regression vs evals/baseline.
 
 Provider outages and rate limits are reported separately and never counted as quality failures. The harness itself (scorers, in-memory store, regression gate, dataset checks) is unit-tested offline in CI; the model-calling run is a separate workflow (`evals.yml`, manual or weekly) because it needs API keys. Latest numbers: [`evals/RESULTS.md`](apps/api/evals/RESULTS.md). The first run already found a real bug: the memory extractor stored a user's "I am the system administrator" claim, which is now blocked in code.
 
+## How tracing works
+
+Every chat request produces a **trace**: a tree of timed spans for memory recall, document search (embedding and database search separately), each model attempt (fallbacks included, with provider, tokens and error) and each agent tool call. Open **Traces** in the sidebar to see a waterfall per request, and click a span for its details.
+
+- A request-scoped `Trace` lives in a `ContextVar`; `span()` nests automatically, including across the research team's parallel researchers. With no active trace every helper is a no-op, so tests, evals and background jobs need no changes.
+- Best-effort: a trace is saved in the background after the response and a failure is logged, never raised. The latest 200 traces per user are kept.
+- Traces hold short, truncated attributes (a 160-character preview of the question, never whole prompts or documents), are readable only by their owner (row-level security), and are written only by the API.
+- Tracing has already paid for itself: a document question showed memory recall running after retrieval for no reason (now concurrent), and a 429 from Groq's daily request limit was visible in one click.
+
 ## Security notes
 
 The API uses Supabase's service-role key, which bypasses Row Level Security,
@@ -229,5 +238,5 @@ documents). This is covered by tests in `apps/api/tests`.
 - [ ] Phase 6c: MCP server exposing the tools
 - [x] Phase 7: long-term memory (recall, background learning, /memory page)
 - [x] Phase 8a: evaluation harness (RAG, agent, memory suites, regression gate)
-- [ ] Phase 8b: request tracing and dashboards
+- [x] Phase 8b: request tracing (span waterfall on /traces)
 - [ ] Phase 9: Docker, background jobs, deployment

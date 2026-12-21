@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import json
 from typing import Literal
@@ -13,6 +14,8 @@ from app.core.security import get_current_user
 from app.core.supabase_client import supabase_admin
 from app.routes.documents import router as documents_router
 from app.routes.memory import router as memory_router
+from app.routes.traces import router as traces_router
+from app.services import trace_store, tracing
 from app.services.agent.loop import run_agent
 from app.services.agent.team import run_research
 from app.services.agent.tools import ToolContext, default_tools
@@ -52,6 +55,7 @@ app.add_middleware(
 )
 app.include_router(documents_router)
 app.include_router(memory_router)
+app.include_router(traces_router)
 
 
 @app.get("/health")
@@ -155,9 +159,27 @@ async def chat(
         )
 
     is_first_message = len(request.messages) == 1
+    trace = tracing.start_trace(
+        user_id,
+        request.conversation_id,
+        "research"
+        if request.research
+        else "agent"
+        if request.agent
+        else "rag"
+        if request.use_documents
+        else "chat",
+        last_user_message.content,
+    )
     if request.agent or request.research:
         return await _agent_chat(
-            request, user_id, router, embedder, background_tasks, is_first_message
+            request,
+            user_id,
+            router,
+            embedder,
+            background_tasks,
+            is_first_message,
+            trace,
         )
     # Only role/content go to the LLM -- drops ids/timestamps the UI sends back.
     llm_messages = [m.model_dump() for m in request.messages]
@@ -167,6 +189,11 @@ async def chat(
         "conversation_id": request.conversation_id,
     }
     sources: list[dict] = []
+    # Recalling memories and searching documents are independent: run them
+    # side by side (the traces showed recall adding ~0.6 s after retrieval).
+    memories_task = asyncio.create_task(
+        recall(user_id, last_user_message.content, embedder)
+    )
     if request.use_documents:
         try:
             hits = await retrieve(
@@ -179,6 +206,8 @@ async def chat(
                 else None,
             )
         except EmbeddingError:
+            memories_task.cancel()
+            _end_trace(trace, "document search unavailable")
             raise HTTPException(
                 status_code=503,
                 detail="Document search is unavailable right now. Please try again.",
@@ -187,8 +216,7 @@ async def chat(
         sources = sources_payload(hits)
         route_options["tier"] = "smart"  # grounded answers deserve the better model
 
-    memories = await recall(user_id, last_user_message.content, embedder)
-    llm_messages = with_memories(llm_messages, memories)
+    llm_messages = with_memories(llm_messages, await memories_task)
 
     stream = router.stream_chat(llm_messages, **route_options)
     # Pull the first chunk now so "every provider is down" becomes a real 503
@@ -196,12 +224,15 @@ async def chat(
     try:
         first_chunk = await anext(stream)
     except AllProvidersFailed:
+        _end_trace(trace, "all providers failed")
         raise HTTPException(
             status_code=503,
             detail="AI providers are unavailable right now. Please try again shortly.",
         ) from None
 
     save_message(request.conversation_id, "user", last_user_message.content)
+
+    state: dict = {"error": None}
 
     async def event_stream():
         full_response = first_chunk
@@ -211,6 +242,7 @@ async def chat(
                 full_response += chunk
                 yield chunk
         except StreamInterrupted:
+            state["error"] = "stream interrupted"
             note = "\n\n_[Response interrupted -- please try again.]_"
             full_response += note
             yield note
@@ -241,7 +273,29 @@ async def chat(
     if sources:
         # Sent before the body, so the UI can show citations while text streams.
         headers["X-Sources"] = base64.b64encode(json.dumps(sources).encode()).decode()
-    return StreamingResponse(event_stream(), media_type="text/plain", headers=headers)
+    return StreamingResponse(
+        _traced(event_stream(), trace, state),
+        media_type="text/plain",
+        headers=headers,
+    )
+
+
+def _end_trace(trace, error: str | None = None) -> None:
+    """Closes the request trace and saves it in the background."""
+    trace_store.submit(tracing.finish(trace, "error" if error else "ok", error))
+
+
+async def _traced(stream, trace, state: dict):
+    """Passes a response stream through and always closes the trace, even if the
+    client disconnects or the stream fails part-way."""
+    try:
+        async for piece in stream:
+            yield piece
+    except BaseException:
+        state["error"] = state["error"] or "request aborted"
+        raise
+    finally:
+        _end_trace(trace, state["error"])
 
 
 def _ndjson(event: dict) -> str:
@@ -255,6 +309,7 @@ async def _agent_chat(
     embedder: Embedder,
     background_tasks: BackgroundTasks,
     is_first_message: bool,
+    trace,
 ):
     """Runs the tool-using agent and streams its steps as NDJSON events."""
     user_text = request.messages[-1].content
@@ -279,9 +334,12 @@ async def _agent_chat(
         events = run_agent(messages, max_steps=settings.AGENT_MAX_STEPS, **shared)
     first = await anext(events)
     if first["type"] == "error":
+        _end_trace(trace, first["message"])
         raise HTTPException(status_code=503, detail=first["message"])
 
     save_message(request.conversation_id, "user", user_text)
+
+    state: dict = {"error": None}
 
     async def stream():
         answer = ""
@@ -292,7 +350,11 @@ async def _agent_chat(
                 answer += event["text"]
             elif event["type"] == "done":
                 done = event
+            elif event["type"] == "error":
+                state["error"] = event["message"]
             yield _ndjson(event)
+        if done is None:
+            state["error"] = state["error"] or "no answer"
         if done is not None:
             trace = done["trace"]
             if isinstance(trace, list):  # agent mode: keep only steps that used a tool
@@ -312,4 +374,6 @@ async def _agent_chat(
                 remember, user_id, request.conversation_id, user_text, router, embedder
             )
 
-    return StreamingResponse(stream(), media_type="application/x-ndjson")
+    return StreamingResponse(
+        _traced(stream(), trace, state), media_type="application/x-ndjson"
+    )
