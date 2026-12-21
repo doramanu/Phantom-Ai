@@ -7,3 +7,6 @@ apps/api/app/core/__pycache__/
 apps/api/.env
 node_modules/
 .next/
+
+# eval run output (RESULTS.md and baseline.json are tracked)
+apps/api/evals/reports/
