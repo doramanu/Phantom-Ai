@@ -1,6 +1,11 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import ResearchTrace, {
+  teamFromSaved,
+  type SavedTeam,
+  type TeamState,
+} from "@/components/ResearchTrace";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -35,6 +40,13 @@ type AgentEvent = {
   ok?: boolean;
   sources?: Source[];
   message?: string;
+  agent?: string;
+  questions?: string[];
+  question?: string;
+  name?: string;
+  notes?: string;
+  verdict?: string;
+  issues?: string[];
 };
 
 type Message = {
@@ -42,6 +54,7 @@ type Message = {
   content: string;
   sources?: Source[];
   trace?: TraceStep[];
+  team?: TeamState;
 };
 
 // Agent mode streams one JSON event per line (NDJSON).
@@ -94,6 +107,7 @@ export default function ChatConversationPage() {
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [useDocuments, setUseDocuments] = useState(false);
   const [agentMode, setAgentMode] = useState(false);
+  const [researchMode, setResearchMode] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -119,12 +133,17 @@ export default function ChatConversationPage() {
             role: Message["role"];
             content: string;
             sources?: Source[] | null;
-            trace?: TraceStep[] | null;
+            trace?: TraceStep[] | SavedTeam | null;
           }) => ({
             role: m.role,
             content: m.content,
             sources: m.sources ?? undefined,
-            trace: m.trace ?? undefined,
+            // Agent messages save a list of steps; research saves a team object.
+            trace: Array.isArray(m.trace) ? m.trace : undefined,
+            team:
+              m.trace && !Array.isArray(m.trace) && m.trace.mode === "research"
+                ? teamFromSaved(m.trace)
+                : undefined,
           })
         )
       );
@@ -159,8 +178,9 @@ export default function ChatConversationPage() {
         body: JSON.stringify({
           conversation_id: conversationId,
           messages: newMessages.map(({ role, content }) => ({ role, content })),
-          use_documents: useDocuments && !agentMode,
-          agent: agentMode,
+          use_documents: useDocuments && !agentMode && !researchMode,
+          agent: agentMode && !researchMode,
+          research: researchMode,
         }),
       });
 
@@ -177,8 +197,55 @@ export default function ChatConversationPage() {
         const trace: TraceStep[] = [];
         let agentSources: Source[] | undefined;
         let text = "";
+        const team: TeamState = { plan: [], researchers: {} };
 
         await readNdjson(res.body, (ev) => {
+          if (researchMode) {
+            const r = ev.agent
+              ? (team.researchers[ev.agent] ??= { steps: [] })
+              : undefined;
+            const rStep = r?.steps.find((s) => s.n === ev.n);
+            if (ev.type === "plan") {
+              team.plan = ev.questions ?? [];
+            } else if (r && ev.type === "thought") {
+              r.steps.push({ n: ev.n ?? r.steps.length + 1, thought: ev.text ?? "" });
+            } else if (r && rStep && ev.type === "tool_call") {
+              rStep.tool = ev.tool;
+              rStep.input = ev.input;
+            } else if (r && rStep && ev.type === "observation") {
+              rStep.observation = ev.text;
+              rStep.ok = ev.ok;
+            } else if (r && ev.type === "researcher_done") {
+              r.done = true;
+              r.ok = ev.ok;
+              r.notes = ev.notes;
+            } else if (ev.type === "stage") {
+              team.stage = ev.name;
+            } else if (ev.type === "critique") {
+              team.critique = {
+                verdict: ev.verdict ?? "approve",
+                issues: ev.issues ?? [],
+              };
+            } else if (ev.type === "sources") {
+              agentSources = ev.sources;
+            } else if (ev.type === "token") {
+              text += ev.text ?? "";
+            } else if (ev.type === "error") {
+              text = ev.message ?? "Something went wrong. Please try again.";
+            }
+            setMessages((prev) => {
+              const updated = [...prev];
+              updated[updated.length - 1] = {
+                role: "assistant",
+                content: text,
+                sources: agentSources,
+                team: structuredClone(team),
+              };
+              return updated;
+            });
+            return;
+          }
+
           const step = trace.find((s) => s.n === ev.n);
           if (ev.type === "thought") {
             trace.push({ n: ev.n ?? trace.length + 1, thought: ev.text ?? "" });
@@ -287,6 +354,12 @@ export default function ChatConversationPage() {
                       : "bg-gray-100 text-black"
                   }`}
                 >
+                  {msg.team && (
+                    <ResearchTrace
+                      team={msg.team}
+                      live={streaming && i === messages.length - 1}
+                    />
+                  )}
                   {msg.trace && msg.trace.length > 0 && (
                     <details
                       open={streaming && i === messages.length - 1}
@@ -365,20 +438,29 @@ export default function ChatConversationPage() {
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
-              checked={agentMode}
+              checked={agentMode && !researchMode}
               onChange={(e) => setAgentMode(e.target.checked)}
-              disabled={streaming}
+              disabled={streaming || researchMode}
             />
             Agent mode (web search, documents, calculator)
           </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={researchMode}
+              onChange={(e) => setResearchMode(e.target.checked)}
+              disabled={streaming}
+            />
+            Research team (planner, researchers, critic)
+          </label>
           <label
-            className={`flex items-center gap-2 ${agentMode ? "opacity-50" : ""}`}
+            className={`flex items-center gap-2 ${agentMode || researchMode ? "opacity-50" : ""}`}
           >
             <input
               type="checkbox"
-              checked={useDocuments && !agentMode}
+              checked={useDocuments && !agentMode && !researchMode}
               onChange={(e) => setUseDocuments(e.target.checked)}
-              disabled={streaming || agentMode}
+              disabled={streaming || agentMode || researchMode}
             />
             Answer from my documents{" "}
             <a href="/documents" className="underline text-gray-500">

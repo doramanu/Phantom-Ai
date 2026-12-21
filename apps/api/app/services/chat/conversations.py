@@ -54,7 +54,7 @@ def save_message(
     role: str,
     content: str,
     sources: list[dict] | None = None,
-    trace: list[dict] | None = None,
+    trace: list[dict] | dict | None = None,
 ) -> dict:
     row = {"conversation_id": conversation_id, "role": role, "content": content}
     if sources:  # only touches the `sources` column when RAG was used

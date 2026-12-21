@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     AGENT_MAX_STEPS: int = 4
     AGENT_TOOL_TIMEOUT_S: float = 15.0
 
+    # Research mode: planner + parallel researchers + writer + critic (Phase 6b)
+    RESEARCH_MAX_QUESTIONS: int = 3
+    RESEARCH_MAX_STEPS: int = 3
+    RESEARCH_CONCURRENCY: int = 2  # free-tier APIs are rate limited
+
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
