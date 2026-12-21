@@ -49,18 +49,16 @@ def get_messages(conversation_id: str) -> list[dict]:
     return result.data
 
 
-def save_message(conversation_id: str, role: str, content: str) -> dict:
-    result = (
-        supabase_admin.table("messages")
-        .insert(
-            {
-                "conversation_id": conversation_id,
-                "role": role,
-                "content": content,
-            }
-        )
-        .execute()
-    )
+def save_message(
+    conversation_id: str,
+    role: str,
+    content: str,
+    sources: list[dict] | None = None,
+) -> dict:
+    row = {"conversation_id": conversation_id, "role": role, "content": content}
+    if sources:  # only touches the `sources` column when RAG was used
+        row["sources"] = sources
+    result = supabase_admin.table("messages").insert(row).execute()
     # touch the conversation's updated_at so it sorts to the top
     supabase_admin.table("conversations").update({"updated_at": "now()"}).eq(
         "id", conversation_id
