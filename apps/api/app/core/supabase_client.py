@@ -1,6 +1,17 @@
-from supabase import Client, create_client
+import httpx
+from supabase import Client, ClientOptions, create_client
 
 from app.core.config import settings
+
+# One shared HTTP client for every Supabase call. HTTP/2 is disabled on purpose:
+# this client is used from many worker threads at once (asyncio.to_thread and
+# FastAPI's threadpool), and a shared HTTP/2 connection broke under concurrent
+# requests ("ConnectionTerminated"). HTTP/1.1 with a pool is thread-safe, and
+# transport-level retries absorb connections the server closed while idle.
+_http_client = httpx.Client(
+    transport=httpx.HTTPTransport(http2=False, retries=2),
+    timeout=30.0,
+)
 
 # Uses the service_role key -- this bypasses RLS entirely, which is safe
 # ONLY because every route using this client already verified the user's
@@ -9,4 +20,5 @@ from app.core.config import settings
 supabase_admin: Client = create_client(
     settings.SUPABASE_URL,
     settings.SUPABASE_SERVICE_ROLE_KEY,
+    options=ClientOptions(httpx_client=_http_client),
 )
