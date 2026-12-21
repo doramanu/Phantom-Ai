@@ -1,26 +1,40 @@
 from collections.abc import AsyncIterator
 
 from google import genai
+from google.genai import types
 
 from app.core.config import settings
-from app.services.llm.base import LLMProvider
+from app.services.llm.base import LLMProvider, Usage
 
 
 class GeminiProvider(LLMProvider):
-    def __init__(self, model: str = "gemini-2.0-flash"):
+    name = "gemini"
+
+    def __init__(self, model: str | None = None):
+        super().__init__(model or settings.GEMINI_MODEL)
         self.client = genai.Client(api_key=settings.GEMINI_API_KEY)
-        self.model = model
 
     async def stream_chat(self, messages: list[dict]) -> AsyncIterator[str]:
-        # Gemini expects a single prompt string rather than a messages list,
-        # so we flatten the conversation into one text block. Good enough
-        # for now -- we will refine multi-turn formatting in a later phase.
-        prompt = "\n".join(f"{m['role']}: {m['content']}" for m in messages)
+        # Gemini uses roles "user"/"model" and takes system prompts separately.
+        system = "\n".join(m["content"] for m in messages if m["role"] == "system")
+        contents = [
+            types.Content(
+                role="model" if m["role"] == "assistant" else "user",
+                parts=[types.Part(text=m["content"])],
+            )
+            for m in messages
+            if m["role"] != "system"
+        ]
 
-        response = self.client.models.generate_content_stream(
+        # The async client keeps the event loop free while streaming.
+        stream = await self.client.aio.models.generate_content_stream(
             model=self.model,
-            contents=prompt,
+            contents=contents,
+            config=types.GenerateContentConfig(system_instruction=system or None),
         )
-        for chunk in response:
+        async for chunk in stream:
+            meta = chunk.usage_metadata
+            if meta:
+                self.usage = Usage(meta.prompt_token_count, meta.candidates_token_count)
             if chunk.text:
                 yield chunk.text
