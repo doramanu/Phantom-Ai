@@ -126,3 +126,39 @@ def test_agent_chat_still_checks_conversation_ownership(client, setup, monkeypat
     assert res.status_code == 404
     assert router.calls == []
     save.assert_not_called()
+
+
+def test_research_mode_streams_team_events_and_saves_trace(client, setup):
+    install, save = setup
+    install(
+        [
+            '{"questions": ["What is 6*7?"]}',  # planner
+            FINAL,  # the researcher decides it needs no tools
+            "6*7 is 42 (unverified).",  # researcher notes
+            "It is 42.",  # writer
+            '{"verdict": "approve", "issues": []}',  # critic
+        ]
+    )
+
+    res = chat(client, agent=False, research=True)
+
+    assert res.status_code == 200
+    events = events_of(res)
+    kinds = [e["type"] for e in events]
+    assert kinds[0] == "plan"
+    assert "researcher_done" in kinds
+    assert "critique" in kinds
+    assert "".join(e["text"] for e in events if e["type"] == "token") == "It is 42."
+    assert kinds[-1] == "done"
+    assistant_save = save.call_args_list[-1]
+    assert assistant_save.kwargs["trace"]["mode"] == "research"
+    assert assistant_save.kwargs["trace"]["plan"] == ["What is 6*7?"]
+
+
+def test_research_mode_provider_outage_is_503(client, setup):
+    install, save = setup
+    install([DOWN])
+
+    res = chat(client, agent=False, research=True)
+
+    assert res.status_code == 503
