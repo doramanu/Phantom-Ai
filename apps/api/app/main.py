@@ -12,6 +12,8 @@ from app.core.config import settings
 from app.core.security import get_current_user
 from app.core.supabase_client import supabase_admin
 from app.routes.documents import router as documents_router
+from app.services.agent.loop import run_agent
+from app.services.agent.tools import ToolContext, default_tools
 from app.services.chat.conversations import (
     create_conversation,
     get_conversations,
@@ -108,6 +110,9 @@ class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=100)
     # Answer from the user's uploaded documents (RAG), optionally a subset.
     use_documents: bool = False
+    # Agent mode: the model may call tools (documents, web, calculator). Streams
+    # NDJSON events instead of plain text and takes precedence over use_documents.
+    agent: bool = False
     document_ids: list[UUID] | None = Field(default=None, max_length=20)
 
 
@@ -143,6 +148,10 @@ async def chat(
         )
 
     is_first_message = len(request.messages) == 1
+    if request.agent:
+        return await _agent_chat(
+            request, user_id, router, embedder, background_tasks, is_first_message
+        )
     # Only role/content go to the LLM -- drops ids/timestamps the UI sends back.
     llm_messages = [m.model_dump() for m in request.messages]
 
@@ -215,3 +224,60 @@ async def chat(
         # Sent before the body, so the UI can show citations while text streams.
         headers["X-Sources"] = base64.b64encode(json.dumps(sources).encode()).decode()
     return StreamingResponse(event_stream(), media_type="text/plain", headers=headers)
+
+
+def _ndjson(event: dict) -> str:
+    return json.dumps(event, ensure_ascii=False) + "\n"
+
+
+async def _agent_chat(
+    request: ChatRequest,
+    user_id: str,
+    router: LLMRouter,
+    embedder: Embedder,
+    background_tasks: BackgroundTasks,
+    is_first_message: bool,
+):
+    """Runs the tool-using agent and streams its steps as NDJSON events."""
+    user_text = request.messages[-1].content
+    messages = [m.model_dump() for m in request.messages]
+    events = run_agent(
+        messages,
+        router=router,
+        tools=default_tools(),
+        ctx=ToolContext(user_id, embedder, settings.RAG_TOP_K),
+        conversation_id=request.conversation_id,
+        max_steps=settings.AGENT_MAX_STEPS,
+        tool_timeout_s=settings.AGENT_TOOL_TIMEOUT_S,
+    )
+    first = await anext(events)
+    if first["type"] == "error":
+        raise HTTPException(status_code=503, detail=first["message"])
+
+    save_message(request.conversation_id, "user", user_text)
+
+    async def stream():
+        answer = ""
+        done: dict | None = None
+        yield _ndjson(first)
+        async for event in events:
+            if event["type"] == "token":
+                answer += event["text"]
+            elif event["type"] == "done":
+                done = event
+            yield _ndjson(event)
+        if done is not None:
+            trace = [s for s in done["trace"] if s.get("tool")]
+            save_message(
+                request.conversation_id,
+                "assistant",
+                answer,
+                **({"sources": done["sources"]} if done["sources"] else {}),
+                **({"trace": trace} if trace else {}),
+            )
+            if is_first_message:
+                background_tasks.add_task(
+                    generate_and_save_title, request.conversation_id, user_text, user_id
+                )
+
+    return StreamingResponse(stream(), media_type="application/x-ndjson")

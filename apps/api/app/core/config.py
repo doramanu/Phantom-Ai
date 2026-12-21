@@ -28,6 +28,10 @@ class Settings(BaseSettings):
     MAX_CHUNKS_PER_DOCUMENT: int = 1500
     RAG_TOP_K: int = 5
 
+    # Agent mode (Phase 6)
+    AGENT_MAX_STEPS: int = 4
+    AGENT_TOOL_TIMEOUT_S: float = 15.0
+
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
