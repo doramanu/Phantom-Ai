@@ -221,3 +221,14 @@ def test_classify_long_conversation_is_smart():
 def test_classify_non_chat_purpose_is_always_fast():
     msgs = [{"role": "user", "content": "explain " + "x" * 600}]
     assert classify(msgs, purpose="title") == "fast"
+
+
+def test_default_chain_ends_with_a_second_gemini_model():
+    from app.core.config import settings
+    from app.services.llm.factory import get_router
+
+    router = get_router()
+    for tier in ("fast", "smart"):
+        models = [(p.name, p.model) for p in (make() for make in router.tiers[tier])]
+        gemini_models = [m for name, m in models if name == "gemini"]
+        assert gemini_models == [settings.GEMINI_MODEL, settings.GEMINI_FALLBACK_MODEL]
