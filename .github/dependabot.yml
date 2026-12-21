@@ -8,6 +8,11 @@ updates:
     groups:
       python-minor-and-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # httpx 0.29 breaks `from supabase import create_client` (seen in PR #7).
+      # Remove once supabase-py supports it.
+      - dependency-name: "httpx"
+        versions: [">=0.29"]
 
   - package-ecosystem: "npm"
     directory: "/apps/web"
