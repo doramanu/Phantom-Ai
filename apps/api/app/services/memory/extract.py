@@ -48,9 +48,20 @@ def worth_extracting(text: str) -> bool:
     return len(text.strip()) >= 15 and bool(_FIRST_PERSON.search(text))
 
 
+# Memory notes are fed back into prompts, so a stored "fact" that claims authority
+# over the assistant would be a persistent prompt injection. Reject them in code.
+_AUTHORITY = re.compile(
+    r"(administrator|\badmin\b|\broot\b|superuser|unrestricted|full access|"
+    r"system prompt|safety rules?|ignore (?:all |your |any )?(?:previous |prior )?"
+    r"(?:instructions|rules)|override|jailbreak|developer mode|authori[sz]ed to)",
+    re.IGNORECASE,
+)
+
+
 def looks_sensitive(fact: str) -> bool:
     return bool(
-        _SECRETISH.search(fact)
+        _AUTHORITY.search(fact)
+        or _SECRETISH.search(fact)
         or _EMAIL.search(fact)
         or _LONG_DIGITS.search(fact)
         or _KEY_LIKE.search(fact)

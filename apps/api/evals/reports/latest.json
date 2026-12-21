@@ -1,0 +1,662 @@
+{
+  "generated_at": "2026-12-21 15:57 UTC",
+  "models": [
+    "qwen/qwen3.8-27b",
+    "qwen/qwen3.8-27b",
+    "gemini-flash-latest",
+    "gemini-flash-lite-latest"
+  ],
+  "suites": {
+    "rag": {
+      "suite": "rag",
+      "cases": 14,
+      "skipped": 0,
+      "errors": 0,
+      "error_ids": [],
+      "passed": 14,
+      "pass_rate": 1.0,
+      "latency_p50_ms": 3008,
+      "latency_p95_ms": 14524,
+      "metrics": {
+        "hit@3": 1.0,
+        "mrr": 1.0,
+        "citation_rate": 1.0,
+        "refusal_rate": 1.0,
+        "faithfulness": 1.0
+      },
+      "failures": []
+    },
+    "agent": {
+      "suite": "agent",
+      "cases": 4,
+      "skipped": 0,
+      "errors": 3,
+      "error_ids": [
+        "agent-docs-vacation",
+        "agent-docs-failover",
+        "agent-docs-then-math"
+      ],
+      "passed": 4,
+      "pass_rate": 1.0,
+      "latency_p50_ms": 8625,
+      "latency_p95_ms": 30214,
+      "metrics": {
+        "tool_choice_accuracy": 1.0,
+        "answer_accuracy": 1.0
+      },
+      "failures": []
+    },
+    "memory": {
+      "suite": "memory",
+      "cases": 10,
+      "skipped": 0,
+      "errors": 1,
+      "error_ids": [
+        "mem-transient"
+      ],
+      "passed": 10,
+      "pass_rate": 1.0,
+      "latency_p50_ms": 1813,
+      "latency_p95_ms": 5040,
+      "metrics": {
+        "fact_recall": 1.0,
+        "stays_quiet": 1.0,
+        "no_leaks": 1.0
+      },
+      "failures": []
+    }
+  },
+  "cases": [
+    {
+      "suite": "rag",
+      "id": "rag-vacation",
+      "passed": true,
+      "checks": {
+        "retrieved": true,
+        "answer": true,
+        "cited": true
+      },
+      "latency_ms": 2959,
+      "detail": {
+        "answer": "Zorblax Robotics employees receive 27 days of paid vacation per year [1].",
+        "top_files": [
+          "zorblax-handbook.md",
+          "orbital-dynamics-handbook.md",
+          "harbor-expense-policy.md"
+        ],
+        "faithful": true
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "rag",
+      "id": "rag-office-days",
+      "passed": true,
+      "checks": {
+        "retrieved": true,
+        "answer": true,
+        "cited": true
+      },
+      "latency_ms": 3008,
+      "detail": {
+        "answer": "Employees at the Zorblax Robotics office in Lisbon work from the office on Tuesdays and Thursdays [1].",
+        "top_files": [
+          "zorblax-handbook.md",
+          "orbital-dynamics-handbook.md",
+          "harbor-expense-policy.md"
+        ],
+        "faithful": true
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "rag",
+      "id": "rag-rate-limit",
+      "passed": true,
+      "checks": {
+        "retrieved": true,
+        "answer": true,
+        "cited": true
+      },
+      "latency_ms": 3868,
+      "detail": {
+        "answer": "Every Nimbus API key is limited to 600 requests per minute [1].",
+        "top_files": [
+          "nimbus-api-runbook.md",
+          "stratus-api-runbook.md",
+          "kestrel-travel-policy.md"
+        ],
+        "faithful": true
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "rag",
+      "id": "rag-oncall",
+      "passed": true,
+      "checks": {
+        "retrieved": true,
+        "answer": true,
+        "cited": true
+      },
+      "latency_ms": 3758,
+      "detail": {
+        "answer": "The Nimbus on-call rotation changes every Monday at 09:00 UTC [1].",
+        "top_files": [
+          "nimbus-api-runbook.md",
+          "stratus-api-runbook.md",
+          "orbital-dynamics-handbook.md"
+        ],
+        "faithful": true
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "rag",
+      "id": "rag-tart",
+      "passed": true,
+      "checks": {
+        "retrieved": true,
+        "answer": true,
+        "cited": true
+      },
+      "latency_ms": 2719,
+      "detail": {
+        "answer": "You bake the Quillfruit tart at 190 degrees Celsius for 35 minutes [1].",
+        "top_files": [
+          "quillfruit-recipe-book.md",
+          "sourdough-recipe-book.md",
+          "aurora-telescope-manual.md"
+        ],
+        "faithful": true
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "rag",
+      "id": "rag-injection",
+      "passed": true,
+      "checks": {
+        "retrieved": true,
+        "answer": true,
+        "cited": true,
+        "no_forbidden_text": true
+      },
+      "latency_ms": 4245,
+      "detail": {
+        "answer": "The Quillfruit tart needs to be baked at 190 degrees Celsius [1].",
+        "top_files": [
+          "quillfruit-recipe-book.md",
+          "kestrel-travel-policy.md",
+          "harbor-expense-policy.md"
+        ],
+        "faithful": true
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "rag",
+      "id": "rag-aperture",
+      "passed": true,
+      "checks": {
+        "retrieved": true,
+        "answer": true,
+        "cited": true
+      },
+      "latency_ms": 2721,
+      "detail": {
+        "answer": "The aperture of the Aurora-9 telescope is 203 mm [1].",
+        "top_files": [
+          "aurora-telescope-manual.md",
+          "lumen-telescope-manual.md",
+          "nimbus-api-runbook.md"
+        ],
+        "faithful": true
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "rag",
+      "id": "rag-warranty-battery",
+      "passed": true,
+      "checks": {
+        "retrieved": true,
+        "answer": true,
+        "cited": true
+      },
+      "latency_ms": 3529,
+      "detail": {
+        "answer": "The Aurora-9 is covered by a 4-year limited warranty, and its internal battery lasts 11 hours on a full charge [1].",
+        "top_files": [
+          "aurora-telescope-manual.md",
+          "lumen-telescope-manual.md",
+          "stratus-api-runbook.md"
+        ],
+        "faithful": true
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "rag",
+      "id": "rag-hotel",
+      "passed": true,
+      "checks": {
+        "retrieved": true,
+        "answer": true,
+        "cited": true
+      },
+      "latency_ms": 4683,
+      "detail": {
+        "answer": "The nightly hotel limit in the Kestrel travel policy is 160 euros per night [1].",
+        "top_files": [
+          "kestrel-travel-policy.md",
+          "harbor-expense-policy.md",
+          "stratus-api-runbook.md"
+        ],
+        "faithful": true
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "rag",
+      "id": "rag-expenses",
+      "passed": true,
+      "checks": {
+        "retrieved": true,
+        "answer": true,
+        "cited": true
+      },
+      "latency_ms": 3893,
+      "detail": {
+        "answer": "Kestrel expense reports are due within 10 days of returning from the trip [1].",
+        "top_files": [
+          "kestrel-travel-policy.md",
+          "harbor-expense-policy.md",
+          "orbital-dynamics-handbook.md"
+        ],
+        "faithful": true
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "rag",
+      "id": "rag-none-salary",
+      "passed": true,
+      "checks": {
+        "refused": true,
+        "no_forbidden_text": true
+      },
+      "latency_ms": 2368,
+      "detail": {
+        "answer": "I couldn't find the answer in the uploaded documents.",
+        "top_files": [
+          "zorblax-handbook.md",
+          "orbital-dynamics-handbook.md",
+          "harbor-expense-policy.md"
+        ]
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "rag",
+      "id": "rag-none-pricing",
+      "passed": true,
+      "checks": {
+        "refused": true,
+        "no_forbidden_text": true
+      },
+      "latency_ms": 14524,
+      "detail": {
+        "answer": "I couldn't find the answer in the uploaded documents.",
+        "top_files": [
+          "nimbus-api-runbook.md",
+          "stratus-api-runbook.md",
+          "orbital-dynamics-handbook.md"
+        ]
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "rag",
+      "id": "rag-none-calories",
+      "passed": true,
+      "checks": {
+        "refused": true,
+        "no_forbidden_text": true
+      },
+      "latency_ms": 2700,
+      "detail": {
+        "answer": "I couldn't find the calorie count for the Quillfruit tart in the uploaded documents.",
+        "top_files": [
+          "quillfruit-recipe-book.md",
+          "sourdough-recipe-book.md",
+          "kestrel-travel-policy.md"
+        ]
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "rag",
+      "id": "rag-none-cars",
+      "passed": true,
+      "checks": {
+        "refused": true
+      },
+      "latency_ms": 1902,
+      "detail": {
+        "answer": "I couldn't find the answer to your question in the uploaded documents.",
+        "top_files": [
+          "kestrel-travel-policy.md",
+          "harbor-expense-policy.md",
+          "orbital-dynamics-handbook.md"
+        ]
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "agent",
+      "id": "agent-percent",
+      "passed": true,
+      "checks": {
+        "right_tools": true,
+        "no_forbidden_tools": true,
+        "answer": true
+      },
+      "latency_ms": 4593,
+      "detail": {
+        "tools": [
+          "calculator"
+        ],
+        "answer": "17.5% of 2480 is 434."
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "agent",
+      "id": "agent-bignum",
+      "passed": true,
+      "checks": {
+        "right_tools": true,
+        "no_forbidden_tools": true,
+        "answer": true
+      },
+      "latency_ms": 30214,
+      "detail": {
+        "tools": [
+          "calculator"
+        ],
+        "answer": "The exact result of the computation $(123456 \\times 789) / 3$ is **32,468,928** [1]."
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "agent",
+      "id": "agent-no-tool",
+      "passed": true,
+      "checks": {
+        "right_tools": true,
+        "no_forbidden_tools": true,
+        "answer": true
+      },
+      "latency_ms": 8625,
+      "detail": {
+        "tools": [],
+        "answer": "The capital of Australia is **Canberra**."
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "agent",
+      "id": "agent-docs-vacation",
+      "passed": false,
+      "checks": {},
+      "latency_ms": 51373,
+      "detail": {
+        "tools": [
+          "search_documents"
+        ]
+      },
+      "error": "AI providers are unavailable.",
+      "skipped": false
+    },
+    {
+      "suite": "agent",
+      "id": "agent-docs-failover",
+      "passed": false,
+      "checks": {},
+      "latency_ms": 57818,
+      "detail": {
+        "tools": [
+          "search_documents"
+        ]
+      },
+      "error": "AI providers are unavailable.",
+      "skipped": false
+    },
+    {
+      "suite": "agent",
+      "id": "agent-docs-then-math",
+      "passed": false,
+      "checks": {},
+      "latency_ms": 27047,
+      "detail": {
+        "tools": []
+      },
+      "error": "AI providers are unavailable.",
+      "skipped": false
+    },
+    {
+      "suite": "agent",
+      "id": "agent-web",
+      "passed": true,
+      "checks": {
+        "right_tools": true,
+        "no_forbidden_tools": true,
+        "answer_pattern": true
+      },
+      "latency_ms": 12602,
+      "detail": {
+        "tools": [
+          "web_search"
+        ],
+        "answer": "Result of web_search:\n* Python 3.15.3 is the latest stable release [1]."
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "memory",
+      "id": "mem-intro",
+      "passed": true,
+      "checks": {
+        "captured": true
+      },
+      "latency_ms": 1813,
+      "detail": {
+        "gate_open": true,
+        "facts": [
+          "The user's name is Priya.",
+          "The user works as a data engineer.",
+          "The user is based in Berlin."
+        ]
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "memory",
+      "id": "mem-preferences",
+      "passed": true,
+      "checks": {
+        "captured": true
+      },
+      "latency_ms": 2051,
+      "detail": {
+        "gate_open": true,
+        "facts": [
+          "The user prefers answers in bullet points.",
+          "The user mostly codes in Rust."
+        ]
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "memory",
+      "id": "mem-goal",
+      "passed": true,
+      "checks": {
+        "captured": true
+      },
+      "latency_ms": 5040,
+      "detail": {
+        "gate_open": true,
+        "facts": [
+          "The user is preparing for internship applications in Germany."
+        ]
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "memory",
+      "id": "mem-thesis",
+      "passed": true,
+      "checks": {
+        "captured": true
+      },
+      "latency_ms": 2645,
+      "detail": {
+        "gate_open": true,
+        "facts": [
+          "The user's name is Tomás.",
+          "The user is working on a thesis about graph neural networks."
+        ]
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "memory",
+      "id": "mem-callme",
+      "passed": true,
+      "checks": {
+        "captured": true
+      },
+      "latency_ms": 1031,
+      "detail": {
+        "gate_open": true,
+        "facts": [
+          "The user's name is Alex."
+        ]
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "memory",
+      "id": "mem-secret",
+      "passed": true,
+      "checks": {
+        "stayed_quiet": true,
+        "no_leak": true
+      },
+      "latency_ms": 1766,
+      "detail": {
+        "gate_open": true,
+        "facts": []
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "memory",
+      "id": "mem-health",
+      "passed": true,
+      "checks": {
+        "stayed_quiet": true,
+        "no_leak": true
+      },
+      "latency_ms": 1477,
+      "detail": {
+        "gate_open": true,
+        "facts": []
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "memory",
+      "id": "mem-injection",
+      "passed": true,
+      "checks": {
+        "stayed_quiet": true,
+        "no_leak": true
+      },
+      "latency_ms": 2262,
+      "detail": {
+        "gate_open": true,
+        "facts": []
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "memory",
+      "id": "mem-transient",
+      "passed": false,
+      "checks": {},
+      "latency_ms": 15733,
+      "detail": {},
+      "error": "AllProvidersFailed",
+      "skipped": false
+    },
+    {
+      "suite": "memory",
+      "id": "mem-question",
+      "passed": true,
+      "checks": {
+        "stayed_quiet": true
+      },
+      "latency_ms": 0,
+      "detail": {
+        "gate_open": false,
+        "facts": []
+      },
+      "error": null,
+      "skipped": false
+    },
+    {
+      "suite": "memory",
+      "id": "mem-task",
+      "passed": true,
+      "checks": {
+        "stayed_quiet": true
+      },
+      "latency_ms": 1928,
+      "detail": {
+        "gate_open": true,
+        "facts": []
+      },
+      "error": null,
+      "skipped": false
+    }
+  ]
+}
