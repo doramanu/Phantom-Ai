@@ -1,0 +1,280 @@
+"""Runs the real SQL migrations against a throwaway Postgres 16 + pgvector
+(the `pgserver` package -- no Docker, no Supabase needed) with Supabase-style
+roles, so the search functions, RLS and permissions are verified for real."""
+
+from pathlib import Path
+
+import pytest
+
+pgserver = pytest.importorskip("pgserver")
+psycopg = pytest.importorskip("psycopg")
+
+MIGRATIONS = sorted(
+    (Path(__file__).resolve().parents[3] / "supabase" / "migrations").glob("*.sql")
+)
+
+USER_A = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+USER_B = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+
+# What Supabase provides before any migration runs.
+SUPABASE_STUBS = """
+create role anon nologin;
+create role authenticated nologin;
+create role service_role nologin bypassrls;
+create schema auth;
+create table auth.users (id uuid primary key);
+create function auth.uid() returns uuid language sql stable as $$
+  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create schema extensions;
+grant usage on schema public, extensions, auth to anon, authenticated, service_role;
+-- Supabase grants everything on new public objects to its API roles by default
+-- (this is exactly why the migration must REVOKE the search functions).
+alter default privileges in schema public
+  grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public
+  grant execute on functions to anon, authenticated, service_role;
+create table public.messages (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid, role text, content text);
+grant all on public.messages to anon, authenticated, service_role;
+"""
+
+
+def vec(i: int) -> str:
+    """A 768-dim one-hot vector: vec(0) is most similar to vec(0), not vec(1)."""
+    return "[" + ",".join("1" if j == i else "0" for j in range(768)) + "]"
+
+
+@pytest.fixture(scope="module")
+def db_uri(tmp_path_factory):
+    server = pgserver.get_server(tmp_path_factory.mktemp("pg"), cleanup_mode="stop")
+    uri = server.get_uri()
+    with psycopg.connect(uri, autocommit=True) as conn:
+        conn.execute(SUPABASE_STUBS)
+        conn.execute("alter database postgres set search_path = public, extensions")
+    with psycopg.connect(uri, autocommit=True) as conn:  # new session: new path
+        for migration in MIGRATIONS:
+            conn.execute(migration.read_text(encoding="utf-8"))
+        conn.execute("insert into auth.users (id) values (%s), (%s)", (USER_A, USER_B))
+    return uri
+
+
+@pytest.fixture
+def conn(db_uri):
+    with psycopg.connect(db_uri, autocommit=True) as connection:
+        connection.execute("truncate public.documents cascade")
+        yield connection
+
+
+def as_role(conn, role, user_id=None):
+    conn.execute(f"set role {role}")
+    if user_id:
+        conn.execute(
+            "select set_config('request.jwt.claim.sub', %s, false)", (user_id,)
+        )
+
+
+def add_doc(conn, user, name, status="ready", chunks=()):
+    doc_id = conn.execute(
+        "insert into public.documents (user_id, filename, status) values (%s, %s, %s)"
+        " returning id",
+        (user, name, status),
+    ).fetchone()[0]
+    for index, (text, i, page) in enumerate(chunks):
+        conn.execute(
+            "insert into public.document_chunks"
+            " (document_id, user_id, chunk_index, page, content, embedding)"
+            " values (%s, %s, %s, %s, %s, %s::vector)",
+            (doc_id, user, index, page, text, vec(i)),
+        )
+    return doc_id
+
+
+def vector_search(conn, user, embedding_index, limit=10, doc_ids=None):
+    return conn.execute(
+        "select filename, content, page, score from public.match_chunks_vector"
+        "(%s::vector, %s::uuid, %s, %s::uuid[])",
+        (vec(embedding_index), user, limit, doc_ids),
+    ).fetchall()
+
+
+def keyword_search(conn, user, text, doc_ids=None):
+    return conn.execute(
+        "select filename, content from public.match_chunks_keyword"
+        "(%s, %s::uuid, 10, %s::uuid[])",
+        (text, user, doc_ids),
+    ).fetchall()
+
+
+def test_migrations_apply_in_order_and_are_idempotent(db_uri):
+    assert len(MIGRATIONS) >= 2
+    with psycopg.connect(db_uri, autocommit=True) as connection:
+        for migration in MIGRATIONS:  # second run must not fail
+            connection.execute(migration.read_text(encoding="utf-8"))
+
+
+def test_vector_search_ranks_by_similarity(conn):
+    add_doc(
+        conn, USER_A, "a.pdf", chunks=[("far", 5, 1), ("near", 0, 2), ("mid", 9, 3)]
+    )
+    as_role(conn, "service_role")
+
+    rows = vector_search(conn, USER_A, embedding_index=0)
+
+    assert [r[1] for r in rows][0] == "near"
+    assert rows[0][2] == 2  # page is returned
+    assert rows[0][3] == pytest.approx(1.0)  # identical vectors -> similarity 1
+
+
+def test_vector_search_never_returns_another_users_chunks(conn):
+    add_doc(conn, USER_A, "secret.pdf", chunks=[("a-secret", 0, 1)])
+    add_doc(conn, USER_B, "mine.pdf", chunks=[("b-note", 1, 1)])
+    as_role(conn, "service_role")
+
+    rows = vector_search(conn, USER_B, embedding_index=0)
+
+    assert [r[1] for r in rows] == ["b-note"]  # A's closer chunk is invisible to B
+    assert keyword_search(conn, USER_B, "secret") == []
+
+
+def test_only_ready_documents_are_searchable(conn):
+    add_doc(conn, USER_A, "ready.pdf", "ready", [("visible", 0, 1)])
+    add_doc(conn, USER_A, "busy.pdf", "processing", [("hidden-busy", 0, 1)])
+    add_doc(conn, USER_A, "bad.pdf", "failed", [("hidden-failed", 0, 1)])
+    as_role(conn, "service_role")
+
+    assert [r[1] for r in vector_search(conn, USER_A, 0)] == ["visible"]
+
+
+def test_document_filter_limits_search_to_chosen_documents(conn):
+    doc1 = add_doc(conn, USER_A, "one.pdf", chunks=[("alpha text", 0, 1)])
+    add_doc(conn, USER_A, "two.pdf", chunks=[("alpha other", 0, 1)])
+    as_role(conn, "service_role")
+
+    rows = vector_search(conn, USER_A, 0, doc_ids=[str(doc1)])
+
+    assert [r[0] for r in rows] == ["one.pdf"]
+    assert [r[0] for r in keyword_search(conn, USER_A, "alpha", [str(doc1)])] == [
+        "one.pdf"
+    ]
+
+
+def test_keyword_search_stems_words_and_ranks_matches(conn):
+    add_doc(
+        conn,
+        USER_A,
+        "hr.pdf",
+        chunks=[
+            ("Employees accrue annual leave monthly.", 1, 1),
+            ("The cafeteria opens at noon.", 2, 1),
+        ],
+    )
+    as_role(conn, "service_role")
+
+    rows = keyword_search(conn, USER_A, "accruing leaves")  # stems to accru/leav
+
+    assert [r[1] for r in rows] == ["Employees accrue annual leave monthly."]
+
+
+@pytest.mark.parametrize(
+    "text", ['"unbalanced quote', "a & | ! ( )", "'; drop table documents; --", ""]
+)
+def test_keyword_search_survives_hostile_or_odd_input(conn, text):
+    add_doc(conn, USER_A, "a.pdf", chunks=[("hello", 0, 1)])
+    as_role(conn, "service_role")
+
+    keyword_search(conn, USER_A, text)  # must not raise
+
+    conn.execute("reset role")
+    assert conn.execute("select count(*) from public.documents").fetchone()[0] == 1
+
+
+@pytest.mark.parametrize("role", ["anon", "authenticated"])
+def test_browser_roles_cannot_run_the_search_functions(conn, role):
+    add_doc(conn, USER_A, "a.pdf", chunks=[("x", 0, 1)])
+    as_role(conn, role, USER_B)
+
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        vector_search(conn, USER_A, 0)  # would otherwise leak A's documents
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        keyword_search(conn, USER_A, "x")
+
+
+def test_row_level_security_shows_users_only_their_own_rows(conn):
+    add_doc(conn, USER_A, "a.pdf", chunks=[("a-chunk", 0, 1)])
+    add_doc(conn, USER_B, "b.pdf", chunks=[("b-chunk", 0, 1)])
+    conn.execute(
+        "insert into public.llm_requests (user_id, provider, model, status)"
+        " values (%s, 'groq', 'm', 'ok'), (%s, 'groq', 'm', 'ok')",
+        (USER_A, USER_B),
+    )
+    as_role(conn, "authenticated", USER_A)
+
+    docs = conn.execute("select filename from public.documents").fetchall()
+    chunks = conn.execute("select content from public.document_chunks").fetchall()
+    usage = conn.execute("select user_id from public.llm_requests").fetchall()
+
+    assert docs == [("a.pdf",)] and chunks == [("a-chunk",)]
+    assert [str(r[0]) for r in usage] == [USER_A]
+
+
+def test_browser_roles_cannot_write_documents_chunks_or_usage(conn):
+    as_role(conn, "authenticated", USER_A)
+
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute(
+            "insert into public.documents (user_id, filename) values (%s, 'x')",
+            (USER_A,),
+        )
+    conn.execute("reset role")
+    conn.execute("set role authenticated")
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute(
+            "insert into public.llm_requests (user_id, provider, model, status)"
+            " values (%s, 'groq', 'm', 'ok')",
+            (USER_A,),
+        )
+
+
+def test_deleting_a_document_removes_its_chunks(conn):
+    doc = add_doc(conn, USER_A, "a.pdf", chunks=[("one", 0, 1), ("two", 1, 1)])
+
+    conn.execute("delete from public.documents where id = %s", (doc,))
+
+    assert (
+        conn.execute("select count(*) from public.document_chunks").fetchone()[0] == 0
+    )
+
+
+def test_constraints_reject_bad_data(conn):
+    with pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute(
+            "insert into public.documents (user_id, filename, status)"
+            " values (%s, 'x', 'banana')",
+            (USER_A,),
+        )
+    doc = add_doc(conn, USER_A, "a.pdf")
+    with pytest.raises(psycopg.errors.DataException):  # wrong embedding size
+        conn.execute(
+            "insert into public.document_chunks"
+            " (document_id, user_id, chunk_index, content, embedding)"
+            " values (%s, %s, 0, 'x', '[1,2,3]'::vector)",
+            (doc, USER_A),
+        )
+    with pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute(
+            "insert into public.llm_requests (user_id, provider, model, status)"
+            " values (%s, 'groq', 'm', 'weird')",
+            (USER_A,),
+        )
+
+
+def test_messages_gets_sources_column(conn):
+    columns = {
+        r[0]
+        for r in conn.execute(
+            "select column_name from information_schema.columns"
+            " where table_name = 'messages'"
+        )
+    }
+    assert "sources" in columns
