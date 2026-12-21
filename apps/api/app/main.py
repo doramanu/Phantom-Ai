@@ -13,6 +13,7 @@ from app.core.security import get_current_user
 from app.core.supabase_client import supabase_admin
 from app.routes.documents import router as documents_router
 from app.services.agent.loop import run_agent
+from app.services.agent.team import run_research
 from app.services.agent.tools import ToolContext, default_tools
 from app.services.chat.conversations import (
     create_conversation,
@@ -113,6 +114,9 @@ class ChatRequest(BaseModel):
     # Agent mode: the model may call tools (documents, web, calculator). Streams
     # NDJSON events instead of plain text and takes precedence over use_documents.
     agent: bool = False
+    # Research mode: a planner, parallel researchers, a writer and a critic.
+    # Takes precedence over agent and use_documents.
+    research: bool = False
     document_ids: list[UUID] | None = Field(default=None, max_length=20)
 
 
@@ -148,7 +152,7 @@ async def chat(
         )
 
     is_first_message = len(request.messages) == 1
-    if request.agent:
+    if request.agent or request.research:
         return await _agent_chat(
             request, user_id, router, embedder, background_tasks, is_first_message
         )
@@ -241,15 +245,23 @@ async def _agent_chat(
     """Runs the tool-using agent and streams its steps as NDJSON events."""
     user_text = request.messages[-1].content
     messages = [m.model_dump() for m in request.messages]
-    events = run_agent(
-        messages,
-        router=router,
-        tools=default_tools(),
-        ctx=ToolContext(user_id, embedder, settings.RAG_TOP_K),
-        conversation_id=request.conversation_id,
-        max_steps=settings.AGENT_MAX_STEPS,
-        tool_timeout_s=settings.AGENT_TOOL_TIMEOUT_S,
-    )
+    shared = {
+        "router": router,
+        "tools": default_tools(),
+        "ctx": ToolContext(user_id, embedder, settings.RAG_TOP_K),
+        "conversation_id": request.conversation_id,
+        "tool_timeout_s": settings.AGENT_TOOL_TIMEOUT_S,
+    }
+    if request.research:
+        events = run_research(
+            messages,
+            max_questions=settings.RESEARCH_MAX_QUESTIONS,
+            max_steps_per_researcher=settings.RESEARCH_MAX_STEPS,
+            concurrency=settings.RESEARCH_CONCURRENCY,
+            **shared,
+        )
+    else:
+        events = run_agent(messages, max_steps=settings.AGENT_MAX_STEPS, **shared)
     first = await anext(events)
     if first["type"] == "error":
         raise HTTPException(status_code=503, detail=first["message"])
@@ -267,7 +279,9 @@ async def _agent_chat(
                 done = event
             yield _ndjson(event)
         if done is not None:
-            trace = [s for s in done["trace"] if s.get("tool")]
+            trace = done["trace"]
+            if isinstance(trace, list):  # agent mode: keep only steps that used a tool
+                trace = [step for step in trace if step.get("tool")]
             save_message(
                 request.conversation_id,
                 "assistant",

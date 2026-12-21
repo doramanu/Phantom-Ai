@@ -22,6 +22,10 @@ a multi-agent assistant (RAG, tool use, evaluation) — see the [roadmap](#roadm
   If the documents don't contain the answer, the assistant says so instead of guessing.
 - **Agent mode**: the assistant can decide to search your documents, search the web or do exact
   arithmetic, and shows its steps live (thought -> tool -> result) before a cited, streamed answer.
+- **Research team**: tick *Research team* and a planner splits your question, researcher agents
+  investigate the parts in parallel with the same tools, a writer drafts a cited report and a
+  critic checks it against the sources (one revision if it finds problems). Every agent's work
+  is shown live and saved with the message.
 - **Usage page** (`/usage`): requests, failures, fallbacks, tokens, p50/p95 latency and
   time-to-first-token, per model, from a per-attempt `llm_requests` log
 - Per-user data isolation enforced in the API (ownership checks on every conversation route)
@@ -132,6 +136,32 @@ Safety: tools run as the **logged-in user** -- the user id comes from the server
 untrusted in every prompt, tool failures never leak internals, and the whole feature is opt-in
 per message.
 
+## How the research team works
+
+```
+request -> planner -> [researcher 1] [researcher 2] [researcher 3]  (parallel, bounded)
+                              \            |            /
+                               notes + one global [n] numbering
+                                          |
+                                        writer -> critic -> (approve | revise once) -> answer
+```
+
+1. **Planner** turns the request into 1-3 focused sub-questions (bad output falls back to the
+   original question).
+2. **Researchers** are the Phase 6a agent loop reused (`gather_evidence`), each with its own
+   step budget (`RESEARCH_MAX_STEPS`) and its own notes. They run concurrently, capped by
+   `RESEARCH_CONCURRENCY` because the free APIs are rate limited. One researcher failing never
+   sinks the run -- the writer is told what could not be found.
+3. **Citations**: each researcher numbers its sources from 1; the team renumbers them into one
+   list and rewrites `[n]` in the notes so the final answer cites unambiguously.
+4. **Writer and critic**: the writer may only use the notes. The critic checks every claim and
+   citation against the sources and replies `approve` or `revise` with specific issues; a
+   revise triggers exactly one rewrite, so the loop always ends. An unreadable critic reply
+   counts as approve -- a flaky reviewer can never block an answer.
+
+Each stage uses the same router, so it benefits from model tiers and provider fallback, and
+every call lands in the usage log.
+
 ## Security notes
 
 The API uses Supabase's service-role key, which bypasses Row Level Security,
@@ -148,7 +178,8 @@ documents). This is covered by tests in `apps/api/tests`.
 - [x] Phase 4: model router with fallback, latency/token logging, usage page
 - [x] Phase 5: RAG over uploaded files (pgvector, hybrid search, citations)
 - [x] Phase 6a: tool-using agent with live trace (documents, web, calculator)
-- [ ] Phase 6b: multi-agent team (planner / researcher / critic) and MCP
+- [x] Phase 6b: multi-agent research team (planner / parallel researchers / writer / critic)
+- [ ] Phase 6c: MCP server exposing the tools
 - [ ] Phase 7: memory
 - [ ] Phase 8: evaluation harness and tracing
 - [ ] Phase 9: Docker, background jobs, deployment

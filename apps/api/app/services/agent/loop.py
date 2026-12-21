@@ -129,7 +129,7 @@ async def _complete(router: LLMRouter, messages: list[dict], **options) -> str:
     )
 
 
-async def run_agent(
+async def gather_evidence(
     messages: list[dict],
     *,
     router: LLMRouter,
@@ -140,9 +140,11 @@ async def run_agent(
     tool_timeout_s: float = 15.0,
     today: date | None = None,
 ) -> AsyncIterator[dict]:
-    """Yields events: thought, tool_call, observation, sources, token, done, error.
+    """The plan -> act -> observe half of the agent, without writing an answer.
 
-    `max_steps` bounds the number of planning rounds (and so tool calls), which
+    Yields thought / tool_call / observation / error events, then one final
+    internal `_evidence` event carrying the observations, numbered sources and
+    trace. `max_steps` bounds the planning rounds (and so the tool calls), which
     guarantees the loop ends even if the model never stops asking for tools.
     """
     options = {"user_id": ctx.user_id, "conversation_id": conversation_id}
@@ -238,6 +240,52 @@ async def run_agent(
             {"role": "assistant", "content": raw[:500]},
             {"role": "user", "content": f"Observation from {decision.tool}:\n{text}"},
         ]
+
+    yield {
+        "type": "_evidence",
+        "observations": observations,
+        "sources": sources,
+        "trace": trace,
+    }
+
+
+async def run_agent(
+    messages: list[dict],
+    *,
+    router: LLMRouter,
+    tools: dict[str, Tool],
+    ctx: ToolContext,
+    conversation_id: str | None = None,
+    max_steps: int = 4,
+    tool_timeout_s: float = 15.0,
+    today: date | None = None,
+) -> AsyncIterator[dict]:
+    """Yields events: thought, tool_call, observation, sources, token, done, error."""
+    options = {"user_id": ctx.user_id, "conversation_id": conversation_id}
+    evidence: dict | None = None
+    async for event in gather_evidence(
+        messages,
+        router=router,
+        tools=tools,
+        ctx=ctx,
+        conversation_id=conversation_id,
+        max_steps=max_steps,
+        tool_timeout_s=tool_timeout_s,
+        today=today,
+    ):
+        if event["type"] == "_evidence":
+            evidence = event
+            continue
+        yield event
+        if event["type"] == "error":
+            return
+    if evidence is None:
+        return
+    observations, sources, trace = (
+        evidence["observations"],
+        evidence["sources"],
+        evidence["trace"],
+    )
 
     if sources:
         yield {"type": "sources", "sources": sources}

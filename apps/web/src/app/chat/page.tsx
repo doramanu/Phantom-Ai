@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -8,9 +8,12 @@ import { supabase } from "@/lib/supabase";
 export default function ChatIndexPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  // React runs effects twice in development; create only one conversation.
+  const started = useRef(false);
 
   useEffect(() => {
-    if (loading || !user) return;
+    if (loading || !user || started.current) return;
+    started.current = true;
 
     const createAndRedirect = async () => {
       const { data } = await supabase.auth.getSession();
