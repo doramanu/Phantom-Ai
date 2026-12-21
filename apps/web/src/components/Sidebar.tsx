@@ -82,7 +82,13 @@ export default function Sidebar() {
         ))}
       </div>
 
-      <div className="p-4 border-t">
+      <div className="p-4 border-t space-y-2">
+        <button
+          onClick={() => router.push("/usage")}
+          className="block text-sm underline"
+        >
+          Usage
+        </button>
         <button onClick={signOut} className="text-sm underline">
           Sign out
         </button>
