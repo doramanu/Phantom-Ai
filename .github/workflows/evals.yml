@@ -1,0 +1,45 @@
+name: Evals
+
+# Runs the quality evals against the real models. Not part of the normal CI:
+# it needs API keys, uses free-tier quota, and results vary a little run to run.
+# Add GROQ_API_KEY and GEMINI_API_KEY under Settings -> Secrets -> Actions first.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # Required by the app config; the evals never touch the database.
+      SUPABASE_URL: http://localhost:54321
+      SUPABASE_ANON_KEY: unused
+      SUPABASE_SERVICE_ROLE_KEY: unused
+      SUPABASE_JWT_SECRET: unused
+      DATABASE_URL: postgresql://unused
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Run evals (fails on regression)
+        run: uv run python -m evals --check --delay 3
+      - name: Publish summary
+        if: always()
+        run: cat evals/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: apps/api/evals/reports/latest.json

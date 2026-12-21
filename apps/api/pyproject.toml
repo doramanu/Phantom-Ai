@@ -42,5 +42,9 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 
+# Eval code has long literal strings (prompts, regexes); the formatter owns layout.
+[tool.ruff.lint.per-file-ignores]
+"evals/*" = ["E501"]
+
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Security"]
