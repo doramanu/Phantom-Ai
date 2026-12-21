@@ -14,9 +14,9 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str
 
     # Model choices (all free-tier). Override in .env when models change.
-    GROQ_FAST_MODEL: str = "llama-3.1-8b-instant"
-    GROQ_SMART_MODEL: str = "llama-3.3-70b-versatile"
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GROQ_FAST_MODEL: str = "openai/gpt-oss-20b"
+    GROQ_SMART_MODEL: str = "openai/gpt-oss-120b"
+    GEMINI_MODEL: str = "gemini-flash-latest"
 
     # If a provider produces no first token in this long, fall back to the next.
     LLM_FIRST_TOKEN_TIMEOUT_S: float = 15.0
