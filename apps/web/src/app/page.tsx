@@ -35,6 +35,12 @@ export default function Home() {
       {user ? (
         <>
           <p>Logged in as: {user.email}</p>
+          <a
+            href="/chat"
+            className="rounded bg-black px-4 py-2 text-white"
+          >
+            Open chat
+          </a>
           <button onClick={signOut} className="underline">
             Sign out
           </button>
