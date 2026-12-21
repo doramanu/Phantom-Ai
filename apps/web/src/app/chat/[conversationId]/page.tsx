@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useRef, useEffect } from "react";
 import { useParams } from "next/navigation";
@@ -7,10 +7,30 @@ import { supabase } from "@/lib/supabase";
 import Sidebar from "@/components/Sidebar";
 import MessageContent from "@/components/MessageContent";
 
+type Source = {
+  n: number;
+  document_id: string;
+  filename: string;
+  page: number | null;
+  snippet: string;
+};
+
 type Message = {
   role: "user" | "assistant";
   content: string;
+  sources?: Source[];
 };
+
+// The API sends citations in a base64 JSON header so they arrive before the text.
+function parseSources(header: string | null): Source[] | undefined {
+  if (!header) return undefined;
+  try {
+    const bytes = Uint8Array.from(atob(header), (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return undefined;
+  }
+}
 
 export default function ChatConversationPage() {
   const { user, loading } = useAuth();
@@ -21,6 +41,7 @@ export default function ChatConversationPage() {
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(true);
+  const [useDocuments, setUseDocuments] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,7 +62,17 @@ export default function ChatConversationPage() {
       );
       const history = await res.json();
       setMessages(
-        history.map((m: { role: Message["role"]; content: string }) => ({ role: m.role, content: m.content }))
+        history.map(
+          (m: {
+            role: Message["role"];
+            content: string;
+            sources?: Source[] | null;
+          }) => ({
+            role: m.role,
+            content: m.content,
+            sources: m.sources ?? undefined,
+          })
+        )
       );
       setLoadingHistory(false);
     };
@@ -73,11 +104,21 @@ export default function ChatConversationPage() {
         },
         body: JSON.stringify({
           conversation_id: conversationId,
-          messages: newMessages,
+          messages: newMessages.map(({ role, content }) => ({ role, content })),
+          use_documents: useDocuments,
         }),
       });
 
+      if (!res.ok) {
+        const detail = await res
+          .json()
+          .then((b) => b.detail as string)
+          .catch(() => null);
+        throw new Error(detail || "Something went wrong. Please try again.");
+      }
       if (!res.body) throw new Error("No response body");
+
+      const sources = parseSources(res.headers.get("X-Sources"));
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -95,16 +136,21 @@ export default function ChatConversationPage() {
           updated[updated.length - 1] = {
             role: "assistant",
             content: accumulated,
+            sources,
           };
           return updated;
         });
       }
-    } catch {
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : "Something went wrong. Please try again.";
       setMessages((prev) => {
         const updated = [...prev];
         updated[updated.length - 1] = {
           role: "assistant",
-          content: "Something went wrong. Please try again.",
+          content: message,
         };
         return updated;
       });
@@ -156,11 +202,41 @@ export default function ChatConversationPage() {
                   ) : (
                     ""
                   )}
+                  {msg.sources && msg.sources.length > 0 && (
+                    <details className="mt-2 border-t pt-2 text-xs text-gray-600">
+                      <summary className="cursor-pointer">
+                        Sources ({msg.sources.length})
+                      </summary>
+                      <ol className="mt-1 space-y-1">
+                        {msg.sources.map((src) => (
+                          <li key={src.n}>
+                            <span className="font-semibold">[{src.n}]</span>{" "}
+                            {src.filename}
+                            {src.page ? `, page ${src.page}` : ""}
+                            <p className="text-gray-500">{src.snippet}...</p>
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  )}
                 </div>
               </div>
             ))}
           <div ref={bottomRef} />
         </div>
+
+        <label className="flex items-center gap-2 border-t px-4 pt-3 text-sm">
+          <input
+            type="checkbox"
+            checked={useDocuments}
+            onChange={(e) => setUseDocuments(e.target.checked)}
+            disabled={streaming}
+          />
+          Answer from my documents{" "}
+          <a href="/documents" className="underline text-gray-500">
+            (manage)
+          </a>
+        </label>
 
         <div className="border-t p-4 flex gap-2">
           <input

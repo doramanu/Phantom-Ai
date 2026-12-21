@@ -21,6 +21,13 @@ class Settings(BaseSettings):
     # If a provider produces no first token in this long, fall back to the next.
     LLM_FIRST_TOKEN_TIMEOUT_S: float = 15.0
 
+    # RAG (Phase 5). Embeddings use Gemini's free tier.
+    EMBEDDING_MODEL: str = "gemini-embedding-001"
+    MAX_UPLOAD_MB: int = 10
+    MAX_DOCUMENTS_PER_USER: int = 20
+    MAX_CHUNKS_PER_DOCUMENT: int = 1500
+    RAG_TOP_K: int = 5
+
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
