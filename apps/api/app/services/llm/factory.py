@@ -20,10 +20,13 @@ def get_router() -> LLMRouter:
     def gemini():
         return GeminiProvider()
 
+    def gemini_lite():
+        return GeminiProvider(settings.GEMINI_FALLBACK_MODEL)
+
     return LLMRouter(
         tiers={
-            "fast": [groq_fast, gemini, groq_smart],
-            "smart": [groq_smart, gemini, groq_fast],
+            "fast": [groq_fast, gemini, gemini_lite, groq_smart],
+            "smart": [groq_smart, gemini, gemini_lite, groq_fast],
         },
         recorder=SupabaseRecorder(),
         first_token_timeout_s=settings.LLM_FIRST_TOKEN_TIMEOUT_S,
