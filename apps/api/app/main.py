@@ -1,18 +1,22 @@
-﻿from fastapi import FastAPI, Depends, BackgroundTasks
+from typing import Literal
+
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
 from app.core.config import settings
 from app.core.security import get_current_user
 from app.core.supabase_client import supabase_admin
-from app.services.llm.groq_provider import GroqProvider
 from app.services.chat.conversations import (
     create_conversation,
     get_conversations,
     get_messages,
     save_message,
+    user_owns_conversation,
 )
 from app.services.chat.titles import generate_and_save_title
+from app.services.llm.groq_provider import GroqProvider
 
 app = FastAPI(
     title="Phantom AI API",
@@ -69,12 +73,24 @@ async def new_conversation(user: dict = Depends(get_current_user)):
 async def conversation_messages(
     conversation_id: str, user: dict = Depends(get_current_user)
 ):
+    _require_ownership(conversation_id, user.get("sub"))
     return get_messages(conversation_id)
+
+
+def _require_ownership(conversation_id: str, user_id: str) -> None:
+    # 404 (not 403) so we don't reveal which conversation ids exist.
+    if not user_owns_conversation(conversation_id, user_id):
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant", "system"]
+    content: str = Field(min_length=1, max_length=20_000)
 
 
 class ChatRequest(BaseModel):
     conversation_id: str
-    messages: list[dict]
+    messages: list[ChatMessage] = Field(min_length=1, max_length=100)
 
 
 @app.post("/api/chat")
@@ -89,15 +105,23 @@ async def chat(
     first message in the conversation -- kicks off background title
     generation without blocking the response.
     """
-    provider = GroqProvider()
+    _require_ownership(request.conversation_id, user.get("sub"))
 
-    is_first_message = len(request.messages) == 1
     last_user_message = request.messages[-1]
-    save_message(request.conversation_id, "user", last_user_message["content"])
+    if last_user_message.role != "user":
+        raise HTTPException(
+            status_code=422, detail="The last message must be from the user"
+        )
+
+    provider = GroqProvider()
+    is_first_message = len(request.messages) == 1
+    # Only role/content go to the LLM -- drops ids/timestamps the UI sends back.
+    llm_messages = [m.model_dump() for m in request.messages]
+    save_message(request.conversation_id, "user", last_user_message.content)
 
     async def event_stream():
         full_response = ""
-        async for chunk in provider.stream_chat(request.messages):
+        async for chunk in provider.stream_chat(llm_messages):
             full_response += chunk
             yield chunk
         save_message(request.conversation_id, "assistant", full_response)
@@ -106,7 +130,7 @@ async def chat(
             background_tasks.add_task(
                 generate_and_save_title,
                 request.conversation_id,
-                last_user_message["content"],
+                last_user_message.content,
             )
 
     return StreamingResponse(event_stream(), media_type="text/plain")
