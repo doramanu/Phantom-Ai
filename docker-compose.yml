@@ -1,0 +1,33 @@
+# The whole app with one command:  docker compose up --build
+#   web  -> http://localhost:3000
+#   api  -> http://localhost:8000  (docs at /docs)
+#
+# Needs two files (both git-ignored; see the .env.example next to each):
+#   apps/api/.env  the API's keys (Supabase, Groq, Gemini)
+#   .env           the three public values the web build needs (see .env.example)
+# Supabase itself stays in the cloud (free tier): run the SQL in supabase/migrations.
+
+services:
+  api:
+    build: ./apps/api
+    env_file: ./apps/api/.env
+    environment:
+      # Browsers call the API from the web app's origin.
+      CORS_ORIGINS: '["http://localhost:3000"]'
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?set it in .env}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?set it in .env}
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped

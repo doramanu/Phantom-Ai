@@ -1,0 +1,32 @@
+# Render Blueprint: deploys the API from its Dockerfile on the free plan.
+# (Free services sleep after ~15 minutes idle and wake in about 50 seconds;
+# all state lives in Supabase, so nothing is lost.)
+# Secret values are never stored here: Render asks for them on first deploy.
+services:
+  - type: web
+    name: phantom-ai-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: CORS_ORIGINS # JSON list, e.g. ["https://your-app.vercel.app"]
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

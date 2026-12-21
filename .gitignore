@@ -10,3 +10,6 @@ node_modules/
 
 # eval run output (RESULTS.md and baseline.json are tracked)
 apps/api/evals/reports/
+
+# docker compose substitutions (public values only, but still personal)
+/.env

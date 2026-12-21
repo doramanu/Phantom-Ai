@@ -49,3 +49,52 @@ jobs:
       - run: pnpm lint
       - run: pnpm exec tsc --noEmit
       - run: pnpm build
+
+  docker:
+    name: Docker images (build + smoke test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and start the API image
+        run: |
+          docker build -t phantom-api apps/api
+          # Dummy values: the app only needs them to exist to start.
+          docker run -d --name api -p 8000:8000 \
+            -e SUPABASE_URL=http://localhost:54321 -e SUPABASE_ANON_KEY=unused \
+            -e SUPABASE_SERVICE_ROLE_KEY=unused -e SUPABASE_JWT_SECRET=unused \
+            -e DATABASE_URL=postgresql://unused -e GROQ_API_KEY=unused \
+            -e GEMINI_API_KEY=unused phantom-api
+      - name: API answers /health
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/health && exit 0
+            sleep 2
+          done
+          docker logs api
+          exit 1
+      - name: API rejects unauthenticated requests
+        run: |
+          code=$(curl -s -o /dev/null -w %{http_code} http://localhost:8000/api/conversations)
+          echo "status $code"
+          [ "$code" = "401" ] || [ "$code" = "403" ]
+      - name: API container runs as non-root
+        run: test "$(docker exec api id -u)" != "0"
+
+      - name: Build and start the web image
+        run: |
+          docker build -t phantom-web \
+            --build-arg NEXT_PUBLIC_API_URL=http://localhost:8000 \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321 \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-placeholder apps/web
+          docker run -d --name web -p 3000:3000 phantom-web
+      - name: Web serves the login page
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS -o /dev/null http://localhost:3000/login && exit 0
+            sleep 2
+          done
+          docker logs web
+          exit 1
+      - name: Web container runs as non-root
+        run: test "$(docker exec web id -u)" != "0"

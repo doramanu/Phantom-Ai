@@ -76,6 +76,16 @@ pnpm install
 pnpm dev
 ```
 
+### Or with Docker
+
+```bash
+cp apps/api/.env.example apps/api/.env   # fill in the keys
+cp .env.example .env                     # the 3 public web values
+docker compose up --build                # web :3000, api :8000
+```
+
+Both images run as a non-root user with health checks, and CI builds and smoke-tests them on every pull request. To put the app online for free (Render + Vercel + Supabase) follow [docs/DEPLOY.md](docs/DEPLOY.md); `render.yaml` is the API blueprint.
+
 ## Tests and checks
 
 ```bash
@@ -239,4 +249,4 @@ documents). This is covered by tests in `apps/api/tests`.
 - [x] Phase 7: long-term memory (recall, background learning, /memory page)
 - [x] Phase 8a: evaluation harness (RAG, agent, memory suites, regression gate)
 - [x] Phase 8b: request tracing (span waterfall on /traces)
-- [ ] Phase 9: Docker, background jobs, deployment
+- [x] Phase 9: Docker images, compose stack, CI image smoke tests, Render/Vercel deploy guide
