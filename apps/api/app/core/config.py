@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     GROQ_FAST_MODEL: str = "qwen/qwen3.8-27b"
     GROQ_SMART_MODEL: str = "qwen/qwen3.8-27b"
     GEMINI_MODEL: str = "gemini-flash-latest"
+    # Last-resort fallback; a lighter model with its own capacity when the main
+    # Gemini model is overloaded (503).
+    GEMINI_FALLBACK_MODEL: str = "gemini-flash-lite-latest"
 
     # If a provider produces no first token in this long, fall back to the next.
     LLM_FIRST_TOKEN_TIMEOUT_S: float = 15.0
