@@ -278,3 +278,96 @@ def test_messages_gets_sources_and_trace_columns(conn):
         )
     }
     assert {"sources", "trace"} <= columns
+
+
+# ---------- Phase 7: long-term memory ----------
+
+
+def add_memory(conn, user, text, i):
+    conn.execute(
+        "insert into public.user_memories (user_id, content, embedding)"
+        " values (%s, %s, %s::vector)",
+        (user, text, vec(i)),
+    )
+
+
+def memory_search(conn, user, embedding_index, limit=5):
+    return conn.execute(
+        "select content, score from public.match_memories(%s::vector, %s, %s)",
+        (vec(embedding_index), user, limit),
+    ).fetchall()
+
+
+@pytest.fixture
+def mem(conn):
+    conn.execute("truncate public.user_memories, public.memory_settings")
+    return conn
+
+
+def test_memory_search_ranks_by_similarity_and_limits(mem):
+    add_memory(mem, USER_A, "likes python", 0)
+    add_memory(mem, USER_A, "lives in lisbon", 1)
+
+    rows = memory_search(mem, USER_A, 0)
+
+    assert [r[0] for r in rows] == ["likes python", "lives in lisbon"]
+    assert rows[0][1] == pytest.approx(1.0) and rows[1][1] == pytest.approx(0.0)
+    assert len(memory_search(mem, USER_A, 0, limit=1)) == 1
+
+
+def test_memory_search_never_returns_another_users_memories(mem):
+    add_memory(mem, USER_A, "a secret", 0)
+    add_memory(mem, USER_B, "b secret", 0)
+
+    assert [r[0] for r in memory_search(mem, USER_A, 0)] == ["a secret"]
+    assert [r[0] for r in memory_search(mem, USER_B, 0)] == ["b secret"]
+
+
+@pytest.mark.parametrize("role", ["anon", "authenticated"])
+def test_browser_roles_cannot_run_match_memories(mem, role):
+    add_memory(mem, USER_A, "a secret", 0)
+    as_role(mem, role, USER_B)
+
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        memory_search(mem, USER_A, 0)  # would otherwise leak A's memories
+
+
+def test_memory_rls_shows_users_only_their_own_rows(mem):
+    add_memory(mem, USER_A, "a fact", 0)
+    add_memory(mem, USER_B, "b fact", 1)
+    mem.execute(
+        "insert into public.memory_settings (user_id, enabled) values (%s, false)",
+        (USER_B,),
+    )
+    as_role(mem, "authenticated", USER_A)
+
+    facts = mem.execute("select content from public.user_memories").fetchall()
+    settings = mem.execute("select user_id from public.memory_settings").fetchall()
+
+    assert facts == [("a fact",)]
+    assert settings == []  # B's setting is invisible to A
+
+
+def test_browser_roles_cannot_write_memories_or_settings(mem):
+    as_role(mem, "authenticated", USER_A)
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        add_memory(mem, USER_A, "forged memory", 0)
+    mem.execute("reset role")
+    mem.execute("set role authenticated")
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        mem.execute(
+            "insert into public.memory_settings (user_id, enabled) values (%s, true)",
+            (USER_A,),
+        )
+
+
+def test_memory_constraints_and_cascade(mem):
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_memory(mem, USER_A, "no", 0)  # shorter than 3 characters
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_memory(mem, USER_A, "x" * 301, 0)
+
+    add_memory(mem, USER_A, "a fact", 0)
+    mem.execute("delete from auth.users where id = %s", (USER_A,))
+    assert mem.execute("select count(*) from public.user_memories").fetchone()[0] == 0
+    mem.execute("insert into auth.users (id) values (%s)", (USER_A,))  # restore

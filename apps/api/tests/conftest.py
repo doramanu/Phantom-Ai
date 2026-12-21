@@ -37,3 +37,19 @@ def client():
 def anon_client():
     """Test client with real auth enforcement (no token)."""
     return TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def no_memory_by_default(monkeypatch):
+    """Chat tests must never reach the database or embedding API for memory.
+    Tests of memory itself patch these again (they run after this fixture)."""
+    from app import main
+
+    async def no_recall(*args, **kwargs):
+        return []
+
+    async def no_remember(*args, **kwargs):
+        return None
+
+    monkeypatch.setattr(main, "recall", no_recall)
+    monkeypatch.setattr(main, "remember", no_remember)

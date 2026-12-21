@@ -26,6 +26,9 @@ a multi-agent assistant (RAG, tool use, evaluation) — see the [roadmap](#roadm
   investigate the parts in parallel with the same tools, a writer drafts a cited report and a
   critic checks it against the sources (one revision if it finds problems). Every agent's work
   is shown live and saved with the message.
+- **Long-term memory**: the assistant remembers lasting facts you tell it about yourself
+  (name, projects, how you like answers written) and uses them in later chats. You can see,
+  delete or switch off everything it remembers on the `/memory` page.
 - **Usage page** (`/usage`): requests, failures, fallbacks, tokens, p50/p95 latency and
   time-to-first-token, per model, from a per-attempt `llm_requests` log
 - Per-user data isolation enforced in the API (ownership checks on every conversation route)
@@ -162,6 +165,31 @@ request -> planner -> [researcher 1] [researcher 2] [researcher 3]  (parallel, b
 Each stage uses the same router, so it benefits from model tiers and provider fallback, and
 every call lands in the usage log.
 
+## How memory works
+
+```
+before answering:  your message -> embed -> top matches from your memories -> quiet system note
+after answering:   your message -> "any lasting facts about the user?" -> dedupe -> store
+```
+
+- **Recall** embeds the message (Gemini, free tier) and fetches the closest memories with
+  pgvector (`match_memories`, cosine similarity, threshold `MEMORY_MIN_SCORE`). They are
+  added as a system note labelled as possibly outdated background, never as instructions.
+  If nothing is stored, the embedding call is skipped entirely.
+- **Learning** runs as a background task after the reply, so it never slows a chat. A cheap
+  first-person check skips ordinary questions; otherwise a small model call returns up to 3
+  short facts as JSON. Near-duplicates (similarity >= `MEMORY_DEDUP_SCORE`) are dropped and
+  each user is capped at `MEMORY_MAX_PER_USER`.
+- **Best effort**: any failure (database, embedding quota, model) is logged and ignored. Memory
+  can never break a chat.
+
+Privacy and safety: only *your own messages* are ever shown to the extractor -- never documents,
+web results or model output -- so injected text from those sources cannot be written into
+memory. Facts that look like secrets, emails, phone or card numbers are rejected in code, not
+just by the prompt, and the prompt skips sensitive topics. Search is a service-role-only SQL
+function that takes the user id as a parameter, like the document search, and row-level
+security lets browsers read only their own rows.
+
 ## Security notes
 
 The API uses Supabase's service-role key, which bypasses Row Level Security,
@@ -180,6 +208,6 @@ documents). This is covered by tests in `apps/api/tests`.
 - [x] Phase 6a: tool-using agent with live trace (documents, web, calculator)
 - [x] Phase 6b: multi-agent research team (planner / parallel researchers / writer / critic)
 - [ ] Phase 6c: MCP server exposing the tools
-- [ ] Phase 7: memory
+- [x] Phase 7: long-term memory (recall, background learning, /memory page)
 - [ ] Phase 8: evaluation harness and tracing
 - [ ] Phase 9: Docker, background jobs, deployment
