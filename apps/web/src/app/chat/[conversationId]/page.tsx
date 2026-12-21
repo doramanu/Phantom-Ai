@@ -9,17 +9,68 @@ import MessageContent from "@/components/MessageContent";
 
 type Source = {
   n: number;
-  document_id: string;
+  kind?: "document" | "web";
+  document_id?: string | null;
   filename: string;
+  url?: string | null;
   page: number | null;
   snippet: string;
+};
+
+type TraceStep = {
+  n: number;
+  thought: string;
+  tool?: string;
+  input?: Record<string, unknown>;
+  observation?: string;
+  ok?: boolean;
+};
+
+type AgentEvent = {
+  type: string;
+  n?: number;
+  text?: string;
+  tool?: string;
+  input?: Record<string, unknown>;
+  ok?: boolean;
+  sources?: Source[];
+  message?: string;
 };
 
 type Message = {
   role: "user" | "assistant";
   content: string;
   sources?: Source[];
+  trace?: TraceStep[];
 };
+
+// Agent mode streams one JSON event per line (NDJSON).
+async function readNdjson(
+  body: ReadableStream<Uint8Array>,
+  onEvent: (event: AgentEvent) => void
+) {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let newline = buffer.indexOf("\n");
+    while (newline >= 0) {
+      const line = buffer.slice(0, newline).trim();
+      buffer = buffer.slice(newline + 1);
+      if (line) {
+        try {
+          onEvent(JSON.parse(line));
+        } catch {
+          /* ignore a malformed line */
+        }
+      }
+      newline = buffer.indexOf("\n");
+    }
+  }
+}
 
 // The API sends citations in a base64 JSON header so they arrive before the text.
 function parseSources(header: string | null): Source[] | undefined {
@@ -42,6 +93,7 @@ export default function ChatConversationPage() {
   const [streaming, setStreaming] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [useDocuments, setUseDocuments] = useState(false);
+  const [agentMode, setAgentMode] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -67,10 +119,12 @@ export default function ChatConversationPage() {
             role: Message["role"];
             content: string;
             sources?: Source[] | null;
+            trace?: TraceStep[] | null;
           }) => ({
             role: m.role,
             content: m.content,
             sources: m.sources ?? undefined,
+            trace: m.trace ?? undefined,
           })
         )
       );
@@ -105,7 +159,8 @@ export default function ChatConversationPage() {
         body: JSON.stringify({
           conversation_id: conversationId,
           messages: newMessages.map(({ role, content }) => ({ role, content })),
-          use_documents: useDocuments,
+          use_documents: useDocuments && !agentMode,
+          agent: agentMode,
         }),
       });
 
@@ -117,6 +172,43 @@ export default function ChatConversationPage() {
         throw new Error(detail || "Something went wrong. Please try again.");
       }
       if (!res.body) throw new Error("No response body");
+
+      if ((res.headers.get("content-type") ?? "").includes("ndjson")) {
+        const trace: TraceStep[] = [];
+        let agentSources: Source[] | undefined;
+        let text = "";
+
+        await readNdjson(res.body, (ev) => {
+          const step = trace.find((s) => s.n === ev.n);
+          if (ev.type === "thought") {
+            trace.push({ n: ev.n ?? trace.length + 1, thought: ev.text ?? "" });
+          } else if (ev.type === "tool_call" && step) {
+            step.tool = ev.tool;
+            step.input = ev.input;
+          } else if (ev.type === "observation" && step) {
+            step.observation = ev.text;
+            step.ok = ev.ok;
+          } else if (ev.type === "sources") {
+            agentSources = ev.sources;
+          } else if (ev.type === "token") {
+            text += ev.text ?? "";
+          } else if (ev.type === "error") {
+            text = ev.message ?? "Something went wrong. Please try again.";
+          }
+
+          setMessages((prev) => {
+            const updated = [...prev];
+            updated[updated.length - 1] = {
+              role: "assistant",
+              content: text,
+              sources: agentSources,
+              trace: trace.map((s) => ({ ...s })),
+            };
+            return updated;
+          });
+        });
+        return;
+      }
 
       const sources = parseSources(res.headers.get("X-Sources"));
 
@@ -195,6 +287,39 @@ export default function ChatConversationPage() {
                       : "bg-gray-100 text-black"
                   }`}
                 >
+                  {msg.trace && msg.trace.length > 0 && (
+                    <details
+                      open={streaming && i === messages.length - 1}
+                      className="mb-2 text-xs text-gray-600"
+                    >
+                      <summary className="cursor-pointer">
+                        Agent steps ({msg.trace.length})
+                      </summary>
+                      <ol className="mt-1 space-y-1">
+                        {msg.trace.map((step) => (
+                          <li key={step.n}>
+                            <span className="italic">{step.thought}</span>
+                            {step.tool && (
+                              <div className="font-mono">
+                                {"->"} {step.tool}({JSON.stringify(step.input)})
+                              </div>
+                            )}
+                            {step.observation && (
+                              <div
+                                className={
+                                  step.ok === false
+                                    ? "text-red-600"
+                                    : "text-gray-500"
+                                }
+                              >
+                                {step.observation}
+                              </div>
+                            )}
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  )}
                   {msg.content ? (
                     <MessageContent content={msg.content} />
                   ) : streaming && i === messages.length - 1 ? (
@@ -211,7 +336,18 @@ export default function ChatConversationPage() {
                         {msg.sources.map((src) => (
                           <li key={src.n}>
                             <span className="font-semibold">[{src.n}]</span>{" "}
-                            {src.filename}
+                            {src.url ? (
+                              <a
+                                href={src.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="underline"
+                              >
+                                {src.filename}
+                              </a>
+                            ) : (
+                              src.filename
+                            )}
                             {src.page ? `, page ${src.page}` : ""}
                             <p className="text-gray-500">{src.snippet}...</p>
                           </li>
@@ -225,18 +361,31 @@ export default function ChatConversationPage() {
           <div ref={bottomRef} />
         </div>
 
-        <label className="flex items-center gap-2 border-t px-4 pt-3 text-sm">
-          <input
-            type="checkbox"
-            checked={useDocuments}
-            onChange={(e) => setUseDocuments(e.target.checked)}
-            disabled={streaming}
-          />
-          Answer from my documents{" "}
-          <a href="/documents" className="underline text-gray-500">
-            (manage)
-          </a>
-        </label>
+        <div className="flex flex-wrap gap-x-6 gap-y-1 border-t px-4 pt-3 text-sm">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={agentMode}
+              onChange={(e) => setAgentMode(e.target.checked)}
+              disabled={streaming}
+            />
+            Agent mode (web search, documents, calculator)
+          </label>
+          <label
+            className={`flex items-center gap-2 ${agentMode ? "opacity-50" : ""}`}
+          >
+            <input
+              type="checkbox"
+              checked={useDocuments && !agentMode}
+              onChange={(e) => setUseDocuments(e.target.checked)}
+              disabled={streaming || agentMode}
+            />
+            Answer from my documents{" "}
+            <a href="/documents" className="underline text-gray-500">
+              (manage)
+            </a>
+          </label>
+        </div>
 
         <div className="border-t p-4 flex gap-2">
           <input
