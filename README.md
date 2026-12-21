@@ -17,6 +17,9 @@ a multi-agent assistant (RAG, tool use, evaluation) — see the [roadmap](#roadm
   instead of an empty reply.
 - Provider-agnostic LLM layer (`LLMProvider`) with Groq and Gemini implementations (async,
   streaming, token usage captured)
+- **Chat with your documents (RAG)**: upload PDF / DOCX / TXT / MD files, tick *Answer from my
+  documents*, and answers cite numbered sources `[1]`, with file and page shown under the reply.
+  If the documents don't contain the answer, the assistant says so instead of guessing.
 - **Usage page** (`/usage`): requests, failures, fallbacks, tokens, p50/p95 latency and
   time-to-first-token, per model, from a per-attempt `llm_requests` log
 - Per-user data isolation enforced in the API (ownership checks on every conversation route)
@@ -33,6 +36,7 @@ flowchart LR
     R -- fast / smart tier --> G1[Groq]
     R -- fallback --> G2[Gemini]
     R -- log every attempt --> D
+    A -- embed + hybrid search --> D
 ```
 
 | Path | What it is |
@@ -44,8 +48,9 @@ flowchart LR
 
 Everything uses free tiers: a Supabase project, a Groq key and a Gemini key.
 
-First, apply the SQL files in `supabase/migrations/` (Supabase dashboard -> SQL editor).
-Without `llm_requests` the chat still works; usage logging is simply skipped.
+First, run every SQL file in `supabase/migrations/` in order (Supabase dashboard -> SQL editor).
+Without the Phase 4 table the chat still works (usage logging is skipped); the Phase 5 file is
+required for documents.
 
 ```bash
 # API
@@ -85,19 +90,39 @@ GitHub Actions runs the same checks on every push and pull request.
 All models are free-tier. Change them with `GROQ_FAST_MODEL`, `GROQ_SMART_MODEL` and
 `GEMINI_MODEL` in `.env`.
 
+## How document chat (RAG) works
+
+1. **Ingest** (background job after upload): extract text (page numbers kept for PDFs) ->
+   split into ~1000-character, paragraph-aware chunks with overlap -> embed with Gemini
+   `gemini-embedding-001` (free tier, 768 dims, batched with retry/backoff) -> store in
+   Postgres with **pgvector** (HNSW index) and a full-text index.
+2. **Retrieve** (per question): embed the question, run a **vector search** and a **keyword
+   search** (`websearch_to_tsquery`), and merge the two rankings with **Reciprocal Rank Fusion**
+   so chunks found by both rise to the top. Very short follow-ups reuse the previous question.
+3. **Generate**: the top passages are numbered into a system prompt that requires citations,
+   forbids guessing, and tells the model to treat document text as untrusted data (a basic
+   defence against prompt injection). Grounded answers use the *smart* model tier.
+4. **Cite**: sources travel in an `X-Sources` response header (so they show before the text
+   finishes streaming) and are saved with the message, so history keeps its citations.
+
+Limits (all configurable): 10 MB per file, 20 documents per user, 1500 chunks per document.
+Not supported yet: scanned/image-only PDFs (no OCR), tables inside PDFs, re-ranking.
+
 ## Security notes
 
 The API uses Supabase's service-role key, which bypasses Row Level Security,
 so authorization lives in the API: every route that takes a `conversation_id`
 verifies the caller owns it (returning 404, not 403, to avoid leaking which ids
-exist). This is covered by tests in `apps/api/tests`.
+exist). The vector/keyword search SQL functions take a user id, so they are `revoke`d from the
+browser roles and runnable only by the backend (otherwise any user could search another user's
+documents). This is covered by tests in `apps/api/tests`.
 
 ## Roadmap
 
 - [x] Phase 0–2: scaffold, auth, streaming chat, persistence
 - [x] Phase 3: tests, CI, security hardening
 - [x] Phase 4: model router with fallback, latency/token logging, usage page
-- [ ] Phase 5: RAG over uploaded files (pgvector, citations)
+- [x] Phase 5: RAG over uploaded files (pgvector, hybrid search, citations)
 - [ ] Phase 6: agents and tools (planner / researcher / critic, MCP)
 - [ ] Phase 7: memory
 - [ ] Phase 8: evaluation harness and tracing

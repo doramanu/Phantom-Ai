@@ -1,4 +1,7 @@
+import base64
+import json
 from typing import Literal
+from uuid import UUID
 
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,6 +11,7 @@ from pydantic import BaseModel, Field
 from app.core.config import settings
 from app.core.security import get_current_user
 from app.core.supabase_client import supabase_admin
+from app.routes.documents import router as documents_router
 from app.services.chat.conversations import (
     create_conversation,
     get_conversations,
@@ -18,6 +22,13 @@ from app.services.chat.conversations import (
 from app.services.chat.titles import generate_and_save_title
 from app.services.llm.factory import get_router
 from app.services.llm.router import AllProvidersFailed, LLMRouter, StreamInterrupted
+from app.services.rag.embeddings import Embedder, EmbeddingError, get_embedder
+from app.services.rag.retrieval import (
+    build_query,
+    build_rag_messages,
+    retrieve,
+    sources_payload,
+)
 from app.services.usage import get_usage_rows, summarize
 
 app = FastAPI(
@@ -32,7 +43,9 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Sources"],  # lets the browser read citations
 )
+app.include_router(documents_router)
 
 
 @app.get("/health")
@@ -93,6 +106,9 @@ class ChatMessage(BaseModel):
 class ChatRequest(BaseModel):
     conversation_id: str
     messages: list[ChatMessage] = Field(min_length=1, max_length=100)
+    # Answer from the user's uploaded documents (RAG), optionally a subset.
+    use_documents: bool = False
+    document_ids: list[UUID] | None = Field(default=None, max_length=20)
 
 
 @app.get("/api/usage")
@@ -109,6 +125,7 @@ async def chat(
     background_tasks: BackgroundTasks,
     user: dict = Depends(get_current_user),
     router: LLMRouter = Depends(get_router),
+    embedder: Embedder = Depends(get_embedder),
 ):
     """
     Streaming chat endpoint. The router picks a model and falls back to
@@ -129,9 +146,32 @@ async def chat(
     # Only role/content go to the LLM -- drops ids/timestamps the UI sends back.
     llm_messages = [m.model_dump() for m in request.messages]
 
-    stream = router.stream_chat(
-        llm_messages, user_id=user_id, conversation_id=request.conversation_id
-    )
+    route_options: dict = {
+        "user_id": user_id,
+        "conversation_id": request.conversation_id,
+    }
+    sources: list[dict] = []
+    if request.use_documents:
+        try:
+            hits = await retrieve(
+                user_id,
+                build_query(llm_messages),
+                embedder,
+                settings.RAG_TOP_K,
+                [str(d) for d in request.document_ids]
+                if request.document_ids
+                else None,
+            )
+        except EmbeddingError:
+            raise HTTPException(
+                status_code=503,
+                detail="Document search is unavailable right now. Please try again.",
+            ) from None
+        llm_messages = build_rag_messages(llm_messages, hits)
+        sources = sources_payload(hits)
+        route_options["tier"] = "smart"  # grounded answers deserve the better model
+
+    stream = router.stream_chat(llm_messages, **route_options)
     # Pull the first chunk now so "every provider is down" becomes a real 503
     # instead of a 200 with an empty body.
     try:
@@ -155,7 +195,12 @@ async def chat(
             note = "\n\n_[Response interrupted -- please try again.]_"
             full_response += note
             yield note
-        save_message(request.conversation_id, "assistant", full_response)
+        save_message(
+            request.conversation_id,
+            "assistant",
+            full_response,
+            **({"sources": sources} if sources else {}),
+        )
 
         if is_first_message:
             background_tasks.add_task(
@@ -165,4 +210,8 @@ async def chat(
                 user_id,
             )
 
-    return StreamingResponse(event_stream(), media_type="text/plain")
+    headers = {}
+    if sources:
+        # Sent before the body, so the UI can show citations while text streams.
+        headers["X-Sources"] = base64.b64encode(json.dumps(sources).encode()).decode()
+    return StreamingResponse(event_stream(), media_type="text/plain", headers=headers)
