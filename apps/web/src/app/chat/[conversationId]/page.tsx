@@ -41,7 +41,7 @@ export default function ChatConversationPage() {
       );
       const history = await res.json();
       setMessages(
-        history.map((m: any) => ({ role: m.role, content: m.content }))
+        history.map((m: { role: Message["role"]; content: string }) => ({ role: m.role, content: m.content }))
       );
       setLoadingHistory(false);
     };
@@ -99,7 +99,7 @@ export default function ChatConversationPage() {
           return updated;
         });
       }
-    } catch (err) {
+    } catch {
       setMessages((prev) => {
         const updated = [...prev];
         updated[updated.length - 1] = {

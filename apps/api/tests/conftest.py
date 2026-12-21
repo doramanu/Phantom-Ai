@@ -1,0 +1,39 @@
+"""Test setup: fake env vars so the app imports without real secrets/network."""
+
+import os
+
+for key, value in {
+    "SUPABASE_URL": "http://localhost:54321",
+    "SUPABASE_ANON_KEY": "anon-test-key",
+    "SUPABASE_SERVICE_ROLE_KEY": "service-test-key",
+    "SUPABASE_JWT_SECRET": "jwt-test-secret",
+    "DATABASE_URL": "postgresql://test:test@localhost:5432/test",
+    "GROQ_API_KEY": "groq-test-key",
+    "GEMINI_API_KEY": "gemini-test-key",
+}.items():
+    os.environ.setdefault(key, value)
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.core.security import get_current_user  # noqa: E402
+from app.main import app  # noqa: E402
+
+USER_ID = "11111111-1111-1111-1111-111111111111"
+
+
+@pytest.fixture
+def client():
+    """Test client with auth bypassed (logged in as USER_ID)."""
+    app.dependency_overrides[get_current_user] = lambda: {
+        "sub": USER_ID,
+        "email": "tester@example.com",
+    }
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def anon_client():
+    """Test client with real auth enforcement (no token)."""
+    return TestClient(app)

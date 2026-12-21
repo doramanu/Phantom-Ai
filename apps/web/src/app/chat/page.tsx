@@ -28,7 +28,7 @@ export default function ChatIndexPage() {
     };
 
     createAndRedirect();
-  }, [user, loading]);
+  }, [user, loading, router]);
 
   return <main className="p-8">Starting a new chat...</main>;
 }
