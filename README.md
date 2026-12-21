@@ -20,6 +20,8 @@ a multi-agent assistant (RAG, tool use, evaluation) — see the [roadmap](#roadm
 - **Chat with your documents (RAG)**: upload PDF / DOCX / TXT / MD files, tick *Answer from my
   documents*, and answers cite numbered sources `[1]`, with file and page shown under the reply.
   If the documents don't contain the answer, the assistant says so instead of guessing.
+- **Agent mode**: the assistant can decide to search your documents, search the web or do exact
+  arithmetic, and shows its steps live (thought -> tool -> result) before a cited, streamed answer.
 - **Usage page** (`/usage`): requests, failures, fallbacks, tokens, p50/p95 latency and
   time-to-first-token, per model, from a per-attempt `llm_requests` log
 - Per-user data isolation enforced in the API (ownership checks on every conversation route)
@@ -37,6 +39,7 @@ flowchart LR
     R -- fallback --> G2[Gemini]
     R -- log every attempt --> D
     A -- embed + hybrid search --> D
+    A -- agent loop --> T[Tools: documents / web / calculator]
 ```
 
 | Path | What it is |
@@ -108,6 +111,27 @@ All models are free-tier. Change them with `GROQ_FAST_MODEL`, `GROQ_SMART_MODEL`
 Limits (all configurable): 10 MB per file, 20 documents per user, 1500 chunks per document.
 Not supported yet: scanned/image-only PDFs (no OCR), tables inside PDFs, re-ranking.
 
+## How agent mode works
+
+1. **Plan**: the model returns one small JSON object per step -- either a tool call
+   `{"tool": "web_search", "input": {...}}` or `{"final": true}`. Plain JSON (not a provider-specific
+   tool-calling API) means it works with every model in the router, and bad JSON is simply
+   corrected and retried.
+2. **Act**: the server runs the tool and feeds the result back as an *observation*. The loop is
+   bounded (`AGENT_MAX_STEPS`, default 4), blocks identical repeated calls, times out slow
+   tools and truncates long results.
+3. **Answer**: a final streamed call writes the answer using the numbered results and cites them
+   `[n]`. Steps and sources stream to the browser as NDJSON events and are saved with the message.
+
+Tools: `search_documents` (your files, via the RAG pipeline), `web_search` (DuckDuckGo through
+the free `ddgs` library; titles, snippets and links only -- pages are never fetched) and
+`calculator` (an AST walker: no `eval`, no names, calls or attributes).
+
+Safety: tools run as the **logged-in user** -- the user id comes from the server, so a model
+(or an injected instruction) cannot search someone else's documents. Tool output is labelled
+untrusted in every prompt, tool failures never leak internals, and the whole feature is opt-in
+per message.
+
 ## Security notes
 
 The API uses Supabase's service-role key, which bypasses Row Level Security,
@@ -123,7 +147,8 @@ documents). This is covered by tests in `apps/api/tests`.
 - [x] Phase 3: tests, CI, security hardening
 - [x] Phase 4: model router with fallback, latency/token logging, usage page
 - [x] Phase 5: RAG over uploaded files (pgvector, hybrid search, citations)
-- [ ] Phase 6: agents and tools (planner / researcher / critic, MCP)
+- [x] Phase 6a: tool-using agent with live trace (documents, web, calculator)
+- [ ] Phase 6b: multi-agent team (planner / researcher / critic) and MCP
 - [ ] Phase 7: memory
 - [ ] Phase 8: evaluation harness and tracing
 - [ ] Phase 9: Docker, background jobs, deployment
