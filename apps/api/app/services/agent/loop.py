@@ -9,6 +9,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import date
 
+from app.services import tracing
 from app.services.agent.tools import (
     SourceItem,
     Tool,
@@ -202,17 +203,28 @@ async def gather_evidence(
         else:
             seen_calls.add(call_key)
             error = None
-            try:
-                result = await asyncio.wait_for(
-                    tool.run(decision.input or {}, ctx), tool_timeout_s
-                )
-            except ToolError as exc:
-                error = str(exc)
-            except TimeoutError:
-                error = f"The tool timed out after {tool_timeout_s:.0f} seconds."
-            except Exception as exc:
-                logger.warning("Tool %s failed: %s", decision.tool, exc)
-                error = f"The tool failed ({type(exc).__name__})."
+            with tracing.span(
+                f"tool.{decision.tool}",
+                "tool",
+                step=step,
+                input=decision.input,
+                thought=decision.thought,
+            ) as tool_span:
+                try:
+                    result = await asyncio.wait_for(
+                        tool.run(decision.input or {}, ctx), tool_timeout_s
+                    )
+                except ToolError as exc:
+                    error = str(exc)
+                except TimeoutError:
+                    error = f"The tool timed out after {tool_timeout_s:.0f} seconds."
+                except Exception as exc:
+                    logger.warning("Tool %s failed: %s", decision.tool, exc)
+                    error = f"The tool failed ({type(exc).__name__})."
+                if error:
+                    tool_span.fail(error)
+                elif result is not None:
+                    tool_span.set(results=len(result.items))
 
         if error is not None:
             text, ok = f"Error: {error}", False

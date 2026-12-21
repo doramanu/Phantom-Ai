@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     MEMORY_MAX_PER_USER: int = 200
     MEMORY_MAX_NEW_PER_TURN: int = 3
 
+    # Request tracing (Phase 8b)
+    TRACING_ENABLED: bool = True
+    TRACE_MAX_PER_USER: int = 200
+
     # Agent mode (Phase 6)
     AGENT_MAX_STEPS: int = 4
     AGENT_TOOL_TIMEOUT_S: float = 15.0
