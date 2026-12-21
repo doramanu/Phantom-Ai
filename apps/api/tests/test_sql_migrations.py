@@ -107,7 +107,7 @@ def keyword_search(conn, user, text, doc_ids=None):
 
 
 def test_migrations_apply_in_order_and_are_idempotent(db_uri):
-    assert len(MIGRATIONS) >= 2
+    assert len(MIGRATIONS) >= 3
     with psycopg.connect(db_uri, autocommit=True) as connection:
         for migration in MIGRATIONS:  # second run must not fail
             connection.execute(migration.read_text(encoding="utf-8"))
@@ -269,7 +269,7 @@ def test_constraints_reject_bad_data(conn):
         )
 
 
-def test_messages_gets_sources_column(conn):
+def test_messages_gets_sources_and_trace_columns(conn):
     columns = {
         r[0]
         for r in conn.execute(
@@ -277,4 +277,4 @@ def test_messages_gets_sources_column(conn):
             " where table_name = 'messages'"
         )
     }
-    assert "sources" in columns
+    assert {"sources", "trace"} <= columns

@@ -54,10 +54,13 @@ def save_message(
     role: str,
     content: str,
     sources: list[dict] | None = None,
+    trace: list[dict] | None = None,
 ) -> dict:
     row = {"conversation_id": conversation_id, "role": role, "content": content}
     if sources:  # only touches the `sources` column when RAG was used
         row["sources"] = sources
+    if trace:  # agent mode only; needs the 20261221020000 migration
+        row["trace"] = trace
     result = supabase_admin.table("messages").insert(row).execute()
     # touch the conversation's updated_at so it sorts to the top
     supabase_admin.table("conversations").update({"updated_at": "now()"}).eq(
