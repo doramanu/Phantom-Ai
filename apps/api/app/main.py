@@ -12,6 +12,7 @@ from app.core.config import settings
 from app.core.security import get_current_user
 from app.core.supabase_client import supabase_admin
 from app.routes.documents import router as documents_router
+from app.routes.memory import router as memory_router
 from app.services.agent.loop import run_agent
 from app.services.agent.team import run_research
 from app.services.agent.tools import ToolContext, default_tools
@@ -25,6 +26,7 @@ from app.services.chat.conversations import (
 from app.services.chat.titles import generate_and_save_title
 from app.services.llm.factory import get_router
 from app.services.llm.router import AllProvidersFailed, LLMRouter, StreamInterrupted
+from app.services.memory.service import recall, remember, with_memories
 from app.services.rag.embeddings import Embedder, EmbeddingError, get_embedder
 from app.services.rag.retrieval import (
     build_query,
@@ -49,6 +51,7 @@ app.add_middleware(
     expose_headers=["X-Sources"],  # lets the browser read citations
 )
 app.include_router(documents_router)
+app.include_router(memory_router)
 
 
 @app.get("/health")
@@ -184,6 +187,9 @@ async def chat(
         sources = sources_payload(hits)
         route_options["tier"] = "smart"  # grounded answers deserve the better model
 
+    memories = await recall(user_id, last_user_message.content, embedder)
+    llm_messages = with_memories(llm_messages, memories)
+
     stream = router.stream_chat(llm_messages, **route_options)
     # Pull the first chunk now so "every provider is down" becomes a real 503
     # instead of a 200 with an empty body.
@@ -222,6 +228,14 @@ async def chat(
                 last_user_message.content,
                 user_id,
             )
+        background_tasks.add_task(
+            remember,
+            user_id,
+            request.conversation_id,
+            last_user_message.content,
+            router,
+            embedder,
+        )
 
     headers = {}
     if sources:
@@ -245,6 +259,7 @@ async def _agent_chat(
     """Runs the tool-using agent and streams its steps as NDJSON events."""
     user_text = request.messages[-1].content
     messages = [m.model_dump() for m in request.messages]
+    messages = with_memories(messages, await recall(user_id, user_text, embedder))
     shared = {
         "router": router,
         "tools": default_tools(),
@@ -293,5 +308,8 @@ async def _agent_chat(
                 background_tasks.add_task(
                     generate_and_save_title, request.conversation_id, user_text, user_id
                 )
+            background_tasks.add_task(
+                remember, user_id, request.conversation_id, user_text, router, embedder
+            )
 
     return StreamingResponse(stream(), media_type="application/x-ndjson")

@@ -31,6 +31,13 @@ class Settings(BaseSettings):
     MAX_CHUNKS_PER_DOCUMENT: int = 1500
     RAG_TOP_K: int = 5
 
+    # Long-term memory (Phase 7)
+    MEMORY_TOP_K: int = 4
+    MEMORY_MIN_SCORE: float = 0.6  # cosine similarity needed to recall a memory
+    MEMORY_DEDUP_SCORE: float = 0.88  # at or above this, a new fact is a duplicate
+    MEMORY_MAX_PER_USER: int = 200
+    MEMORY_MAX_NEW_PER_TURN: int = 3
+
     # Agent mode (Phase 6)
     AGENT_MAX_STEPS: int = 4
     AGENT_TOOL_TIMEOUT_S: float = 15.0
