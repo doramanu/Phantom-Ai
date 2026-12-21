@@ -1,0 +1,7 @@
+{"id": "agent-percent", "question": "What is 17.5% of 2480?", "tools": ["calculator"], "expect": [["434"]]}
+{"id": "agent-bignum", "question": "Compute (123456 * 789) / 3 exactly.", "tools": ["calculator"], "expect": [["32468928"]]}
+{"id": "agent-no-tool", "question": "What is the capital of Australia?", "tools": [], "forbidden_tools": ["calculator", "search_documents"], "expect": [["canberra"]]}
+{"id": "agent-docs-vacation", "question": "According to my documents, how many days of paid vacation does Zorblax Robotics give per year?", "tools": ["search_documents"], "expect": [["27"]]}
+{"id": "agent-docs-failover", "question": "What does the Nimbus runbook say about how long a database failover takes?", "tools": ["search_documents"], "expect": [["90"]]}
+{"id": "agent-docs-then-math", "question": "Using the Kestrel travel policy in my documents, what is the maximum hotel cost for 3 nights?", "tools": ["search_documents"], "expect": [["480"]]}
+{"id": "agent-web", "question": "Search the web for the current stable version of Python and tell me the version number.", "tools": ["web_search"], "expect_regex": "3\\.\\d{1,2}", "network": true}

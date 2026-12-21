@@ -1,0 +1,57 @@
+{
+  "suites": {
+    "rag": {
+      "suite": "rag",
+      "cases": 14,
+      "skipped": 0,
+      "passed": 13,
+      "pass_rate": 0.929,
+      "latency_p50_ms": 3735,
+      "latency_p95_ms": 21572,
+      "metrics": {
+        "hit@3": 1.0,
+        "mrr": 1.0,
+        "citation_rate": 0.9,
+        "refusal_rate": 1.0,
+        "faithfulness": 1.0
+      },
+      "failures": [
+        "rag-expenses"
+      ]
+    },
+    "agent": {
+      "suite": "agent",
+      "cases": 7,
+      "skipped": 0,
+      "passed": 3,
+      "pass_rate": 0.429,
+      "latency_p50_ms": 4395,
+      "latency_p95_ms": 12005,
+      "metrics": {
+        "tool_choice_accuracy": 1.0,
+        "answer_accuracy": 1.0
+      },
+      "failures": [
+        "agent-docs-vacation",
+        "agent-docs-failover",
+        "agent-docs-then-math",
+        "agent-web"
+      ]
+    },
+    "memory": {
+      "suite": "memory",
+      "cases": 11,
+      "skipped": 0,
+      "passed": 11,
+      "pass_rate": 1.0,
+      "latency_p50_ms": 1524,
+      "latency_p95_ms": 6746,
+      "metrics": {
+        "fact_recall": 1.0,
+        "stays_quiet": 1.0,
+        "no_leaks": 1.0
+      },
+      "failures": []
+    }
+  }
+}
