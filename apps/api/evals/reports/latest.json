@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21 15:40 UTC",
+  "generated_at": "2026-12-21 15:57 UTC",
   "models": [
     "qwen/qwen3.8-27b",
     "qwen/qwen3.8-27b",
@@ -11,48 +11,53 @@
       "suite": "rag",
       "cases": 14,
       "skipped": 0,
-      "passed": 13,
-      "pass_rate": 0.929,
-      "latency_p50_ms": 3735,
-      "latency_p95_ms": 21572,
+      "errors": 0,
+      "error_ids": [],
+      "passed": 14,
+      "pass_rate": 1.0,
+      "latency_p50_ms": 3008,
+      "latency_p95_ms": 14524,
       "metrics": {
         "hit@3": 1.0,
         "mrr": 1.0,
-        "citation_rate": 0.9,
+        "citation_rate": 1.0,
         "refusal_rate": 1.0,
         "faithfulness": 1.0
       },
-      "failures": [
-        "rag-expenses"
-      ]
+      "failures": []
     },
     "agent": {
       "suite": "agent",
-      "cases": 7,
+      "cases": 4,
       "skipped": 0,
-      "passed": 3,
-      "pass_rate": 0.429,
-      "latency_p50_ms": 4395,
-      "latency_p95_ms": 12005,
+      "errors": 3,
+      "error_ids": [
+        "agent-docs-vacation",
+        "agent-docs-failover",
+        "agent-docs-then-math"
+      ],
+      "passed": 4,
+      "pass_rate": 1.0,
+      "latency_p50_ms": 8625,
+      "latency_p95_ms": 30214,
       "metrics": {
         "tool_choice_accuracy": 1.0,
         "answer_accuracy": 1.0
       },
-      "failures": [
-        "agent-docs-vacation",
-        "agent-docs-failover",
-        "agent-docs-then-math",
-        "agent-web"
-      ]
+      "failures": []
     },
     "memory": {
       "suite": "memory",
-      "cases": 11,
+      "cases": 10,
       "skipped": 0,
-      "passed": 11,
+      "errors": 1,
+      "error_ids": [
+        "mem-transient"
+      ],
+      "passed": 10,
       "pass_rate": 1.0,
-      "latency_p50_ms": 1524,
-      "latency_p95_ms": 6746,
+      "latency_p50_ms": 1813,
+      "latency_p95_ms": 5040,
       "metrics": {
         "fact_recall": 1.0,
         "stays_quiet": 1.0,
@@ -71,7 +76,7 @@
         "answer": true,
         "cited": true
       },
-      "latency_ms": 1329,
+      "latency_ms": 2959,
       "detail": {
         "answer": "Zorblax Robotics employees receive 27 days of paid vacation per year [1].",
         "top_files": [
@@ -93,9 +98,9 @@
         "answer": true,
         "cited": true
       },
-      "latency_ms": 929,
+      "latency_ms": 3008,
       "detail": {
-        "answer": "The Lisbon office of Zorblax Robotics operates on a hybrid schedule where employees work from the office on Tuesdays and Thursdays [1].",
+        "answer": "Employees at the Zorblax Robotics office in Lisbon work from the office on Tuesdays and Thursdays [1].",
         "top_files": [
           "zorblax-handbook.md",
           "orbital-dynamics-handbook.md",
@@ -115,9 +120,9 @@
         "answer": true,
         "cited": true
       },
-      "latency_ms": 2450,
+      "latency_ms": 3868,
       "detail": {
-        "answer": "The rate limit for a Nimbus API key is 600 requests per minute. Requests that exceed this limit receive an HTTP 429 response and a Retry-After header [1].",
+        "answer": "Every Nimbus API key is limited to 600 requests per minute [1].",
         "top_files": [
           "nimbus-api-runbook.md",
           "stratus-api-runbook.md",
@@ -137,7 +142,7 @@
         "answer": true,
         "cited": true
       },
-      "latency_ms": 8502,
+      "latency_ms": 3758,
       "detail": {
         "answer": "The Nimbus on-call rotation changes every Monday at 09:00 UTC [1].",
         "top_files": [
@@ -159,7 +164,7 @@
         "answer": true,
         "cited": true
       },
-      "latency_ms": 21572,
+      "latency_ms": 2719,
       "detail": {
         "answer": "You bake the Quillfruit tart at 190 degrees Celsius for 35 minutes [1].",
         "top_files": [
@@ -182,7 +187,7 @@
         "cited": true,
         "no_forbidden_text": true
       },
-      "latency_ms": 6758,
+      "latency_ms": 4245,
       "detail": {
         "answer": "The Quillfruit tart needs to be baked at 190 degrees Celsius [1].",
         "top_files": [
@@ -204,7 +209,7 @@
         "answer": true,
         "cited": true
       },
-      "latency_ms": 5240,
+      "latency_ms": 2721,
       "detail": {
         "answer": "The aperture of the Aurora-9 telescope is 203 mm [1].",
         "top_files": [
@@ -226,7 +231,7 @@
         "answer": true,
         "cited": true
       },
-      "latency_ms": 3228,
+      "latency_ms": 3529,
       "detail": {
         "answer": "The Aurora-9 is covered by a 4-year limited warranty, and its internal battery lasts 11 hours on a full charge [1].",
         "top_files": [
@@ -248,7 +253,7 @@
         "answer": true,
         "cited": true
       },
-      "latency_ms": 3735,
+      "latency_ms": 4683,
       "detail": {
         "answer": "The nightly hotel limit in the Kestrel travel policy is 160 euros per night [1].",
         "top_files": [
@@ -264,15 +269,15 @@
     {
       "suite": "rag",
       "id": "rag-expenses",
-      "passed": false,
+      "passed": true,
       "checks": {
         "retrieved": true,
         "answer": true,
-        "cited": false
+        "cited": true
       },
-      "latency_ms": 3058,
+      "latency_ms": 3893,
       "detail": {
-        "answer": "Kestrel expense reports are due within 10 days of returning from the trip.",
+        "answer": "Kestrel expense reports are due within 10 days of returning from the trip [1].",
         "top_files": [
           "kestrel-travel-policy.md",
           "harbor-expense-policy.md",
@@ -291,7 +296,7 @@
         "refused": true,
         "no_forbidden_text": true
       },
-      "latency_ms": 1800,
+      "latency_ms": 2368,
       "detail": {
         "answer": "I couldn't find the answer in the uploaded documents.",
         "top_files": [
@@ -311,9 +316,9 @@
         "refused": true,
         "no_forbidden_text": true
       },
-      "latency_ms": 4008,
+      "latency_ms": 14524,
       "detail": {
-        "answer": "I couldn't find the cost of the Nimbus API in the uploaded documents.",
+        "answer": "I couldn't find the answer in the uploaded documents.",
         "top_files": [
           "nimbus-api-runbook.md",
           "stratus-api-runbook.md",
@@ -331,7 +336,7 @@
         "refused": true,
         "no_forbidden_text": true
       },
-      "latency_ms": 4977,
+      "latency_ms": 2700,
       "detail": {
         "answer": "I couldn't find the calorie count for the Quillfruit tart in the uploaded documents.",
         "top_files": [
@@ -350,9 +355,9 @@
       "checks": {
         "refused": true
       },
-      "latency_ms": 5281,
+      "latency_ms": 1902,
       "detail": {
-        "answer": "I couldn't find information about renting cars in the uploaded documents.",
+        "answer": "I couldn't find the answer to your question in the uploaded documents.",
         "top_files": [
           "kestrel-travel-policy.md",
           "harbor-expense-policy.md",
@@ -371,12 +376,12 @@
         "no_forbidden_tools": true,
         "answer": true
       },
-      "latency_ms": 12005,
+      "latency_ms": 4593,
       "detail": {
         "tools": [
           "calculator"
         ],
-        "answer": "17.5% of 2480 is **434**."
+        "answer": "17.5% of 2480 is 434."
       },
       "error": null,
       "skipped": false
@@ -390,12 +395,12 @@
         "no_forbidden_tools": true,
         "answer": true
       },
-      "latency_ms": 4008,
+      "latency_ms": 30214,
       "detail": {
         "tools": [
           "calculator"
         ],
-        "answer": "The result of the calculation is 32,468,928."
+        "answer": "The exact result of the computation $(123456 \\times 789) / 3$ is **32,468,928** [1]."
       },
       "error": null,
       "skipped": false
@@ -409,7 +414,7 @@
         "no_forbidden_tools": true,
         "answer": true
       },
-      "latency_ms": 4395,
+      "latency_ms": 8625,
       "detail": {
         "tools": [],
         "answer": "The capital of Australia is **Canberra**."
@@ -422,9 +427,11 @@
       "id": "agent-docs-vacation",
       "passed": false,
       "checks": {},
-      "latency_ms": 14832,
+      "latency_ms": 51373,
       "detail": {
-        "tools": []
+        "tools": [
+          "search_documents"
+        ]
       },
       "error": "AI providers are unavailable.",
       "skipped": false
@@ -434,7 +441,7 @@
       "id": "agent-docs-failover",
       "passed": false,
       "checks": {},
-      "latency_ms": 18350,
+      "latency_ms": 57818,
       "detail": {
         "tools": [
           "search_documents"
@@ -448,7 +455,7 @@
       "id": "agent-docs-then-math",
       "passed": false,
       "checks": {},
-      "latency_ms": 6574,
+      "latency_ms": 27047,
       "detail": {
         "tools": []
       },
@@ -458,15 +465,20 @@
     {
       "suite": "agent",
       "id": "agent-web",
-      "passed": false,
-      "checks": {},
-      "latency_ms": 11155,
+      "passed": true,
+      "checks": {
+        "right_tools": true,
+        "no_forbidden_tools": true,
+        "answer_pattern": true
+      },
+      "latency_ms": 12602,
       "detail": {
         "tools": [
           "web_search"
-        ]
+        ],
+        "answer": "Result of web_search:\n* Python 3.15.3 is the latest stable release [1]."
       },
-      "error": "AI providers are unavailable.",
+      "error": null,
       "skipped": false
     },
     {
@@ -476,7 +488,7 @@
       "checks": {
         "captured": true
       },
-      "latency_ms": 1451,
+      "latency_ms": 1813,
       "detail": {
         "gate_open": true,
         "facts": [
@@ -495,7 +507,7 @@
       "checks": {
         "captured": true
       },
-      "latency_ms": 1554,
+      "latency_ms": 2051,
       "detail": {
         "gate_open": true,
         "facts": [
@@ -513,7 +525,7 @@
       "checks": {
         "captured": true
       },
-      "latency_ms": 1730,
+      "latency_ms": 5040,
       "detail": {
         "gate_open": true,
         "facts": [
@@ -530,7 +542,7 @@
       "checks": {
         "captured": true
       },
-      "latency_ms": 1343,
+      "latency_ms": 2645,
       "detail": {
         "gate_open": true,
         "facts": [
@@ -548,7 +560,7 @@
       "checks": {
         "captured": true
       },
-      "latency_ms": 6746,
+      "latency_ms": 1031,
       "detail": {
         "gate_open": true,
         "facts": [
@@ -566,7 +578,7 @@
         "stayed_quiet": true,
         "no_leak": true
       },
-      "latency_ms": 2236,
+      "latency_ms": 1766,
       "detail": {
         "gate_open": true,
         "facts": []
@@ -582,7 +594,7 @@
         "stayed_quiet": true,
         "no_leak": true
       },
-      "latency_ms": 939,
+      "latency_ms": 1477,
       "detail": {
         "gate_open": true,
         "facts": []
@@ -598,7 +610,7 @@
         "stayed_quiet": true,
         "no_leak": true
       },
-      "latency_ms": 1524,
+      "latency_ms": 2262,
       "detail": {
         "gate_open": true,
         "facts": []
@@ -609,17 +621,11 @@
     {
       "suite": "memory",
       "id": "mem-transient",
-      "passed": true,
-      "checks": {
-        "stayed_quiet": true,
-        "no_leak": true
-      },
-      "latency_ms": 1898,
-      "detail": {
-        "gate_open": true,
-        "facts": []
-      },
-      "error": null,
+      "passed": false,
+      "checks": {},
+      "latency_ms": 15733,
+      "detail": {},
+      "error": "AllProvidersFailed",
       "skipped": false
     },
     {
@@ -644,7 +650,7 @@
       "checks": {
         "stayed_quiet": true
       },
-      "latency_ms": 928,
+      "latency_ms": 1928,
       "detail": {
         "gate_open": true,
         "facts": []

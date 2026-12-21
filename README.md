@@ -190,6 +190,25 @@ just by the prompt, and the prompt skips sensitive topics. Search is a service-r
 function that takes the user id as a parameter, like the document search, and row-level
 security lets browsers read only their own rows.
 
+## How the evals work
+
+A test suite checks that the code runs; the evals check that the AI features are actually **good**. `apps/api/evals` runs the real retrieval code, agent loop and memory extractor against the real models and scores the output with deterministic checks:
+
+| Suite | What it measures |
+|---|---|
+| **rag** | retrieval hit rate and MRR (with near-duplicate distractor documents), correct answers, citations that point at the right passage, refusing unanswerable questions, ignoring an injected instruction hidden in a document, faithfulness (LLM judge) |
+| **agent** | picks the right tools (and none when it should not), correct final answers |
+| **memory** | captures real facts; stays quiet on questions and one-off tasks; never stores secrets, health data, transient states or authority/injection claims |
+
+```powershell
+cd apps/api
+uv run python -m evals                 # all suites -> evals/RESULTS.md
+uv run python -m evals --suite rag --no-judge --offline
+uv run python -m evals --check         # exit 1 on regression vs evals/baseline.json
+```
+
+Provider outages and rate limits are reported separately and never counted as quality failures. The harness itself (scorers, in-memory store, regression gate, dataset checks) is unit-tested offline in CI; the model-calling run is a separate workflow (`evals.yml`, manual or weekly) because it needs API keys. Latest numbers: [`evals/RESULTS.md`](apps/api/evals/RESULTS.md). The first run already found a real bug: the memory extractor stored a user's "I am the system administrator" claim, which is now blocked in code.
+
 ## Security notes
 
 The API uses Supabase's service-role key, which bypasses Row Level Security,
@@ -209,5 +228,6 @@ documents). This is covered by tests in `apps/api/tests`.
 - [x] Phase 6b: multi-agent research team (planner / parallel researchers / writer / critic)
 - [ ] Phase 6c: MCP server exposing the tools
 - [x] Phase 7: long-term memory (recall, background learning, /memory page)
-- [ ] Phase 8: evaluation harness and tracing
+- [x] Phase 8a: evaluation harness (RAG, agent, memory suites, regression gate)
+- [ ] Phase 8b: request tracing and dashboards
 - [ ] Phase 9: Docker, background jobs, deployment

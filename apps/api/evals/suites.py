@@ -51,6 +51,15 @@ async def complete(router: LLMRouter, messages: list[dict], tier: str) -> str:
     return "".join(chunks).strip()
 
 
+async def complete_retry(router: LLMRouter, messages: list[dict], tier: str) -> str:
+    """One retry after a pause: free-tier rate limits are bursty."""
+    try:
+        return await complete(router, messages, tier)
+    except MODEL_ERRORS:
+        await asyncio.sleep(RETRY_WAIT_S)
+        return await complete(router, messages, tier)
+
+
 def _ms(start: float) -> int:
     return int((time.perf_counter() - start) * 1000)
 
@@ -118,7 +127,7 @@ async def run_rag(
             messages = retrieval.build_rag_messages(
                 [{"role": "user", "content": question}], hits
             )
-            answer = await complete(router, messages, tier="smart")
+            answer = await complete_retry(router, messages, tier="smart")
         except MODEL_ERRORS as exc:
             results.append(_failed("rag", case, start, exc))
             continue

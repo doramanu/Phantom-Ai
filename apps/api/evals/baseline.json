@@ -4,48 +4,53 @@
       "suite": "rag",
       "cases": 14,
       "skipped": 0,
-      "passed": 13,
-      "pass_rate": 0.929,
-      "latency_p50_ms": 3735,
-      "latency_p95_ms": 21572,
+      "errors": 0,
+      "error_ids": [],
+      "passed": 14,
+      "pass_rate": 1.0,
+      "latency_p50_ms": 3008,
+      "latency_p95_ms": 14524,
       "metrics": {
         "hit@3": 1.0,
         "mrr": 1.0,
-        "citation_rate": 0.9,
+        "citation_rate": 1.0,
         "refusal_rate": 1.0,
         "faithfulness": 1.0
       },
-      "failures": [
-        "rag-expenses"
-      ]
+      "failures": []
     },
     "agent": {
       "suite": "agent",
-      "cases": 7,
+      "cases": 4,
       "skipped": 0,
-      "passed": 3,
-      "pass_rate": 0.429,
-      "latency_p50_ms": 4395,
-      "latency_p95_ms": 12005,
+      "errors": 3,
+      "error_ids": [
+        "agent-docs-vacation",
+        "agent-docs-failover",
+        "agent-docs-then-math"
+      ],
+      "passed": 4,
+      "pass_rate": 1.0,
+      "latency_p50_ms": 8625,
+      "latency_p95_ms": 30214,
       "metrics": {
         "tool_choice_accuracy": 1.0,
         "answer_accuracy": 1.0
       },
-      "failures": [
-        "agent-docs-vacation",
-        "agent-docs-failover",
-        "agent-docs-then-math",
-        "agent-web"
-      ]
+      "failures": []
     },
     "memory": {
       "suite": "memory",
-      "cases": 11,
+      "cases": 10,
       "skipped": 0,
-      "passed": 11,
+      "errors": 1,
+      "error_ids": [
+        "mem-transient"
+      ],
+      "passed": 10,
       "pass_rate": 1.0,
-      "latency_p50_ms": 1524,
-      "latency_p95_ms": 6746,
+      "latency_p50_ms": 1813,
+      "latency_p95_ms": 5040,
       "metrics": {
         "fact_recall": 1.0,
         "stays_quiet": 1.0,
