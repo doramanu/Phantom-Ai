@@ -3,13 +3,15 @@ from collections.abc import AsyncIterator
 from groq import AsyncGroq
 
 from app.core.config import settings
-from app.services.llm.base import LLMProvider
+from app.services.llm.base import LLMProvider, Usage
 
 
 class GroqProvider(LLMProvider):
-    def __init__(self, model: str = "llama-3.3-70b-versatile"):
+    name = "groq"
+
+    def __init__(self, model: str | None = None):
+        super().__init__(model or settings.GROQ_SMART_MODEL)
         self.client = AsyncGroq(api_key=settings.GROQ_API_KEY)
-        self.model = model
 
     async def stream_chat(self, messages: list[dict]) -> AsyncIterator[str]:
         stream = await self.client.chat.completions.create(
@@ -18,6 +20,12 @@ class GroqProvider(LLMProvider):
             stream=True,
         )
         async for chunk in stream:
-            delta = chunk.choices[0].delta.content
-            if delta:
-                yield delta
+            # Groq reports usage on the final chunk, in one of two places.
+            usage = getattr(chunk, "usage", None) or getattr(
+                getattr(chunk, "x_groq", None), "usage", None
+            )
+            if usage:
+                self.usage = Usage(usage.prompt_tokens, usage.completion_tokens)
+
+            if chunk.choices and chunk.choices[0].delta.content:
+                yield chunk.choices[0].delta.content

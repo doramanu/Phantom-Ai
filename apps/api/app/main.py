@@ -1,6 +1,6 @@
 from typing import Literal
 
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -16,7 +16,9 @@ from app.services.chat.conversations import (
     user_owns_conversation,
 )
 from app.services.chat.titles import generate_and_save_title
-from app.services.llm.groq_provider import GroqProvider
+from app.services.llm.factory import get_router
+from app.services.llm.router import AllProvidersFailed, LLMRouter, StreamInterrupted
+from app.services.usage import get_usage_rows, summarize
 
 app = FastAPI(
     title="Phantom AI API",
@@ -93,19 +95,29 @@ class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=100)
 
 
+@app.get("/api/usage")
+async def usage(
+    days: int = Query(30, ge=1, le=90), user: dict = Depends(get_current_user)
+):
+    """Aggregated LLM usage (tokens, latency, fallbacks) for the current user."""
+    return {"days": days, **summarize(get_usage_rows(user.get("sub"), days))}
+
+
 @app.post("/api/chat")
 async def chat(
     request: ChatRequest,
     background_tasks: BackgroundTasks,
     user: dict = Depends(get_current_user),
+    router: LLMRouter = Depends(get_router),
 ):
     """
-    Streaming chat endpoint. Saves the user's message, streams back the
-    AI response, saves the complete response, and -- if this was the
-    first message in the conversation -- kicks off background title
-    generation without blocking the response.
+    Streaming chat endpoint. The router picks a model and falls back to
+    another provider if the first fails before producing text. The user's
+    message and the full reply are saved, and -- on the first message of a
+    conversation -- a title is generated in the background.
     """
-    _require_ownership(request.conversation_id, user.get("sub"))
+    user_id = user.get("sub")
+    _require_ownership(request.conversation_id, user_id)
 
     last_user_message = request.messages[-1]
     if last_user_message.role != "user":
@@ -113,17 +125,36 @@ async def chat(
             status_code=422, detail="The last message must be from the user"
         )
 
-    provider = GroqProvider()
     is_first_message = len(request.messages) == 1
     # Only role/content go to the LLM -- drops ids/timestamps the UI sends back.
     llm_messages = [m.model_dump() for m in request.messages]
+
+    stream = router.stream_chat(
+        llm_messages, user_id=user_id, conversation_id=request.conversation_id
+    )
+    # Pull the first chunk now so "every provider is down" becomes a real 503
+    # instead of a 200 with an empty body.
+    try:
+        first_chunk = await anext(stream)
+    except AllProvidersFailed:
+        raise HTTPException(
+            status_code=503,
+            detail="AI providers are unavailable right now. Please try again shortly.",
+        ) from None
+
     save_message(request.conversation_id, "user", last_user_message.content)
 
     async def event_stream():
-        full_response = ""
-        async for chunk in provider.stream_chat(llm_messages):
-            full_response += chunk
-            yield chunk
+        full_response = first_chunk
+        yield first_chunk
+        try:
+            async for chunk in stream:
+                full_response += chunk
+                yield chunk
+        except StreamInterrupted:
+            note = "\n\n_[Response interrupted -- please try again.]_"
+            full_response += note
+            yield note
         save_message(request.conversation_id, "assistant", full_response)
 
         if is_first_message:
@@ -131,6 +162,7 @@ async def chat(
                 generate_and_save_title,
                 request.conversation_id,
                 last_user_message.content,
+                user_id,
             )
 
     return StreamingResponse(event_stream(), media_type="text/plain")
