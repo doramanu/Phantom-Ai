@@ -1,15 +1,21 @@
-﻿import jwt
-from jwt import PyJWKClient
+from functools import lru_cache
+
+import jwt
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from jwt import PyJWKClient
+
 from app.core.config import settings
 
 bearer_scheme = HTTPBearer()
 
+
 # Supabase publishes its public signing keys at this well-known URL.
 # PyJWKClient fetches and caches them automatically -- no shared secret needed.
-_jwks_url = f"{settings.SUPABASE_URL}/auth/v1/.well-known/jwks.json"
-_jwk_client = PyJWKClient(_jwks_url)
+@lru_cache
+def get_jwk_client() -> PyJWKClient:
+    # Created lazily so importing this module needs no network or env vars.
+    return PyJWKClient(f"{settings.SUPABASE_URL}/auth/v1/.well-known/jwks.json")
 
 
 def get_current_user(
@@ -23,7 +29,7 @@ def get_current_user(
     token = credentials.credentials
 
     try:
-        signing_key = _jwk_client.get_signing_key_from_jwt(token)
+        signing_key = get_jwk_client().get_signing_key_from_jwt(token)
         payload = jwt.decode(
             token,
             signing_key.key,
@@ -35,9 +41,9 @@ def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token has expired",
-        )
-    except jwt.InvalidTokenError as e:
+        ) from None
+    except jwt.PyJWTError as e:  # incl. JWKS fetch failures
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Invalid authentication token: {str(e)}",
-        )
+            detail=f"Invalid authentication token: {e}",
+        ) from e

@@ -1,4 +1,4 @@
-﻿from app.core.supabase_client import supabase_admin
+from app.core.supabase_client import supabase_admin
 from app.services.llm.groq_provider import GroqProvider
 
 
@@ -29,6 +29,6 @@ async def generate_and_save_title(conversation_id: str, first_message: str):
     title = title.strip().strip('"').strip("'")[:60]
 
     if title:
-        supabase_admin.table("conversations").update(
-            {"title": title}
-        ).eq("id", conversation_id).execute()
+        supabase_admin.table("conversations").update({"title": title}).eq(
+            "id", conversation_id
+        ).execute()

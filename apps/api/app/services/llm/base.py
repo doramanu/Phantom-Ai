@@ -1,5 +1,5 @@
-﻿from abc import ABC, abstractmethod
-from typing import AsyncIterator
+from abc import ABC, abstractmethod
+from collections.abc import AsyncIterator
 
 
 class LLMProvider(ABC):
@@ -12,8 +12,6 @@ class LLMProvider(ABC):
     """
 
     @abstractmethod
-    async def stream_chat(
-        self, messages: list[dict]
-    ) -> AsyncIterator[str]:
+    async def stream_chat(self, messages: list[dict]) -> AsyncIterator[str]:
         """Yields response text chunks as they arrive."""
         ...
