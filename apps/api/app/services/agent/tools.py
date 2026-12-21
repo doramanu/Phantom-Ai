@@ -91,7 +91,23 @@ async def _ddgs_backend(query: str, max_results: int) -> list[dict]:
     from ddgs import DDGS  # imported lazily: only needed when the tool runs
 
     def search() -> list[dict]:
-        return list(DDGS().text(query, max_results=max_results))
+        # "auto" picks engines itself but can come back empty or time out; fall
+        # back to specific engines one at a time before giving up.
+        last: Exception | None = None
+        for backend in ("auto", "bing", "google", "yahoo"):
+            try:
+                results = list(
+                    DDGS(timeout=10).text(
+                        query, max_results=max_results, backend=backend
+                    )
+                )
+                if results:
+                    return results
+            except Exception as exc:
+                last = exc
+        if last:
+            raise last
+        return []
 
     return await asyncio.to_thread(search)
 
