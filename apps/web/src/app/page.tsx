@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -35,12 +36,12 @@ export default function Home() {
       {user ? (
         <>
           <p>Logged in as: {user.email}</p>
-          <a
+          <Link
             href="/chat"
             className="rounded bg-black px-4 py-2 text-white"
           >
             Open chat
-          </a>
+          </Link>
           <button onClick={signOut} className="underline">
             Sign out
           </button>
