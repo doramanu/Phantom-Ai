@@ -11,7 +11,14 @@ a multi-agent assistant (RAG, tool use, evaluation) — see the [roadmap](#roadm
 - Sign up / log in with Supabase Auth; the API verifies JWTs via Supabase's JWKS (ES256)
 - Streaming chat with markdown and syntax-highlighted code
 - Conversation history with a sidebar and auto-generated titles
-- Provider-agnostic LLM layer (`LLMProvider`) with Groq and Gemini implementations
+- **Model router** (`apps/api/app/services/llm/router.py`): picks a *fast* or *smart* model per
+  request, and automatically **falls back** to another provider if one errors, returns nothing
+  or takes too long to produce its first token. If every provider fails you get a clean `503`
+  instead of an empty reply.
+- Provider-agnostic LLM layer (`LLMProvider`) with Groq and Gemini implementations (async,
+  streaming, token usage captured)
+- **Usage page** (`/usage`): requests, failures, fallbacks, tokens, p50/p95 latency and
+  time-to-first-token, per model, from a per-attempt `llm_requests` log
 - Per-user data isolation enforced in the API (ownership checks on every conversation route)
 
 ## Architecture
@@ -22,7 +29,10 @@ flowchart LR
     B -- sign in --> S[(Supabase Auth)]
     A -- verify JWT via JWKS --> S
     A -- service role --> D[(Supabase Postgres)]
-    A --> L[LLM providers: Groq / Gemini]
+    A --> R{LLM router}
+    R -- fast / smart tier --> G1[Groq]
+    R -- fallback --> G2[Gemini]
+    R -- log every attempt --> D
 ```
 
 | Path | What it is |
@@ -33,6 +43,9 @@ flowchart LR
 ## Run locally
 
 Everything uses free tiers: a Supabase project, a Groq key and a Gemini key.
+
+First, apply the SQL files in `supabase/migrations/` (Supabase dashboard -> SQL editor).
+Without `llm_requests` the chat still works; usage logging is simply skipped.
 
 ```bash
 # API
@@ -57,6 +70,21 @@ cd apps/web && pnpm lint && pnpm exec tsc --noEmit && pnpm build
 
 GitHub Actions runs the same checks on every push and pull request.
 
+## How routing works
+
+1. `classify()` marks a request *smart* (long, contains code, asks to explain/compare/debug,
+   or has a long history) or *fast* (everything else, and always for title generation).
+2. Each tier is an ordered list of providers, e.g. smart = Groq 70B -> Gemini -> Groq 8B.
+3. The router waits for the first token (default 15 s, `LLM_FIRST_TOKEN_TIMEOUT_S`). Any error,
+   timeout or empty reply before that point moves on to the next provider; the user never sees it.
+4. Once text has started streaming a provider cannot be swapped, so a mid-stream failure is
+   reported honestly (the partial reply is saved with a short note).
+5. Every attempt, successful or not, is logged with latency and tokens (provider-reported when
+   available, otherwise estimated at ~4 characters per token and flagged as such).
+
+All models are free-tier. Change them with `GROQ_FAST_MODEL`, `GROQ_SMART_MODEL` and
+`GEMINI_MODEL` in `.env`.
+
 ## Security notes
 
 The API uses Supabase's service-role key, which bypasses Row Level Security,
@@ -68,7 +96,7 @@ exist). This is covered by tests in `apps/api/tests`.
 
 - [x] Phase 0–2: scaffold, auth, streaming chat, persistence
 - [x] Phase 3: tests, CI, security hardening
-- [ ] Phase 4: model router with fallback, cost/latency logging
+- [x] Phase 4: model router with fallback, latency/token logging, usage page
 - [ ] Phase 5: RAG over uploaded files (pgvector, citations)
 - [ ] Phase 6: agents and tools (planner / researcher / critic, MCP)
 - [ ] Phase 7: memory
