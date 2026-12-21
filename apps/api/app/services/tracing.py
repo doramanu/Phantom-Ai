@@ -99,7 +99,7 @@ class Trace:
         self.dropped = 0
 
     def offset_ms(self, perf: float) -> int:
-        return max(0, int((perf - self.t0) * 1000))
+        return max(0, round((perf - self.t0) * 1000))
 
     def new_span(self, name: str, kind: str, start_perf: float, parent: str | None):
         if self.closed:
@@ -166,7 +166,8 @@ def add_span(
     span = trace.new_span(name, kind, started, _parent.get())
     if span is None:
         return
-    span.duration_ms = max(0, int(((ended or time.perf_counter()) - started) * 1000))
+    elapsed = (ended or time.perf_counter()) - started
+    span.duration_ms = max(0, round(elapsed * 1000))
     span.status = status
     span.error = clean(error) if error else None
     span.attrs = {k: clean(v) for k, v in attrs.items() if v is not None}
@@ -190,7 +191,7 @@ def span(name: str, kind: str = "stage", **attrs) -> Iterator[SpanHandle]:
         sp.error = clean(f"{type(exc).__name__}: {exc}")
         raise
     finally:
-        sp.duration_ms = max(0, int((time.perf_counter() - started) * 1000))
+        sp.duration_ms = max(0, round((time.perf_counter() - started) * 1000))
         try:
             _parent.reset(token)
         except ValueError:  # reset from a different context; harmless
