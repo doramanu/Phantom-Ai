@@ -1,0 +1,147 @@
+"""Suggest a corrected sentence, and open a draft pull request once it is approved."""
+
+from uuid import UUID
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from pydantic import BaseModel, Field, field_validator
+
+from app.core.security import get_current_user
+from app.routes.checks import _own_check
+from app.services.guides import check_store, fix_store, github_pr
+from app.services.guides.fix import run_fix
+from app.services.llm.factory import get_router
+from app.services.llm.router import LLMRouter
+
+router = APIRouter(
+    prefix="/api/documents/{document_id}/checks/{check_id}/fixes", tags=["fixes"]
+)
+
+REPO = r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9_.-]{1,100}$"
+# A plain relative file path: no leading slash, no query characters.
+PATH = r"^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+BUSY = "This fix is already being written or opened"
+
+
+class NewFix(BaseModel):
+    statement_id: UUID
+
+
+class Approval(BaseModel):
+    repo: str = Field(pattern=REPO)
+    path: str = Field(pattern=PATH, max_length=200)
+    # What the user saw. A fix that changed since then is not published.
+    new_text: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("path")
+    @classmethod
+    def stays_inside(cls, path: str) -> str:
+        if any(part in (".", "..") for part in path.split("/")):
+            raise ValueError("The path must stay inside the repository")
+        return path
+
+
+@router.post("", status_code=202)
+def suggest_fix(
+    document_id: UUID,
+    check_id: UUID,
+    body: NewFix,
+    background_tasks: BackgroundTasks,
+    user: dict = Depends(get_current_user),
+    llm: LLMRouter = Depends(get_router),
+):
+    user_id = user["sub"]
+    if _own_check(document_id, check_id, user_id)["status"] != "ready":
+        raise HTTPException(status_code=409, detail="Finish this check first")
+    result = next(
+        (
+            r
+            for r in check_store.list_results(str(check_id), user_id)
+            if r["statement_id"] == str(body.statement_id) and r["verdict"] != "true"
+        ),
+        None,
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="No alarm for this statement")
+    fix = fix_store.replace(
+        str(check_id),
+        str(body.statement_id),
+        user_id,
+        result["statements"]["cited"],
+    )
+    if not fix:
+        raise HTTPException(status_code=409, detail=BUSY + ", or has a pull request")
+    background_tasks.add_task(run_fix, fix["id"], str(document_id), user_id, llm)
+    return {"id": fix["id"], "status": "writing"}
+
+
+def _own_fix(document_id: UUID, check_id: UUID, fix_id: UUID, user_id: str) -> dict:
+    _own_check(document_id, check_id, user_id)
+    fix = fix_store.get(str(fix_id), user_id)
+    if not fix or fix["check_id"] != str(check_id):
+        raise HTTPException(status_code=404, detail="Fix not found")
+    return fix
+
+
+@router.post("/{fix_id}/approve")
+async def approve_fix(
+    document_id: UUID,
+    check_id: UUID,
+    fix_id: UUID,
+    body: Approval,
+    user: dict = Depends(get_current_user),
+):
+    """The only way anything is published: one draft pull request."""
+    user_id = user["sub"]
+    fix = _own_fix(document_id, check_id, fix_id, user_id)
+    if not github_pr.available():
+        raise HTTPException(status_code=503, detail="Pull requests are not set up")
+    if body.repo not in github_pr.allowed_repos():
+        raise HTTPException(status_code=403, detail="This repository is not allowed")
+    if fix["status"] == "opened":
+        return {"pr_url": fix["pr_url"]}
+    if body.new_text != fix["new_text"]:
+        raise HTTPException(status_code=409, detail="The fix changed; read it again")
+    if not fix_store.move(
+        str(fix_id),
+        user_id,
+        "ready",
+        status="opening",
+        repo=body.repo,
+        path=body.path,
+    ):
+        raise HTTPException(status_code=409, detail=BUSY)
+    try:
+        url = await github_pr.open_draft(
+            body.repo,
+            body.path,
+            str(fix_id),
+            fix["old_text"],
+            fix["new_text"],
+            "docs: correct a sentence that a change made wrong",
+            "Suggested by Phantom Docs Maintainer and approved by a person.\n\n"
+            f"Before:\n> {fix['old_text']}\n\nAfter:\n> {fix['new_text']}\n\n"
+            + (
+                "A release test agrees with the new sentence."
+                if fix["test_outcome"] == "passed"
+                else "No release test confirmed this; please check it."
+            ),
+        )
+    except github_pr.PullError as exc:
+        fix_store.move(str(fix_id), user_id, "opening", status="ready", note=str(exc))
+        raise HTTPException(status_code=502, detail=str(exc)) from None
+    fix_store.move(
+        str(fix_id), user_id, "opening", status="opened", pr_url=url, note=None
+    )
+    return {"pr_url": url}
+
+
+@router.post("/{fix_id}/reject", status_code=204)
+def reject_fix(
+    document_id: UUID,
+    check_id: UUID,
+    fix_id: UUID,
+    user: dict = Depends(get_current_user),
+):
+    _own_fix(document_id, check_id, fix_id, user["sub"])
+    if not fix_store.move(str(fix_id), user["sub"], "ready", status="rejected"):
+        raise HTTPException(status_code=409, detail="This fix cannot be rejected now")

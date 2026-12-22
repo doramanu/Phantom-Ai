@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { call } from "./api";
+import { FixBox, type Fix } from "./FixBox";
 import {
   ReleaseForm,
   TestOutcome,
@@ -32,6 +33,8 @@ type Details = {
   release_tests: ReleaseTest[];
   can_run_tests: boolean;
   alarms_to_test: number;
+  fixes: Fix[];
+  pr_repos: string[];
 };
 
 const GROUPS = [
@@ -59,10 +62,12 @@ function ResultCard({
   r,
   color,
   test,
+  children,
 }: {
   r: Result;
   color: string;
   test?: ReleaseTest;
+  children?: React.ReactNode;
 }) {
   const { content, cited, page } = r.statements;
   return (
@@ -76,6 +81,7 @@ function ResultCard({
       )}
       {r.reason && <p className="text-xs text-gray-500">Why: {r.reason}</p>}
       {test && <TestOutcome test={test} />}
+      {children}
     </li>
   );
 }
@@ -85,7 +91,10 @@ function Results({ path, check }: { path: string; check: Check }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const checking = check.status === "working";
-  const working = checking || details?.release_run?.status === "working";
+  const working =
+    checking ||
+    details?.release_run?.status === "working" ||
+    !!details?.fixes.some((f) => f.status === "writing");
 
   const load = useCallback(async () => {
     try {
@@ -116,6 +125,7 @@ function Results({ path, check }: { path: string; check: Check }) {
       });
       await load();
     } catch (e) {
+      await load(); // a failed approval leaves its reason next to the fix
       setError((e as Error).message);
     } finally {
       setBusy(false);
@@ -166,14 +176,34 @@ function Results({ path, check }: { path: string; check: Check }) {
             </summary>
             <p className="py-1 text-xs text-gray-500">{help}</p>
             <ul className="space-y-3">
-              {found.map((r) => (
-                <ResultCard
-                  key={r.statement_id}
-                  r={r}
-                  color={color}
-                  test={tests.find((t) => t.statement_id === r.statement_id)}
-                />
-              ))}
+              {found.map((r) => {
+                const id = r.statement_id;
+                return (
+                  <ResultCard
+                    key={id}
+                    r={r}
+                    color={color}
+                    test={tests.find((t) => t.statement_id === id)}
+                  >
+                    {verdict !== "true" && check.status === "ready" && (
+                      <FixBox
+                        fix={details.fixes.find((f) => f.statement_id === id)}
+                        repos={details.pr_repos}
+                        busy={busy}
+                        suggest={() => test("fixes", { statement_id: id })}
+                        approve={(fix, repo, path) =>
+                          test(`fixes/${fix.id}/approve`, {
+                            repo,
+                            path,
+                            new_text: fix.new_text,
+                          })
+                        }
+                        reject={(fix) => test(`fixes/${fix.id}/reject`)}
+                      />
+                    )}
+                  </ResultCard>
+                );
+              })}
             </ul>
           </details>
         );
