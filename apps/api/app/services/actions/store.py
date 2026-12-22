@@ -76,6 +76,16 @@ def finish_action(user_id: str, action_id: str, status: str, result: dict) -> No
     ).eq("user_id", user_id).eq("id", action_id).execute()
 
 
+def close_stuck(user_id: str, started_before: datetime, result: dict) -> None:
+    """Closes actions left in "executing", e.g. because the server stopped
+    half-way. One statement; they are never run again."""
+    supabase_admin.table("agent_actions").update(
+        {"status": "failed", "result": result}
+    ).eq("user_id", user_id).eq("status", "executing").lt(
+        "decided_at", started_before.isoformat()
+    ).execute()
+
+
 def count_notes(user_id: str) -> int:
     result = (
         supabase_admin.table("notes")
