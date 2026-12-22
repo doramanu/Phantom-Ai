@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
@@ -12,6 +13,7 @@ type Doc = {
   status: "processing" | "ready" | "failed";
   error: string | null;
   chunk_count: number;
+  current_version: number;
   created_at: string;
 };
 
@@ -30,6 +32,7 @@ export default function DocumentsPage() {
   const [docs, setDocs] = useState<Doc[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [label, setLabel] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(async () => {
@@ -61,6 +64,7 @@ export default function DocumentsPage() {
     try {
       const form = new FormData();
       form.append("file", file);
+      form.append("label", label);
       const res = await fetch(`${API}/api/documents`, {
         method: "POST",
         headers: await authHeader(),
@@ -69,6 +73,8 @@ export default function DocumentsPage() {
       if (!res.ok) {
         const body = await res.json().catch(() => null);
         setMessage(body?.detail ?? "Upload failed.");
+      } else {
+        setLabel("");
       }
       await refresh();
     } finally {
@@ -108,12 +114,21 @@ export default function DocumentsPage() {
           <h1 className="text-xl font-bold">Documents</h1>
           <p className="text-sm text-gray-500">
             Upload PDF, DOCX, TXT or MD files (up to 10 MB), then tick
-            &ldquo;Answer from my documents&rdquo; in a chat.
+            &ldquo;Answer from my documents&rdquo; in a chat. Open a document to
+            add a newer version and see what changed.
           </p>
         </header>
 
         <div className="space-y-4 p-4">
-          <div>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <input
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              maxLength={60}
+              placeholder="Release, e.g. v1.5 (optional)"
+              aria-label="Release name"
+              className="w-60 rounded border px-2 py-1"
+            />
             <input
               ref={fileInput}
               type="file"
@@ -143,6 +158,7 @@ export default function DocumentsPage() {
                   <th className="py-1">File</th>
                   <th>Size</th>
                   <th>Status</th>
+                  <th>Version</th>
                   <th>Sections</th>
                   <th />
                 </tr>
@@ -150,7 +166,15 @@ export default function DocumentsPage() {
               <tbody>
                 {docs.map((d) => (
                   <tr key={d.id} className="border-t align-top">
-                    <td className="py-1">{d.filename}</td>
+                    <td className="py-1">
+                      {d.status === "ready" ? (
+                        <Link href={`/documents/${d.id}`} className="underline">
+                          {d.filename}
+                        </Link>
+                      ) : (
+                        d.filename
+                      )}
+                    </td>
                     <td>{kb(d.size_bytes)}</td>
                     <td
                       className={
@@ -166,6 +190,7 @@ export default function DocumentsPage() {
                         <p className="text-xs text-red-600">{d.error}</p>
                       )}
                     </td>
+                    <td>{d.status === "ready" ? d.current_version : ""}</td>
                     <td>{d.status === "ready" ? d.chunk_count : ""}</td>
                     <td>
                       <button

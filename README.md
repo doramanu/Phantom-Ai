@@ -21,6 +21,8 @@ See [where it is going](docs/ROADMAP.md) and [a tour of the code](docs/CODE_TOUR
 - **Chat with your documents (RAG)**: upload PDF / DOCX / TXT / MD files, tick *Answer from my
   documents*, and answers cite numbered sources `[1]`, with file and page shown under the reply.
   If the documents don't contain the answer, the assistant says so instead of guessing.
+- **Guide versions**: upload a newer version of a document to see exactly what changed, and
+  which of its statements lost the text they came from.
 - **Agent mode**: the assistant can decide to search your documents, search the web or do exact
   arithmetic, and shows its steps live (thought -> tool -> result) before a cited, streamed answer.
 - **Research team**: tick *Research team* and a planner splits your question, researcher agents
@@ -128,6 +130,24 @@ All models are free-tier. Change them with `GROQ_FAST_MODEL`, `GROQ_SMART_MODEL`
 
 Limits (all configurable): 10 MB per file, 20 documents per user, 1500 chunks per document.
 Not supported yet: scanned/image-only PDFs (no OCR), tables inside PDFs, re-ranking.
+
+## How guide versions work
+
+1. **Keep**: every upload of a document is saved as a version, optionally with a release name.
+   Its sections are stored beside the old ones and search switches over in one step, so a
+   failed upload leaves the previous version working.
+2. **Compare**: the text is cut into passages (paragraph, list item, heading, code block).
+   Moved or re-wrapped text is not a change; similar passages are shown as one edit. This is
+   plain code, so the same two versions always give the same answer.
+3. **Remember statements** (only for documents where you ask for it): a model lists what the
+   guide claims, with a quote for each claim. Code drops every statement whose quote is not
+   really in the passage. A new version costs model calls only for its new passages.
+4. **Follow the sources**: each quote is looked up in every later version. When it is gone,
+   the statement is listed under *Source text changed*. That means "check this", not "wrong".
+
+Limits: 10 versions and 200 statements per document. Versions of documents uploaded before
+this feature start at the next upload, because their original text was not kept.
+Statements are suggested by a model, so some can be missing.
 
 ## How agent mode works
 
