@@ -44,7 +44,7 @@ def world(monkeypatch):
     def let_go(job, minutes=0, **fields):
         update_job(job, status="waiting", run_after=w.now + minutes, **fields)
 
-    def add_job(watch, new, text):
+    def add_job(watch, new, text, _releases=1, _without=0):
         w.jobs.setdefault(
             (watch["document_id"], new),
             {
@@ -339,17 +339,18 @@ def test_only_alarms_worth_it_are_fixed(monkeypatch):
 
 def test_notes_that_do_not_fit_are_left_for_the_next_job():
     small, big = Release("1.1", "a"), Release("1.2", "b" * 19_999)
-    assert combine([small, big]) == ("1.1", "## 1.1\n\na", 1)
-    newest, text, covered = combine([big, small])
+    assert combine([small, big]) == ("1.1", "## 1.1\n\na", 1, 0)
+    newest, text, covered, _ = combine([big, small])
     assert (newest, covered, len(text)) == ("1.2", 1, 20_000)
-    assert combine([Release("1.1", ""), Release("1.2", "")]) == ("1.2", "", 2)
+    assert combine([Release("1.1", ""), Release("1.2", "")]) == ("1.2", "", 2, 2)
+    assert combine([Release("1.1", "a"), Release("1.2", "")])[2:] == (2, 1)
 
 
 @pytest.fixture
 def looked(monkeypatch):
     calls = []
     monkeypatch.setattr(
-        night_store, "add_job", lambda w, new, text: calls.append(("job", new, text))
+        night_store, "add_job", lambda _w, *args: calls.append(("job", *args))
     )
     monkeypatch.setattr(
         night_store, "update_watch", lambda _d, **f: calls.append(("watch", f))
@@ -372,6 +373,7 @@ def looked(monkeypatch):
 def test_the_job_is_saved_before_the_watch_moves_on(looked):
     job, watch = looked([Release("0.20.0", "n1"), Release("0.21.0", "n2")])
     assert job[:2] == ("job", "0.21.0") and "n1" in job[2] and "n2" in job[2]
+    assert job[3:] == (2, 0)
     assert watch[1]["last_release"] == "0.21.0" and watch[1]["note"] is None
 
 

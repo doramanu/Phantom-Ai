@@ -10,7 +10,8 @@ LEASE = timedelta(minutes=5)
 WATCH_FIELDS = "document_id, user_id, package, last_release, looked_at, note"
 REPORT_FIELDS = (
     "id, document_id, package, old_release, new_release, check_id, stage, status, "
-    "run_after, note, summary, finished_at, read_at, created_at, documents(filename)"
+    "run_after, note, summary, releases, without_note, finished_at, read_at, "
+    "created_at, documents(filename)"
 )
 
 
@@ -87,7 +88,9 @@ def due_watches(document_id: str | None = None) -> list[dict]:
 # ---------- the list of work ----------
 
 
-def add_job(watch: dict, new_release: str, change_text: str) -> None:
+def add_job(
+    watch: dict, new_release: str, change_text: str, releases: int, without_note: int
+) -> None:
     """Adding the same release again changes nothing."""
     row = {
         "document_id": watch["document_id"],
@@ -96,6 +99,8 @@ def add_job(watch: dict, new_release: str, change_text: str) -> None:
         "old_release": watch["last_release"],
         "new_release": new_release,
         "change_text": change_text,
+        "releases": releases,
+        "without_note": without_note,
     }
     _table("night_jobs").upsert(
         row, on_conflict="document_id,new_release", ignore_duplicates=True

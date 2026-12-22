@@ -48,9 +48,9 @@ class GiveUp(Exception):
 # ---------- looking for new releases ----------
 
 
-def combine(releases: list[Release]) -> tuple[str, str, int]:
-    """(newest release, all notes together, how many releases that covers). What does
-    not fit is left for the next job."""
+def combine(releases: list[Release]) -> tuple[str, str, int, int]:
+    """(newest release, all notes together, how many releases that covers, how many of
+    them have no note). What does not fit is left for the next job."""
     text, newest, covered = "", releases[0].name, 0
     for release in releases:
         block = f"## {release.name}\n\n{release.note}\n\n" if release.note else ""
@@ -58,7 +58,8 @@ def combine(releases: list[Release]) -> tuple[str, str, int]:
             break
         text += block
         newest, covered = release.name, covered + 1
-    return newest, text.strip()[:MAX_CHANGE_CHARS], covered
+    without = sum(not r.note for r in releases[:covered])
+    return newest, text.strip()[:MAX_CHANGE_CHARS], covered, without
 
 
 async def look(watch: dict) -> None:
@@ -69,10 +70,12 @@ async def look(watch: dict) -> None:
     try:
         found = await releases_since(watch["package"], watch["last_release"])
         if found:
-            newest, text, covered = combine(found)
+            newest, text, covered, without = combine(found)
             # First the job, then the watch: a crash in between adds it again, which
             # changes nothing. The other way round, a release could be lost.
-            await asyncio.to_thread(night_store.add_job, watch, newest, text)
+            await asyncio.to_thread(
+                night_store.add_job, watch, newest, text, covered, without
+            )
             fields["last_release"] = newest
             hours = 0 if covered < len(found) else hours
     except LookError as exc:
