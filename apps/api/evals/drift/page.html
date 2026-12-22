@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom · label statements</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0f1115; color: #e8e8ea;
+         font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+  .muted { color: #9aa0aa; font-size: 13px; }
+  .card { background: #181b21; border: 1px solid #2a2f38; border-radius: 10px;
+          padding: 12px 14px; margin-top: 12px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+       color: #9aa0aa; margin: 0 0 6px; }
+  pre { margin: 0; white-space: pre-wrap; word-break: break-word;
+        font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  #notes { max-height: 24vh; overflow: auto; margin-top: 8px; }
+  #text { font-size: 19px; font-weight: 600; margin: 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  button { font: inherit; padding: 10px 18px; border-radius: 8px; cursor: pointer;
+           border: 1px solid #3a404b; background: #222731; color: inherit; }
+  button.on { outline: 2px solid #7aa2ff; background: #2b3550; }
+  summary { cursor: pointer; }
+  a { color: #7aa2ff; }
+  progress { width: 100%; height: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="muted" id="count">Loading…</div>
+  <progress id="bar" value="0" max="1"></progress>
+
+  <div class="card">
+    <h2>What this is about</h2>
+    <div id="about"></div>
+    <div class="muted" id="words"></div>
+    <details open>
+      <summary>What changed (the project's release note)</summary>
+      <pre id="notes"></pre>
+    </details>
+    <a id="source" target="_blank" rel="noreferrer">Open the source</a>
+  </div>
+
+  <div class="card">
+    <h2>The guide said</h2>
+    <pre id="old"></pre>
+  </div>
+  <div class="card" id="nowcard">
+    <h2>The guide now says</h2>
+    <pre id="now"></pre>
+  </div>
+
+  <div class="card">
+    <h2>After this change, is this sentence still true?</h2>
+    <p id="text"></p>
+    <div class="row">
+      <button id="true">Still true</button>
+      <button id="wrong">Now wrong</button>
+      <button id="skip">Not sure, skip</button>
+      <button id="back">← Back</button>
+    </div>
+    <div class="muted" id="status" role="status"></div>
+  </div>
+</main>
+<script>
+  // All text is set with textContent: it comes from other projects' files.
+  const $ = (id) => document.getElementById(id);
+  let items = [], at = 0;
+
+  function show() {
+    const done = items.filter((i) => i.stale !== null).length;
+    const item = items[at];
+    $("count").textContent =
+      `Statement ${at + 1} of ${items.length} · ${done} answered · ${item.case}`;
+    $("bar").value = done / items.length;
+    for (const key of ["about", "words", "notes", "old", "now", "text"])
+      $(key).textContent = item[key] ?? "";
+    $("nowcard").hidden = item.now === null;
+    $("source").href = item.source;
+    $("true").classList.toggle("on", item.stale === false);
+    $("wrong").classList.toggle("on", item.stale === true);
+  }
+
+  function move(step) {
+    at = Math.min(Math.max(at + step, 0), items.length - 1);
+    show();
+    window.scrollTo(0, 0);
+  }
+
+  async function answer(stale) {
+    const item = items[at];
+    const res = await fetch("/api/label", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ case: item.case, fact: item.fact, stale }),
+    }).catch(() => null);
+    if (!res || !res.ok) {
+      $("status").textContent = "Not saved. Is the labelling server still running?";
+      return;
+    }
+    item.stale = stale;
+    $("status").textContent = "Saved.";
+    move(1);
+  }
+
+  $("true").onclick = () => answer(false);
+  $("wrong").onclick = () => answer(true);
+  $("skip").onclick = () => { $("status").textContent = ""; move(1); };
+  $("back").onclick = () => { $("status").textContent = ""; move(-1); };
+
+  fetch("/api/items").then((r) => r.json()).then((data) => {
+    items = data;
+    at = Math.max(items.findIndex((i) => i.stale === null), 0);
+    show();
+  });
+</script>
+</body>
+</html>

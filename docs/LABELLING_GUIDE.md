@@ -4,6 +4,17 @@ Labelling means writing down the correct answers by hand. Later, Phantom's three
 are scored against your answers. If a model wrote the answers, the test would only show
 that the model agrees with itself.
 
+## Where to label
+
+```bash
+cd apps/api
+uv run python -m evals.drift --ui
+```
+
+Then open <http://localhost:8765> and click the buttons. Every answer is saved at once,
+and **Back** lets you change one. The terminal version (`--label`) still works; the keys
+below are for it.
+
 ## How to decide
 
 For each sentence ask one thing: **after this change, is the sentence still true?**
