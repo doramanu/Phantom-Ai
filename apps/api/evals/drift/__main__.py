@@ -1,7 +1,7 @@
 """Run the small test:  uv run python -m evals.drift [--method cited|search|rescan]
 
-Add --label to answer the facts that have no human label yet, and
---case NAME to do one case at a time.
+Label the facts in a web page with --ui (easiest), or in the terminal with
+--label (--case NAME does one case at a time).
 
 "cited" needs no keys. The other two ask a real model, so they need
 GROQ_API_KEY / GEMINI_API_KEY."""
@@ -10,7 +10,7 @@ import argparse
 import asyncio
 import json
 
-from evals.drift.cases import DATA_DIR, Case, load_cases, parse_case
+from evals.drift.cases import DATA_DIR, Case, load_cases, set_label
 from evals.drift.methods import (
     METHODS,
     cited_text_changed,
@@ -24,9 +24,7 @@ def label(directory=DATA_DIR, ask=input, only: str | None = None) -> int:
     """Asks a person about each unlabelled fact and saves every answer at once.
     `only` limits it to one case. Returns how many were answered."""
     answered = 0
-    for path in sorted(directory.glob("*.json")):
-        data = json.loads(path.read_text(encoding="utf-8"))
-        case = parse_case(data)
+    for case in load_cases(directory):
         if only and case.id != only:
             continue
         # New text (release notes) is long, so it is shown once per case.
@@ -36,8 +34,8 @@ def label(directory=DATA_DIR, ask=input, only: str | None = None) -> int:
             if not c.before
         )
         shown = False
-        for fact, parsed in zip(data["facts"], case.facts, strict=True):
-            if fact["stale"] is not None:
+        for parsed in case.facts:
+            if parsed.stale is not None:
                 continue
             if not shown:
                 print(f"\n\n########## {case.id}\n{case.source}\n{notes}")
@@ -62,9 +60,7 @@ def label(directory=DATA_DIR, ask=input, only: str | None = None) -> int:
                 return answered
             if reply == "s":
                 continue
-            fact["stale"] = reply == "n"
-            text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-            path.write_text(text, encoding="utf-8", newline="\n")
+            set_label(directory, case.id, parsed.id, reply == "n")
             answered += 1
     return answered
 
@@ -102,7 +98,16 @@ def main() -> None:
     parser.add_argument("--label", action="store_true")
     names = [c.id for c in load_cases()]
     parser.add_argument("--case", choices=names, help="with --label: only this one")
+    parser.add_argument("--ui", action="store_true", help="label in a web page")
     args = parser.parse_args()
+    if args.ui:
+        import uvicorn
+
+        from evals.drift.web import PORT, create_app
+
+        print(f"Open http://localhost:{PORT} to label. Ctrl+C stops it.")
+        uvicorn.run(create_app(), host="127.0.0.1", port=PORT, log_level="warning")
+        return
     if args.label:
         print(f"\nSaved {label(only=args.case)} answers.")
         return

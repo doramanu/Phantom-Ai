@@ -55,6 +55,21 @@ def parse_case(data: dict) -> Case:
     return case
 
 
+def set_label(directory: Path, case_id: str, fact_id: str, stale: bool | None) -> bool:
+    """Writes one human answer into its case file. False if there is no such fact."""
+    for path in directory.glob("*.json"):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if data["id"] != case_id:
+            continue
+        for fact in data["facts"]:
+            if fact["id"] == fact_id:
+                fact["stale"] = stale
+                text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+                path.write_text(text, encoding="utf-8", newline="\n")
+                return True
+    return False
+
+
 def load_cases(directory: Path = DATA_DIR) -> list[Case]:
     return [
         parse_case(json.loads(p.read_text(encoding="utf-8")))

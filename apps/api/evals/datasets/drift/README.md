@@ -5,7 +5,8 @@ before it. A person decides for each statement whether it is still true afterwar
 
 ```bash
 cd apps/api
-uv run python -m evals.drift --label    # answer the unlabelled statements
+uv run python -m evals.drift --ui       # label in a web page at http://localhost:8765
+uv run python -m evals.drift --label    # or answer in the terminal
 uv run python -m evals.drift --label --case httpx-redirects    # one case at a time
 uv run python -m evals.drift            # score the "watch cited text" method
 ```
