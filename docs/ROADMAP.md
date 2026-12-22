@@ -42,8 +42,10 @@ cited text, while checking fewer statements than rechecking everything?
 
 **Data.** Real changes from public projects whose licence allows reuse. It must include
 every kind of case: the cited text changed, was removed, was only reworded, was unrelated,
-and the hidden case where a new rule makes an unchanged statement wrong. **A person labels
-every statement.** A model may suggest statements but never decides the answer.
+and the hidden case where a new rule makes an unchanged statement wrong. **Running
+the software gives the answers:** each statement becomes a small check that runs on the
+old and the new version. A model never decides an answer.
+[How it works](DRIFT_ANSWERS.md).
 
 **Measures.**
 
@@ -56,6 +58,8 @@ every statement.** A model may suggest statements but never decides the answer.
 
 - at least 8 hidden cases can be found, and
 - watching cited text misses at least 30% of the stale statements.
+
+**Result (22 December 2026):** both passed, narrowly. [Details](PILOT_RESULTS.md).
 
 Twelve changes are a pilot, not proof. A weak result can come from how the cases were
 picked, so it means "look at the selection and decide", not an automatic stop. If hidden

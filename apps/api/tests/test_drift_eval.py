@@ -2,7 +2,13 @@ import json
 
 import pytest
 
-from evals.drift.__main__ import label, run
+from evals.drift.__main__ import (
+    fill_judgements,
+    label,
+    load_judgements,
+    recorded_judge,
+    run,
+)
 from evals.drift.cases import CaseError, load_cases, parse_case
 from evals.drift.methods import cited_text_changed, parse_judgement
 from evals.drift.metrics import score
@@ -152,3 +158,22 @@ def test_every_committed_case_loads_and_cites_real_text():
     for case in load_cases():
         for item in case.facts:
             assert item.cited.strip(), f"{case.id}/{item.id}"
+
+
+async def test_replies_are_saved_and_never_asked_twice(tmp_path):
+    path, asked = tmp_path / "replies.json", []
+
+    async def complete(prompt):
+        asked.append(prompt)
+        if len(asked) == 2:
+            raise RuntimeError("rate limit")
+        return '{"verdict": "stale"}', "some-model"
+
+    cases = [demo()]
+    assert await fill_judgements(cases, complete, path, at_once=1) == 2
+    assert await fill_judgements(cases, complete, path, at_once=1) == 0
+    assert len(asked) == 4  # one reply kept, one failure, two asked later
+
+    judge = recorded_judge(load_judgements(path))
+    report = await run(cases, "rescan", judge)
+    assert (report["recall"], report["precision"]) == (1.0, 0.667)

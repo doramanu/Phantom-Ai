@@ -1,14 +1,12 @@
 # Drift cases
 
 Each JSON file is one real change in a public project, plus statements that were true
-before it. A person decides for each statement whether it is still true afterwards.
+before it. Running the old and the new version decides whether each one is still true.
 
 ```bash
 cd apps/api
-uv run python -m evals.drift --ui       # label in a web page at http://localhost:8765
-uv run python -m evals.drift --label    # or answer in the terminal
-uv run python -m evals.drift --label --case httpx-redirects    # one case at a time
-uv run python -m evals.drift            # score the "watch cited text" method
+uv run python -m evals.drift.oracle     # find the answers by running the software
+uv run python -m evals.drift            # score the three methods
 ```
 
 | Field | Meaning |
@@ -17,11 +15,9 @@ uv run python -m evals.drift            # score the "watch cited text" method
 | `changes` | What was edited: text before and after |
 | `facts[].text` | One statement, in plain words |
 | `facts[].cited` | The exact old passage it relied on |
-| `facts[].stale` | `true`: now wrong. `false`: still true. `null`: not decided |
+| `facts[].stale` | `true`: now wrong. `false`: still true. `null`: left out |
 
-A model may suggest statements. It never decides `stale`.
-
-How to decide, and what each case is about: [labelling guide](../../../../../docs/LABELLING_GUIDE.md).
+A model never decides `stale`. [How the answers are found](../../../../../docs/DRIFT_ANSWERS.md).
 
 ## Cases and credits
 

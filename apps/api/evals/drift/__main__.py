@@ -1,14 +1,16 @@
-"""Run the small test:  uv run python -m evals.drift [--method cited|search|rescan]
+"""Score the three methods:  uv run python -m evals.drift
 
-Label the facts in a web page with --ui (easiest), or in the terminal with
---label (--case NAME does one case at a time).
+Uses the recorded model replies, so it needs no keys. --judge asks a real model for
+any reply that is missing (needs GROQ_API_KEY / GEMINI_API_KEY).
 
-"cited" needs no keys. The other two ask a real model, so they need
-GROQ_API_KEY / GEMINI_API_KEY."""
+The answers come from running the software (evals.drift.oracle). --ui and --label
+let a person answer by hand instead."""
 
 import argparse
 import asyncio
+import hashlib
 import json
+from pathlib import Path
 
 from evals.drift.cases import DATA_DIR, Case, load_cases, set_label
 from evals.drift.methods import (
@@ -18,6 +20,8 @@ from evals.drift.methods import (
     parse_judgement,
 )
 from evals.drift.metrics import score
+
+JUDGEMENTS = Path(__file__).with_name("judgements.json")
 
 
 def label(directory=DATA_DIR, ask=input, only: str | None = None) -> int:
@@ -65,21 +69,77 @@ def label(directory=DATA_DIR, ask=input, only: str | None = None) -> int:
     return answered
 
 
-def model_judge():
-    # Imported here so the keyless method needs no configuration.
+def prompt_key(fact, changes) -> str:
+    """Changes when the prompt does, so an old reply is never reused by mistake."""
+    return hashlib.sha256(judge_prompt(fact, changes).encode()).hexdigest()[:16]
+
+
+def load_judgements(path=JUDGEMENTS) -> dict:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+async def fill_judgements(cases, complete, path=JUDGEMENTS, at_once=3) -> int:
+    """Asks the model about every fact it has not judged yet and saves each reply,
+    so a rate limit loses nothing. `complete(prompt)` returns (reply, model name).
+    Returns how many are still missing."""
+    saved = load_judgements(path)
+    todo = [(c, f) for c in cases for f in c.facts]
+    todo = [(c, f) for c, f in todo if prompt_key(f, c.changes) not in saved]
+    gate = asyncio.Semaphore(at_once)
+    stopped = False
+
+    async def ask(case, fact):
+        nonlocal stopped
+        async with gate:
+            if stopped:
+                return
+            try:
+                reply, model = await complete(judge_prompt(fact, case.changes))
+            except Exception as exc:
+                if not stopped:
+                    print(f"Stopped: {type(exc).__name__}. Run again to continue.")
+                stopped = True
+                return
+            saved[prompt_key(fact, case.changes)] = {
+                "case": case.id,
+                "fact": fact.id,
+                "model": model,
+                "verdict": parse_judgement(reply),
+            }
+            rows = dict(sorted(saved.items(), key=lambda r: (r[1]["case"], r[0])))
+            text = json.dumps(rows, indent=2) + "\n"
+            path.write_text(text, encoding="utf-8", newline="\n")
+
+    await asyncio.gather(*(ask(c, f) for c, f in todo))
+    return sum(prompt_key(f, c.changes) not in saved for c in cases for f in c.facts)
+
+
+def live_model():
+    # Imported here so scoring recorded replies needs no keys.
     from app.services.agent.loop import _complete
     from app.services.llm.factory import build_router
 
-    class NullRecorder:
-        async def record(self, log) -> None:
-            return None
+    async def complete(prompt):
+        used = []
 
-    router = build_router(NullRecorder())
-    router.record_in_background = False
+        class Recorder:
+            async def record(self, log) -> None:
+                if log.status == "ok":
+                    used.append(log.model)
+
+        router = build_router(Recorder())
+        router.record_in_background = False
+        reply = await _complete(router, [{"role": "user", "content": prompt}])
+        return reply, used[-1] if used else "unknown"
+
+    return complete
+
+
+def recorded_judge(saved: dict):
+    """Every method reads the same replies, so only their choices differ."""
 
     async def judge(fact, changes) -> str:
-        message = {"role": "user", "content": judge_prompt(fact, changes)}
-        return parse_judgement(await _complete(router, [message]))
+        return saved[prompt_key(fact, changes)]["verdict"]
 
     return judge
 
@@ -93,12 +153,12 @@ async def run(cases: list[Case], method: str, judge) -> dict:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--method", choices=METHODS, default="cited")
-    parser.add_argument("--label", action="store_true")
     names = [c.id for c in load_cases()]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--judge", action="store_true", help="ask the model")
+    parser.add_argument("--label", action="store_true", help="answer by hand")
     parser.add_argument("--case", choices=names, help="with --label: only this one")
-    parser.add_argument("--ui", action="store_true", help="label in a web page")
+    parser.add_argument("--ui", action="store_true", help="answer by hand in a page")
     args = parser.parse_args()
     if args.ui:
         import uvicorn
@@ -113,14 +173,12 @@ def main() -> None:
         return
 
     cases = load_cases()
-    unlabelled = sum(f.stale is None for c in cases for f in c.facts)
-    if not cases:
-        raise SystemExit("No cases yet. See evals/datasets/drift/README.md.")
-    if unlabelled:
-        print(f"Note: {unlabelled} facts have no label yet and are not scored.")
+    if args.judge and (missing := asyncio.run(fill_judgements(cases, live_model()))):
+        raise SystemExit(f"{missing} replies still missing.")
 
-    judge = None if args.method == "cited" else model_judge()
-    print(json.dumps(asyncio.run(run(cases, args.method, judge)), indent=2))
+    judge = recorded_judge(load_judgements())
+    for method in METHODS:
+        print(json.dumps(asyncio.run(run(cases, method, judge))))
 
 
 if __name__ == "__main__":

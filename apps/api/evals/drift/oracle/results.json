@@ -135,6 +135,44 @@
       }
     }
   },
+  "uv-macos-directories": {
+    "old": [
+      "uv==0.2.37"
+    ],
+    "new": [
+      "uv==0.3.0"
+    ],
+    "ran_on": "darwin",
+    "facts": {
+      "cache-help": {
+        "verdict": "stale"
+      },
+      "cache-settings": {
+        "verdict": "stale"
+      },
+      "tools-dir": {
+        "verdict": "excluded",
+        "why": "did not hold on the old version (None)"
+      },
+      "tools-bin": {
+        "verdict": "valid"
+      },
+      "user-config": {
+        "verdict": "valid"
+      },
+      "cache-dir-command": {
+        "verdict": "valid"
+      },
+      "thread-safe": {
+        "verdict": "excluded",
+        "why": "Safety under simultaneous use cannot be shown by one run"
+      },
+      "no-clean-running": {
+        "verdict": "excluded",
+        "why": "A race cannot be reproduced reliably"
+      }
+    }
+  },
   "flask-env-deprecated": {
     "old": [
       "flask==2.1.3",
