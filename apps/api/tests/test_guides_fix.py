@@ -24,6 +24,9 @@ OLD = "HTTPX follows redirects by default."
 NEW = "HTTPX does not follow redirects by default."
 
 
+FOUND = {"verdict": "wrong", "quote": "Off now.", "reason": None}
+
+
 def reply(new):
     return json.dumps({"new_text": new})
 
@@ -58,12 +61,16 @@ def scripted(*replies):
 
 def test_a_new_sentence_must_survive_a_second_look():
     true = json.dumps({"true": [1], "unsure": [], "wrong": []})
-    assert asyncio.run(write_fix(scripted(reply(NEW), true), OLD, "Off now.")) == (
+    assert asyncio.run(
+        write_fix(scripted(reply(NEW), true), OLD, "c", FOUND, "Off now.")
+    ) == (
         NEW,
         True,
     )
     unsure = json.dumps({"true": [], "unsure": [1], "wrong": []})
-    assert asyncio.run(write_fix(scripted(reply(NEW), unsure), OLD, "x")) == (
+    assert asyncio.run(
+        write_fix(scripted(reply(NEW), unsure), OLD, "c", FOUND, "x")
+    ) == (
         NEW,
         False,
     )
@@ -74,7 +81,7 @@ def test_a_new_sentence_must_survive_a_second_look():
         '{"still_true": false}',
     )
     with pytest.raises(FixError, match="still wrong"):
-        asyncio.run(write_fix(bad, OLD, "Redirects are not followed."))
+        asyncio.run(write_fix(bad, OLD, "c", FOUND, "Redirects are not followed."))
 
 
 def test_only_the_one_sentence_changes_even_over_line_breaks():
@@ -101,7 +108,12 @@ def job(monkeypatch):
     checks.get_check.return_value = {"change_text": "Off now."}
     claim = {"content": "Follows redirects.", "cited": OLD}
     checks.list_results.return_value = [
-        {"statement_id": STMT, "quote": "Off now.", "statements": claim}
+        {
+            "statement_id": STMT,
+            "verdict": "wrong",
+            "quote": "Off now.",
+            "statements": claim,
+        }
     ]
     releases.get_run.return_value = {"id": "r", "package": "httpx"}
     releases.list_tests.return_value = [
@@ -392,3 +404,16 @@ def test_guide_text_cannot_notify_people_from_the_pull_request(client, api):
     res = client.post(f"{URL}/{FIX}/approve", json=APPROVE | {"new_text": text})
     assert res.status_code == 200
     assert f"````text\n{text}\n````" in opened[0][-1]
+
+
+def test_only_an_unproven_alarm_may_be_called_still_right():
+    asked = []
+
+    async def ask(messages):
+        asked.append(messages[0]["content"])
+        return reply(None)
+
+    for verdict in ("wrong", "unsure"):
+        with pytest.raises(FixError, match="still right"):
+            asyncio.run(write_fix(ask, OLD, "c", FOUND | {"verdict": verdict}, "x"))
+    assert "null" not in asked[0] and "null" in asked[1]

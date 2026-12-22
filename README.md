@@ -154,6 +154,10 @@ Not supported yet: scanned/image-only PDFs (no OCR), tables inside PDFs, re-rank
    if the old release shows the first and the new release the second; a crash proves nothing.
    Then the releases in between are halved until two neighbours differ: "true in 0.19.0,
    wrong in 0.20.0". Dependencies are installed as they were when each release came out.
+7. **Suggest a fix**: a model rewrites the wrong sentence, changing as little as possible. A
+   second question checks it against the change, and if step 6 confirmed the alarm, a new test
+   checks the new sentence on real releases. You see both sentences and what was not proven.
+   Only after you approve does Phantom open **one draft pull request** with that one change.
 
 The tests are written by a model, so they are not trusted. They never run in the app: GitHub
 runs them on a throwaway machine, in a container without network, secrets or write access
@@ -161,6 +165,12 @@ runs them on a throwaway machine, in a container without network, secrets or wri
 [fine-grained token](https://github.com/settings/personal-access-tokens/new) for this one
 repository with only *Actions: read and write*, and put it in `apps/api/.env` as
 `GITHUB_RUNNER_TOKEN`, with `GITHUB_RUNNER_REPO=owner/name`.
+
+Pull requests need a **second** token, so that the one for tests can never change code: only
+the repositories that hold your guides, with *Contents* and *Pull requests: read and write*,
+as `GITHUB_PR_TOKEN`, and the same repositories in `GITHUB_PR_REPOS=owner/name,owner/other`.
+Phantom writes to a new branch, never merges, and refuses if the old sentence is not in the
+file exactly once.
 
 Limits: 10 versions, 200 statements and 20 checks per document; a change of up to 20,000
 characters; 20 alarms tested per run. An alarm without a *confirmed* mark is only a model's

@@ -42,7 +42,8 @@ cited text, while checking fewer statements than rechecking everything?
 changes and statements. Step 3 is built: every statement is judged against a release note
 and shown with the old and new evidence, but it still misses some hidden cases. Step 4 is
 built for Python packages: each alarm gets a small test that runs on old and new releases,
-which confirms it and names the release. It finds releases, not commits.
+which confirms it and names the release. It finds releases, not commits. Step 5 is built:
+Phantom suggests a corrected sentence and opens one draft pull request after approval.
 
 ## Step 1: the small test
 
