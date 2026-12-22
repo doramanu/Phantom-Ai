@@ -649,3 +649,46 @@ def test_fix_rules_and_privacy(conn):
     owners = conn.execute("select user_id from public.guide_fixes").fetchall()
     assert [str(r[0]) for r in owners] == [USER_A]
     assert conn.execute("update public.guide_fixes set status = 'ready'").rowcount == 0
+
+
+# ---------- Roadmap step 6: night work ----------
+
+
+def add_night_job(conn, doc, user=USER_A, **fields):
+    fields = {"new_release": "0.20.0", **fields}
+    return conn.execute(
+        "insert into public.night_jobs"
+        " (document_id, user_id, package, old_release, change_text,"
+        f" {', '.join(fields)}) values (%s, %s, 'httpx', '0.19.0', 'x'"
+        f"{', %s' * len(fields)}) returning id",
+        (doc, user, *fields.values()),
+    ).fetchone()[0]
+
+
+def test_a_release_is_only_once_on_the_list(conn):
+    doc = add_doc(conn, USER_A, "g.md")
+    add_night_job(conn, doc)
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        add_night_job(conn, doc)
+    add_night_job(conn, doc, new_release="0.21.0")
+    for bad in ({"status": "working"}, {"status": "done"}, {"stage": "done"}):
+        with pytest.raises(psycopg.errors.CheckViolation):
+            add_night_job(conn, doc, new_release="9", **bad)
+
+
+def test_night_work_is_private_and_read_only(conn):
+    for user in (USER_A, USER_B):
+        doc = add_doc(conn, user, "g.md")
+        add_night_job(conn, doc, user)
+        conn.execute(
+            "insert into public.guide_watches"
+            " (document_id, user_id, package, last_release)"
+            " values (%s, %s, 'httpx', '0.19.0')",
+            (doc, user),
+        )
+    as_role(conn, "authenticated", USER_A)
+    for table in ("night_jobs", "guide_watches"):
+        rows = conn.execute(f"select user_id from public.{table}").fetchall()
+        assert [str(r[0]) for r in rows] == [USER_A]
+        changed = conn.execute(f"update public.{table} set package = 'x'")
+        assert changed.rowcount == 0

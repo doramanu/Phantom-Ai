@@ -1,0 +1,152 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { call } from "./api";
+
+type Watched = {
+  package: string;
+  last_release: string;
+  looked_at: string | null;
+  note: string | null;
+};
+
+/** Links this guide to a package, so new releases are checked without being asked. */
+export default function Watch({ documentId }: { documentId: string }) {
+  const [watch, setWatch] = useState<Watched | null>(null);
+  const [byItself, setByItself] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [name, setName] = useState("");
+  const [release, setRelease] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const path = `${documentId}/watch`;
+
+  const load = useCallback(async () => {
+    try {
+      const body = await call(path);
+      setWatch(body.watch);
+      setByItself(body.by_itself);
+      setLoaded(true);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [path]);
+
+  useEffect(() => {
+    const timer = setTimeout(load, 0);
+    return () => clearTimeout(timer);
+  }, [load]);
+
+  const act = async (action: () => Promise<unknown>, done: string | null = null) => {
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    try {
+      await action();
+      await load();
+      setMessage(done);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const input = "rounded border px-2 py-1 text-sm";
+  const button = "rounded border px-3 py-1 text-sm disabled:opacity-50";
+  return (
+    <section className="space-y-2">
+      <h2 className="font-bold">Watch for new releases</h2>
+      <p className="text-sm text-gray-500">
+        For Python packages on PyPI. When a new release comes out, Phantom checks this
+        guide, tests the alarms and prepares fixes. It never publishes them: you find
+        everything in the <Link href="/report" className="underline">report</Link>.
+      </p>
+      {loaded && !byItself && (
+        <p className="text-sm text-amber-700">
+          Phantom does not look by itself yet (NIGHT_WORK is off in the API settings).
+          &ldquo;Look now&rdquo; works.
+        </p>
+      )}
+      {loaded && !watch && (
+        <form
+          className="flex flex-wrap items-center gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            act(() =>
+              call(path, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ package: name.trim(), release: release.trim() }),
+              })
+            );
+          }}
+        >
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Package, e.g. httpx"
+            aria-label="Package to watch"
+            maxLength={62}
+            required
+            className={`w-44 ${input}`}
+          />
+          <input
+            value={release}
+            onChange={(e) => setRelease(e.target.value)}
+            placeholder="Guide is right for, e.g. 0.27.0"
+            aria-label="Release the guide is right for"
+            maxLength={40}
+            required
+            className={`w-60 ${input}`}
+          />
+          <button disabled={busy} className={button}>
+            {busy ? "Asking PyPI..." : "Watch"}
+          </button>
+        </form>
+      )}
+      {watch && (
+        <div className="space-y-2 text-sm">
+          <p>
+            Watching <strong>{watch.package}</strong>, seen up to {watch.last_release}.{" "}
+            <span className="text-gray-500">
+              {watch.looked_at
+                ? `Last look: ${new Date(watch.looked_at).toLocaleString()}.`
+                : "Not looked yet."}
+            </span>
+          </p>
+          {watch.note && <p className="text-amber-700">{watch.note}</p>}
+          <div className="flex gap-2">
+            <button
+              onClick={() =>
+                act(
+                  () => call(`${path}/look`, { method: "POST" }),
+                  "Phantom is looking. New work appears in the report."
+                )
+              }
+              disabled={busy}
+              className={button}
+            >
+              Look now
+            </button>
+            <button
+              onClick={() => act(() => call(path, { method: "DELETE" }))}
+              disabled={busy}
+              className={button}
+            >
+              Stop watching
+            </button>
+          </div>
+        </div>
+      )}
+      {message && <p className="text-sm text-gray-500">{message}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}

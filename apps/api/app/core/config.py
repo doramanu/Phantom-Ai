@@ -1,3 +1,4 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -35,6 +36,7 @@ class Settings(BaseSettings):
     MAX_VERSIONS_PER_DOCUMENT: int = 10
     MAX_STATEMENTS_PER_DOCUMENT: int = 200
     MAX_CHECKS_PER_DOCUMENT: int = 20
+    STATEMENT_CALLS_PER_RUN: int = 30  # free-tier APIs are rate limited
 
     # Release tests (roadmap step 4) run on GitHub's computers. Off without a token:
     # a fine-grained one for this repository with only "Actions: read and write".
@@ -47,7 +49,14 @@ class Settings(BaseSettings):
     # and pull requests, read and write) and a list of repositories it may use.
     GITHUB_PR_TOKEN: str = ""
     GITHUB_PR_REPOS: str = ""  # "owner/name,owner/other"
-    STATEMENT_CALLS_PER_RUN: int = 30  # free-tier APIs are rate limited
+
+    # Night work (roadmap step 6): look for new releases and check guides by itself
+    # while the app is running. It uses the same free model limits as the chat.
+    NIGHT_WORK: bool = False
+    NIGHT_HOURS: str = Field("", pattern=r"^(([01]?\d|2[0-3])-([01]?\d|2[0-3]))?$")
+    NIGHT_LOOK_EVERY_H: int = 20
+    NIGHT_PAUSE_MIN: int = 10
+    NIGHT_MAX_FIXES: int = 5
 
     # Long-term memory (Phase 7)
     MEMORY_TOP_K: int = 4

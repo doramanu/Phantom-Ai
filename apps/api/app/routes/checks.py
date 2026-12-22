@@ -25,6 +25,7 @@ from app.services.llm.router import LLMRouter
 router = APIRouter(prefix="/api/documents/{document_id}/checks", tags=["checks"])
 
 MAX_CHANGE_CHARS = 20_000
+PACKAGE = r"^[A-Za-z0-9]([A-Za-z0-9._-]{0,60}[A-Za-z0-9])?$"
 RELEASE = r"^[A-Za-z0-9][A-Za-z0-9.!+_-]{0,39}$"
 RUNNING = "A check of this document is still running"
 
@@ -153,7 +154,7 @@ def delete_check(
 
 
 class NewReleaseRun(BaseModel):
-    package: str = Field(pattern=r"^[A-Za-z0-9]([A-Za-z0-9._-]{0,60}[A-Za-z0-9])?$")
+    package: str = Field(pattern=PACKAGE)
     old_release: str = Field(pattern=RELEASE)
     new_release: str = Field(pattern=RELEASE)
 
