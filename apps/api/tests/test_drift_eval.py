@@ -132,6 +132,22 @@ def test_labelling_saves_answers_and_leaves_skipped_ones(tmp_path):
     assert [f.stale for f in load_cases(tmp_path)[0].facts] == [True, None]
 
 
+def test_labelling_one_case_shows_its_change_once_and_again_on_request(
+    tmp_path, capsys
+):
+    facts = [fact("a", "A.", "A.", None), fact("b", "B.", "B.", None)]
+    for name in ("first", "second"):
+        data = {**CASE, "id": name, "facts": facts}
+        (tmp_path / f"{name}.json").write_text(json.dumps(data), encoding="utf-8")
+    replies = iter(["y", "r", "n"])
+
+    assert label(tmp_path, ask=lambda _: next(replies), only="second") == 2
+    out = capsys.readouterr().out
+    assert out.count("Payment requests are never retried.") == 2
+    assert "first" not in out
+    assert [f.stale for c in load_cases(tmp_path) for f in c.facts][:2] == [None, None]
+
+
 def test_every_committed_case_loads_and_cites_real_text():
     for case in load_cases():
         for item in case.facts:
