@@ -1,4 +1,4 @@
-"""Scores verdicts against the human answers. Unlabelled facts are skipped and
+"""Scores verdicts against the recorded answers. Facts left out are skipped and
 "unsure" never counts as a flag.
 
 A "hidden" case is computed, not labelled: the fact became stale although the

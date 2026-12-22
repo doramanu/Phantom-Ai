@@ -35,56 +35,56 @@
       "text": "`SERVER_NAME` tells the app which host and port it is bound to.",
       "path": "docs/config.rst",
       "cited": "Inform the application what host and port it is bound to.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "subdomains",
       "text": "`SERVER_NAME` is required for subdomain route matching.",
       "path": "docs/config.rst",
       "cited": "Required for subdomain route matching support.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "url-for",
       "text": "With `SERVER_NAME` set, `url_for` can build external URLs without a request.",
       "path": "docs/config.rst",
       "cited": "If set, ``url_for`` can generate external URLs with only an application context\n    instead of a request context.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "python-version",
       "text": "Flask supports Python 3.8 and newer.",
       "path": "docs/installation.rst",
       "cited": "Flask supports Python 3.8 and newer.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "cookie-domain",
       "text": "With no cookie domain set, browsers send the session cookie only to the exact domain.",
       "path": "docs/config.rst",
       "cited": "If not set, browsers will only send the cookie to\n    the exact domain it was set from.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "max-content",
       "text": "`MAX_CONTENT_LENGTH` limits how many bytes are read from a request.",
       "path": "docs/config.rst",
       "cited": "Don't read more than this many bytes from the incoming request data.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "dotenv",
       "text": "`.env` files are loaded only by the `flask` command or `app.run()`.",
       "path": "docs/cli.rst",
       "cited": "The files are only loaded by the ``flask`` command or calling\n:meth:`~Flask.run`.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "secret-key",
       "text": "`SECRET_KEY` is used to sign the session cookie.",
       "path": "docs/config.rst",
       "cited": "A secret key that will be used for securely signing the session cookie",
-      "stale": null
+      "stale": false
     }
   ]
 }

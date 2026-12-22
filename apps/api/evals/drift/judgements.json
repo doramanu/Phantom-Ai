@@ -1,0 +1,560 @@
+{
+  "16015d7377b89743": {
+    "case": "click-deprecated-classes",
+    "fact": "group-multi",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "1dc9d0842ebcca37": {
+    "case": "click-deprecated-classes",
+    "fact": "subclass-multi",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "250cc2f5b0cd3b84": {
+    "case": "click-deprecated-classes",
+    "fact": "virtualenv",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "9bf27ac2aa13bab3": {
+    "case": "click-deprecated-classes",
+    "fact": "lazy-loading",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "9f0063c91884d452": {
+    "case": "click-deprecated-classes",
+    "fact": "split-arg",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "a1f747f3332457e8": {
+    "case": "click-deprecated-classes",
+    "fact": "error-handling",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "c3093c538b6b7740": {
+    "case": "click-deprecated-classes",
+    "fact": "multicommand-callback",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "c7e5ae5f2764d198": {
+    "case": "click-deprecated-classes",
+    "fact": "version-attr",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "0cf8638388147a44": {
+    "case": "click-flag-defaults",
+    "fact": "envvar-list",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "4edacd98e40e7f75": {
+    "case": "click-flag-defaults",
+    "fact": "type-from-default",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "5901292d84c28e97": {
+    "case": "click-flag-defaults",
+    "fact": "optional-value",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "a0e784ccb678479b": {
+    "case": "click-flag-defaults",
+    "fact": "default-flag",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "c03d24d9c0cdd099": {
+    "case": "click-flag-defaults",
+    "fact": "boolean",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "ca40bb6e5d11a2b6": {
+    "case": "click-flag-defaults",
+    "fact": "flag-value",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "d073f72939660ed5": {
+    "case": "click-flag-defaults",
+    "fact": "default-source",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "e83d057ceb776a78": {
+    "case": "click-flag-defaults",
+    "fact": "hidden-false",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "2a91fd96c0d01025": {
+    "case": "flask-env-deprecated",
+    "fact": "flask-debug-var",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "unsure"
+  },
+  "2ff7c92aaff13793": {
+    "case": "flask-env-deprecated",
+    "fact": "env-default",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "492dc24671cfd990": {
+    "case": "flask-env-deprecated",
+    "fact": "context-stack",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "64f0e6f0892fbf68": {
+    "case": "flask-env-deprecated",
+    "fact": "env-enables-debug",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "6ab855797d9c0f3b": {
+    "case": "flask-env-deprecated",
+    "fact": "dev-features",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "74cf5b8a7cf837ec": {
+    "case": "flask-env-deprecated",
+    "fact": "g-reserved",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "7a8de83d62f055fb": {
+    "case": "flask-env-deprecated",
+    "fact": "debugger",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "d28fe9d5ba053a09": {
+    "case": "flask-env-deprecated",
+    "fact": "flask-run",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "14359166cd45b71c": {
+    "case": "flask-old-settings-removed",
+    "fact": "env-key",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "234765f2ff7e9e5b": {
+    "case": "flask-old-settings-removed",
+    "fact": "blinker-listed",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "2dc55c0f1ca0f6a7": {
+    "case": "flask-old-settings-removed",
+    "fact": "blinker-optional",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "3eb93573609c09be": {
+    "case": "flask-old-settings-removed",
+    "fact": "signals-flag",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "8ac8010f7046987c": {
+    "case": "flask-old-settings-removed",
+    "fact": "signal-connect",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "8e31d9b2f5b4f5bd": {
+    "case": "flask-old-settings-removed",
+    "fact": "json-encoder",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "94020bef9dfc8371": {
+    "case": "flask-old-settings-removed",
+    "fact": "json-sort",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "aff8ed04df02d274": {
+    "case": "flask-old-settings-removed",
+    "fact": "json-ascii",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "3302fa33dc2d39b7": {
+    "case": "flask-server-name",
+    "fact": "cookie-domain",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "732910533003e752": {
+    "case": "flask-server-name",
+    "fact": "subdomains",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "772a116efe4489f1": {
+    "case": "flask-server-name",
+    "fact": "max-content",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "84b5d1a7d15b63a2": {
+    "case": "flask-server-name",
+    "fact": "dotenv",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "86b8931e3e6afffb": {
+    "case": "flask-server-name",
+    "fact": "bound-host",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "8bf65e1b0baf3d90": {
+    "case": "flask-server-name",
+    "fact": "url-for",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "d59fb26a83c758f2": {
+    "case": "flask-server-name",
+    "fact": "secret-key",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "ed56819d781b0f0e": {
+    "case": "flask-server-name",
+    "fact": "python-version",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "05f5f1afb04a9b6d": {
+    "case": "httpx-default-encoding",
+    "fact": "auto-detect",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "0e07374331e628ca": {
+    "case": "httpx-default-encoding",
+    "fact": "brotli",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "unsure"
+  },
+  "809d2e7560570c11": {
+    "case": "httpx-default-encoding",
+    "fact": "encoding-none",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "93576c54bfb94b7f": {
+    "case": "httpx-default-encoding",
+    "fact": "charset-dependency",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "a4be3b3a2e0b9f19": {
+    "case": "httpx-default-encoding",
+    "fact": "inspect",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "e0b182d3f45de99d": {
+    "case": "httpx-default-encoding",
+    "fact": "override",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "f205e0edf7deb02a": {
+    "case": "httpx-default-encoding",
+    "fact": "request-utf8",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "f6e7bfd4525b08ea": {
+    "case": "httpx-default-encoding",
+    "fact": "gzip",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "16db39d5dbf716d4": {
+    "case": "httpx-netrc-and-logging",
+    "fact": "env-used",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "1b93625cbf58ae77": {
+    "case": "httpx-netrc-and-logging",
+    "fact": "trust-env-default",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "2d8550115ef39bf9": {
+    "case": "httpx-netrc-and-logging",
+    "fact": "log-level-values",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "6aa4863dfc79aff3": {
+    "case": "httpx-netrc-and-logging",
+    "fact": "trust-env-off",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "unsure"
+  },
+  "a5e93ce02da94e86": {
+    "case": "httpx-netrc-and-logging",
+    "fact": "netrc-auto",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "cee480350e088225": {
+    "case": "httpx-netrc-and-logging",
+    "fact": "iter-lines",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "e5c95fa4b6e6d4b4": {
+    "case": "httpx-netrc-and-logging",
+    "fact": "log-level-debug",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "fdb243701238c9aa": {
+    "case": "httpx-netrc-and-logging",
+    "fact": "netrc-default-files",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "2c783970056232d4": {
+    "case": "httpx-redirects",
+    "fact": "follows-default",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "3434ad1b6f252f3a": {
+    "case": "httpx-redirects",
+    "fact": "requests-next",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "3ebe3f8629fcc436": {
+    "case": "httpx-redirects",
+    "fact": "cookie-strict",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "5b82079c58e4d109": {
+    "case": "httpx-redirects",
+    "fact": "head",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "6aa22c1ca053019b": {
+    "case": "httpx-redirects",
+    "fact": "allow-redirects",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "dd692007d9b11afd": {
+    "case": "httpx-redirects",
+    "fact": "https-example",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "e532feb520dd50e7": {
+    "case": "httpx-redirects",
+    "fact": "history",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "e986aa708e869496": {
+    "case": "httpx-redirects",
+    "fact": "cookies",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "11c4f5e0f8c909dd": {
+    "case": "pydantic-partial-json",
+    "fact": "parser",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "17b8b5dc677f8b2f": {
+    "case": "pydantic-partial-json",
+    "fact": "workaround",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "235a106077f75918": {
+    "case": "pydantic-partial-json",
+    "fact": "basemodel",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "unsure"
+  },
+  "862cb9109a8b20b7": {
+    "case": "pydantic-partial-json",
+    "fact": "from-json",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "a12e6eb4b723da28": {
+    "case": "pydantic-partial-json",
+    "fact": "typeadapter",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "495a0673c6c3c6bf": {
+    "case": "pytest-collection-order",
+    "fact": "start-dir",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "50ae5958f6a8f515": {
+    "case": "pytest-collection-order",
+    "fact": "rootdir-package",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "67925181cdd6a982": {
+    "case": "pytest-collection-order",
+    "fact": "norecurse",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "97926cb3e748f3be": {
+    "case": "pytest-collection-order",
+    "fact": "tree-package",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "b82fe7c79703b40e": {
+    "case": "pytest-collection-order",
+    "fact": "file-pattern",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "c0a07fccda2a1780": {
+    "case": "pytest-collection-order",
+    "fact": "tree-module-top",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "c79236f7a7aa8b0e": {
+    "case": "pytest-collection-order",
+    "fact": "test-prefix",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "ddb9f46d3a653ea7": {
+    "case": "pytest-collection-order",
+    "fact": "unittest",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "271f50fdd42a9647": {
+    "case": "pytest-warnings-now-errors",
+    "fact": "policy",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "547ca7c2900d24c8": {
+    "case": "pytest-warnings-now-errors",
+    "fact": "filterwarnings",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "557759feeb9cd0aa": {
+    "case": "pytest-warnings-now-errors",
+    "fact": "nose-setup",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "valid"
+  },
+  "5d88d30deebb0053": {
+    "case": "pytest-warnings-now-errors",
+    "fact": "nose-run",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "5fba3377506a26ba": {
+    "case": "pytest-warnings-now-errors",
+    "fact": "private-constructors",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "6f4f5355aef0e662": {
+    "case": "pytest-warnings-now-errors",
+    "fact": "nose-doctests",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "unsure"
+  },
+  "9a180ba516e09a18": {
+    "case": "pytest-warnings-now-errors",
+    "fact": "nose-support",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "unsure"
+  },
+  "cbb3a5e102db4650": {
+    "case": "pytest-warnings-now-errors",
+    "fact": "tmpdir",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "unsure"
+  },
+  "319723b1a59f8636": {
+    "case": "uv-macos-directories",
+    "fact": "cache-settings",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "3295a22c9b59e79b": {
+    "case": "uv-macos-directories",
+    "fact": "thread-safe",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "5e9a97782dc7ba31": {
+    "case": "uv-macos-directories",
+    "fact": "user-config",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "72b93988b97a3be0": {
+    "case": "uv-macos-directories",
+    "fact": "cache-dir-command",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "unsure"
+  },
+  "94e34c10c4990b14": {
+    "case": "uv-macos-directories",
+    "fact": "no-clean-running",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "unsure"
+  },
+  "98e8c8aef4ad2f16": {
+    "case": "uv-macos-directories",
+    "fact": "tools-bin",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  },
+  "aa2df418e44a3ace": {
+    "case": "uv-macos-directories",
+    "fact": "cache-help",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "fdf0f9534e035851": {
+    "case": "uv-macos-directories",
+    "fact": "tools-dir",
+    "model": "qwen/qwen3.8-27b",
+    "verdict": "stale"
+  }
+}

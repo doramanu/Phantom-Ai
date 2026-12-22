@@ -45,56 +45,56 @@
       "text": "The `ENV` config key says which environment the app runs in.",
       "path": "docs/config.rst",
       "cited": "What environment the app is running in. The :attr:`~flask.Flask.env` attribute\n    maps to this config key.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "json-ascii",
       "text": "The `JSON_AS_ASCII` setting controls whether JSON output is ASCII only.",
       "path": "docs/config.rst",
       "cited": "Serialize objects to ASCII-encoded JSON.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "json-sort",
       "text": "The `JSON_SORT_KEYS` setting controls whether JSON keys are sorted.",
       "path": "docs/config.rst",
       "cited": "Sort the keys of JSON objects alphabetically.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "json-encoder",
       "text": "`flask.json.JSONEncoder` is part of Flask's API.",
       "path": "docs/api.rst",
       "cited": ".. autoclass:: JSONEncoder",
-      "stale": null
+      "stale": true
     },
     {
       "id": "blinker-optional",
       "text": "Without the `blinker` library installed, Flask's signals fall back gracefully.",
       "path": "docs/signals.rst",
       "cited": "will gracefully fall back if it is not available.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "blinker-listed",
       "text": "Blinker is an optional package that adds signal support.",
       "path": "docs/installation.rst",
       "cited": "`Blinker`_ provides support for :doc:`signals`.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "signals-flag",
       "text": "The signaling system is only available when `blinker` is installed.",
       "path": "docs/api.rst",
       "cited": "This is the case when `blinker`_ is installed.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "signal-connect",
       "text": "A function subscribes to a signal with its `connect` method.",
       "path": "docs/signals.rst",
       "cited": "To subscribe to a signal, you can use the\n:meth:`~blinker.base.Signal.connect` method of a signal.",
-      "stale": null
+      "stale": false
     }
   ]
 }

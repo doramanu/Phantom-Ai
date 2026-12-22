@@ -55,35 +55,35 @@
       "text": "Setting `FLASK_ENV=development` enables debug mode.",
       "path": "docs/config.rst",
       "cited": "Setting :envvar:`FLASK_ENV` to ``development`` will enable debug mode.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "dev-features",
       "text": "To turn on all development features, set `FLASK_ENV=development` before `flask run`.",
       "path": "docs/quickstart.rst",
       "cited": "To enable all development features, set the ``FLASK_ENV`` environment variable to\n``development`` before calling ``flask run``.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "debugger",
       "text": "The debugger is enabled by running the server with `FLASK_ENV=development`.",
       "path": "docs/debugging.rst",
       "cited": "run the development server with the\n``FLASK_ENV`` environment variable set to ``development``.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "env-default",
       "text": "If `FLASK_ENV` is not set, the environment is `production`.",
       "path": "docs/cli.rst",
       "cited": "If not set it defaults to ``production``.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "flask-debug-var",
       "text": "Debug mode can be enabled with `FLASK_DEBUG=1`.",
       "path": "docs/server.rst",
       "cited": "you needed to enable debug mode by exporting ``FLASK_DEBUG=1``.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "flask-run",

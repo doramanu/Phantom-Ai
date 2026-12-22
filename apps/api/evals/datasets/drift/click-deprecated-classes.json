@@ -45,42 +45,42 @@
       "text": "`Group` is actually implemented by `MultiCommand`.",
       "path": "docs/commands.rst",
       "cited": ":class:`Command` and :class:`Group` (actually\n:class:`MultiCommand`).",
-      "stale": null
+      "stale": true
     },
     {
       "id": "subclass-multi",
       "text": "A custom multi command is written by subclassing `click.MultiCommand`.",
       "path": "docs/commands.rst",
       "cited": "class MyCLI(click.MultiCommand):",
-      "stale": null
+      "stale": false
     },
     {
       "id": "lazy-loading",
       "text": "Lazy loading uses `MultiCommand.list_commands` and `MultiCommand.get_command`.",
       "path": "docs/complex.rst",
       "cited": "The interfaces which support this mode of use are\n:meth:`MultiCommand.list_commands` and :meth:`MultiCommand.get_command`.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "error-handling",
       "text": "Click's main error handling happens in `BaseCommand.main`.",
       "path": "docs/exceptions.rst",
       "cited": ":meth:`BaseCommand.main`",
-      "stale": null
+      "stale": true
     },
     {
       "id": "version-attr",
       "text": "Code can read `click.__version__` to detect the installed version.",
       "path": "docs/upgrading.rst",
       "cited": "getattr(click, '__version__', '0.0') >= '2.0'",
-      "stale": null
+      "stale": false
     },
     {
       "id": "split-arg",
       "text": "`split_arg_string` is imported from `click.parser`.",
       "path": "docs/shell-completion.rst",
       "cited": "from click.parser import split_arg_string",
-      "stale": null
+      "stale": false
     },
     {
       "id": "virtualenv",
@@ -94,7 +94,7 @@
       "text": "A chained command's results are handled with `result_callback`.",
       "path": "docs/commands.rst",
       "cited": ":meth:`MultiCommand.result_callback`",
-      "stale": null
+      "stale": false
     }
   ]
 }

@@ -15,28 +15,28 @@
       "text": "TypeAdapter.validate_json() cannot yet read partial (incomplete) JSON.",
       "path": "docs/concepts/json.md",
       "cited": "In future versions of Pydantic, we expect to expand support for this feature through either Pydantic's other JSON validation functions\n([`pydantic.main.BaseModel.model_validate_json`][pydantic.main.BaseModel.model_validate_json] and\n[`pydantic.type_adapter.TypeAdapter.validate_json`][pydantic.type_adapter.TypeAdapter.validate_json]) or model configuration. Stay tuned 🚀!",
-      "stale": null
+      "stale": true
     },
     {
       "id": "basemodel",
       "text": "BaseModel.model_validate_json() cannot yet read partial JSON.",
       "path": "docs/concepts/json.md",
       "cited": "In future versions of Pydantic, we expect to expand support for this feature through either Pydantic's other JSON validation functions\n([`pydantic.main.BaseModel.model_validate_json`][pydantic.main.BaseModel.model_validate_json] and\n[`pydantic.type_adapter.TypeAdapter.validate_json`][pydantic.type_adapter.TypeAdapter.validate_json]) or model configuration. Stay tuned 🚀!",
-      "stale": null
+      "stale": false
     },
     {
       "id": "from-json",
       "text": "pydantic_core.from_json can read partial JSON.",
       "path": "docs/concepts/json.md",
       "cited": "**Starting in v2.7.0**, Pydantic's [JSON parser](https://docs.rs/jiter/latest/jiter/) offers support for partial JSON parsing, which is exposed via [`pydantic_core.from_json`][pydantic_core.from_json]. Here's an example of this feature in action:",
-      "stale": null
+      "stale": false
     },
     {
       "id": "workaround",
       "text": "To get a validated model from partial JSON with BaseModel, you can combine pydantic_core.from_json with model_validate.",
       "path": "docs/concepts/json.md",
       "cited": "For now, you can use [`pydantic_core.from_json`][pydantic_core.from_json] in combination with [`pydantic.main.BaseModel.model_validate`][pydantic.main.BaseModel.model_validate] to achieve the same result. Here's an example:",
-      "stale": null
+      "stale": false
     },
     {
       "id": "parser",
