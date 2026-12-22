@@ -36,6 +36,7 @@ def reply(new):
         '{"new_text": 5}',
         reply("  "),
         reply(OLD),
+        reply(None),
         reply("x" * 400),
         reply("Fine.\n\nAlso more."),
         reply("See http://bad.example"),
@@ -57,7 +58,15 @@ def scripted(*replies):
 
 def test_a_new_sentence_must_survive_a_second_look():
     true = json.dumps({"true": [1], "unsure": [], "wrong": []})
-    assert asyncio.run(write_fix(scripted(reply(NEW), true), OLD, "Off now.")) == NEW
+    assert asyncio.run(write_fix(scripted(reply(NEW), true), OLD, "Off now.")) == (
+        NEW,
+        True,
+    )
+    unsure = json.dumps({"true": [], "unsure": [1], "wrong": []})
+    assert asyncio.run(write_fix(scripted(reply(NEW), unsure), OLD, "x")) == (
+        NEW,
+        False,
+    )
     wrong = {"n": 1, "quote": "not followed", "why": "x"}
     bad = scripted(
         reply(NEW),
@@ -91,7 +100,9 @@ def job(monkeypatch):
     }
     checks.get_check.return_value = {"change_text": "Off now."}
     claim = {"content": "Follows redirects.", "cited": OLD}
-    checks.list_results.return_value = [{"statement_id": STMT, "statements": claim}]
+    checks.list_results.return_value = [
+        {"statement_id": STMT, "quote": "Off now.", "statements": claim}
+    ]
     releases.get_run.return_value = {"id": "r", "package": "httpx"}
     releases.list_tests.return_value = [
         {
@@ -107,7 +118,7 @@ def job(monkeypatch):
     monkeypatch.setattr(module, "available", lambda: True)
 
     async def write(*_):
-        return NEW
+        return NEW, True
 
     async def test_code(*_):
         return "code"
@@ -251,6 +262,7 @@ def api(monkeypatch):
         "old_text": OLD,
         "new_text": NEW,
         "test_outcome": "passed",
+        "note": None,
     }
 
     async def run(*args):
@@ -317,6 +329,9 @@ def test_a_github_problem_keeps_the_fix_approvable(client, api, monkeypatch):
     res = client.post(f"{URL}/{FIX}/approve", json=APPROVE)
     assert res.status_code == 502 and res.json()["detail"] == "refused"
     fixes.move.assert_called_with(FIX, USER, "opening", status="ready", note="refused")
+    fixes.get.return_value |= {"note": module.UNSURE}
+    client.post(f"{URL}/{FIX}/approve", json=APPROVE)
+    assert module.UNSURE in fixes.move.call_args.kwargs["note"]
 
 
 def test_other_users_and_missing_logins_get_nothing(anon_client, client, api):
@@ -358,3 +373,22 @@ def test_a_fix_whose_job_died_is_shown_as_failed(monkeypatch):
     monkeypatch.setattr(fix_store, "_table", lambda _name: table)
     shown = {r["id"]: r["status"] for r in fix_store.list_for_check("c", USER)}
     assert shown == {"dead": "failed", "alive": "writing", "done": "ready"}
+
+
+def test_the_proof_is_read_even_at_the_end_of_a_long_change():
+    from app.services.guides.judge import around
+
+    long = "x " * 9000 + "Redirects are\noff now." + " y" * 200
+    part = around(long, "redirects are off now.")
+    assert "off now." in part and len(part) == 6000
+    assert around(long, None) == around(long, "not there") == long[:6000]
+    assert around("short", "x") == "short"
+
+
+def test_guide_text_cannot_notify_people_from_the_pull_request(client, api):
+    _, fixes, opened, _ = api
+    text = "Ask @someone ``` and #12."
+    fixes.get.return_value |= {"new_text": text}
+    res = client.post(f"{URL}/{FIX}/approve", json=APPROVE | {"new_text": text})
+    assert res.status_code == 200
+    assert f"````text\n{text}\n````" in opened[0][-1]

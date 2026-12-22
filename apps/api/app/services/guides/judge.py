@@ -7,6 +7,7 @@ A model proposes; code checks. "Wrong" counts only with a quote that really is i
 change, and only if a second, sceptical question agrees. Anything else is "unsure"."""
 
 import json
+import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
@@ -159,6 +160,17 @@ async def judge_and_doubt(
         [combine(list(v)) for v in zip(*first, strict=True)],
         [combine(list(v)) for v in zip(*final, strict=True)],
     )
+
+
+def around(change: str, quote: str | None, size: int = 6000) -> str:
+    """The part of a long change that holds the proof, not just its beginning."""
+    if len(change) <= size:
+        return change
+    words = r"\s+".join(map(re.escape, (quote or "").split()))
+    found = re.search(words, change, re.IGNORECASE) if words else None
+    middle = (found.start() + found.end()) // 2 if found else 0
+    start = min(max(middle - size // 2, 0), len(change) - size)
+    return change[start : start + size]
 
 
 def combine(verdicts: list[Verdict]) -> Verdict:

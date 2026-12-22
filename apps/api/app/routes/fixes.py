@@ -1,5 +1,6 @@
 """Suggest a corrected sentence, and open a draft pull request once it is approved."""
 
+import re
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
@@ -8,9 +9,16 @@ from pydantic import BaseModel, Field, field_validator
 from app.core.security import get_current_user
 from app.routes.checks import _own_check
 from app.services.guides import check_store, fix_store, github_pr
-from app.services.guides.fix import run_fix
+from app.services.guides.fix import UNSURE, run_fix
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter
+
+
+def _quoted(text: str) -> str:
+    """As a code block, so an @name or a link inside it stays plain text."""
+    fence = "`" * max(3, 1 + max(map(len, re.findall("`+", text)), default=0))
+    return f"{fence}text\n{text}\n{fence}"
+
 
 router = APIRouter(
     prefix="/api/documents/{document_id}/checks/{check_id}/fixes", tags=["fixes"]
@@ -119,15 +127,19 @@ async def approve_fix(
             fix["new_text"],
             "docs: correct a sentence that a change made wrong",
             "Suggested by Phantom Docs Maintainer and approved by a person.\n\n"
-            f"Before:\n> {fix['old_text']}\n\nAfter:\n> {fix['new_text']}\n\n"
+            f"Before:\n{_quoted(fix['old_text'])}\n\n"
+            f"After:\n{_quoted(fix['new_text'])}\n\n"
             + (
                 "A release test agrees with the new sentence."
                 if fix["test_outcome"] == "passed"
-                else "No release test confirmed this; please check it."
+                else "No release test confirmed the new sentence, so please check it."
             ),
         )
     except github_pr.PullError as exc:
-        fix_store.move(str(fix_id), user_id, "opening", status="ready", note=str(exc))
+        # The warning about the sentence itself must not disappear.
+        unsure = UNSURE in (fix["note"] or "")
+        note = f"{exc}. {UNSURE}" if unsure else str(exc)
+        fix_store.move(str(fix_id), user_id, "opening", status="ready", note=note)
         raise HTTPException(status_code=502, detail=str(exc)) from None
     fix_store.move(
         str(fix_id), user_id, "opening", status="opened", pr_url=url, note=None
