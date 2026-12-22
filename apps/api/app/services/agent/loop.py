@@ -17,6 +17,7 @@ from app.services.agent.tools import (
     ToolError,
     ToolResult,
 )
+from app.services.llm.json_reply import first_json_object
 from app.services.llm.router import AllProvidersFailed, LLMRouter, StreamInterrupted
 
 logger = logging.getLogger(__name__)
@@ -34,23 +35,8 @@ class Decision:
     input: dict | None = None
 
 
-def _first_json_object(text: str) -> dict | None:
-    """The first JSON object in `text`, tolerating code fences and chatter."""
-    decoder = json.JSONDecoder()
-    for start, char in enumerate(text):
-        if char != "{":
-            continue
-        try:
-            value, _ = decoder.raw_decode(text[start:])
-        except ValueError:
-            continue
-        if isinstance(value, dict):
-            return value
-    return None
-
-
 def parse_decision(raw: str) -> Decision | None:
-    obj = _first_json_object(raw)
+    obj = first_json_object(raw)
     if obj is None:
         return None
     thought = str(obj.get("thought", ""))[:500]
