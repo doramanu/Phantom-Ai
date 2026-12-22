@@ -159,6 +159,9 @@ Not supported yet: scanned/image-only PDFs (no OCR), tables inside PDFs, re-rank
    runs on real releases. That test mostly shows that the old sentence is out of date, so you
    still have to read the new one. You see both sentences and what was not proven.
    Only after you approve does Phantom open **one draft pull request** with that one change.
+8. **Run by itself**: link a guide to a package once. When PyPI has a new release, Phantom
+   reads its notes on GitHub, does steps 5 to 7 (without approving anything) and lists the
+   outcome on the *Report* page.
 
 The tests are written by a model, so they are not trusted. They never run in the app: GitHub
 runs them on a throwaway machine, in a container without network, secrets or write access
@@ -166,6 +169,19 @@ runs them on a throwaway machine, in a container without network, secrets or wri
 [fine-grained token](https://github.com/settings/personal-access-tokens/new) for this one
 repository with only *Actions: read and write*, and put it in `apps/api/.env` as
 `GITHUB_RUNNER_TOKEN`, with `GITHUB_RUNNER_REPO=owner/name`.
+
+To let it work by itself while the app is running, set `NIGHT_WORK=true`, and for example
+`NIGHT_HOURS=1-7` to keep the free model limits for yourself during the day. Without the web
+app, `uv run python -m app.worker` does the waiting work once. Each release is one saved job:
+
+- The job remembers its step, and every step can be started again, so a crash or a daily
+  limit means "continue later". Waits grow from 15 minutes to 12 hours, seven tries in all.
+- A worker holds a job for five minutes at a time and keeps renewing that. If it dies,
+  another one takes over. A worker that lost its job can no longer change it.
+- The database allows one job per guide and release, and the id of the check is chosen before
+  the check exists, so a crash in between creates nothing twice.
+
+Only release notes on GitHub are read. The report says how many releases had none.
 
 Pull requests need a **second** token, so that the one for tests can never change code: only
 the repositories that hold your guides, with *Contents* and *Pull requests: read and write*,

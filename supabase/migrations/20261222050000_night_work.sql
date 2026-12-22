@@ -22,6 +22,8 @@ create table if not exists public.night_jobs (
   old_release   text not null,
   new_release   text not null,
   change_text   text not null check (char_length(change_text) <= 20000),
+  releases      integer not null default 1,        -- how many this job covers
+  without_note  integer not null default 0,        -- and how many had no note to read
   -- chosen before the check exists, so a crash in between cannot create two checks
   check_id      uuid not null default gen_random_uuid(),
   stage         text not null default 'check'

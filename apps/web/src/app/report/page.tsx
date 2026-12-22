@@ -16,6 +16,8 @@ type Job = {
   status: "waiting" | "working" | "done" | "failed";
   run_after: string;
   note: string | null;
+  releases: number;
+  without_note: number;
   summary: {
     checked: number;
     wrong: number;
@@ -89,6 +91,12 @@ function JobCard({ job, act }: { job: Job; act: (path: string) => void }) {
             new Date(job.run_after) > new Date() &&
             `, after ${new Date(job.run_after).toLocaleString()}`}
           .
+        </p>
+      )}
+      {s && job.without_note > 0 && (
+        <p className="text-amber-700">
+          {job.without_note} of {job.releases} releases have no note on GitHub, so what
+          they changed was not checked.
         </p>
       )}
       {job.note && <p className="text-amber-700">{job.note}</p>}

@@ -31,7 +31,7 @@ Browser (apps/web)  -->  API (apps/api)  -->  Database (Supabase)
 |---|---|---|
 | `llm/` | Talk to AI models, switch when one fails | `router.py` |
 | `rag/` | Answer from your documents | `retrieval.py` |
-| `guides/` | Keep versions of a document, remember its statements, find those a change made wrong and since which release, and suggest a fix | `compare.py`, `judge.py`, `releases.py`, then `fix.py` |
+| `guides/` | Keep versions of a document, remember its statements, find those a change made wrong and since which release, suggest a fix, and do all that by itself for new releases | `compare.py`, `judge.py`, `releases.py`, `fix.py`, then `night.py` |
 | `agent/` | Use tools step by step; the research team | `loop.py`, then `team.py` |
 | `memory/` | Remember facts about you | `service.py` |
 | `chat/` | Save conversations and titles | `conversations.py` |
