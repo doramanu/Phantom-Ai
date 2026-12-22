@@ -2,7 +2,8 @@
 
 A full-stack AI chat workspace that streams answers from free LLM APIs, with
 real user accounts and saved conversations. It is being built in phases toward
-a multi-agent assistant (RAG, tool use, evaluation) — see the [roadmap](#roadmap).
+**Phantom Docs Maintainer**: finding guides that software changes have made wrong.
+See [where it is going](docs/ROADMAP.md) and [a tour of the code](docs/CODE_TOUR.md).
 
 ![CI](https://github.com/doramanu/Phantom-Ai/actions/workflows/ci.yml/badge.svg)
 
