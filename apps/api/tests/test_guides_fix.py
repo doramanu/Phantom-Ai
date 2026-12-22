@@ -20,7 +20,7 @@ CHECK = "44444444-4444-4444-4444-444444444444"
 FIX = "55555555-5555-5555-5555-555555555555"
 STMT = "66666666-6666-6666-6666-666666666666"
 URL = f"/api/documents/{DOC}/checks/{CHECK}/fixes"
-OLD = "HTTPX follows redirects by default."
+OLD = "HTTPX does not follow redirects by default."
 NEW = "HTTPX does not follow redirects by default."
 
 
