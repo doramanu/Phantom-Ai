@@ -42,7 +42,10 @@ def update_document(document_id: str, **fields) -> None:
 def list_documents(user_id: str) -> list[dict]:
     result = (
         supabase_admin.table("documents")
-        .select("id, filename, size_bytes, status, error, chunk_count, created_at")
+        .select(
+            "id, filename, size_bytes, status, error, chunk_count, created_at, "
+            "current_version"
+        )
         .eq("user_id", user_id)
         .order("created_at", desc=True)
         .execute()
@@ -67,11 +70,13 @@ def insert_chunks(
     user_id: str,
     chunks: list[Chunk],
     embeddings: list[list[float]],
+    version: int = 1,
 ) -> None:
     rows = [
         {
             "document_id": document_id,
             "user_id": user_id,
+            "version": version,
             "chunk_index": chunk.index,
             "page": chunk.page,
             "content": chunk.content,
@@ -85,10 +90,24 @@ def insert_chunks(
         ).execute()
 
 
-def delete_chunks(document_id: str) -> None:
-    supabase_admin.table("document_chunks").delete().eq(
-        "document_id", document_id
-    ).execute()
+def delete_chunks(document_id: str, version: int) -> None:
+    (
+        supabase_admin.table("document_chunks")
+        .delete()
+        .eq("document_id", document_id)
+        .eq("version", version)
+        .execute()
+    )
+
+
+def delete_chunks_before(document_id: str, version: int) -> None:
+    (
+        supabase_admin.table("document_chunks")
+        .delete()
+        .eq("document_id", document_id)
+        .lt("version", version)
+        .execute()
+    )
 
 
 def search_vector(

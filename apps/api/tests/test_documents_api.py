@@ -68,7 +68,9 @@ def test_upload_accepts_file_and_starts_background_ingest(client, store, ingest)
 
     assert res.status_code == 202
     store.create_document.assert_called_once_with(USER, "policy.txt", "text/plain", 18)
-    assert ingest == [(DOC, USER, "policy.txt", b"Staff get 20 days.", "embedder")]
+    assert ingest == [
+        (DOC, USER, "policy.txt", b"Staff get 20 days.", "embedder", None)
+    ]
 
 
 def test_upload_strips_path_from_filename(client, store, ingest):

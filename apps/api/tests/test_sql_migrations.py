@@ -427,3 +427,78 @@ def test_trace_constraints_and_cascade(tr):
     tr.execute("delete from auth.users where id = %s", (USER_A,))
     assert tr.execute("select count(*) from public.traces").fetchone()[0] == 0
     tr.execute("insert into auth.users (id) values (%s)", (USER_A,))  # restore
+
+
+# ---------- Roadmap step 2: versions and statements ----------
+
+
+def add_version(conn, doc, user=USER_A, version=1, **fields):
+    fields = {"filename": "g.md", "sha256": "x", **fields}
+    conn.execute(
+        f"insert into public.document_versions (document_id, user_id, version,"
+        f" {', '.join(fields)}) values (%s, %s, %s{', %s' * len(fields)})",
+        (doc, user, version, *fields.values()),
+    )
+
+
+def add_statement(conn, doc, user=USER_A, text="Retried 3 times.", first=1, last=1):
+    conn.execute(
+        "insert into public.statements (document_id, user_id, content, cited,"
+        " first_version, last_version) values (%s, %s, %s, 'quote', %s, %s)",
+        (doc, user, text, first, last),
+    )
+
+
+def test_search_uses_only_the_current_version(conn):
+    doc = add_doc(conn, USER_A, "g.md", chunks=[("retry thrice", 0, 1)])
+    conn.execute(
+        "insert into public.document_chunks"
+        " (document_id, user_id, version, chunk_index, content, embedding)"
+        " values (%s, %s, 2, 0, 'retry fivefold', %s::vector)",
+        (doc, USER_A, vec(0)),
+    )
+
+    def found():
+        by_meaning = [r[1] for r in vector_search(conn, USER_A, 0)]
+        assert by_meaning == [r[1] for r in keyword_search(conn, USER_A, "retry")]
+        return by_meaning
+
+    assert found() == ["retry thrice"]  # version 2 is stored but not switched on
+    conn.execute("update public.documents set current_version = 2")
+    assert found() == ["retry fivefold"]
+
+
+def test_version_and_statement_rules(conn):
+    doc = add_doc(conn, USER_A, "g.md")
+    add_version(conn, doc)
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        add_version(conn, doc)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_version(conn, doc, version=2, label="x" * 61)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_statement(conn, doc, first=2, last=1)
+
+    add_statement(conn, doc)
+    conn.execute("delete from public.documents where id = %s", (doc,))
+    for table in ("document_versions", "statements"):
+        count = conn.execute(f"select count(*) from public.{table}").fetchone()[0]
+        assert count == 0
+
+
+@pytest.mark.parametrize("table", ["document_versions", "statements"])
+def test_versions_and_statements_are_private_and_read_only(conn, table):
+    for user in (USER_A, USER_B):
+        doc = add_doc(conn, user, "g.md")
+        add_version(conn, doc, user)
+        add_statement(conn, doc, user)
+    as_role(conn, "authenticated", USER_A)
+
+    owners = conn.execute(f"select user_id from public.{table}").fetchall()
+    assert [str(r[0]) for r in owners] == [USER_A]
+    for sql in (f"delete from public.{table}", f"insert into public.{table} default"):
+        sql += " values" if "insert" in sql else ""
+        if "insert" in sql:
+            with pytest.raises(psycopg.errors.Error):
+                conn.execute(sql)
+        else:
+            assert conn.execute(sql).rowcount == 0

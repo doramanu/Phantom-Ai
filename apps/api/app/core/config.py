@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     MAX_CHUNKS_PER_DOCUMENT: int = 1500
     RAG_TOP_K: int = 5
 
+    # Guide versions and statements (roadmap step 2)
+    MAX_VERSIONS_PER_DOCUMENT: int = 10
+    MAX_STATEMENTS_PER_DOCUMENT: int = 200
+    STATEMENT_CALLS_PER_RUN: int = 30  # free-tier APIs are rate limited
+
     # Long-term memory (Phase 7)
     MEMORY_TOP_K: int = 4
     MEMORY_MIN_SCORE: float = 0.6  # cosine similarity needed to recall a memory

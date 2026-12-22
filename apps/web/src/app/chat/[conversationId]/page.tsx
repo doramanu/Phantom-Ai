@@ -6,6 +6,7 @@ import ResearchTrace, {
   type SavedTeam,
   type TeamState,
 } from "@/components/ResearchTrace";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
@@ -463,9 +464,9 @@ export default function ChatConversationPage() {
               disabled={streaming || agentMode || researchMode}
             />
             Answer from my documents{" "}
-            <a href="/documents" className="underline text-gray-500">
+            <Link href="/documents" className="underline text-gray-500">
               (manage)
-            </a>
+            </Link>
           </label>
         </div>
 

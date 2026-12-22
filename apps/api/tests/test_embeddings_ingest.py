@@ -4,9 +4,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from app.services.guides.compare import Passage
 from app.services.rag import ingest as ingest_module
 from app.services.rag.embeddings import EMBED_DIM, EmbeddingError, GeminiEmbedder
-from app.services.rag.ingest import ingest_document
+from app.services.rag.ingest import ingest_document, ingest_new_version
 
 
 def _response(n, dim=EMBED_DIM):
@@ -94,6 +95,7 @@ class StubEmbedder:
 def store(monkeypatch):
     fake = MagicMock()
     monkeypatch.setattr(ingest_module, "store", fake)
+    monkeypatch.setattr(ingest_module, "guides", fake.guides)
     return fake
 
 
@@ -102,7 +104,16 @@ async def test_ingest_success_marks_ready_with_chunk_count(store):
 
     store.insert_chunks.assert_called_once()
     store.update_document.assert_called_once_with(
-        "d1", status="ready", chunk_count=1, error=None
+        "d1",
+        status="ready",
+        chunk_count=1,
+        error=None,
+        current_version=1,
+        filename="a.txt",
+        size_bytes=12,
+    )
+    store.guides.save_passages.assert_called_once_with(
+        "d1", 1, [Passage("Hello world.")]
     )
 
 
@@ -117,7 +128,7 @@ async def test_ingest_bad_file_marks_failed_with_user_safe_message(store):
 async def test_ingest_embedding_failure_cleans_up_and_marks_failed(store):
     await ingest_document("d1", "u1", "a.txt", b"Hello.", StubEmbedder(fail=True))
 
-    store.delete_chunks.assert_called_once_with("d1")
+    store.delete_chunks.assert_called_once_with("d1", 1)
     _, kwargs = store.update_document.call_args
     assert kwargs["status"] == "failed" and "embeddings" in kwargs["error"]
 
@@ -140,3 +151,65 @@ async def test_ingest_unexpected_error_hides_internals(store):
     _, kwargs = store.update_document.call_args
     assert kwargs["status"] == "failed"
     assert "secret" not in kwargs["error"]
+
+
+# ---------- newer versions of a document ----------
+
+
+async def new_version(store, data=b"New text.", embedder=None):
+    await ingest_new_version(
+        "d1", "u1", 2, "b.txt", data, embedder or StubEmbedder(), "router"
+    )
+
+
+@pytest.fixture
+def statement_jobs(monkeypatch):
+    jobs = []
+
+    async def fake(*args):
+        jobs.append(args)
+
+    monkeypatch.setattr(ingest_module, "update_statements", fake)
+    return jobs
+
+
+async def test_new_version_is_switched_on_only_after_its_sections_are_saved(
+    store, statement_jobs
+):
+    store.guides.get_document.return_value = {"statements_status": None}
+
+    await new_version(store)
+
+    order = [name for name, *_ in store.mock_calls]
+    assert (
+        order.index("insert_chunks")
+        < order.index("guides.save_passages")
+        < order.index("update_document")
+        < order.index("delete_chunks_before")
+    )
+    assert store.update_document.call_args.kwargs["current_version"] == 2
+    store.delete_chunks_before.assert_called_once_with("d1", 2)
+    assert statement_jobs == []  # never asked for, so no model calls
+
+
+async def test_failed_new_version_leaves_the_document_untouched(store, statement_jobs):
+    await new_version(store, embedder=StubEmbedder(fail=True))
+
+    store.update_document.assert_not_called()
+    store.delete_chunks_before.assert_not_called()
+    store.delete_chunks.assert_called_once_with("d1", 2)
+    args, kwargs = store.guides.update_version.call_args
+    assert args == ("d1", 2) and kwargs["status"] == "failed"
+
+
+@pytest.mark.parametrize(("claimed", "jobs"), [(True, 1), (False, 0)])
+async def test_new_version_updates_statements_the_user_asked_for(
+    store, statement_jobs, claimed, jobs
+):
+    store.guides.get_document.return_value = {"statements_status": "ready"}
+    store.guides.claim_statements.return_value = claimed
+    store.delete_chunks_before.side_effect = RuntimeError("cleanup problem")
+
+    await new_version(store)
+
+    assert len(statement_jobs) == jobs
