@@ -557,3 +557,61 @@ def test_checks_are_private_and_read_only(conn, table):
     assert conn.execute(f"delete from public.{table}").rowcount == 0
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
         conn.execute(f"insert into public.{table} select * from public.{table} limit 1")
+
+
+# ---------- Roadmap step 4: which release ----------
+
+
+def add_run(conn, check, user=USER_A):
+    return conn.execute(
+        "insert into public.guide_release_runs"
+        " (check_id, user_id, package, old_release, new_release)"
+        " values (%s, %s, 'httpx', '0.19.0', '0.20.0') returning id",
+        (check, user),
+    ).fetchone()[0]
+
+
+def add_test(conn, run, user=USER_A, **fields):
+    fields = {"outcome": "still_true", **fields}
+    conn.execute(
+        "insert into public.guide_release_tests (run_id, statement_id, user_id,"
+        f" {', '.join(fields)}) select %s, id, %s{', %s' * len(fields)}"
+        " from public.statements where user_id = %s",
+        (run, user, *fields.values(), user),
+    )
+
+
+def test_release_run_rules(conn):
+    doc = add_doc(conn, USER_A, "g.md")
+    add_statement(conn, doc)
+    check = add_check(conn, doc)
+    run = add_run(conn, check)
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        add_run(conn, check)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_test(conn, run, outcome="changed", last_true="0.19.0")
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_test(conn, run, outcome="maybe")
+    add_test(conn, run, outcome=None, code="x")
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        add_test(conn, run)
+
+    conn.execute("delete from public.guide_checks where id = %s", (check,))
+    for table in ("guide_release_runs", "guide_release_tests"):
+        count = conn.execute(f"select count(*) from public.{table}").fetchone()[0]
+        assert count == 0
+
+
+@pytest.mark.parametrize("table", ["guide_release_runs", "guide_release_tests"])
+def test_release_runs_are_private_and_read_only(conn, table):
+    for user in (USER_A, USER_B):
+        doc = add_doc(conn, user, "g.md")
+        add_statement(conn, doc, user)
+        add_test(conn, add_run(conn, add_check(conn, doc, user), user), user)
+    as_role(conn, "authenticated", USER_A)
+
+    owners = conn.execute(f"select user_id from public.{table}").fetchall()
+    assert [str(r[0]) for r in owners] == [USER_A]
+    assert conn.execute(f"delete from public.{table}").rowcount == 0
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute(f"insert into public.{table} select * from public.{table} limit 1")
