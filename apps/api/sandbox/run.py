@@ -180,7 +180,7 @@ def install(package: str, release: Release, python: str, target: Path) -> str | 
 def container_command(python: str, packages: Path, work: Path) -> list[str]:
     return [
         *("docker", "run", "--rm", "--network", "none", "--read-only"),
-        *("--tmpfs", "/tmp:rw,size=128m", "--memory", "1g", "--cpus", "1"),
+        *("--tmpfs", "/tmp:rw,size=128m", "--memory", "2g", "--cpus", "2"),
         *("--pids-limit", "128", "--cap-drop", "ALL", "--user", "65534:65534"),
         *("--security-opt", "no-new-privileges"),
         *("-v", f"{packages}:/packages:ro", "-v", f"{work}:/work:ro"),

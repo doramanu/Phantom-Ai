@@ -9,6 +9,12 @@
       },
       "lazy-loading": {
         "outcome": "still_true"
+      },
+      "error-handling": {
+        "outcome": "still_true"
+      },
+      "multicommand-callback": {
+        "outcome": "still_true"
       }
     }
   },
@@ -19,12 +25,15 @@
     "tests": {
       "default-flag": {
         "outcome": "inconclusive",
-        "why": "in 8.2.1: old_behaviour AttributeError: testing; new_behaviour AttributeError: testing | in 8.3.0: old_behaviour AttributeError: testing; new_behaviour AttributeError: testing"
+        "why": "in 8.2.1: old_behaviour False; new_behaviour True | in 8.3.0: old_behaviour False; new_behaviour True"
       },
       "boolean": {
         "outcome": "still_true"
       },
       "hidden-false": {
+        "outcome": "still_true"
+      },
+      "optional-value": {
         "outcome": "still_true"
       }
     }
@@ -35,14 +44,17 @@
     "releases": 2,
     "tests": {
       "dev-features": {
-        "outcome": "inconclusive",
-        "why": "in 2.1.3: old_behaviour False; new_behaviour False | in 2.2.0: old_behaviour False; new_behaviour False"
+        "outcome": "still_true"
       },
       "debugger": {
         "outcome": "still_true"
       },
       "env-enables-debug": {
         "outcome": "still_true"
+      },
+      "env-default": {
+        "outcome": "inconclusive",
+        "why": "in 2.1.3: old_behaviour True; new_behaviour False | in 2.2.0: old_behaviour False; new_behaviour False"
       }
     }
   },
@@ -54,15 +66,10 @@
       "json-ascii": {
         "outcome": "still_true"
       },
-      "json-sort": {
-        "outcome": "inconclusive",
-        "why": "in 2.2.5: old_behaviour True; new_behaviour True | in 2.3.0: old_behaviour False; new_behaviour False"
-      },
-      "signals-flag": {
-        "outcome": "inconclusive",
-        "why": "in 2.2.5: old_behaviour False; new_behaviour False | in 2.3.0: old_behaviour True; new_behaviour False"
-      },
       "blinker-listed": {
+        "outcome": "still_true"
+      },
+      "blinker-optional": {
         "outcome": "still_true"
       },
       "env-key": {
@@ -72,6 +79,18 @@
         "unclear_between": 0
       },
       "json-encoder": {
+        "outcome": "changed",
+        "last_true": "2.2.5",
+        "first_wrong": "2.3.0",
+        "unclear_between": 0
+      },
+      "json-sort": {
+        "outcome": "changed",
+        "last_true": "2.2.5",
+        "first_wrong": "2.3.0",
+        "unclear_between": 0
+      },
+      "signals-flag": {
         "outcome": "changed",
         "last_true": "2.2.5",
         "first_wrong": "2.3.0",
@@ -86,6 +105,16 @@
     "tests": {
       "url-for": {
         "outcome": "still_true"
+      },
+      "bound-host": {
+        "outcome": "inconclusive",
+        "why": "in 3.0.3: old_behaviour False; new_behaviour True | in 3.1.0: old_behaviour False; new_behaviour True"
+      },
+      "dotenv": {
+        "outcome": "still_true"
+      },
+      "max-content": {
+        "outcome": "still_true"
       }
     }
   },
@@ -96,6 +125,10 @@
     "tests": {
       "auto-detect": {
         "outcome": "still_true"
+      },
+      "charset-dependency": {
+        "outcome": "inconclusive",
+        "why": "in 0.22.0: old_behaviour True; new_behaviour True | in 0.23.0: old_behaviour False; new_behaviour True"
       }
     }
   },
@@ -110,9 +143,23 @@
       },
       "log-level-values": {
         "outcome": "inconclusive",
+        "why": "in 0.23.3: old_behaviour CalledProcessError: Command '['/usr/local/bin/python', '-c', \"\\nimport os\\nos.environ['HTTPX_LOG_LEVEL'] = 'trace'\\nimport httpx\\nfrom httpx._config import get_log_level\\nlevel = get_log_level()\\nprint(level)\\n\"]' returned non-zero exit status 1.; new_behaviour True | in 0.24.0: old_behaviour CalledProcessError: Command '['/usr/local/bin/python', '-c', \"\\nimport os\\nos.environ['HTTPX_LOG_LEVEL'] = 'trace'\\nimport httpx\\nfrom httpx._config import get_log_level\\nlevel = get_log_level()\\nprint(level)\\n\"]' returned non-zero exit status 1.; new_behaviour True"
+      },
+      "env-used": {
+        "outcome": "inconclusive",
+        "why": "in 0.23.3: old_behaviour TypeError: get_logger() missing 1 required positional argument: 'name'; new_behaviour CalledProcessError: Command '['/usr/local/bin/python', '-m', 'pip', 'install', 'httpx==0.24.0']' returned non-zero exit status 1. | in 0.24.0: old_behaviour CalledProcessError: Command '['/usr/local/bin/python', '-m', 'pip', 'install', 'httpx==0.23.3']' returned non-zero exit status 1.; new_behaviour True"
+      },
+      "log-level-debug": {
+        "outcome": "inconclusive",
         "why": "in 0.23.3: old_behaviour False; new_behaviour True | in 0.24.0: old_behaviour False; new_behaviour True"
       },
       "iter-lines": {
+        "outcome": "changed",
+        "last_true": "0.23.3",
+        "first_wrong": "0.24.0",
+        "unclear_between": 0
+      },
+      "netrc-auto": {
         "outcome": "changed",
         "last_true": "0.23.3",
         "first_wrong": "0.24.0",
@@ -125,13 +172,15 @@
     "python": "3.10",
     "releases": 2,
     "tests": {
-      "follows-default": {
-        "outcome": "inconclusive",
-        "why": "in 0.19.0: old_behaviour False; new_behaviour False | in 0.20.0: old_behaviour False; new_behaviour True"
-      },
       "https-example": {
         "outcome": "inconclusive",
-        "why": "in 0.19.0: old_behaviour ConnectError: [Errno -3] Temporary failure in name resolution; new_behaviour ConnectError: [Errno -3] Temporary failure in name resolution | in 0.20.0: old_behaviour False; new_behaviour True"
+        "why": "in 0.19.0: old_behaviour ConnectError: [Errno 111] Connection refused; new_behaviour ConnectError: [Errno 111] Connection refused | in 0.20.0: old_behaviour False; new_behaviour True"
+      },
+      "follows-default": {
+        "outcome": "changed",
+        "last_true": "0.19.0",
+        "first_wrong": "0.20.0",
+        "unclear_between": 0
       },
       "allow-redirects": {
         "outcome": "changed",
@@ -161,6 +210,10 @@
       "basemodel": {
         "outcome": "still_true"
       },
+      "workaround": {
+        "outcome": "inconclusive",
+        "why": "in 2.9.2: old_behaviour ValueError: EOF while parsing an object at line 1 column 7; new_behaviour ValueError: EOF while parsing an object at line 1 column 7 | in 2.10.0: old_behaviour ValueError: EOF while parsing an object at line 1 column 7; new_behaviour ValueError: EOF while parsing an object at line 1 column 7"
+      },
       "typeadapter": {
         "outcome": "changed",
         "last_true": "2.9.2",
@@ -186,6 +239,169 @@
     "id": "pytest-warnings-now-errors",
     "python": "3.12",
     "releases": 2,
-    "tests": {}
+    "tests": {
+      "private-constructors": {
+        "outcome": "inconclusive",
+        "why": "in 7.4.4: old_behaviour False; new_behaviour False | in 8.0.0: old_behaviour False; new_behaviour False"
+      }
+    }
+  },
+  {
+    "id": "httpx-redirects+wide",
+    "python": "3.10",
+    "releases": 17,
+    "tests": {
+      "https-example": {
+        "outcome": "inconclusive",
+        "why": "in 0.17.0: old_behaviour ConnectError: [Errno 111] Connection refused; new_behaviour ConnectError: [Errno 111] Connection refused | in 0.24.0: old_behaviour False; new_behaviour True"
+      },
+      "follows-default": {
+        "outcome": "changed",
+        "last_true": "0.19.0",
+        "first_wrong": "0.20.0",
+        "unclear_between": 0
+      },
+      "allow-redirects": {
+        "outcome": "changed",
+        "last_true": "0.19.0",
+        "first_wrong": "0.20.0",
+        "unclear_between": 0
+      },
+      "head": {
+        "outcome": "changed",
+        "last_true": "0.19.0",
+        "first_wrong": "0.20.0",
+        "unclear_between": 0
+      },
+      "cookies": {
+        "outcome": "changed",
+        "last_true": "0.19.0",
+        "first_wrong": "0.20.0",
+        "unclear_between": 0
+      }
+    }
+  },
+  {
+    "id": "httpx-default-encoding+wide",
+    "python": "3.10",
+    "releases": 16,
+    "tests": {
+      "auto-detect": {
+        "outcome": "still_true"
+      },
+      "charset-dependency": {
+        "outcome": "inconclusive",
+        "why": "in 0.20.0: old_behaviour True; new_behaviour True | in 0.26.0: old_behaviour False; new_behaviour True"
+      }
+    }
+  },
+  {
+    "id": "httpx-netrc-and-logging+wide",
+    "python": "3.10",
+    "releases": 16,
+    "tests": {
+      "netrc-default-files": {
+        "outcome": "inconclusive",
+        "why": "in 0.21.0: old_behaviour True; new_behaviour False | in 0.27.0: old_behaviour False; new_behaviour FileNotFoundError: [Errno 2] No such file or directory: '/tmp/.netrc'"
+      },
+      "log-level-values": {
+        "outcome": "inconclusive",
+        "why": "in 0.21.0: old_behaviour CalledProcessError: Command '['/usr/local/bin/python', '-c', \"\\nimport os\\nos.environ['HTTPX_LOG_LEVEL'] = 'trace'\\nimport httpx\\nfrom httpx._config import get_log_level\\nlevel = get_log_level()\\nprint(level)\\n\"]' returned non-zero exit status 1.; new_behaviour True | in 0.27.0: old_behaviour CalledProcessError: Command '['/usr/local/bin/python', '-c', \"\\nimport os\\nos.environ['HTTPX_LOG_LEVEL'] = 'trace'\\nimport httpx\\nfrom httpx._config import get_log_level\\nlevel = get_log_level()\\nprint(level)\\n\"]' returned non-zero exit status 1.; new_behaviour True"
+      },
+      "env-used": {
+        "outcome": "inconclusive",
+        "why": "in 0.21.0: old_behaviour CalledProcessError: Command '['/usr/local/bin/python', '-m', 'pip', 'install', 'httpx==0.23.3']' returned non-zero exit status 1.; new_behaviour CalledProcessError: Command '['/usr/local/bin/python', '-m', 'pip', 'install', 'httpx==0.24.0']' returned non-zero exit status 1. | in 0.27.0: old_behaviour CalledProcessError: Command '['/usr/local/bin/python', '-m', 'pip', 'install', 'httpx==0.23.3']' returned non-zero exit status 1.; new_behaviour CalledProcessError: Command '['/usr/local/bin/python', '-m', 'pip', 'install', 'httpx==0.24.0']' returned non-zero exit status 1."
+      },
+      "log-level-debug": {
+        "outcome": "inconclusive",
+        "why": "in 0.21.0: old_behaviour False; new_behaviour True | in 0.27.0: old_behaviour False; new_behaviour True"
+      },
+      "iter-lines": {
+        "outcome": "changed",
+        "last_true": "0.23.3",
+        "first_wrong": "0.24.0",
+        "unclear_between": 0
+      },
+      "netrc-auto": {
+        "outcome": "changed",
+        "last_true": "0.23.3",
+        "first_wrong": "0.24.0",
+        "unclear_between": 0
+      }
+    }
+  },
+  {
+    "id": "flask-old-settings-removed+wide",
+    "python": "3.10",
+    "releases": 14,
+    "tests": {
+      "json-ascii": {
+        "outcome": "still_true"
+      },
+      "signals-flag": {
+        "outcome": "inconclusive",
+        "why": "in 2.2.0: old_behaviour True; new_behaviour False | in 3.0.3: old_behaviour ModuleNotFoundError: import of blinker halted; None in sys.modules; new_behaviour AttributeError: signals_available"
+      },
+      "blinker-optional": {
+        "outcome": "still_true"
+      },
+      "env-key": {
+        "outcome": "changed",
+        "last_true": "2.2.5",
+        "first_wrong": "2.3.0",
+        "unclear_between": 0
+      },
+      "json-encoder": {
+        "outcome": "changed",
+        "last_true": "2.2.5",
+        "first_wrong": "2.3.0",
+        "unclear_between": 0
+      },
+      "json-sort": {
+        "outcome": "changed",
+        "last_true": "2.2.5",
+        "first_wrong": "2.3.0",
+        "unclear_between": 0
+      },
+      "blinker-listed": {
+        "outcome": "changed",
+        "last_true": "2.3.3",
+        "first_wrong": "3.0.0",
+        "unclear_between": 0
+      }
+    }
+  },
+  {
+    "id": "pydantic-partial-json+wide",
+    "python": "3.12",
+    "releases": 28,
+    "tests": {
+      "basemodel": {
+        "outcome": "still_true"
+      },
+      "workaround": {
+        "outcome": "inconclusive",
+        "why": "in 2.5.0: old_behaviour ValueError: EOF while parsing an object at line 1 column 7; new_behaviour ValueError: EOF while parsing an object at line 1 column 7 | in 2.11.0: old_behaviour ValueError: EOF while parsing an object at line 1 column 7; new_behaviour ValueError: EOF while parsing an object at line 1 column 7"
+      },
+      "typeadapter": {
+        "outcome": "changed",
+        "last_true": "2.9.2",
+        "first_wrong": "2.10.0",
+        "unclear_between": 0
+      }
+    }
+  },
+  {
+    "id": "pytest-collection-order+wide",
+    "python": "3.10",
+    "releases": 26,
+    "tests": {
+      "tree-module-top": {
+        "outcome": "changed",
+        "last_true": "7.4.4",
+        "first_wrong": "8.0.0",
+        "unclear_between": 0
+      }
+    }
   }
 ]

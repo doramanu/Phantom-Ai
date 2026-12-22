@@ -40,9 +40,9 @@ cited text, while checking fewer statements than rechecking everything?
 
 **Where we are:** step 1 is done ([results](PILOT_RESULTS.md)), and so is step 2: versions,
 changes and statements. Step 3 is built: every statement is judged against a release note
-and shown with the old and new evidence. It still misses some hidden cases, and its alarms
-are not confirmed by running code yet. That needs a safe, separate place to run code, so it
-comes with step 4, which has to run old and new releases anyway.
+and shown with the old and new evidence, but it still misses some hidden cases. Step 4 is
+built for Python packages: each alarm gets a small test that runs on old and new releases,
+which confirms it and names the release. It finds releases, not commits.
 
 ## Step 1: the small test
 

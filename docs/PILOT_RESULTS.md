@@ -74,3 +74,31 @@ every alarm a second, sceptical look.
   well it does on changes it has never seen.
 
 Reproduce it: `uv run python -m evals.drift.evidence`
+
+## Step 4: testing the alarms and finding the release
+
+The app has a model write a small test for each alarm and runs it on real releases. Here it
+got the checker's 42 alarms on 11 of these changes (the 12th needs a Mac). 22 of the 42 were
+really wrong. The true answers come from the checks written by hand, which the model never
+saw.
+
+| Outcome of the test | Alarms | Right |
+|---|---|---|
+| Confirmed: right in the old release, wrong in the new | 12 | **10** (83%) |
+| Maybe a false alarm: still behaves the old way | 18 | 13 (72%) |
+| No clear answer | 12 | |
+
+- **Before testing, 52% of these alarms were right. Of the confirmed ones, 83% were.**
+- **The right release was found in 10 of 11 searches** over 14 to 28 releases each. The other
+  one was a weak test that noticed a later, different change.
+- A cleared alarm is not safe to ignore: 5 of the 18 were really wrong. Some tests only show
+  that an old setting can still be set, not that it still does anything.
+- Both false confirmations are about details: the behaviour did change, but not in a way that
+  makes the claim wrong.
+- The first attempt confirmed 8 (7 right), cleared 11 (8 right) and gave no clear answer for
+  23. The clearer rules and the second try were added after seeing that, so these numbers
+  are progress on known cases, not proof for new ones.
+- All tests were written by the weakest free model, `gemini-flash-lite`.
+
+The tests are in `apps/api/evals/drift/release_jobs.json`. Score them again with
+`uv run python -m evals.drift.release_tests`.

@@ -203,3 +203,17 @@ def test_evidence_report_counts_both_lists_the_user_sees():
     results = report(load_cases(), load_recorded())
     assert results["shown"]["recall"] >= results["now wrong"]["recall"]
     assert results["now wrong"]["precision"] >= results["first look"]["precision"]
+
+
+def test_recorded_release_tests_match_their_results():
+    from evals.drift.release_tests import JOBS, RESULTS, report
+
+    jobs = {j["id"]: j for j in json.loads(JOBS.read_text(encoding="utf-8"))}
+    results = json.loads(RESULTS.read_text(encoding="utf-8"))
+    assert {r["id"]: set(r["tests"]) for r in results} == {
+        i: set(j["tests"]) for i, j in jobs.items()
+    }
+    counts = report()
+    assert counts["alarms"] == sum(
+        counts[k] for k in ("confirmed", "cleared", "no clear answer")
+    )

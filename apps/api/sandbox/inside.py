@@ -13,11 +13,13 @@ import tempfile
 import threading
 import types
 import warnings
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 FUNCTIONS = ("old_behaviour", "new_behaviour")
 TIMEOUT_S = 20
+AT_ONCE = 4  # a few tests that hang must not use up all the time
 MARK = "PHANTOM-RESULT "
 
 
@@ -90,7 +92,12 @@ def outcome(tests_path, test_id, function):
 def main(tests_path):
     with open(tests_path, encoding="utf-8") as file:
         ids = list(json.load(file))
-    results = {i: {f: outcome(tests_path, i, f) for f in FUNCTIONS} for i in ids}
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        running = {
+            i: {f: pool.submit(outcome, tests_path, i, f) for f in FUNCTIONS}
+            for i in ids
+        }
+    results = {i: {f: r.result() for f, r in fs.items()} for i, fs in running.items()}
     print(MARK + json.dumps(results))
 
 

@@ -28,7 +28,7 @@ export function TestOutcome({ test }: { test: ReleaseTest }) {
       {outcome === null && <p className="text-gray-500">Test written, not run yet.</p>}
       {outcome === "changed" && (
         <p className="font-medium text-red-700">
-          Confirmed by a test: true in {test.last_true}, wrong in {test.first_wrong}.
+          A test agrees: right in {test.last_true}, wrong in {test.first_wrong}.
           {!!skipped &&
             ` The ${skipped} releases in between gave no clear answer.`}
         </p>
