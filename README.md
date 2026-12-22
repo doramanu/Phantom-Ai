@@ -170,7 +170,7 @@ request -> planner -> [researcher 1] [researcher 2] [researcher 3]  (parallel, b
 4. **Writer and critic**: the writer may only use the notes. The critic checks every claim and
    citation against the sources and replies `approve` or `revise` with specific issues; a
    revise triggers exactly one rewrite, so the loop always ends. An unreadable critic reply
-   counts as approve -- a flaky reviewer can never block an answer.
+   is shown as "could not check" -- the answer still arrives, but is not called approved.
 
 Each stage uses the same router, so it benefits from model tiers and provider fallback, and
 every call lands in the usage log.
