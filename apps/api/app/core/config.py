@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     GITHUB_RUNNER_REPO: str = ""  # owner/name
     GITHUB_RUNNER_BRANCH: str = "main"
     MAX_RELEASE_TESTS_PER_RUN: int = 20
+
+    # Draft pull requests for fixes (roadmap step 5). Off without a token (contents
+    # and pull requests, read and write) and a list of repositories it may use.
+    GITHUB_PR_TOKEN: str = ""
+    GITHUB_PR_REPOS: str = ""  # "owner/name,owner/other"
     STATEMENT_CALLS_PER_RUN: int = 30  # free-tier APIs are rate limited
 
     # Long-term memory (Phase 7)

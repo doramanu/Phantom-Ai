@@ -287,6 +287,9 @@ def api(monkeypatch):
 
     monkeypatch.setattr(routes, "check_store", checks)
     monkeypatch.setattr(routes, "release_store", releases)
+    fixes = MagicMock()
+    fixes.list_for_check.return_value = []
+    monkeypatch.setattr(routes, "fix_store", fixes)
     monkeypatch.setattr(routes, "run_release_tests", job)
     monkeypatch.setattr(routes.github_runner, "available", lambda: True)
     app.dependency_overrides[get_router] = lambda: "router"

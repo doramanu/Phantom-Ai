@@ -1,0 +1,360 @@
+import asyncio
+import base64
+import json
+from unittest.mock import MagicMock
+
+import httpx
+import pytest
+
+from app.routes import checks as check_routes
+from app.routes import fixes as routes
+from app.services.guides import fix as module
+from app.services.guides import github_pr
+from app.services.guides.fix import FixError, parse_fix, write_fix
+from app.services.guides.github_pr import PullError, replace_once
+from app.services.llm.factory import get_router
+
+USER = "11111111-1111-1111-1111-111111111111"
+DOC = "33333333-3333-3333-3333-333333333333"
+CHECK = "44444444-4444-4444-4444-444444444444"
+FIX = "55555555-5555-5555-5555-555555555555"
+STMT = "66666666-6666-6666-6666-666666666666"
+URL = f"/api/documents/{DOC}/checks/{CHECK}/fixes"
+OLD = "HTTPX follows redirects by default."
+NEW = "HTTPX does not follow redirects by default."
+
+
+def reply(new):
+    return json.dumps({"new_text": new})
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "",
+        "{}",
+        '{"new_text": 5}',
+        reply("  "),
+        reply(OLD),
+        reply("x" * 400),
+        reply("Fine.\n\nAlso more."),
+        reply("See http://bad.example"),
+    ],
+)
+def test_bad_model_sentences_are_refused(raw):
+    with pytest.raises(FixError):
+        parse_fix(raw, OLD)
+
+
+def scripted(*replies):
+    left = list(replies)
+
+    async def ask(_messages):
+        return left.pop(0)
+
+    return ask
+
+
+def test_a_new_sentence_must_survive_a_second_look():
+    true = json.dumps({"true": [1], "unsure": [], "wrong": []})
+    assert asyncio.run(write_fix(scripted(reply(NEW), true), OLD, "Off now.")) == NEW
+    wrong = {"n": 1, "quote": "not followed", "why": "x"}
+    bad = scripted(
+        reply(NEW),
+        json.dumps({"true": [], "unsure": [], "wrong": [wrong]}),
+        '{"still_true": false}',
+    )
+    with pytest.raises(FixError, match="still wrong"):
+        asyncio.run(write_fix(bad, OLD, "Redirects are not followed."))
+
+
+def test_only_the_one_sentence_changes_even_over_line_breaks():
+    text = "# T\n\nBy the way, HTTPX follows\nredirects by default. More.\n"
+    assert replace_once(text, OLD, NEW) == f"# T\n\nBy the way, {NEW} More.\n"
+    for bad in ("nothing here", f"{OLD} {OLD}"):
+        with pytest.raises(PullError):
+            replace_once(bad, OLD, NEW)
+
+
+# ---------- the background job ----------
+
+
+@pytest.fixture
+def job(monkeypatch):
+    fixes, checks, releases = MagicMock(), MagicMock(), MagicMock()
+    fixes.get.return_value = {
+        "id": FIX,
+        "check_id": CHECK,
+        "statement_id": STMT,
+        "user_id": USER,
+        "old_text": OLD,
+    }
+    checks.get_check.return_value = {"change_text": "Off now."}
+    claim = {"content": "Follows redirects.", "cited": OLD}
+    checks.list_results.return_value = [{"statement_id": STMT, "statements": claim}]
+    releases.get_run.return_value = {"id": "r", "package": "httpx"}
+    releases.list_tests.return_value = [
+        {
+            "statement_id": STMT,
+            "outcome": "changed",
+            "last_true": "1",
+            "first_wrong": "2",
+        }
+    ]
+    monkeypatch.setattr(module, "fix_store", fixes)
+    monkeypatch.setattr(module, "check_store", checks)
+    monkeypatch.setattr(module, "release_store", releases)
+    monkeypatch.setattr(module, "available", lambda: True)
+
+    async def write(*_):
+        return NEW
+
+    async def test_code(*_):
+        return "code"
+
+    monkeypatch.setattr(module, "write_fix", write)
+    monkeypatch.setattr(module, "write_test", test_code)
+    return fixes, releases
+
+
+@pytest.mark.parametrize(
+    ("outcome", "expected"), [("changed", "passed"), ("still_true", "failed")]
+)
+def test_the_new_sentence_is_run_on_both_releases(job, monkeypatch, outcome, expected):
+    fixes, _ = job
+    sent = []
+
+    async def github(payload, _alive):
+        sent.append(payload)
+        return {"tests": {"fix": {"outcome": outcome}}}
+
+    monkeypatch.setattr(module, "run_on_github", github)
+    asyncio.run(module.run_fix(FIX, DOC, USER, None))
+    assert sent[0]["old"] == "1" and sent[0]["new"] == "2"
+    fixes.update.assert_called_with(
+        FIX, status="ready", test_outcome=expected, note=None
+    )
+
+
+def test_without_a_confirmed_alarm_or_after_a_failed_test_it_is_marked_untested(
+    job, monkeypatch
+):
+    fixes, releases = job
+
+    async def broken(*_):
+        raise RuntimeError("busy")
+
+    monkeypatch.setattr(module, "run_on_github", broken)
+    asyncio.run(module.run_fix(FIX, DOC, USER, None))
+    assert fixes.update.call_args.kwargs["test_outcome"] == "none"
+    releases.get_run.return_value = None
+    asyncio.run(module.run_fix(FIX, DOC, USER, None))
+    assert fixes.update.call_args.kwargs["test_outcome"] == "none"
+
+    async def refused(*_):
+        raise FixError("no good")
+
+    monkeypatch.setattr(module, "write_fix", refused)
+    asyncio.run(module.run_fix(FIX, DOC, USER, None))
+    fixes.update.assert_called_with(FIX, status="failed", note="no good")
+
+
+# ---------- opening the pull request ----------
+
+
+@pytest.fixture
+def github(monkeypatch):
+    state = {"requests": [], "pulls": [], "text": f"Intro. {OLD}\n", "sha": "a"}
+
+    def reply_to(request):
+        state["requests"].append(request)
+        path, method = request.url.path, request.method
+        if path.endswith("/pulls") and method == "GET":
+            return httpx.Response(200, json=state["pulls"])
+        if path == "/repos/me/docs":
+            return httpx.Response(200, json={"default_branch": "main"})
+        if path == "/user":
+            return httpx.Response(200, json={"id": 7, "login": "me"})
+        if "/contents/" in path and method == "GET":
+            data = base64.b64encode(state["text"].encode()).decode()
+            return httpx.Response(
+                200, json={"encoding": "base64", "content": data, "sha": state["sha"]}
+            )
+        if path.endswith("/git/ref/heads/main"):
+            return httpx.Response(200, json={"object": {"sha": "base"}})
+        if path.endswith("/pulls"):
+            return httpx.Response(201, json={"html_url": "https://github.test/pr/1"})
+        return httpx.Response(201, json={})
+
+    client = httpx.AsyncClient
+    monkeypatch.setattr(github_pr.settings, "GITHUB_PR_TOKEN", "secret")
+    monkeypatch.setattr(github_pr.settings, "GITHUB_PR_REPOS", "me/docs")
+    monkeypatch.setattr(
+        github_pr.httpx,
+        "AsyncClient",
+        lambda **kw: client(transport=httpx.MockTransport(reply_to), **kw),
+    )
+    return state
+
+
+def open_it():
+    return asyncio.run(
+        github_pr.open_draft("me/docs", "a/guide.md", FIX, OLD, NEW, "t", "b")
+    )
+
+
+def test_one_draft_pull_request_on_its_own_branch(github):
+    assert open_it() == "https://github.test/pr/1"
+    requests = github["requests"]
+    put = next(r for r in requests if r.method == "PUT")
+    body = json.loads(put.content)
+    assert body["branch"] == f"phantom/fix-{FIX}" != "main"
+    assert base64.b64decode(body["content"]).decode() == f"Intro. {NEW}\n"
+    private = {"name": "me", "email": "7+me@users.noreply.github.com"}
+    assert body["author"] == body["committer"] == private
+    assert json.loads(requests[-1].content)["draft"] is True
+    assert not any("merge" in r.url.path for r in requests)
+
+
+def test_repeating_it_reuses_the_existing_pull_request(github):
+    github["pulls"] = [{"html_url": "https://github.test/pr/9"}]
+    assert open_it() == "https://github.test/pr/9"
+    assert [r.method for r in github["requests"]] == ["GET"]
+
+
+def test_wrong_repository_or_text_publishes_nothing(github):
+    with pytest.raises(PullError, match="GITHUB_PR_REPOS"):
+        asyncio.run(github_pr.open_draft("evil/x", "g.md", FIX, OLD, NEW, "t", "b"))
+    assert github["requests"] == []
+    github["text"] = "Something else."
+    with pytest.raises(PullError, match="not found"):
+        open_it()
+    assert all(r.method == "GET" for r in github["requests"])
+
+
+# ---------- the web addresses ----------
+
+
+@pytest.fixture
+def api(monkeypatch):
+    from app.main import app
+
+    checks, fixes, opened, jobs = MagicMock(), MagicMock(), [], []
+    checks.get_check.return_value = {"status": "ready"}
+    checks.list_results.return_value = [
+        {"statement_id": STMT, "verdict": "wrong", "statements": {"cited": OLD}}
+    ]
+    fixes.replace.return_value = {"id": FIX}
+    fixes.get.return_value = {
+        "check_id": CHECK,
+        "status": "ready",
+        "old_text": OLD,
+        "new_text": NEW,
+        "test_outcome": "passed",
+    }
+
+    async def run(*args):
+        jobs.append(args)
+
+    async def draft(*args):
+        opened.append(args)
+        return "https://github.test/pr/1"
+
+    monkeypatch.setattr(check_routes, "check_store", checks)
+    monkeypatch.setattr(routes, "check_store", checks)
+    monkeypatch.setattr(routes, "fix_store", fixes)
+    monkeypatch.setattr(routes, "run_fix", run)
+    monkeypatch.setattr(github_pr, "open_draft", draft)
+    monkeypatch.setattr(github_pr.settings, "GITHUB_PR_TOKEN", "secret")
+    monkeypatch.setattr(github_pr.settings, "GITHUB_PR_REPOS", "me/docs")
+    app.dependency_overrides[get_router] = lambda: "router"
+    yield checks, fixes, opened, jobs
+    app.dependency_overrides.clear()
+
+
+APPROVE = {"repo": "me/docs", "path": "g.md", "new_text": NEW}
+
+
+def test_suggest_only_for_an_alarm(client, api):
+    checks, fixes, _, jobs = api
+    assert client.post(URL, json={"statement_id": STMT}).status_code == 202
+    fixes.replace.assert_called_once_with(CHECK, STMT, USER, OLD)
+    assert len(jobs) == 1
+    assert client.post(URL, json={"statement_id": DOC}).status_code == 404
+    fixes.replace.return_value = None
+    assert client.post(URL, json={"statement_id": STMT}).status_code == 409
+
+
+def test_approval_publishes_once_and_only_what_was_shown(client, api):
+    _, fixes, opened, _ = api
+    url = f"{URL}/{FIX}/approve"
+    assert client.post(url, json=APPROVE).json()["pr_url"].endswith("/pr/1")
+    assert len(opened) == 1 and "release test agrees" in opened[0][-1]
+    fixes.move.return_value = False
+    assert client.post(url, json=APPROVE).status_code == 409
+    assert client.post(url, json=APPROVE | {"new_text": "other"}).status_code == 409
+    assert client.post(url, json=APPROVE | {"repo": "evil/x"}).status_code == 403
+    fixes.get.return_value = {"check_id": CHECK, "status": "opened", "pr_url": "u"}
+    assert client.post(url, json=APPROVE).json() == {"pr_url": "u"}
+    assert len(opened) == 1
+
+
+@pytest.mark.parametrize(
+    "bad", [{"repo": "me"}, {"path": "../x"}, {"path": "/x"}, {"path": "a?b"}]
+)
+def test_strange_repository_and_path_are_refused(client, api, bad):
+    res = client.post(f"{URL}/{FIX}/approve", json=APPROVE | bad)
+    assert res.status_code == 422 and api[2] == []
+
+
+def test_a_github_problem_keeps_the_fix_approvable(client, api, monkeypatch):
+    _, fixes, _, _ = api
+
+    async def fail(*_):
+        raise PullError("refused")
+
+    monkeypatch.setattr(github_pr, "open_draft", fail)
+    res = client.post(f"{URL}/{FIX}/approve", json=APPROVE)
+    assert res.status_code == 502 and res.json()["detail"] == "refused"
+    fixes.move.assert_called_with(FIX, USER, "opening", status="ready", note="refused")
+
+
+def test_other_users_and_missing_logins_get_nothing(anon_client, client, api):
+    checks, _, opened, jobs = api
+    checks.get_check.return_value = None
+    for path, body in (
+        (URL, {"statement_id": STMT}),
+        (f"{URL}/{FIX}/approve", APPROVE),
+        (f"{URL}/{FIX}/reject", None),
+    ):
+        assert client.post(path, json=body).status_code == 404
+    from app.core.security import get_current_user
+    from app.main import app
+
+    del app.dependency_overrides[get_current_user]
+    assert anon_client.post(URL, json={}).status_code in (401, 403)
+    assert opened == [] and jobs == []
+
+
+def test_reject(client, api):
+    _, fixes, _, _ = api
+    assert client.post(f"{URL}/{FIX}/reject").status_code == 204
+    fixes.move.return_value = False
+    assert client.post(f"{URL}/{FIX}/reject").status_code == 409
+
+
+def test_a_fix_whose_job_died_is_shown_as_failed(monkeypatch):
+    from app.services.guides import fix_store
+
+    rows = [
+        {"id": "dead", "status": "writing", "started_at": "2026-01-01T00:00:00+00:00"},
+        {"id": "alive", "status": "writing", "started_at": "2999-01-01T00:00:00+00:00"},
+        {"id": "done", "status": "ready", "started_at": "2026-01-01T00:00:00+00:00"},
+    ]
+    table = MagicMock()
+    table.select.return_value.eq.return_value.eq.return_value.execute.return_value = (
+        MagicMock(data=rows)
+    )
+    monkeypatch.setattr(fix_store, "_table", lambda _name: table)
+    shown = {r["id"]: r["status"] for r in fix_store.list_for_check("c", USER)}
+    assert shown == {"dead": "failed", "alive": "writing", "done": "ready"}

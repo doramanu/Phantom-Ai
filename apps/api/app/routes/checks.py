@@ -8,7 +8,14 @@ from pydantic import BaseModel, Field
 from app.core.config import settings
 from app.core.security import get_current_user
 from app.routes.documents import own_document
-from app.services.guides import check_store, github_runner, release_store, store
+from app.services.guides import (
+    check_store,
+    fix_store,
+    github_pr,
+    github_runner,
+    release_store,
+    store,
+)
 from app.services.guides.check import describe_changes, run_check, statements_to_check
 from app.services.guides.compare import compare
 from app.services.guides.releases import alarms, run_release_tests
@@ -114,6 +121,8 @@ def get_check(
         else [],
         "can_run_tests": github_runner.available(),
         "alarms_to_test": len(alarms(results)),
+        "fixes": fix_store.list_for_check(str(check_id), user["sub"]),
+        "pr_repos": github_pr.allowed_repos() if github_pr.available() else [],
     }
 
 

@@ -615,3 +615,37 @@ def test_release_runs_are_private_and_read_only(conn, table):
     assert conn.execute(f"delete from public.{table}").rowcount == 0
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
         conn.execute(f"insert into public.{table} select * from public.{table} limit 1")
+
+
+# ---------- Roadmap step 5: fixes ----------
+
+
+def add_fix(conn, check, user=USER_A, **fields):
+    fields = {"old_text": "old", "status": "writing", **fields}
+    conn.execute(
+        "insert into public.guide_fixes (check_id, statement_id, user_id,"
+        f" {', '.join(fields)}) select %s, id, %s{', %s' * len(fields)}"
+        " from public.statements where user_id = %s",
+        (check, user, *fields.values(), user),
+    )
+
+
+def test_fix_rules_and_privacy(conn):
+    checks = {}
+    for user in (USER_A, USER_B):
+        doc = add_doc(conn, user, "g.md")
+        add_statement(conn, doc, user)
+        checks[user] = add_check(conn, doc, user)
+    check = checks[USER_A]
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_fix(conn, check, status="ready")  # nothing to approve
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_fix(conn, check, status="opened", new_text="n")  # no address
+    add_fix(conn, check)
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        add_fix(conn, check)
+    add_fix(conn, checks[USER_B], USER_B)
+    as_role(conn, "authenticated", USER_A)
+    owners = conn.execute("select user_id from public.guide_fixes").fetchall()
+    assert [str(r[0]) for r in owners] == [USER_A]
+    assert conn.execute("update public.guide_fixes set status = 'ready'").rowcount == 0
