@@ -17,7 +17,7 @@ export type Fix = {
 
 const TESTED = {
   passed: ["text-green-700", "A release test agrees with the new sentence."],
-  failed: ["text-red-700", "A release test did not agree with the new sentence."],
+  failed: ["text-red-700", "A release test could not confirm the new sentence. Read it carefully."],
   none: ["text-amber-700", "No release test checked this. Read it carefully."],
 };
 
@@ -74,7 +74,7 @@ export function FixBox({
       <p className="text-gray-500 line-through">{fix.old_text}</p>
       <p className="font-medium">{fix.new_text}</p>
       <p className={color}>{tested}</p>
-      {fix.note && <p className="text-red-600">{fix.note}</p>}
+      {fix.note && <p className="text-red-600">{fix.note}.</p>}
       {repos.length === 0 ? (
         <p className="text-amber-700">
           Pull requests are not set up. Copy the sentence, or add a GitHub token in the

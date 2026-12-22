@@ -6,6 +6,7 @@ import logging
 from app.core.config import settings
 from app.services.guides import check_store, release_store
 from app.services.guides.github_runner import RunnerError, run_on_github
+from app.services.guides.judge import around
 from app.services.guides.model import ask
 from app.services.guides.release_test import write_test
 from app.services.llm.router import LLMRouter
@@ -13,7 +14,6 @@ from app.services.llm.router import LLMRouter
 logger = logging.getLogger(__name__)
 
 OUTCOMES = {"changed", "still_true", "inconclusive"}
-MAX_CHANGE_CHARS = 6000  # what the model reads when it writes a test
 
 
 def alarms(results: list[dict]) -> list[dict]:
@@ -73,6 +73,7 @@ async def _run(
     saved = await asyncio.to_thread(release_store.list_tests, run["id"], user_id)
     tests = {t["statement_id"]: t for t in saved}
     claims = {r["statement_id"]: r["statements"] for r in alarms(results)}
+    quotes = {r["statement_id"]: r.get("quote") for r in results}
 
     async def alive() -> None:
         await asyncio.to_thread(release_store.still_working, run["id"])
@@ -84,7 +85,7 @@ async def _run(
             run["package"],
             claim["content"],
             claim["cited"],
-            check["change_text"][:MAX_CHANGE_CHARS],
+            around(check["change_text"], quotes.get(statement_id)),
             problem,
         )
         await alive()
