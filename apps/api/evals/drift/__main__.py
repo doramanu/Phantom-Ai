@@ -47,9 +47,7 @@ def label(directory=DATA_DIR, ask=input, only: str | None = None) -> int:
             # An edit to this fact's own passage matters; other edits are noise.
             for change in case.changes:
                 if change.before and cited_text_changed(parsed, [change]):
-                    print(
-                        f"--- that passage now reads\n{change.after or '(removed)'}"
-                    )
+                    print(f"--- that passage now reads\n{change.after or '(removed)'}")
             print(f"\nSTATEMENT: {parsed.text}")
             reply = ""
             while reply not in ("y", "n", "s", "q"):
