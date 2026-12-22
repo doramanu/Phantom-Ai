@@ -32,7 +32,7 @@ cited text, while checking fewer statements than rechecking everything?
 | 2. Remember | Document versions, statements and their sources | A new version shows what changed |
 | 3. Find | The method that won step 1 | It shows the old and new evidence |
 | 4. Since when | The **release** that made it wrong; a commit only if proven | It says "true in v1.4, false in v1.5" |
-| 5. One checked patch | Fix, test, approve, open one draft pull request | The whole path works once |
+| 5. One checked patch | Fix, test, get approval, open one draft pull request | The whole path works once |
 | 6. Run by itself | Saved progress, restart after a crash, morning report | No repeated or lost work |
 | 7. Full study | About 50 changes; some projects kept unseen until the end | Honest results with ranges |
 | 8. Voice | "What changed?" spoken and answered | Only after 1 to 7 |
