@@ -25,6 +25,9 @@
   summary { cursor: pointer; }
   a { color: #7aa2ff; }
   progress { width: 100%; height: 6px; }
+  #ask { position: sticky; bottom: 0; border-color: #4a5468;
+         box-shadow: 0 -8px 20px rgba(0, 0, 0, .5); }
+  main { padding-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -40,7 +43,7 @@
       <summary>What changed (the project's release note)</summary>
       <pre id="notes"></pre>
     </details>
-    <a id="source" target="_blank" rel="noreferrer">Open the source</a>
+    <a id="source" target="_blank" rel="noreferrer">Open the source (to come back, press the ← arrow at the top)</a>
   </div>
 
   <div class="card">
@@ -52,7 +55,7 @@
     <pre id="now"></pre>
   </div>
 
-  <div class="card">
+  <div class="card" id="ask">
     <h2>After this change, is this sentence still true?</h2>
     <p id="text"></p>
     <div class="row">
