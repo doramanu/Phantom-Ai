@@ -50,13 +50,17 @@ async def write() -> None:
         def model(purpose):
             return lambda messages: ask(router, messages, "eval", purpose)
 
-        quote = recorded[case.id]["facts"][fact.id]["quote"]
-        change = around(change_text(case), quote)
+        found = recorded[case.id]["facts"][fact.id]
+        change = around(change_text(case), found["quote"])
         row = {"stale": fact.stale, "old": fact.cited}
         async with gate:
             try:
                 row["new"], row["sure"] = await write_fix(
-                    model("fix"), fact.cited, change
+                    model("fix"),
+                    fact.cited,
+                    fact.text,
+                    {**found, "verdict": found["final"]},
+                    change,
                 )
                 if case.id not in ONLY_ON:
                     row["test"] = await write_test(
