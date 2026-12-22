@@ -20,56 +20,56 @@
       "text": "If a response declares no encoding, HTTPX works one out automatically.",
       "path": "docs/quickstart.md",
       "cited": "In some cases the response may not contain an explicit encoding, in which case HTTPX\nwill attempt to automatically determine an encoding to use.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "encoding-none",
       "text": "`r.encoding` is `None` when the response declares no encoding.",
       "path": "docs/quickstart.md",
       "cited": ">>> r.encoding\nNone",
-      "stale": null
+      "stale": true
     },
     {
       "id": "charset-dependency",
       "text": "HTTPX depends on `charset_normalizer` to detect text encodings.",
       "path": "docs/index.md",
       "cited": "`charset_normalizer` - Charset auto-detection.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "override",
       "text": "You can set the response encoding yourself to override the default.",
       "path": "docs/quickstart.md",
       "cited": "If you need to override the standard behaviour and explicitly set the encoding to\nuse, then you can do that too.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "request-utf8",
       "text": "HTTPX encodes `str` request bodies as utf-8.",
       "path": "docs/compatibility.md",
       "cited": "HTTPX uses `utf-8` for encoding `str` request bodies.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "inspect",
       "text": "You can check which encoding will be used to decode a response.",
       "path": "docs/quickstart.md",
       "cited": "You can inspect what encoding will be used to decode the response.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "gzip",
       "text": "gzip and deflate responses are decoded automatically.",
       "path": "docs/quickstart.md",
       "cited": "Any `gzip` and `deflate` HTTP response encodings will automatically be decoded for you.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "brotli",
       "text": "brotli responses are supported when an extra brotli package is installed.",
       "path": "docs/quickstart.md",
       "cited": "then the `brotli` response encoding will also be supported.",
-      "stale": null
+      "stale": false
     }
   ]
 }

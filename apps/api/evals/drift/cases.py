@@ -1,6 +1,7 @@
 """A case is one real change plus statements that were true before it.
 
-`stale` is the human answer: true, false, or null while nobody has decided."""
+`stale` comes from running the software (see oracle): true, false, or null when
+the statement is left out."""
 
 import json
 from dataclasses import dataclass
@@ -56,7 +57,7 @@ def parse_case(data: dict) -> Case:
 
 
 def set_label(directory: Path, case_id: str, fact_id: str, stale: bool | None) -> bool:
-    """Writes one human answer into its case file. False if there is no such fact."""
+    """Writes one answer into its case file. False if there is no such fact."""
     for path in directory.glob("*.json"):
         data = json.loads(path.read_text(encoding="utf-8"))
         if data["id"] != case_id:

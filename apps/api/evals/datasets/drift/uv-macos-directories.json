@@ -15,14 +15,14 @@
       "text": "On macOS the uv cache folder is `$HOME/Library/Caches/uv`.",
       "path": "crates/uv-cache/src/cli.rs",
       "cited": "Defaults to `$HOME/Library/Caches/uv` on macOS",
-      "stale": null
+      "stale": true
     },
     {
       "id": "cache-settings",
       "text": "The `cache-dir` setting defaults to `~/Library/Caches/uv` on macOS.",
       "path": "docs/reference/settings.md",
       "cited": "Defaults to `$HOME/Library/Caches/uv` on macOS",
-      "stale": null
+      "stale": true
     },
     {
       "id": "tools-dir",
@@ -36,14 +36,14 @@
       "text": "Tool executables follow the XDG standard on every platform, including macOS.",
       "path": "docs/concepts/tools.md",
       "cited": "the XDG standard is used on _all platforms_ notably including Windows and macOS",
-      "stale": null
+      "stale": false
     },
     {
       "id": "user-config",
       "text": "On macOS, user settings are read from `~/.config/uv/uv.toml`.",
       "path": "docs/configuration/files.md",
       "cited": "uv will also discover user-level configuration at `~/.config/uv/uv.toml` (or `$XDG_CONFIG_HOME/uv/uv.toml`) on macOS and Linux",
-      "stale": null
+      "stale": false
     },
     {
       "id": "thread-safe",
@@ -64,7 +64,7 @@
       "text": "`uv cache dir` shows where the cache is.",
       "path": "docs/getting-started/features.md",
       "cited": "`uv cache dir`: Show the uv cache directory path.",
-      "stale": null
+      "stale": false
     }
   ]
 }
