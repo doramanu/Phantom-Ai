@@ -156,7 +156,8 @@ Not supported yet: scanned/image-only PDFs (no OCR), tables inside PDFs, re-rank
    wrong in 0.20.0". Dependencies are installed as they were when each release came out.
 7. **Suggest a fix**: a model rewrites the wrong sentence, changing as little as possible. A
    second question checks it against the change, and if step 6 confirmed the alarm, a new test
-   checks the new sentence on real releases. You see both sentences and what was not proven.
+   runs on real releases. That test mostly shows that the old sentence is out of date, so you
+   still have to read the new one. You see both sentences and what was not proven.
    Only after you approve does Phantom open **one draft pull request** with that one change.
 
 The tests are written by a model, so they are not trusted. They never run in the app: GitHub
