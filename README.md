@@ -144,10 +144,16 @@ Not supported yet: scanned/image-only PDFs (no OCR), tables inside PDFs, re-rank
    really in the passage. A new version costs model calls only for its new passages.
 4. **Follow the sources**: each quote is looked up in every later version. When it is gone,
    the statement is listed under *Source text changed*. That means "check this", not "wrong".
+5. **Check against a change**: paste a release note, or use the guide's own last edit. Every
+   statement is judged, also those whose own text never changed, because that is where the
+   hidden mistakes are. An alarm needs a quote that code finds in the change, and a second,
+   sceptical question must agree. The rest is *Needs a look* or *No problem found*. A check
+   that stops at a free-tier limit keeps its results and can be continued.
 
-Limits: 10 versions and 200 statements per document. Versions of documents uploaded before
-this feature start at the next upload, because their original text was not kept.
-Statements are suggested by a model, so some can be missing.
+Limits: 10 versions, 200 statements and 20 checks per document; a change of up to 20,000
+characters. Alarms are a model's reading of the change, not yet confirmed by running code.
+Versions of documents uploaded before this feature start at the next upload, because their
+original text was not kept. Statements are suggested by a model, so some can be missing.
 
 ## How agent mode works
 

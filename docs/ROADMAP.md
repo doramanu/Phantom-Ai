@@ -38,9 +38,11 @@ cited text, while checking fewer statements than rechecking everything?
 | 8. Voice | "What changed?" spoken and answered | Only after 1 to 7 |
 | 9. Publish | Demo, report, dataset, fixes sent to real projects | Someone else reproduces a result |
 
-**Where we are:** step 1 is done ([results](PILOT_RESULTS.md)). Step 2 is built: open a
-document and upload a newer version. It marks statements whose source text changed; the
-hidden cases need step 3.
+**Where we are:** step 1 is done ([results](PILOT_RESULTS.md)), and so is step 2: versions,
+changes and statements. Step 3 is built: every statement is judged against a release note
+and shown with the old and new evidence. It still misses some hidden cases, and its alarms
+are not confirmed by running code yet. That needs a safe, separate place to run code, so it
+comes with step 4, which has to run old and new releases anyway.
 
 ## Step 1: the small test
 

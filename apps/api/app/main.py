@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from app.core.config import settings
 from app.core.security import get_current_user
 from app.core.supabase_client import supabase_admin
+from app.routes.checks import router as checks_router
 from app.routes.documents import router as documents_router
 from app.routes.memory import router as memory_router
 from app.routes.traces import router as traces_router
@@ -54,6 +55,7 @@ app.add_middleware(
     expose_headers=["X-Sources"],  # lets the browser read citations
 )
 app.include_router(documents_router)
+app.include_router(checks_router)
 app.include_router(memory_router)
 app.include_router(traces_router)
 

@@ -1,0 +1,644 @@
+{
+  "click-deprecated-classes": {
+    "models": {
+      "gemini-flash-lite-latest": 6
+    },
+    "facts": {
+      "group-multi": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "subclass-multi": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "lazy-loading": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": ":meth:`Group.list_commands` and :meth:`Group.get_command`",
+        "reason": "Lazy loading now uses Group instead of MultiCommand methods."
+      },
+      "error-handling": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "Click's main error handling is happening in :meth:`Command.main`.",
+        "reason": "Error handling now happens in Command.main instead of BaseCommand.main."
+      },
+      "version-attr": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "split-arg": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "``split_arg_string`` is moved from ``parser`` to ``shell_completion``.",
+        "reason": "It has been moved from click.parser to shell_completion."
+      },
+      "virtualenv": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "multicommand-callback": {
+        "first": "wrong",
+        "final": "unsure",
+        "quote": "(removed)",
+        "reason": "The documentation removal of the section does not prove the feature was removed or is non-functional."
+      }
+    }
+  },
+  "click-flag-defaults": {
+    "models": {
+      "gemini-flash-lite-latest": 4
+    },
+    "facts": {
+      "default-flag": {
+        "first": "wrong",
+        "final": "unsure",
+        "quote": "To mark the flag as default, set `default=True`.",
+        "reason": "The documentation change is only a rephrasing and the functionality of `default=True` for flags is explicitly maintained for backward compatibility."
+      },
+      "flag-value": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "optional-value": {
+        "first": "wrong",
+        "final": "unsure",
+        "quote": "Setting `is_flag=False, flag_value=value` tells Click that the option can still be passed a value, but if only the flag is given, the value will be `flag_value`.",
+        "reason": "The documentation change only rephrased the explanation without altering the behavior of accepting typed values."
+      },
+      "boolean": {
+        "first": "unsure",
+        "final": "unsure",
+        "quote": null,
+        "reason": null
+      },
+      "envvar-list": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "type-from-default": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "hidden-false": {
+        "first": "wrong",
+        "final": "unsure",
+        "quote": "(removed)",
+        "reason": "The documentation was only removed rather than changing the actual behavior of the boolean flag default."
+      },
+      "default-source": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      }
+    }
+  },
+  "flask-env-deprecated": {
+    "models": {
+      "gemini-flash-lite-latest": 10
+    },
+    "facts": {
+      "env-enables-debug": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "The ``FLASK_ENV`` environment variable and ``app.env`` attribute are deprecated, removing the distinction between development and debug mode.",
+        "reason": "FLASK_ENV is deprecated and no longer controls debug mode directly."
+      },
+      "dev-features": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "The ``FLASK_ENV`` environment variable and ``app.env`` attribute are deprecated, removing the distinction between development and debug mode.",
+        "reason": "FLASK_ENV is deprecated and no longer turns on all development features."
+      },
+      "debugger": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "The ``FLASK_ENV`` environment variable and ``app.env`` attribute are deprecated, removing the distinction between development and debug mode.",
+        "reason": "The debugger is no longer enabled simply by setting FLASK_ENV=development."
+      },
+      "env-default": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "FLASK_ENV",
+        "reason": "FLASK_ENV and its default production setting have been removed."
+      },
+      "flask-debug-var": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "flask-run": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "context-stack": {
+        "first": "unsure",
+        "final": "unsure",
+        "quote": null,
+        "reason": "It is newly deprecated in this version rather than an already older technique."
+      },
+      "g-reserved": {
+        "first": "wrong",
+        "final": "unsure",
+        "quote": "_app_ctx_stack",
+        "reason": "The documentation removal does not invalidate the guideline that extensions should reserve 'g' for user code."
+      }
+    }
+  },
+  "flask-old-settings-removed": {
+    "models": {
+      "gemini-flash-lite-latest": 8
+    },
+    "facts": {
+      "env-key": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "The ``FLASK_ENV`` environment variable, ``ENV`` config key, and ``app.env``",
+        "reason": "The ENV config key has been removed."
+      },
+      "json-ascii": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "The ``JSON_AS_ASCII``, ``JSON_SORT_KEYS``, ``JSONIFY_MIMETYPE``, and",
+        "reason": "The JSON_AS_ASCII config key has been removed."
+      },
+      "json-sort": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "The ``JSON_AS_ASCII``, ``JSON_SORT_KEYS``, ``JSONIFY_MIMETYPE``, and",
+        "reason": "The JSON_SORT_KEYS config key has been removed."
+      },
+      "json-encoder": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "``json_encoder`` and ``json_decoder`` attributes on app and blueprint, and the",
+        "reason": "flask.json.JSONEncoder has been removed."
+      },
+      "blinker-optional": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "Signals are always available. ``blinker>=1.6.2`` is a required dependency.",
+        "reason": "Blinker is now a required dependency rather than optional with a fallback."
+      },
+      "blinker-listed": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "Signals are always available. ``blinker>=1.6.2`` is a required dependency.",
+        "reason": "Blinker is no longer an optional package as it is a required dependency."
+      },
+      "signals-flag": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "Signals are always available.",
+        "reason": "Signals are always available now, not only when blinker is installed."
+      },
+      "signal-connect": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      }
+    }
+  },
+  "flask-server-name": {
+    "models": {
+      "gemini-flash-lite-latest": 3
+    },
+    "facts": {
+      "bound-host": {
+        "first": "wrong",
+        "final": "unsure",
+        "quote": "Setting ``SERVER_NAME`` no longer restricts",
+        "reason": "The documentation states it still informs the application what host and port it is bound to."
+      },
+      "subdomains": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "url-for": {
+        "first": "unsure",
+        "final": "unsure",
+        "quote": null,
+        "reason": null
+      },
+      "python-version": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "Drop support for Python 3.8.",
+        "reason": "Python 3.8 support has been dropped."
+      },
+      "cookie-domain": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "max-content": {
+        "first": "unsure",
+        "final": "unsure",
+        "quote": null,
+        "reason": "MAX_CONTENT_LENGTH description has been removed from config docs and functionality updated."
+      },
+      "dotenv": {
+        "first": "unsure",
+        "final": "unsure",
+        "quote": null,
+        "reason": null
+      },
+      "secret-key": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      }
+    }
+  },
+  "httpx-default-encoding": {
+    "models": {
+      "gemini-flash-lite-latest": 3
+    },
+    "facts": {
+      "auto-detect": {
+        "first": "wrong",
+        "final": "unsure",
+        "quote": "Use `utf-8` as the default character set, instead of falling back to `charset-normalizer` for auto-detection.",
+        "reason": "Automatic encoding detection is still supported via a configuration option, so HTTPX can still work one out."
+      },
+      "encoding-none": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "charset-dependency": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "Use `utf-8` as the default character set, instead of falling back to `charset-normalizer` for auto-detection.",
+        "reason": "Charset auto-detection was dropped as the default in favor of utf-8."
+      },
+      "override": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "request-utf8": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "inspect": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "gzip": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "brotli": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      }
+    }
+  },
+  "httpx-netrc-and-logging": {
+    "models": {
+      "gemini-flash-lite-latest": 6
+    },
+    "facts": {
+      "netrc-auto": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "NetRC authentication is no longer automatically handled, but is instead supported by an explicit `httpx.NetRCAuth()` authentication class.",
+        "reason": "NetRC authentication is no longer automatically handled."
+      },
+      "netrc-default-files": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "NetRC authentication is no longer automatically handled, but is instead supported by an explicit `httpx.NetRCAuth()` authentication class.",
+        "reason": "NetRC support was removed from automatic handling."
+      },
+      "trust-env-default": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "env-used": {
+        "first": "wrong",
+        "final": "unsure",
+        "quote": "We no longer have a custom `TRACE` log level, and we no longer use the `HTTPX_LOG_LEVEL` environment variable to auto-configure logging.",
+        "reason": "HTTPX still reads other environment variables by default, such as proxy and netrc settings via `trust_env=True`."
+      },
+      "log-level-debug": {
+        "first": "unsure",
+        "final": "unsure",
+        "quote": null,
+        "reason": "Setting HTTPX_LOG_LEVEL no longer configures logging."
+      },
+      "log-level-values": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "We no longer have a custom `TRACE` log level",
+        "reason": "The trace log level no longer exists."
+      },
+      "iter-lines": {
+        "first": "wrong",
+        "final": "unsure",
+        "quote": "The `Response.iter_lines()` method now matches the stdlib behaviour and does not include the newline characters.",
+        "reason": "The method still exists and allows reading a streamed response line by line, even though newline characters are stripped."
+      },
+      "trust-env-off": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      }
+    }
+  },
+  "httpx-redirects": {
+    "models": {
+      "gemini-flash-lite-latest": 6
+    },
+    "facts": {
+      "follows-default": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "redirect responses are no longer automatically followed, unless specifically requested.",
+        "reason": "HTTPX no longer follows redirects by default."
+      },
+      "allow-redirects": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "The `allow_redirects` flag is now `follow_redirects`",
+        "reason": "The parameter is now named follow_redirects instead of allow_redirects."
+      },
+      "history": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "head": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "redirect responses are no longer automatically followed, unless specifically requested.",
+        "reason": "HEAD requests no longer follow redirects by default."
+      },
+      "https-example": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "redirect responses are no longer automatically followed, unless specifically requested.",
+        "reason": "A plain get request to http://github.com/ is not automatically redirected to https anymore."
+      },
+      "cookies": {
+        "first": "wrong",
+        "final": "unsure",
+        "quote": "redirect responses are no longer automatically followed, unless specifically requested.",
+        "reason": "Passing allow_redirects=False (or the new equivalent) still achieves the goal of preventing redirects to read cookies."
+      },
+      "requests-next": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "cookie-strict": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      }
+    }
+  },
+  "pydantic-partial-json": {
+    "models": {
+      "gemini-flash-lite-latest": 2
+    },
+    "facts": {
+      "typeadapter": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "TypeAdapter.validate_json()",
+        "reason": "TypeAdapter.validate_json() now supports partial validation using the experimental_allow_partial flag."
+      },
+      "basemodel": {
+        "first": "unsure",
+        "final": "unsure",
+        "quote": null,
+        "reason": "BaseModel does not support it yet, but statement 2 says 'cannot yet' and the text says 'not yet supported via other Pydantic entry points like BaseModel'."
+      },
+      "from-json": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "workaround": {
+        "first": "unsure",
+        "final": "unsure",
+        "quote": null,
+        "reason": "Partial validation is not yet supported via BaseModel."
+      },
+      "parser": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      }
+    }
+  },
+  "pytest-collection-order": {
+    "models": {
+      "gemini-flash-lite-latest": 2
+    },
+    "facts": {
+      "tree-module-top": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "<Session> <Dir myroot> <Dir top>",
+        "reason": "With --collect-only, the collection tree now shows directory and session nodes at the top level instead of test modules directly."
+      },
+      "tree-package": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "start-dir": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "file-pattern": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "norecurse": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "test-prefix": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "rootdir-package": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "unittest": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      }
+    }
+  },
+  "pytest-warnings-now-errors": {
+    "models": {
+      "gemini-flash-lite-latest": 3
+    },
+    "facts": {
+      "nose-support": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "nose-setup": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "nose-run": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "private-constructors": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "PytestRemovedIn8Warning deprecation warnings are now errors by default",
+        "reason": "Features that trigger deprecation warnings now cause errors by default."
+      },
+      "policy": {
+        "first": "wrong",
+        "final": "unsure",
+        "quote": "PytestRemovedIn8Warning deprecation warnings are now errors by default.",
+        "reason": "The change confirms that the deprecation warning becomes an error by default."
+      },
+      "tmpdir": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "filterwarnings": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "nose-doctests": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      }
+    }
+  },
+  "uv-macos-directories": {
+    "models": {
+      "gemini-flash-lite-latest": 6
+    },
+    "facts": {
+      "cache-help": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "Migrate to XDG and Linux strategy for macOS directories",
+        "reason": "macOS directories are migrated to the XDG and Linux strategy, changing the cache folder location."
+      },
+      "cache-settings": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "Migrate to XDG and Linux strategy for macOS directories",
+        "reason": "macOS directories now follow the XDG and Linux strategy, changing the default `cache-dir` location."
+      },
+      "tools-dir": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "tools-bin": {
+        "first": "wrong",
+        "final": "unsure",
+        "quote": "Migrate to XDG and Linux strategy for macOS directories",
+        "reason": "The change adopts the XDG standard on macOS, so the statement remains true."
+      },
+      "user-config": {
+        "first": "wrong",
+        "final": "wrong",
+        "quote": "Migrate to XDG and Linux strategy for macOS directories",
+        "reason": "macOS directories have migrated to the XDG and Linux strategy, changing the configuration path."
+      },
+      "thread-safe": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      },
+      "no-clean-running": {
+        "first": "wrong",
+        "final": "unsure",
+        "quote": "Migrate to XDG and Linux strategy for macOS directories",
+        "reason": "The directory migration does not affect cache concurrency safety."
+      },
+      "cache-dir-command": {
+        "first": "true",
+        "final": "true",
+        "quote": null,
+        "reason": null
+      }
+    }
+  }
+}

@@ -14,6 +14,7 @@ from fastapi import (
 
 from app.core.config import settings
 from app.core.security import get_current_user
+from app.services.guides import check_store
 from app.services.guides import store as guides
 from app.services.guides.compare import Change, compare, word_changes
 from app.services.guides.statements import update_statements
@@ -54,7 +55,7 @@ async def _read_upload(file: UploadFile) -> tuple[str, bytes]:
     return filename, data
 
 
-def _own_document(document_id: UUID, user_id: str) -> dict:
+def own_document(document_id: UUID, user_id: str) -> dict:
     document = guides.get_document(str(document_id), user_id)
     if not document:
         raise HTTPException(status_code=404, detail="Document not found")
@@ -111,11 +112,17 @@ def delete_my_document(document_id: str, user: dict = Depends(get_current_user))
 
 @router.get("/{document_id}")
 def get_my_document(document_id: UUID, user: dict = Depends(get_current_user)):
-    """One document with its versions and the statements found in it."""
-    document = _own_document(document_id, user["sub"])
+    """One document with its versions, statements and checks."""
+    document = own_document(document_id, user["sub"])
     versions = guides.list_versions(str(document_id), user["sub"])
     statements = guides.list_statements(str(document_id), user["sub"])
-    return {"document": document, "versions": versions, "statements": statements}
+    checks = check_store.list_checks(str(document_id), user["sub"])
+    return {
+        "document": document,
+        "versions": versions,
+        "statements": statements,
+        "checks": checks,
+    }
 
 
 @router.post("/{document_id}/versions", status_code=202)
@@ -130,7 +137,7 @@ async def upload_new_version(
 ):
     """Accepts a newer version of a document. Search switches to it once it is ready."""
     user_id, doc_id = user["sub"], str(document_id)
-    document = await asyncio.to_thread(_own_document, document_id, user_id)
+    document = await asyncio.to_thread(own_document, document_id, user_id)
     if document["status"] != "ready":
         raise HTTPException(status_code=409, detail="This document is not ready yet")
     filename, data = await _read_upload(file)
@@ -195,7 +202,7 @@ def get_changes(
     user: dict = Depends(get_current_user),
 ):
     """What changed in `version` compared with the saved version before it."""
-    _own_document(document_id, user["sub"])
+    own_document(document_id, user["sub"])
     ready = guides.load_passages(str(document_id), user["sub"], 1, version)
     if version not in ready:
         raise HTTPException(status_code=404, detail="Version not found")
@@ -223,7 +230,7 @@ def find_statements(
 ):
     """Lists what the current version claims, in the background. From then on, every
     new version updates the list by itself."""
-    document = _own_document(document_id, user["sub"])
+    document = own_document(document_id, user["sub"])
     if document["status"] != "ready":
         raise HTTPException(status_code=409, detail="This document is not ready yet")
     if not guides.claim_statements(str(document_id), user["sub"]):

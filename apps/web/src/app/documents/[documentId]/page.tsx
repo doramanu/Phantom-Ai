@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 import Sidebar from "@/components/Sidebar";
+import { call } from "./api";
+import Checks, { type Check } from "./Checks";
 
 type Doc = {
   filename: string;
@@ -35,7 +36,12 @@ type Statement = {
   last_version: number;
 };
 
-type Detail = { document: Doc; versions: Version[]; statements: Statement[] };
+type Detail = {
+  document: Doc;
+  versions: Version[];
+  statements: Statement[];
+  checks: Check[];
+};
 
 type Change = {
   kind: "edited" | "added" | "removed";
@@ -53,25 +59,11 @@ type Changes = {
   changes: Change[];
 };
 
-const API = process.env.NEXT_PUBLIC_API_URL;
-
 const KIND = {
   edited: { label: "Edited", color: "border-amber-400" },
   added: { label: "Added", color: "border-green-500" },
   removed: { label: "Removed", color: "border-red-400" },
 };
-
-async function call(path: string, init: RequestInit = {}) {
-  const { data } = await supabase.auth.getSession();
-  const res = await fetch(`${API}/api/documents/${path}`, {
-    ...init,
-    headers: { Authorization: `Bearer ${data.session?.access_token}` },
-  });
-  const body = await res.json().catch(() => null);
-  if (res.ok) return body;
-  const detail = body?.detail;
-  throw new Error(typeof detail === "string" ? detail : "Something went wrong.");
-}
 
 function ChangeCard({ change }: { change: Change }) {
   const { label, color } = KIND[change.kind];
@@ -145,11 +137,12 @@ export default function DocumentPage() {
   const uploading =
     detail?.versions.some((v) => v.status === "processing") ?? false;
   const reading = doc?.statements_status === "working";
+  const checking = detail?.checks.some((c) => c.status === "working") ?? false;
   useEffect(() => {
-    if (!uploading && !reading) return;
+    if (!uploading && !reading && !checking) return;
     const timer = setInterval(refresh, 3000);
     return () => clearInterval(timer);
-  }, [uploading, reading, refresh]);
+  }, [uploading, reading, checking, refresh]);
 
   // Show the newest changes unless the user picked another version.
   const current = doc?.current_version ?? 1;
@@ -332,6 +325,18 @@ export default function DocumentPage() {
                 )}
               </section>
 
+              <Checks
+                documentId={documentId}
+                checks={detail.checks}
+                ready={kept.length > 0 && followed === current && !reading}
+                incomplete={doc.statements_note !== null}
+                hasOlderVersion={versions.some(
+                  (v) => v.status === "ready" && v.version < current
+                )}
+                versionName={name}
+                refresh={refresh}
+              />
+
               <section className="space-y-2">
                 <h2 className="font-bold">Statements</h2>
                 <p className="text-sm text-gray-500">
@@ -368,7 +373,7 @@ export default function DocumentPage() {
                       Source text changed ({lost.length})
                     </h3>
                     <p className="text-xs text-gray-500">
-                      These may be out of date. Phantom has not checked them yet.
+                      These may be out of date: the words they came from are gone or edited.
                     </p>
                     <ul>
                       {lost.map((s) => (
