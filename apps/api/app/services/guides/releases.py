@@ -72,48 +72,69 @@ async def _run(
     results = await asyncio.to_thread(check_store.list_results, check_id, user_id)
     saved = await asyncio.to_thread(release_store.list_tests, run["id"], user_id)
     tests = {t["statement_id"]: t for t in saved}
+    claims = {r["statement_id"]: r["statements"] for r in alarms(results)}
 
-    for result in alarms(results):
-        statement_id = result["statement_id"]
-        if statement_id in tests:
-            continue
-        claim = result["statements"]
+    async def alive() -> None:
+        await asyncio.to_thread(release_store.still_working, run["id"])
+
+    async def write(statement_id: str, problem: tuple | None = None) -> str | None:
+        claim = claims[statement_id]
         code = await write_test(
             lambda messages: ask(router, messages, user_id, "release_test"),
             run["package"],
             claim["content"],
             claim["cited"],
             check["change_text"][:MAX_CHANGE_CHARS],
+            problem,
         )
-        test = {"code": code, "outcome": None if code else "untestable"}
+        await alive()
+        return code
+
+    async def save(statement_id: str, **fields) -> None:
         await asyncio.to_thread(
-            release_store.save_test, run["id"], user_id, statement_id, **test
+            release_store.save_test, run["id"], user_id, statement_id, **fields
         )
-        await asyncio.to_thread(release_store.still_working, run["id"])
-        tests[statement_id] = test
+
+    async def execute(codes: dict[str, str]) -> dict[str, dict]:
+        job = {
+            "package": run["package"],
+            "old": run["old_release"],
+            "new": run["new_release"],
+            "tests": codes,
+        }
+        answer = await run_on_github(job, alive)
+        if answer.get("error"):
+            raise RunnerError(str(answer["error"])[:200])
+        found = answer.get("tests")
+        found = found if isinstance(found, dict) else {}
+        return {i: _outcome(found.get(i)) for i in codes}
+
+    for statement_id in claims:
+        if statement_id not in tests:
+            code = await write(statement_id)
+            test = {"code": code, "outcome": None if code else "untestable"}
+            await save(statement_id, **test)
+            tests[statement_id] = test
 
     waiting = {i: t["code"] for i, t in tests.items() if t["outcome"] is None}
     if not waiting:
         return
-    job = {
-        "package": run["package"],
-        "old": run["old_release"],
-        "new": run["new_release"],
-        "tests": waiting,
-    }
-    answer = await run_on_github(
-        job, lambda: asyncio.to_thread(release_store.still_working, run["id"])
-    )
-    if answer.get("error"):
-        raise RunnerError(str(answer["error"])[:200])
-    found = answer.get("tests")
-    for statement_id, code in waiting.items():
-        result = found.get(statement_id) if isinstance(found, dict) else None
-        await asyncio.to_thread(
-            release_store.save_test,
-            run["id"],
-            user_id,
-            statement_id,
-            code=code,
-            **_outcome(result),
-        )
+    outcomes = await execute(waiting)
+    for statement_id, outcome in outcomes.items():
+        await save(statement_id, code=waiting[statement_id], **outcome)
+
+    # A test without a clear answer gets one second try, knowing what went wrong.
+    try:
+        second = {}
+        for statement_id, outcome in outcomes.items():
+            if outcome["outcome"] == "inconclusive":
+                problem = (waiting[statement_id], outcome["why"] or "no answer")
+                if code := await write(statement_id, problem):
+                    second[statement_id] = code
+        if second:
+            for statement_id, outcome in (await execute(second)).items():
+                if outcome["outcome"] != "inconclusive":
+                    await save(statement_id, code=second[statement_id], **outcome)
+    except Exception:
+        # The first answers are complete and saved, so this is no reason to fail.
+        logger.warning("Second try of run %s stopped", run["id"], exc_info=True)

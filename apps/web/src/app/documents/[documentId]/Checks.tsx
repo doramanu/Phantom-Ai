@@ -2,6 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { call } from "./api";
+import {
+  ReleaseForm,
+  TestOutcome,
+  type ReleaseRun,
+  type ReleaseTest,
+} from "./ReleaseTests";
 
 export type Check = {
   id: string;
@@ -18,6 +24,14 @@ type Result = {
   quote: string | null;
   reason: string | null;
   statements: { content: string; cited: string; page: number | null };
+};
+
+type Details = {
+  results: Result[];
+  release_run: ReleaseRun | null;
+  release_tests: ReleaseTest[];
+  can_run_tests: boolean;
+  alarms_to_test: number;
 };
 
 const GROUPS = [
@@ -41,7 +55,15 @@ const GROUPS = [
   },
 ] as const;
 
-function ResultCard({ r, color }: { r: Result; color: string }) {
+function ResultCard({
+  r,
+  color,
+  test,
+}: {
+  r: Result;
+  color: string;
+  test?: ReleaseTest;
+}) {
   const { content, cited, page } = r.statements;
   return (
     <li className={`border-l-4 ${color} space-y-1 pl-3 text-sm break-words`}>
@@ -53,42 +75,87 @@ function ResultCard({ r, color }: { r: Result; color: string }) {
         <p className="text-xs">The change says: &ldquo;{r.quote}&rdquo;</p>
       )}
       {r.reason && <p className="text-xs text-gray-500">Why: {r.reason}</p>}
+      {test && <TestOutcome test={test} />}
     </li>
   );
 }
 
 function Results({ path, check }: { path: string; check: Check }) {
-  const [results, setResults] = useState<Result[] | null>(null);
+  const [details, setDetails] = useState<Details | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const working = check.status === "working";
+  const [busy, setBusy] = useState(false);
+  const checking = check.status === "working";
+  const working = checking || details?.release_run?.status === "working";
 
-  // Runs again when the status changes, so the last results are never missed.
+  const load = useCallback(async () => {
+    try {
+      setDetails(await call(path));
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [path]);
+
+  // Runs again when the work ends, so the last results are never missed.
   useEffect(() => {
-    let active = true;
-    const load = () =>
-      call(path).then(
-        (body) => {
-          if (!active) return;
-          setResults(body.results);
-          setError(null);
-        },
-        (e: Error) => active && setError(e.message)
-      );
-    load();
+    const first = setTimeout(load, 0);
     const timer = working ? setInterval(load, 3000) : undefined;
     return () => {
-      active = false;
+      clearTimeout(first);
       clearInterval(timer);
     };
-  }, [path, working]);
+  }, [load, working]);
 
-  if (error) return <p className="text-sm text-red-600">{error}</p>;
-  if (!results) return <p className="text-sm text-gray-400">Loading...</p>;
+  const test = async (action: string, body?: object) => {
+    setBusy(true);
+    try {
+      await call(`${path}/${action}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: body && JSON.stringify(body),
+      });
+      await load();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!details) {
+    return (
+      <p className={`text-sm ${error ? "text-red-600" : "text-gray-400"}`}>
+        {error ?? "Loading..."}
+      </p>
+    );
+  }
+  const {
+    results,
+    release_run: run,
+    release_tests: tests,
+    alarms_to_test: alarms,
+  } = details;
   return (
     <div className="space-y-4">
       <p className="text-sm text-gray-500">
-        {results.length} statements checked{working ? " so far" : ""}.
+        {results.length} statements checked{checking ? " so far" : ""}.
       </p>
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
+      {check.status === "ready" && alarms > 0 && (
+        <ReleaseForm
+          run={run}
+          tests={tests}
+          alarms={alarms}
+          available={details.can_run_tests}
+          busy={busy}
+          start={(body) => test("release-run", body)}
+          resume={() => test("release-run/continue")}
+        />
+      )}
       {GROUPS.map(({ verdict, title, help, color }) => {
         const found = results.filter((r) => r.verdict === verdict);
         if (found.length === 0) return null;
@@ -100,7 +167,12 @@ function Results({ path, check }: { path: string; check: Check }) {
             <p className="py-1 text-xs text-gray-500">{help}</p>
             <ul className="space-y-3">
               {found.map((r) => (
-                <ResultCard key={r.statement_id} r={r} color={color} />
+                <ResultCard
+                  key={r.statement_id}
+                  r={r}
+                  color={color}
+                  test={tests.find((t) => t.statement_id === r.statement_id)}
+                />
               ))}
             </ul>
           </details>

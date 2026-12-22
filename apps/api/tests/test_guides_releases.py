@@ -129,11 +129,44 @@ def test_a_failed_run_keeps_its_tests_and_continues(db, monkeypatch):
 
     answer = {"tests": {"a": CHANGED}}
     written, jobs = play(monkeypatch, answer)
-    assert written == [] and set(jobs[0]["tests"]) == {"a", "b"}
+    assert written == ["Claim b."]  # only the second try
+    assert [set(j["tests"]) for j in jobs] == [{"a", "b"}, {"b"}]
     assert db.tests["a"]["outcome"] == "changed"
     assert db.tests["b"]["outcome"] == "inconclusive"  # no answer for it
 
     assert play(monkeypatch, answer) == ([], [])
+
+
+def test_an_unclear_test_gets_one_second_try(db, monkeypatch):
+    answers = [
+        {"tests": {"a": CHANGED, "b": {"outcome": "inconclusive", "why": "TypeError"}}},
+        {"tests": {"b": {"outcome": "still_true"}}},
+    ]
+    problems, jobs = [], []
+
+    async def write(*args):
+        problems.append(args[-1])
+        return f"code {len(problems)}"
+
+    async def github(job, _alive):
+        jobs.append(job["tests"])
+        if not answers:
+            raise RunnerError("busy")
+        return answers.pop(0)
+
+    monkeypatch.setattr(module, "write_test", write)
+    monkeypatch.setattr(module, "run_on_github", github)
+    asyncio.run(module.run_release_tests(CHECK, DOC, USER, None))
+    assert problems == [None, None, ("code 2", "TypeError")]
+    assert jobs[1] == {"b": "code 3"}
+    assert db.tests["b"] == {"code": "code 3", "outcome": "still_true", "why": None}
+
+    # When the second try cannot run, the first answers stay.
+    db.tests.clear()
+    answers.append({"tests": {"a": CHANGED}})
+    asyncio.run(module.run_release_tests(CHECK, DOC, USER, None))
+    assert db.tests["b"]["outcome"] == "inconclusive"
+    assert db.update_run.call_args.kwargs["status"] == "ready"
 
 
 def test_the_runners_own_error_is_shown(db, monkeypatch):
@@ -325,6 +358,7 @@ def test_reading_a_check_includes_its_release_tests(client, api):
     releases.list_tests.return_value = [{"statement_id": "a", **CHANGED}]
     body = client.get(URL.removesuffix("/release-run")).json()
     assert body["release_tests"][0]["first_wrong"] == "0.20.0"
+    assert body["alarms_to_test"] == 2
     assert body["can_run_tests"] is True and "secret" not in str(body)
 
     releases.get_run.return_value = None

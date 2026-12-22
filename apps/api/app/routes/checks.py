@@ -113,6 +113,7 @@ def get_check(
         if run
         else [],
         "can_run_tests": github_runner.available(),
+        "alarms_to_test": len(alarms(results)),
     }
 
 

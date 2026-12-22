@@ -149,9 +149,22 @@ Not supported yet: scanned/image-only PDFs (no OCR), tables inside PDFs, re-rank
    hidden mistakes are. An alarm needs a quote that code finds in the change, and a second,
    sceptical question must agree. The rest is *Needs a look* or *No problem found*. A check
    that stops at a free-tier limit keeps its results and can be continued.
+6. **Find the release** (Python packages on PyPI): a model writes a small test for each alarm,
+   with one function for the old behaviour and one for the new. An alarm is *confirmed* only
+   if the old release shows the first and the new release the second; a crash proves nothing.
+   Then the releases in between are halved until two neighbours differ: "true in 0.19.0,
+   wrong in 0.20.0". Dependencies are installed as they were when each release came out.
+
+The tests are written by a model, so they are not trusted. They never run in the app: GitHub
+runs them on a throwaway machine, in a container without network, secrets or write access
+([run.py](apps/api/sandbox/run.py)). To switch this on, create a
+[fine-grained token](https://github.com/settings/personal-access-tokens/new) for this one
+repository with only *Actions: read and write*, and put it in `apps/api/.env` as
+`GITHUB_RUNNER_TOKEN`, with `GITHUB_RUNNER_REPO=owner/name`.
 
 Limits: 10 versions, 200 statements and 20 checks per document; a change of up to 20,000
-characters. Alarms are a model's reading of the change, not yet confirmed by running code.
+characters; 20 alarms tested per run. An alarm without a *confirmed* mark is only a model's
+reading of the change, and a weak test can miss a real problem.
 Versions of documents uploaded before this feature start at the next upload, because their
 original text was not kept. Statements are suggested by a model, so some can be missing.
 

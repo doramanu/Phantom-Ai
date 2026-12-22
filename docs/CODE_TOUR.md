@@ -31,14 +31,15 @@ Browser (apps/web)  -->  API (apps/api)  -->  Database (Supabase)
 |---|---|---|
 | `llm/` | Talk to AI models, switch when one fails | `router.py` |
 | `rag/` | Answer from your documents | `retrieval.py` |
-| `guides/` | Keep versions of a document, remember its statements, find those a change made wrong | `compare.py`, then `judge.py` |
+| `guides/` | Keep versions of a document, remember its statements, find those a change made wrong and since which release | `compare.py`, `judge.py`, then `releases.py` |
 | `agent/` | Use tools step by step; the research team | `loop.py`, then `team.py` |
 | `memory/` | Remember facts about you | `service.py` |
 | `chat/` | Save conversations and titles | `conversations.py` |
 | `actions/` | Changes that wait for your approval | `tools.py` |
 | `tracing.py` | Record how long each step took | top of the file |
 
-Elsewhere: `app/routes/` are the web addresses, `evals/` measures quality, `tests/` checks
+Elsewhere: `sandbox/` runs untrusted tests on GitHub's computers, `app/routes/` are the web
+addresses, `evals/` measures quality, `tests/` checks
 that nothing broke.
 
 ## Five ideas worth understanding
