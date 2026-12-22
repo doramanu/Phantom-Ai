@@ -1,0 +1,129 @@
+import json
+
+import pytest
+
+from evals.drift.__main__ import label, run
+from evals.drift.cases import CaseError, load_cases, parse_case
+from evals.drift.methods import cited_text_changed, parse_judgement
+from evals.drift.metrics import score
+
+
+def fact(fact_id, text, cited, stale, path="docs/retry.md"):
+    return {
+        "id": fact_id,
+        "text": text,
+        "path": path,
+        "cited": cited,
+        "stale": stale,
+    }
+
+
+CASE = {
+    "id": "demo",
+    "source": "https://example.test/change",
+    "license": "made up for tests",
+    "changes": [
+        {
+            "path": "docs/limits.md",
+            "before": "Uploads may be 10 MB.",
+            "after": "Uploads may be 5 MB.",
+        },
+        {
+            "path": "docs/payments.md",
+            "before": "",
+            "after": "Payment requests are never retried.",
+        },
+    ],
+    "facts": [
+        fact(
+            "size",
+            "Uploads may be 10 MB.",
+            "Uploads may be 10 MB.",
+            True,
+            "docs/limits.md",
+        ),
+        fact(
+            "retry",
+            "Failed requests are retried 3 times.",
+            "Requests are retried 3 times.",
+            True,
+        ),
+        fact("colour", "The button is blue.", "A blue button.", False),
+    ],
+}
+
+
+def demo():
+    return parse_case(CASE)
+
+
+async def says_payments_break_retries(item, changes):
+    return "stale" if item.id in ("size", "retry") else "valid"
+
+
+def test_watching_cited_text_sees_only_its_own_source():
+    case = demo()
+    assert [cited_text_changed(f, case.changes) for f in case.facts] == [
+        True,
+        False,
+        False,
+    ]
+
+
+async def test_cited_method_misses_the_hidden_case():
+    report = await run([demo()], "cited", None)
+    assert (report["recall"], report["precision"]) == (0.5, 1.0)
+    assert report["hidden_recall"] == 0.0
+    assert report["model_calls"] == 0
+
+
+async def test_search_from_the_change_finds_it_with_fewer_calls_than_rescan():
+    searched = await run([demo()], "search", says_payments_break_retries)
+    rescanned = await run([demo()], "rescan", says_payments_break_retries)
+
+    assert searched["hidden_recall"] == rescanned["hidden_recall"] == 1.0
+    assert searched["model_calls"] < rescanned["model_calls"]
+
+
+def test_unlabelled_and_unsure_are_not_counted_as_answers():
+    case = parse_case(
+        {
+            **CASE,
+            "facts": [
+                fact("a", "A.", "A.", None),
+                fact("b", "B.", "B.", True),
+            ],
+        }
+    )
+    report = score([case], {"demo": {"a": "stale", "b": "unsure"}})
+
+    assert report["labelled"] == 1
+    assert (report["recall"], report["precision"], report["unsure"]) == (0.0, None, 1)
+
+
+@pytest.mark.parametrize("raw", ["", "no json", '{"verdict": "maybe"}'])
+def test_an_unreadable_judgement_is_unsure(raw):
+    assert parse_judgement(raw) == "unsure"
+
+
+def test_bad_cases_are_rejected():
+    with pytest.raises(CaseError):
+        parse_case({**CASE, "facts": [fact("a", "A.", "A.", "yes")]})
+    with pytest.raises(CaseError):
+        parse_case({**CASE, "facts": []})
+
+
+def test_labelling_saves_answers_and_leaves_skipped_ones(tmp_path):
+    case = {**CASE, "facts": [fact("a", "A.", "A.", None), fact("b", "B.", "B.", None)]}
+    path = tmp_path / "demo.json"
+    path.write_text(json.dumps(case), encoding="utf-8")
+    replies = iter(["maybe", "n", "s"])
+
+    assert label(tmp_path, ask=lambda _: next(replies)) == 1
+    assert [f.stale for f in load_cases(tmp_path)[0].facts] == [True, None]
+
+
+def test_every_committed_case_loads_and_cites_real_text():
+    for case in load_cases():
+        for item in case.facts:
+            assert item.cited.strip(), f"{case.id}/{item.id}"
