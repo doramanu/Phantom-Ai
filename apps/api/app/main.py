@@ -12,10 +12,12 @@ from pydantic import BaseModel, Field
 from app.core.config import settings
 from app.core.security import get_current_user
 from app.core.supabase_client import supabase_admin
+from app.routes.actions import router as actions_router
 from app.routes.documents import router as documents_router
 from app.routes.memory import router as memory_router
 from app.routes.traces import router as traces_router
 from app.services import trace_store, tracing
+from app.services.actions.tools import action_tools
 from app.services.agent.loop import run_agent
 from app.services.agent.team import run_research
 from app.services.agent.tools import ToolContext, default_tools
@@ -56,6 +58,7 @@ app.add_middleware(
 app.include_router(documents_router)
 app.include_router(memory_router)
 app.include_router(traces_router)
+app.include_router(actions_router)
 
 
 @app.get("/health")
@@ -317,8 +320,16 @@ async def _agent_chat(
     messages = with_memories(messages, await recall(user_id, user_text, embedder))
     shared = {
         "router": router,
-        "tools": default_tools(),
-        "ctx": ToolContext(user_id, embedder, settings.RAG_TOP_K),
+        # Researchers only read; only the single agent may propose actions.
+        "tools": default_tools()
+        if request.research
+        else {**default_tools(), **action_tools()},
+        "ctx": ToolContext(
+            user_id,
+            embedder,
+            settings.RAG_TOP_K,
+            conversation_id=request.conversation_id,
+        ),
         "conversation_id": request.conversation_id,
         "tool_timeout_s": settings.AGENT_TOOL_TIMEOUT_S,
     }

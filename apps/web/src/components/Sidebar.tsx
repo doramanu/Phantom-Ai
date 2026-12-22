@@ -96,6 +96,12 @@ export default function Sidebar() {
           Memory
         </button>
         <button
+          onClick={() => router.push("/actions")}
+          className="block text-sm underline"
+        >
+          Actions
+        </button>
+        <button
           onClick={() => router.push("/traces")}
           className="block text-sm underline"
         >

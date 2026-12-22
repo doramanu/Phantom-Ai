@@ -427,3 +427,53 @@ def test_trace_constraints_and_cascade(tr):
     tr.execute("delete from auth.users where id = %s", (USER_A,))
     assert tr.execute("select count(*) from public.traces").fetchone()[0] == 0
     tr.execute("insert into auth.users (id) values (%s)", (USER_A,))  # restore
+
+
+def add_action(conn, user, status="pending"):
+    conn.execute(
+        "insert into public.agent_actions (user_id, tool, args, summary, status)"
+        " values (%s, 'save_note', '{}'::jsonb, 's', %s)",
+        (user, status),
+    )
+
+
+@pytest.fixture
+def act(conn):
+    conn.execute("truncate public.agent_actions, public.notes")
+    return conn
+
+
+def test_action_and_note_rls_shows_users_only_their_own(act):
+    for user in (USER_A, USER_B):
+        add_action(act, user)
+        act.execute(
+            "insert into public.notes (user_id, title, content) values (%s, 't', 'c')",
+            (user,),
+        )
+    as_role(act, "authenticated", USER_A)
+
+    for table in ("agent_actions", "notes"):
+        rows = act.execute(f"select user_id from public.{table}").fetchall()
+        assert [str(r[0]) for r in rows] == [USER_A]
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "update public.agent_actions set status = 'executed'",
+        "delete from public.agent_actions",
+        "delete from public.notes",
+        "insert into public.notes (user_id, title, content)"
+        f" values ('{USER_A}', 't', 'c')",
+    ],
+)
+def test_browser_roles_cannot_forge_or_approve_actions(act, statement):
+    add_action(act, USER_A)
+    as_role(act, "authenticated", USER_A)
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        act.execute(statement)
+
+
+def test_action_status_is_constrained(act):
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_action(act, USER_A, status="approved-by-model")
