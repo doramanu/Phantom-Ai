@@ -45,42 +45,42 @@
       "text": "HTTPX follows redirects by default for all HTTP methods.",
       "path": "docs/quickstart.md",
       "cited": "By default, HTTPX will follow redirects for all HTTP methods.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "allow-redirects",
       "text": "Redirect handling is changed with the `allow_redirects` parameter.",
       "path": "docs/quickstart.md",
       "cited": "You can modify the default redirection handling with the allow_redirects parameter:",
-      "stale": null
+      "stale": true
     },
     {
       "id": "history",
       "text": "A response's `history` property lists the redirects that were followed.",
       "path": "docs/quickstart.md",
       "cited": "The `history` property of the response can be used to inspect any followed redirects.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "head",
       "text": "In HTTPX, `HEAD` requests follow redirects by default.",
       "path": "docs/compatibility.md",
       "cited": "we make `HEAD` follow redirects by default in HTTPX.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "https-example",
       "text": "A plain `httpx.get('http://github.com/')` ends up at the https address.",
       "path": "docs/quickstart.md",
       "cited": ">>> r = httpx.get('http://github.com/')\n>>> r.url\nURL('https://github.com/')",
-      "stale": null
+      "stale": true
     },
     {
       "id": "cookies",
       "text": "Cookies set by a redirect response can be read by passing `allow_redirects=False`.",
       "path": "docs/quickstart.md",
       "cited": "r = httpx.get('http://httpbin.org/cookies/set?chocolate=chip', allow_redirects=False)",
-      "stale": null
+      "stale": true
     },
     {
       "id": "requests-next",

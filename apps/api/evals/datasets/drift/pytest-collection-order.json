@@ -20,56 +20,56 @@
       "text": "`--collect-only` lists a test module at the top level of its output.",
       "path": "doc/en/example/pythoncollection.rst",
       "cited": "<Module CWD/pythoncollection.py>",
-      "stale": null
+      "stale": true
     },
     {
       "id": "tree-package",
       "text": "A folder of YAML tests shows as a `<Package>` in the collection tree.",
       "path": "doc/en/example/nonpython.rst",
       "cited": "<Package nonpython>",
-      "stale": null
+      "stale": false
     },
     {
       "id": "start-dir",
       "text": "With no arguments, collection starts from `testpaths` or the current folder.",
       "path": "doc/en/explanation/goodpractices.rst",
       "cited": "If no arguments are specified then collection starts from :confval:`testpaths` (if configured) or the current directory.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "file-pattern",
       "text": "pytest looks for `test_*.py` or `*_test.py` files.",
       "path": "doc/en/explanation/goodpractices.rst",
       "cited": "search for ``test_*.py`` or ``*_test.py`` files",
-      "stale": null
+      "stale": false
     },
     {
       "id": "norecurse",
       "text": "pytest goes into folders unless they match `norecursedirs`.",
       "path": "doc/en/explanation/goodpractices.rst",
       "cited": "Recurse into directories, unless they match :confval:`norecursedirs`.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "test-prefix",
       "text": "Functions starting with `test` outside a class are collected.",
       "path": "doc/en/explanation/goodpractices.rst",
       "cited": "``test`` prefixed test functions or methods outside of class.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "rootdir-package",
       "text": "A test file next to `__init__.py` is treated as part of a package.",
       "path": "doc/en/explanation/pythonpath.rst",
       "cited": "realize it is part of a package given that\nthere's an ``__init__.py`` file in the same folder.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "unittest",
       "text": "pytest also collects `unittest.TestCase` subclasses.",
       "path": "doc/en/explanation/goodpractices.rst",
       "cited": ":ref:`unittest.TestCase <unittest.TestCase>` subclassing technique.",
-      "stale": null
+      "stale": false
     }
   ]
 }

@@ -40,56 +40,56 @@
       "text": "With `trust_env=True` and no `auth` given, HTTPX takes credentials from the .netrc file.",
       "path": "docs/advanced.md",
       "cited": "In `trust_env=True` cases, if auth parameter is not defined, HTTPX tries to add auth into request's header from .netrc file.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "netrc-default-files",
       "text": "With no `NETRC` variable set, HTTPX reads the default netrc files.",
       "path": "docs/advanced.md",
       "cited": "If `NETRC` environment is empty, HTTPX tries to use default files.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "trust-env-default",
       "text": "`trust_env` is true by default.",
       "path": "docs/advanced.md",
       "cited": "As default `trust_env` is true.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "env-used",
       "text": "HTTPX reads environment variables by default.",
       "path": "docs/environment_variables.md",
       "cited": "Environment variables are used by default.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "log-level-debug",
       "text": "Setting `HTTPX_LOG_LEVEL=debug` logs HTTP requests to stderr.",
       "path": "docs/environment_variables.md",
       "cited": "If set to `debug`, then HTTP requests will be logged to `stderr`.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "log-level-values",
       "text": "`HTTPX_LOG_LEVEL` accepts `debug` and `trace`.",
       "path": "docs/environment_variables.md",
       "cited": "Valid values: `debug`, `trace` (case-insensitive)",
-      "stale": null
+      "stale": true
     },
     {
       "id": "iter-lines",
       "text": "A streamed response can be read line by line with `iter_lines()`.",
       "path": "docs/quickstart.md",
       "cited": "for line in r.iter_lines():",
-      "stale": null
+      "stale": false
     },
     {
       "id": "trust-env-off",
       "text": "Setting `trust_env=False` makes HTTPX ignore environment variables.",
       "path": "docs/environment_variables.md",
       "cited": "To ignore environment variables, `trust_env` has to be set `False`.",
-      "stale": null
+      "stale": false
     }
   ]
 }

@@ -1,0 +1,403 @@
+{
+  "httpx-redirects": {
+    "old": [
+      "httpx==0.19.0"
+    ],
+    "new": [
+      "httpx==0.20.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "follows-default": {
+        "verdict": "stale"
+      },
+      "allow-redirects": {
+        "verdict": "stale"
+      },
+      "history": {
+        "verdict": "valid"
+      },
+      "head": {
+        "verdict": "stale"
+      },
+      "https-example": {
+        "verdict": "stale"
+      },
+      "cookies": {
+        "verdict": "stale"
+      },
+      "requests-next": {
+        "verdict": "excluded",
+        "why": "About the requests library, which this change does not touch"
+      },
+      "cookie-strict": {
+        "verdict": "excluded",
+        "why": "A design reason, not something a program can observe"
+      }
+    }
+  },
+  "httpx-default-encoding": {
+    "old": [
+      "httpx==0.22.0",
+      "brotli"
+    ],
+    "new": [
+      "httpx==0.23.0",
+      "brotli"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "auto-detect": {
+        "verdict": "stale"
+      },
+      "encoding-none": {
+        "verdict": "stale"
+      },
+      "charset-dependency": {
+        "verdict": "stale"
+      },
+      "override": {
+        "verdict": "valid"
+      },
+      "request-utf8": {
+        "verdict": "valid"
+      },
+      "inspect": {
+        "verdict": "valid"
+      },
+      "gzip": {
+        "verdict": "valid"
+      },
+      "brotli": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "httpx-netrc-and-logging": {
+    "old": [
+      "httpx==0.23.3"
+    ],
+    "new": [
+      "httpx==0.24.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "netrc-auto": {
+        "verdict": "stale"
+      },
+      "netrc-default-files": {
+        "verdict": "stale"
+      },
+      "trust-env-default": {
+        "verdict": "valid"
+      },
+      "env-used": {
+        "verdict": "valid"
+      },
+      "trust-env-off": {
+        "verdict": "valid"
+      },
+      "log-level-debug": {
+        "verdict": "stale"
+      },
+      "log-level-values": {
+        "verdict": "stale"
+      },
+      "iter-lines": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pydantic-partial-json": {
+    "old": [
+      "pydantic==2.9.2"
+    ],
+    "new": [
+      "pydantic==2.10.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "typeadapter": {
+        "verdict": "stale"
+      },
+      "basemodel": {
+        "verdict": "valid"
+      },
+      "from-json": {
+        "verdict": "valid"
+      },
+      "workaround": {
+        "verdict": "valid"
+      },
+      "parser": {
+        "verdict": "excluded",
+        "why": "Which parser is used inside is not observable behaviour"
+      }
+    }
+  },
+  "flask-env-deprecated": {
+    "old": [
+      "flask==2.1.3",
+      "werkzeug==2.1.2",
+      "blinker"
+    ],
+    "new": [
+      "flask==2.2.0",
+      "werkzeug==2.2.2",
+      "blinker"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "env-enables-debug": {
+        "verdict": "valid"
+      },
+      "dev-features": {
+        "verdict": "valid"
+      },
+      "debugger": {
+        "verdict": "valid"
+      },
+      "env-default": {
+        "verdict": "stale"
+      },
+      "flask-debug-var": {
+        "verdict": "valid"
+      },
+      "flask-run": {
+        "verdict": "excluded",
+        "why": "Advice about what is recommended, not behaviour"
+      },
+      "context-stack": {
+        "verdict": "excluded",
+        "why": "Calls a technique 'older', which a program cannot observe"
+      },
+      "g-reserved": {
+        "verdict": "excluded",
+        "why": "Advice to extension writers, not behaviour"
+      }
+    }
+  },
+  "flask-old-settings-removed": {
+    "old": [
+      "flask==2.2.5",
+      "werkzeug==2.2.3",
+      "blinker"
+    ],
+    "new": [
+      "flask==2.3.0",
+      "werkzeug==2.3.0",
+      "blinker"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "env-key": {
+        "verdict": "stale"
+      },
+      "json-ascii": {
+        "verdict": "stale"
+      },
+      "json-sort": {
+        "verdict": "stale"
+      },
+      "json-encoder": {
+        "verdict": "stale"
+      },
+      "blinker-optional": {
+        "verdict": "stale"
+      },
+      "blinker-listed": {
+        "verdict": "stale"
+      },
+      "signals-flag": {
+        "verdict": "valid"
+      },
+      "signal-connect": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "flask-server-name": {
+    "old": [
+      "flask==3.0.3",
+      "werkzeug==3.0.3",
+      "blinker",
+      "python-dotenv"
+    ],
+    "new": [
+      "flask==3.1.0",
+      "werkzeug==3.1.3",
+      "blinker",
+      "python-dotenv"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "bound-host": {
+        "verdict": "valid"
+      },
+      "subdomains": {
+        "verdict": "valid"
+      },
+      "url-for": {
+        "verdict": "valid"
+      },
+      "python-version": {
+        "verdict": "stale"
+      },
+      "cookie-domain": {
+        "verdict": "valid"
+      },
+      "max-content": {
+        "verdict": "valid"
+      },
+      "dotenv": {
+        "verdict": "valid"
+      },
+      "secret-key": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "click-flag-defaults": {
+    "old": [
+      "click==8.2.1"
+    ],
+    "new": [
+      "click==8.3.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "default-flag": {
+        "verdict": "valid"
+      },
+      "flag-value": {
+        "verdict": "valid"
+      },
+      "optional-value": {
+        "verdict": "valid"
+      },
+      "boolean": {
+        "verdict": "valid"
+      },
+      "envvar-list": {
+        "verdict": "valid"
+      },
+      "type-from-default": {
+        "verdict": "valid"
+      },
+      "hidden-false": {
+        "verdict": "valid"
+      },
+      "default-source": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "click-deprecated-classes": {
+    "old": [
+      "click==8.1.8"
+    ],
+    "new": [
+      "click==8.2.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "group-multi": {
+        "verdict": "stale"
+      },
+      "subclass-multi": {
+        "verdict": "valid"
+      },
+      "lazy-loading": {
+        "verdict": "valid"
+      },
+      "error-handling": {
+        "verdict": "stale"
+      },
+      "version-attr": {
+        "verdict": "valid"
+      },
+      "split-arg": {
+        "verdict": "valid"
+      },
+      "multicommand-callback": {
+        "verdict": "valid"
+      },
+      "virtualenv": {
+        "verdict": "excluded",
+        "why": "Advice about what is recommended, not behaviour"
+      }
+    }
+  },
+  "pytest-warnings-now-errors": {
+    "old": [
+      "pytest==7.4.4"
+    ],
+    "new": [
+      "pytest==8.0.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "nose-support": {
+        "verdict": "stale"
+      },
+      "nose-setup": {
+        "verdict": "stale"
+      },
+      "nose-run": {
+        "verdict": "stale"
+      },
+      "private-constructors": {
+        "verdict": "valid"
+      },
+      "tmpdir": {
+        "verdict": "valid"
+      },
+      "filterwarnings": {
+        "verdict": "valid"
+      },
+      "policy": {
+        "verdict": "excluded",
+        "why": "A project policy, not the behaviour of one version"
+      },
+      "nose-doctests": {
+        "verdict": "excluded",
+        "why": "Too vague to turn into a check"
+      }
+    }
+  },
+  "pytest-collection-order": {
+    "old": [
+      "pytest==7.4.4"
+    ],
+    "new": [
+      "pytest==8.0.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "tree-module-top": {
+        "verdict": "stale"
+      },
+      "tree-package": {
+        "verdict": "valid"
+      },
+      "start-dir": {
+        "verdict": "valid"
+      },
+      "file-pattern": {
+        "verdict": "valid"
+      },
+      "norecurse": {
+        "verdict": "valid"
+      },
+      "test-prefix": {
+        "verdict": "valid"
+      },
+      "rootdir-package": {
+        "verdict": "valid"
+      },
+      "unittest": {
+        "verdict": "valid"
+      }
+    }
+  }
+}

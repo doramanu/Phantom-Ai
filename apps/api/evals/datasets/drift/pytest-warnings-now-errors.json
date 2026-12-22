@@ -15,28 +15,28 @@
       "text": "pytest has basic support for running tests written for nose.",
       "path": "doc/en/how-to/nose.rst",
       "cited": "``pytest`` has basic support for running tests written for nose_.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "nose-setup",
       "text": "A plain function or method called `setup` runs before each test.",
       "path": "doc/en/how-to/nose.rst",
       "cited": "any function or method called ``setup`` will be called during the setup phase for each test",
-      "stale": null
+      "stale": true
     },
     {
       "id": "nose-run",
       "text": "nose style tests can be run by simply calling `pytest`.",
       "path": "doc/en/how-to/nose.rst",
       "cited": "you should be able to run your nose style tests and make use of pytest's capabilities.",
-      "stale": null
+      "stale": true
     },
     {
       "id": "private-constructors",
       "text": "Constructing pytest's private classes directly only gives a warning.",
       "path": "doc/en/deprecations.rst",
       "cited": "now issue a deprecation warning, which may become a hard error in pytest 8.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "policy",
@@ -50,14 +50,14 @@
       "text": "The `tmpdir` fixture returns legacy `py.path.local` objects.",
       "path": "doc/en/how-to/tmp_path.rst",
       "cited": "but use/return legacy `py.path.local`_ objects",
-      "stale": null
+      "stale": false
     },
     {
       "id": "filterwarnings",
       "text": "Warning filters can be set with the `filterwarnings` ini option.",
       "path": "doc/en/how-to/capture-warnings.rst",
       "cited": "file using the\n``filterwarnings`` ini option.",
-      "stale": null
+      "stale": false
     },
     {
       "id": "nose-doctests",
