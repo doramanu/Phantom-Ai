@@ -223,7 +223,7 @@ export default function ChatConversationPage() {
               team.stage = ev.name;
             } else if (ev.type === "critique") {
               team.critique = {
-                verdict: ev.verdict ?? "approve",
+                verdict: ev.verdict ?? "unverified",
                 issues: ev.issues ?? [],
               };
             } else if (ev.type === "sources") {

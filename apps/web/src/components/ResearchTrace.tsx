@@ -105,7 +105,9 @@ export default function ResearchTrace({
           <span className="font-semibold">Critic: </span>
           {team.critique.verdict === "approve"
             ? "approved the draft"
-            : "asked for a revision"}
+            : team.critique.verdict === "revise"
+              ? "asked for a revision"
+              : "could not check this answer"}
           {team.critique.issues.length > 0 && (
             <ul className="list-disc pl-5 text-gray-500">
               {team.critique.issues.map((issue, i) => (
