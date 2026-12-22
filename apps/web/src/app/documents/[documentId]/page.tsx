@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import Sidebar from "@/components/Sidebar";
 import { call } from "./api";
 import Checks, { type Check } from "./Checks";
+import Watch from "./Watch";
 
 type Doc = {
   filename: string;
@@ -336,6 +337,8 @@ export default function DocumentPage() {
                 versionName={name}
                 refresh={refresh}
               />
+
+              <Watch documentId={documentId} />
 
               <section className="space-y-2">
                 <h2 className="font-bold">Statements</h2>

@@ -36,7 +36,13 @@ def list_checks(document_id: str, user_id: str) -> list[dict]:
 
 
 def create_check(
-    document_id: str, user_id: str, version: int, title: str, source: str, text: str
+    document_id: str,
+    user_id: str,
+    version: int,
+    title: str,
+    source: str,
+    text: str,
+    check_id: str | None = None,
 ) -> dict:
     row = {
         "document_id": document_id,
@@ -46,6 +52,8 @@ def create_check(
         "source": source,
         "change_text": text,
     }
+    if check_id:
+        row["id"] = check_id
     return _write(_table("guide_checks").insert(row))[0]
 
 

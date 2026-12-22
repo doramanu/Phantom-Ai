@@ -1,5 +1,6 @@
 import asyncio
 import base64
+import contextlib
 import json
 from typing import Literal
 from uuid import UUID
@@ -16,6 +17,7 @@ from app.routes.checks import router as checks_router
 from app.routes.documents import router as documents_router
 from app.routes.fixes import router as fixes_router
 from app.routes.memory import router as memory_router
+from app.routes.night import router as night_router
 from app.routes.traces import router as traces_router
 from app.services import trace_store, tracing
 from app.services.agent.loop import run_agent
@@ -29,6 +31,7 @@ from app.services.chat.conversations import (
     user_owns_conversation,
 )
 from app.services.chat.titles import generate_and_save_title
+from app.services.guides.night import run_forever
 from app.services.llm.factory import get_router
 from app.services.llm.router import AllProvidersFailed, LLMRouter, StreamInterrupted
 from app.services.memory.service import recall, remember, with_memories
@@ -41,7 +44,22 @@ from app.services.rag.retrieval import (
 )
 from app.services.usage import get_usage_rows, summarize
 
+
+@contextlib.asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Does the night work beside the web app, if it is switched on."""
+    work = None
+    if settings.NIGHT_WORK:
+        work = asyncio.create_task(run_forever(get_router()))
+    yield
+    if work:
+        work.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await work
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Phantom AI API",
     description="Backend API for Phantom AI",
     version="0.1.0",
@@ -58,6 +76,7 @@ app.add_middleware(
 app.include_router(documents_router)
 app.include_router(checks_router)
 app.include_router(fixes_router)
+app.include_router(night_router)
 app.include_router(memory_router)
 app.include_router(traces_router)
 
