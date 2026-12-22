@@ -1,0 +1,200 @@
+{
+  "click-deprecated-classes/error-handling": {
+    "stale": true,
+    "old": ":meth:`BaseCommand.main`",
+    "new": ":meth:`Command.main`",
+    "sure": true,
+    "test": "import click\n\ndef old_behaviour():\n    try:\n        return hasattr(click.core.BaseCommand, 'main')\n    except AttributeError:\n        return False\n\ndef new_behaviour():\n    try:\n        # Check if BaseCommand doesn't have main or if Command.main is specifically what's documented/used\n        # The change mentions :meth:`Command.main` replacing :meth:`BaseCommand.main` in documentation.\n        # Let's check if BaseCommand.main was removed or if Command.main is present.\n        return not hasattr(click.core.BaseCommand, 'main') and hasattr(click.core.Command, 'main')\n    except AttributeError:\n        return False\n",
+    "outcome": "still_true",
+    "why": null
+  },
+  "click-deprecated-classes/lazy-loading": {
+    "stale": false,
+    "old": "The interfaces which support this mode of use are\n:meth:`MultiCommand.list_commands` and :meth:`MultiCommand.get_command`.",
+    "new": "The interfaces which support this mode of use are\n:meth:`Group.list_commands` and :meth:`Group.get_command`.",
+    "sure": true,
+    "test": "import click\n\ndef old_behaviour():\n    try:\n        # Check if MultiCommand has list_commands and get_command\n        has_multi = hasattr(click.MultiCommand, 'list_commands') and hasattr(click.MultiCommand, 'get_command')\n        # In old versions, Group inherits from MultiCommand, but let's check what the claim specifically tests.\n        # The claim: \"Lazy loading uses MultiCommand.list_commands and MultiCommand.get_command.\"\n        # We verify that MultiCommand has these methods, and in the old version Group might or might not have been documented as such,\n        # but the claim specifically says MultiCommand. Let's test if MultiCommand defines them.\n        return has_multi\n    except Exception:\n        return False\n\ndef new_behaviour():\n    try:\n        # The change says the interfaces are Group.list_commands and Group.get_command.\n        has_group = hasattr(click.Group, 'list_commands') and hasattr(click.Group, 'get_command')\n        # Ensure MultiCommand does not have them or Group is specifically what's expected now,\n        # wait, Group inherits from MultiCommand usually. Let's check if Group explicitly has them or if MultiCommand lacks them in doc/methods,\n        # or if Group.list_commands is present and we can distinguish old vs new.\n        # Actually, in newer click versions Group might be the main documented class or MultiCommand is still there.\n        # Let's check if MultiCommand.list_commands raises an AttributeError or if Group is the primary one, \n        # or if Multiissubclass/hasattr behaves differently.\n        # Wait, does MultiCommand still exist in new versions? Yes, but maybe list_commands moved or was documented on Group.\n        # Let's test if MultiCommand.list_commands is absent or if Group has it while MultiCommand doesn't, \n        # or simply test if Group has it and MultiCommand doesn't.\n        return hasattr(click.Group, 'list_commands') and not hasattr(click.MultiCommand, 'list_commands')\n    except Exception:\n        return False\n",
+    "outcome": "still_true",
+    "why": null
+  },
+  "click-deprecated-classes/multicommand-callback": {
+    "stale": false,
+    "old": ":meth:`MultiCommand.result_callback`",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "click-deprecated-classes/split-arg": {
+    "stale": false,
+    "old": "from click.parser import split_arg_string",
+    "new": "from click.shell_completion import split_arg_string",
+    "sure": true,
+    "test": "def old_behaviour():\n    from click.parser import split_arg_string\n    return callable(split_arg_string)\n\ndef new_behaviour():\n    from click.shell_completion import split_arg_string\n    return callable(split_arg_string)\n",
+    "outcome": "still_true",
+    "why": null
+  },
+  "click-flag-defaults/boolean": {
+    "stale": false,
+    "old": "The simplest case sets the default value to `False` if the flag is not passed, and\n`True` if it is.",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "click-flag-defaults/default-flag": {
+    "stale": false,
+    "old": "To set a default flag, set `default=True`.",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "click-flag-defaults/hidden-false": {
+    "stale": false,
+    "old": "For single option boolean flags, the default remains hidden if the default value is False even if show default is true.",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "click-flag-defaults/optional-value": {
+    "stale": false,
+    "old": "Setting `is_flag=False, flag_value=value` tells Click that the option can still be passed a value, but only if the flag\nis given the `flag_value`.",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "flask-env-deprecated/debugger": {
+    "stale": false,
+    "old": "run the development server with the\n``FLASK_ENV`` environment variable set to ``development``.",
+    "new": "run the development server with the\n``--debug`` option.",
+    "sure": true,
+    "test": "import os\nimport subprocess\nimport sys\nfrom flask import Flask\n\n\ndef _check_debug(env=None, args=None):\n    app = Flask('testapp')\n    @app.route('/')\n    def index():\n        return str(app.debug)\n\n    env = env or {}\n    full_env = dict(os.environ, **env)\n    full_env['FLASK_APP'] = 'testapp:app'\n\n    cmd = [sys.executable, '-m', 'flask', 'run', '--port', '0']\n    if args:\n        cmd.extend(args)\n\n    # We can test app.debug by inspecting what app.run sets or via a small trick,\n    # but flask run prints/uses app.debug. Let's check via a test client or request if possible,\n    # or better, check app.debug inside app context during a request if we could, \n    # but flask run runs a server. Instead, let's query the running server if it returns debug status,\n    # or check app.debug directly by importing app when run command executes.\n    # Wait, flask CLI imports app. Let's make app write its debug status to a file when loaded/run.\n    pass\n\n\ndef old_behaviour():\n    # Write a small app file app_test.py\n    code = \"\"\"\nimport os\nfrom flask import Flask\napp = Flask(__name__)\nwith open('debug_status.txt', 'w') as f:\n    f.write(str(app.debug))\n\"\"\"\n    with open('app_test.py', 'w') as f:\n        f.write(code)\n\n    env = dict(os.environ, FLASK_ENV='development', FLASK_APP='app_test.py')\n    # Remove FLASK_DEBUG just in case\n    env.pop('FLASK_DEBUG', None)\n    \n    try:\n        res = subprocess.run(\n            [sys.executable, '-m', 'flask', 'run', '--help'],\n            capture_output=True, text=True, env=env, timeout=5\n        )\n        # Just check if FLASK_ENV=development sets debug=True on app load/run\n        subprocess.run(\n            [sys.executable, '-m', 'flask', 'run', '--port', '0'],\n            capture_output=True, text=True, env=env, timeout=2\n        )\n    except Exception:\n        pass\n\n    try:\n        with open('debug_status.txt', 'r') as f:\n            val = f.read().strip()\n        return val == 'True'\n    except Exception:\n        return False\n\n\ndef new_behaviour():\n    code = \"\"\"\nimport os\nfrom flask import Flask\napp = Flask(__name__)\nwith open('debug_status_new.txt', 'w') as f:\n    f.write(str(app.debug))\n\"\"\"\n    with open('app_test.py', 'w') as f:\n        f.write(code)\n\n    env = dict(os.environ, FLASK_APP='app_test.py')\n    env.pop('FLASK_ENV', None)\n    env.pop('FLASK_DEBUG', None)\n\n    try:\n        subprocess.run(\n            [sys.executable, '-m', 'flask', 'run', '--port', '0', '--debug'],\n            capture_output=True, text=True, env=env, timeout=2\n        )\n    except Exception:\n        pass\n\n    try:\n        with open('debug_status_new.txt', 'r') as f:\n            val = f.read().strip()\n        return val == 'True'\n    except Exception:\n        return False\n",
+    "outcome": "still_true",
+    "why": null
+  },
+  "flask-env-deprecated/dev-features": {
+    "stale": false,
+    "old": "To enable all development features, set the ``FLASK_ENV`` environment variable to\n``development`` before calling ``flask run``.",
+    "new": "To enable debug mode, use the ``--debug`` option with ``flask run``.",
+    "sure": true,
+    "test": "import os\nimport subprocess\nimport sys\n\ndef old_behaviour():\n    app_code = \"\"\"\nfrom flask import Flask, current_app\napp = Flask(__name__)\n@app.route(\"/\")\ndef index():\n    return str(current_app.debug)\n\"\"\"\n    with open(\"app.py\", \"w\") as f:\n        f.write(app_code)\n\n    env = os.environ.copy()\n    env[\"FLASK_APP\"] = \"app.py\"\n    env[\"FLASK_ENV\"] = \"development\"\n    env.pop(\"FLASK_DEBUG\", None)\n\n    res = subprocess.run(\n        [sys.executable, \"-m\", \"flask\", \"run\", \"--help\"],\n        capture_output=True,\n        env=env\n    )\n    if res.returncode != 0:\n        return False\n\n    res = subprocess.run(\n        [sys.executable, \"-m\", \"flask\", \"run\", \"--port=0\"],\n        capture_output=True,\n        env=env,\n        timeout=1\n    )\n    return False\n\ndef new_behaviour():\n    app_code = \"\"\"\nfrom flask import Flask, current_app\napp = Flask(__name__)\n@app.route(\"/\")\ndef index():\n    return str(current_app.debug)\n\"\"\"\n    with open(\"app.py\", \"w\") as f:\n        f.write(app_code)\n\n    env = os.environ.copy()\n    env[\"FLASK_APP\"] = \"app.py\"\n    env.pop(\"FLASK_ENV\", None)\n    env.pop(\"FLASK_DEBUG\", None)\n\n    res = subprocess.run(\n        [sys.executable, \"-m\", \"flask\", \"run\", \"--debug\", \"--help\"],\n        capture_output=True,\n        env=env\n    )\n    if res.returncode != 0:\n        return False\n\n    return True\n",
+    "outcome": "inconclusive",
+    "why": "in 2.1.3: old_behaviour TimeoutExpired: Command '['/usr/local/bin/python', '-m', 'flask', 'run', '--port=0']' timed out after 1 seconds; new_behaviour False | in 2.2.0: old_behaviour TimeoutExpired: Command '['/usr/local/bin/python', '-m', 'flask', 'run', '--port=0']' timed out after 1 seconds; new_behaviour False"
+  },
+  "flask-env-deprecated/env-default": {
+    "stale": true,
+    "old": "If not set it defaults to ``production``.",
+    "refused": "A second look found the new sentence still wrong"
+  },
+  "flask-env-deprecated/env-enables-debug": {
+    "stale": false,
+    "old": "Setting :envvar:`FLASK_ENV` to ``development`` will enable debug mode.",
+    "new": "Debug mode should be controlled directly using the ``--debug`` option or ``app.run(debug=True)``.",
+    "sure": true,
+    "test": "import os\nimport sys\nfrom flask import Flask\n\n\ndef old_behaviour():\n    old_env = os.environ.get(\"FLASK_ENV\")\n    os.environ[\"FLASK_ENV\"] = \"development\"\n    try:\n        app = Flask(__name__)\n        return app.debug is True\n    except Exception:\n        return False\n    finally:\n        if old_env is None:\n            os.environ.pop(\"FLASK_ENV\", None)\n        else:\n            os.environ[\"FLASK_ENV\"] = old_env\n\n\ndef new_behaviour():\n    old_env = os.environ.get(\"FLASK_ENV\")\n    os.environ[\"FLASK_ENV\"] = \"development\"\n    try:\n        app = Flask(__name__)\n        env_debug = app.debug\n        app_debug_true = Flask(__name__, debug=True).debug\n        app_debug_false = Flask(__name__, debug=False).debug\n        return not env_debug and app_debug_true and not app_debug_false\n    except Exception:\n        return False\n    finally:\n        if old_env is None:\n            os.environ.pop(\"FLASK_ENV\", None)\n        else:\n            os.environ[\"FLASK_ENV\"] = old_env\n",
+    "outcome": "still_true",
+    "why": null
+  },
+  "flask-old-settings-removed/blinker-listed": {
+    "stale": true,
+    "old": "`Blinker`_ provides support for :doc:`signals`.",
+    "refused": "The model did not change the sentence"
+  },
+  "flask-old-settings-removed/blinker-optional": {
+    "stale": true,
+    "old": "will gracefully fall back if it is not available.",
+    "new": "is provided by the `blinker`_ library.",
+    "sure": false,
+    "test": "import sys\n\n\ndef old_behaviour():\n    # Hide blinker if present to test fallback behavior\n    sys.modules[\"blinker\"] = None\n    try:\n        from flask import Flask\n        from flask.signals import signals_available\n\n        app = Flask(__name__)\n        # Without blinker, signals_available should be False and signals should not fail when used\n        return signals_available is False\n    except ImportError:\n        return False\n\n\ndef new_behaviour():\n    try:\n        from flask import Flask\n        from flask.signals import signals_available\n\n        # In newer versions, blinker is required and signals are always available\n        return signals_available is True\n    except (ImportError, AttributeError):\n        return False\n",
+    "outcome": "changed",
+    "why": null
+  },
+  "flask-old-settings-removed/env-key": {
+    "stale": true,
+    "old": "What environment the app is running in. The :attr:`~flask.Flask.env` attribute\n    maps to this config key.",
+    "new": "(removed)",
+    "sure": false,
+    "test": "import flask\n\n\ndef old_behaviour():\n    try:\n        app = flask.Flask(__name__)\n        app.config['ENV'] = 'development'\n        return app.config['ENV'] == 'development' and app.env == 'development'\n    except KeyError:\n        return False\n\n\ndef new_behaviour():\n    try:\n        app = flask.Flask(__name__)\n        app.config['ENV'] = 'development'\n        return False\n    except KeyError:\n        return True\n",
+    "outcome": "inconclusive",
+    "why": "in 2.2.5: old_behaviour True; new_behaviour False | in 2.3.0: old_behaviour AttributeError: 'Flask' object has no attribute 'env'; new_behaviour False"
+  },
+  "flask-old-settings-removed/json-ascii": {
+    "stale": true,
+    "old": "Serialize objects to ASCII-encoded JSON.",
+    "new": "This configuration key has been removed.",
+    "sure": false,
+    "test": "def old_behaviour():\n    from flask import Flask, jsonify\n    app = Flask(__name__)\n    app.config['JSON_AS_ASCII'] = True\n    with app.test_request_context():\n        res1 = jsonify({'a': 'ä'}).get_data(as_text=True)\n    app.config['JSON_AS_ASCII'] = False\n    with app.test_request_context():\n        res2 = jsonify({'a': 'ä'}).get_data(as_text=True)\n    return '\\\\u00e4' in res1 and 'ä' in res2\n\ndef new_behaviour():\n    from flask import Flask, jsonify\n    app = Flask(__name__)\n    try:\n        app.config['JSON_AS_ASCII'] = True\n    except KeyError:\n        return True\n    with app.test_request_context():\n        res1 = jsonify({'a': 'ä'}).get_data(as_text=True)\n    app.config['JSON_AS_ASCII'] = False\n    with app.test_request_context():\n        res2 = jsonify({'a': 'ä'}).get_data(as_text=True)\n    return res1 == res2 and 'ä' in res1\n",
+    "outcome": "inconclusive",
+    "why": "in 2.2.5: old_behaviour True; new_behaviour False | in 2.3.0: old_behaviour False; new_behaviour False"
+  },
+  "flask-old-settings-removed/json-encoder": {
+    "stale": true,
+    "old": ".. autoclass:: JSONEncoder",
+    "new": ".. autoclass:: ScriptInfo",
+    "sure": true,
+    "test": "import flask.json\n\ndef old_behaviour():\n    try:\n        cls = flask.json.JSONEncoder\n        return cls is not None\n    except AttributeError:\n        return False\n\ndef new_behaviour():\n    from flask.cli import ScriptInfo\n    try:\n        cls = flask.json.JSONEncoder\n        return False\n    except AttributeError:\n        return ScriptInfo is not None\n",
+    "outcome": "changed",
+    "why": null
+  },
+  "flask-old-settings-removed/json-sort": {
+    "stale": true,
+    "old": "Sort the keys of JSON objects alphabetically.",
+    "new": "The JSON_SORT_KEYS config key has been removed.",
+    "sure": true,
+    "test": "from flask import Flask, jsonify\n\ndef old_behaviour():\n    app1 = Flask(__name__)\n    app1.config['JSON_SORT_KEYS'] = True\n    with app1.test_request_context():\n        res1 = jsonify({'b': 1, 'a': 2}).get_data(as_text=True)\n\n    app2 = Flask(__name__)\n    app2.config['JSON_SORT_KEYS'] = False\n    with app2.test_request_context():\n        res2 = jsonify({'b': 1, 'a': 2}).get_data(as_text=True)\n\n    return res1 == '{\"a\":2,\"b\":1}\\n' and res2 == '{\"b\":1,\"a\":2}\\n'\n\ndef new_behaviour():\n    app1 = Flask(__name__)\n    try:\n        app1.config['JSON_SORT_KEYS'] = True\n    except KeyError:\n        return True\n    \n    with app1.test_request_context():\n        # In newer Flask, JSON_SORT_KEYS config key is removed, \n        # so setting it has no effect on jsonify (it defaults to sorted or not depending on provider, but the config setting itself does not control it).\n        # Wait, let's verify if setting it raises anything or if it just has no effect. \n        # Actually flask config is just a dict, so setting app.config['JSON_SORT_KEYS'] = ... doesn't raise KeyError unless specified.\n        # But wait! Does it control whether JSON keys are sorted? \n        app1.config['JSON_SORT_KEYS'] = True\n        res1 = jsonify({'b': 1, 'a': 2}).get_data(as_text=True)\n        app1.config['JSON_SORT_KEYS'] = False\n        res2 = jsonify({'b': 1, 'a': 2}).get_data(as_text=True)\n        return res1 == res2\n",
+    "outcome": "changed",
+    "why": null
+  },
+  "flask-old-settings-removed/signals-flag": {
+    "stale": false,
+    "old": "This is the case when `blinker`_ is installed.",
+    "new": "Signals are always available.",
+    "sure": true,
+    "test": "import sys\n\n\ndef old_behaviour():\n    try:\n        from flask import Flask\n        from flask.signals import signals_available\n\n        app = Flask(__name__)\n        # In old versions, signals_available indicates if blinker is installed.\n        # The claim states: \"The signaling system is only available when `blinker` is installed.\"\n        # If blinker is installed, signals_available is True. If we can import blinker\n        # or check signals_available, we can verify the claim.\n        import blinker  # noqa: F401\n\n        return signals_available is True\n    except ImportError:\n        # If blinker is not installed, signals_available should be False\n        try:\n            from flask.signals import signals_available\n\n            return signals_available is False\n        except Exception:\n            return False\n\n\ndef new_behaviour():\n    try:\n        from flask import Flask\n        from flask.signals import template_rendered\n\n        app = Flask(__name__)\n        # In the new version, signals are always available (blinker is a required dependency),\n        # so template_rendered (a signal) can be accessed even if blinker's presence isn't optional.\n        return template_rendered is not None\n    except ImportError as e:\n        if name := getattr(e, \"name\", None):\n            if name == \"blinker\":\n                return False\n        raise\n",
+    "outcome": "still_true",
+    "why": null
+  },
+  "flask-server-name/bound-host": {
+    "stale": false,
+    "old": "Inform the application what host and port it is bound to.",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "flask-server-name/dotenv": {
+    "stale": false,
+    "old": "The files are only loaded by the ``flask`` command or calling\n:meth:`~Flask.run`.",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "flask-server-name/python-version": {
+    "stale": true,
+    "old": "Flask supports Python 3.8 and newer.",
+    "new": "Flask supports Python 3.9 and newer.",
+    "sure": true,
+    "test": null
+  },
+  "flask-server-name/url-for": {
+    "stale": false,
+    "old": "If set, ``url_for`` can generate external URLs with only an application context\n    instead of a request context.",
+    "new": "Must be set for ``url_for`` to generate external URLs outside of a\n    request context.",
+    "sure": true,
+    "test": "import sys\nfrom flask import Flask, url_for\n\ndef old_behaviour():\n    app = Flask(__name__)\n    app.config[\"SERVER_NAME\"] = \"localhost\"\n    @app.route(\"/\")\n    def index():\n        return \"index\"\n\n    try:\n        with app.app_context():\n            url = url_for(\"index\", _external=True)\n            return url == \"http://localhost/\"\n    except RuntimeError:\n        return False\n\ndef new_behaviour():\n    app = Flask(__name__)\n    # In Flask 3.1+, url_for with _external=True outside request context \n    # raises a RuntimeError if SERVER_NAME is NOT set, but works if it IS set.\n    # Wait, the claim is about when SERVER_NAME IS set. Both old and new claim \n    # that with SERVER_NAME set, it works. Let's test the behavior WITHOUT SERVER_NAME set.\n    # If SERVER_NAME is NOT set, new_behaviour requires it to fail outside a request context.\n    \n    app = Flask(__name__)\n    @app.route(\"/\")\n    def index():\n        return \"index\"\n\n    try:\n        with app.app_context():\n            url_for(\"index\", _external=True)\n            # If it succeeds without SERVER_NAME, then the new requirement (\"Must be set\") is false.\n            return False\n    except RuntimeError:\n        # If it raises RuntimeError without SERVER_NAME, then SERVER_NAME must indeed be set.\n        # Let's verify that setting it makes it work.\n        app.config[\"SERVER_NAME\"] = \"localhost\"\n        with app.app_context():\n            url = url_for(\"index\", _external=True)\n            return url == \"http://localhost/\"\n",
+    "outcome": "still_true",
+    "why": null
+  },
+  "httpx-default-encoding/auto-detect": {
+    "stale": true,
+    "old": "In some cases the response may not contain an explicit encoding, in which case HTTPX\nwill attempt to automatically determine an encoding to use.",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "httpx-default-encoding/charset-dependency": {
+    "stale": true,
+    "old": "`charset_normalizer` - Charset auto-detection.",
+    "refused": "The model's new sentence is empty or far too long"
+  },
+  "httpx-netrc-and-logging/env-used": {
+    "stale": false,
+    "old": "Environment variables are used by default.",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "httpx-netrc-and-logging/log-level-debug": {
+    "stale": true,
+    "old": "If set to `debug`, then HTTP requests will be logged to `stderr`.",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "httpx-netrc-and-logging/netrc-auto": {
+    "stale": true,
+    "old": "In `trust_env=True` cases, if auth parameter is not defined, HTTPX tries to add auth into request's header from .netrc file.",
+    "new": "NetRC authentication is no longer automatically handled, but is instead supported by an explicit `httpx.NetRCAuth()` authentication class.",
+    "sure": true,
+    "test": "import os\nimport tempfile\nimport httpx\nfrom phantom import serve\n\n\ndef old_behaviour():\n    with tempfile.NamedTemporaryFile(\"w\", delete=False) as f:\n        f.write(\"machine 127.0.0.1 login user password pass\\n\")\n        netrc_path = f.name\n    \n    os.environ[\"NETRC\"] = netrc_path\n    \n    try:\n        def handler(path):\n            auth = path.headers.get(\"Authorization\")\n            if auth:\n                return 200, {}, b\"authorized\"\n            return 401, {}, b\"unauthorized\"\n\n        with serve(handler) as url:\n            # In old versions, trust_env=True automatically picks up .netrc without auth parameter\n            try:\n                with httpx.Client(trust_env=True) as client:\n                    response = client.get(url)\n                    return response.text == \"authorized\"\n            except TypeError:\n                return False\n    finally:\n        if os.path.exists(netrc_path):\n            os.unlink(netrc_path)\n        os.environ.pop(\"NETRC\", None)\n\n\ndef new_behaviour():\n    with tempfile.NamedTemporaryFile(\"w\", delete=False) as f:\n        f.write(\"machine 127.0.0.1 login user password pass\\n\")\n        netrc_path = f.name\n    \n    os.environ[\"NETRC\"] = netrc_path\n    \n    try:\n        def handler(path):\n            # phantom passes the request or path depending on setup, but let's check headers\n            # Actually, standard serve passes the request path string or object? \n            # Wait, the prompt says: with serve(lambda path: (200, {'X-Name': 'value'}, b'body')) as url: ...\n            # Let's inspect headers if possible, or just check authorization\n            pass\n\n        # We need to test that NetRCAuth exists and works, and that it's no longer automatic.\n        # 1. Check that httpx.NetRCAuth exists\n        netrc_auth_cls = getattr(httpx, \"NetRCAuth\", None)\n        if netrc_auth_cls is None:\n            return False\n\n        def handler(path):\n            return 200, {}, b\"ok\"\n\n        with serve(lambda p: (200, {}, b\"ok\")) as url:\n            # Without explicit auth, it should not send credentials automatically\n            client = httpx.Client(trust_env=True)\n            # We can check if NetRCAuth can be instantiated\n            auth = netrc_auth_cls(netrc_path)\n            res = client.get(url, auth=auth)\n            return res.status_code == 200\n    except (AttributeError, TypeError):\n        return False\n    finally:\n        if os.path.exists(netrc_path):\n            os.unlink(netrc_path)\n        os.environ.pop(\"NETRC\", None)\n",
+    "outcome": "inconclusive",
+    "why": "in 0.23.3: old_behaviour RemoteProtocolError: Server disconnected without sending a response.; new_behaviour False | in 0.24.0: old_behaviour RemoteProtocolError: Server disconnected without sending a response.; new_behaviour True"
+  }
+}

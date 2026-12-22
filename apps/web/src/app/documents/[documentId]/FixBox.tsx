@@ -16,7 +16,11 @@ export type Fix = {
 };
 
 const TESTED = {
-  passed: ["text-green-700", "A release test agrees with the new sentence."],
+  // Never green: in our measurements a test also passed for a nonsense sentence.
+  passed: [
+    "text-amber-700",
+    "A release test passed, but it can miss mistakes in the new sentence. Read it carefully.",
+  ],
   failed: ["text-red-700", "A release test could not confirm the new sentence. Read it carefully."],
   none: ["text-amber-700", "No release test checked this. Read it carefully."],
 };

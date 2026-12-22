@@ -130,7 +130,8 @@ async def approve_fix(
             f"Before:\n{_quoted(fix['old_text'])}\n\n"
             f"After:\n{_quoted(fix['new_text'])}\n\n"
             + (
-                "A release test agrees with the new sentence."
+                "A small release test passed. It can miss mistakes in the new "
+                "sentence, so please read it."
                 if fix["test_outcome"] == "passed"
                 else "No release test confirmed the new sentence, so please check it."
             ),

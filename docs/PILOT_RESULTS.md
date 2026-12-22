@@ -102,3 +102,29 @@ saw.
 
 The tests are in `apps/api/evals/drift/release_jobs.json`. Score them again with
 `uv run python -m evals.drift.release_tests`.
+
+## Step 5: suggesting a corrected sentence
+
+The app rewrites a wrong sentence and shows it for approval. This was tried on the same
+alarms, but the free models reached their daily limit after **28 of 42**. The remaining 14
+are not measured. One person's reading (the author's tool, not an independent reader)
+decided what counts as good.
+
+| | Alarms | Sentence written | Good | Not written |
+|---|---|---|---|---|
+| Really wrong | 13 | 8 | **5** | 5 |
+| False alarm | 15 | 7 | not judged | 8 |
+
+- **Good**: right after the change and it fits its place, such as `BaseCommand.main` to
+  `Command.main`, or "Python 3.8 and newer" to "Python 3.9 and newer".
+- Of the three bad ones, one names an unrelated class, one does not fit its sentence and one
+  only says "(removed)". The model sees the cited words, not the paragraph around them.
+- **The release test cannot be trusted to approve a sentence.** It passed for 3 of the 8:
+  one good sentence and two of the bad ones. It shows that the old sentence is out of date,
+  not that the new one is right. The page and the pull request therefore ask for a careful
+  read, whatever the test says.
+- The question to the model was changed twice after seeing early answers on these cases, so
+  this is progress on known cases, not proof for new ones.
+
+The sentences are in `apps/api/evals/drift/fixes.json`. Count them again with
+`uv run python -m evals.drift.fixes`.

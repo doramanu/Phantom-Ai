@@ -313,7 +313,7 @@ def test_approval_publishes_once_and_only_what_was_shown(client, api):
     _, fixes, opened, _ = api
     url = f"{URL}/{FIX}/approve"
     assert client.post(url, json=APPROVE).json()["pr_url"].endswith("/pr/1")
-    assert len(opened) == 1 and "release test agrees" in opened[0][-1]
+    assert len(opened) == 1 and "can miss mistakes" in opened[0][-1]
     fixes.move.return_value = False
     assert client.post(url, json=APPROVE).status_code == 409
     assert client.post(url, json=APPROVE | {"new_text": "other"}).status_code == 409
