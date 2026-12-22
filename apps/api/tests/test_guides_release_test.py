@@ -39,6 +39,19 @@ def test_anything_else_is_not_a_test(raw):
     assert parse_test(raw) is None
 
 
+def test_giving_up_is_questioned_once():
+    replies = ["NOT TESTABLE", block(CODE)]
+
+    async def ask(_messages):
+        return replies.pop(0)
+
+    args = ("httpx", "Follows redirects.", "will follow", "No longer.")
+    assert asyncio.run(write_test(ask, *args)) == CODE
+    replies = ["NOT TESTABLE"] * 2
+    assert asyncio.run(write_test(ask, *args)) is None
+    assert replies == []
+
+
 def test_a_failed_test_is_sent_back_with_the_reason():
     asked = []
 
