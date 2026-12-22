@@ -27,8 +27,9 @@ def test_parse_plan_garbage_is_empty(raw):
 
 def test_parse_verdict_revise_needs_issues():
     assert parse_verdict('{"verdict": "revise", "issues": ["x"]}') == ("revise", ["x"])
-    assert parse_verdict('{"verdict": "revise", "issues": []}')[0] == "approve"
-    assert parse_verdict("not json")[0] == "approve"
+    assert parse_verdict('{"verdict": "approve"}')[0] == "approve"
+    assert parse_verdict('{"verdict": "revise", "issues": []}')[0] == "unverified"
+    assert parse_verdict("not json")[0] == "unverified"
 
 
 def test_remap_citations_offsets_numbers():
