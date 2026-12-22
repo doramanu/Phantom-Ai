@@ -9,8 +9,13 @@ import argparse
 import asyncio
 import json
 
-from evals.drift.cases import DATA_DIR, Case, load_cases
-from evals.drift.methods import METHODS, judge_prompt, parse_judgement
+from evals.drift.cases import DATA_DIR, Case, load_cases, parse_case
+from evals.drift.methods import (
+    METHODS,
+    cited_text_changed,
+    judge_prompt,
+    parse_judgement,
+)
 from evals.drift.metrics import score
 
 
@@ -20,13 +25,22 @@ def label(directory=DATA_DIR, ask=input) -> int:
     answered = 0
     for path in sorted(directory.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
-        for fact in data["facts"]:
+        case = parse_case(data)
+        for fact, parsed in zip(data["facts"], case.facts, strict=True):
             if fact["stale"] is not None:
                 continue
             print(f"\n=== {data['id']} / {fact['id']}\n{data['source']}")
-            for change in data["changes"]:
-                print(f"\n--- the change, in {change['path']}\n{change['after']}")
-            print(f"\n--- the old passage\n{fact['cited']}")
+            # Show the new text (release notes) and, if this fact's own passage
+            # was edited, that edit. Other guides' edits are only noise here.
+            for change in case.changes:
+                if not change.before:
+                    print(f"\n--- the change, in {change.path}\n{change.after}")
+            print(f"\n--- the old passage, in {parsed.path}\n{parsed.cited}")
+            for change in case.changes:
+                if change.before and cited_text_changed(parsed, [change]):
+                    print(
+                        f"\n--- that passage now reads\n{change.after or '(removed)'}"
+                    )
             print(f"\nSTATEMENT: {fact['text']}")
             reply = ""
             while reply not in ("y", "n", "s", "q"):
