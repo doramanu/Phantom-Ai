@@ -106,10 +106,7 @@ Phantom began as an AI workspace, and the guide checker is built on it:
 You need Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22 with
 [pnpm](https://pnpm.io/), and free accounts at Supabase, Groq and Google AI Studio.
 
-1. In the Supabase SQL editor, run the files in `supabase/migrations/` in order.
-   **Known gap:** the first tables (`conversations`, `messages`, `profiles`) were created by
-   hand and are not in these files yet. In a new Supabase project, the second file therefore
-   stops with an error.
+1. In the Supabase SQL editor, run every file in `supabase/migrations/`, in order.
 2. Start the API:
 
    ```bash
