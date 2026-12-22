@@ -1,0 +1,75 @@
+{
+  "id": "pytest-collection-order",
+  "source": "https://github.com/pytest-dev/pytest/issues/7777",
+  "license": "MIT, Copyright (c) 2004 Holger Krekel and others",
+  "changes": [
+    {
+      "path": "doc/en/changelog.rst",
+      "before": "",
+      "after": "- `#7777 <https://github.com/pytest-dev/pytest/issues/7777>`_: Files and directories are now collected in alphabetical order jointly, unless changed by a plugin.\n  Previously, files were collected before directories.\n  See below for an example.\n\n- `#7777 <https://github.com/pytest-dev/pytest/issues/7777>`_: Added a new :class:`pytest.Directory` base collection node, which all collector nodes for filesystem directories are expected to subclass.\n  This is analogous to the existing :class:`pytest.File` for file nodes.\n\n  Changed :class:`pytest.Package` to be a subclass of :class:`pytest.Directory`.\n  A ``Package`` represents a filesystem directory which is a Python package,\n  i.e. contains an ``__init__.py`` file.\n\n  :class:`pytest.Package` now only collects files in its own directory; previously it collected recursively.\n  Sub-directories are collected as their own collector nodes, which then collect themselves, thus creating a collection tree which mirrors the filesystem hierarchy.\n\n  Added a new :class:`pytest.Dir` concrete collection node, a subclass of :class:`pytest.Directory`.\n  This node represents a filesystem directory, which is not a :class:`pytest.Package`,\n  that is, does not contain an ``__init__.py`` file.\n  Similarly to ``Package``, it only collects the files in its own directory.\n\n  :class:`pytest.Session` now only collects the initial arguments, without recursing into directories.\n  This work is now done by the :func:`recursive expansion process <pytest.Collector.collect>` of directory collector nodes.\n\n  :attr:`session.name <pytest.Session.name>` is now ``\"\"``; previously it was the rootdir directory name.\n  This matches :attr:`session.nodeid <_pytest.nodes.Node.nodeid>` which has always been `\"\"`.\n\n  The collection tree now contains directories/packages up to the :ref:`rootdir <rootdir>`,\n  for initial arguments that are found within the rootdir.\n  For files outside the rootdir, only the immediate directory/package is collected --\n  note however that collecting from outside the rootdir is discouraged.\n\n  As an example, given the following filesystem tree::\n\n      myroot/\n          pytest.ini\n          top/\n          ├── aaa\n          │   └── test_aaa.py\n          ├── test_a.py\n          ├── test_b\n          │   ├── __init__.py\n          │   └── test_b.py\n          ├── test_c.py\n          └── zzz\n              ├── __init__.py\n              └── test_zzz.py\n\n  the collection tree, as shown by `pytest --collect-only top/` but with the otherwise-hidden :class:`~pytest.Session` node added for clarity,\n  is now the following::\n\n      <Session>\n        <Dir myroot>\n          <Dir top>\n            <Dir aaa>\n              <Module test_aaa.py>\n                <Function test_it>\n            <Module test_a.py>\n              <Function test_it>\n            <Package test_b>\n              <Module test_b.py>\n                <Function test_it>\n            <Module test_c.py>\n              <Function test_it>\n            <Package zzz>\n              <Module test_zzz.py>\n                <Function test_it>\n\n  Previously, it was::\n\n      <Session>\n        <Module top/test_a.py>\n          <Function test_it>\n        <Module top/test_c.py>\n          <Function test_it>\n        <Module top/aaa/test_aaa.py>\n          <Function test_it>\n        <Package test_b>\n          <Module test_b.py>\n            <Function test_it>\n        <Package zzz>\n          <Module test_zzz.py>\n            <Function test_it>\n\n  Code/plugins which rely on a specific shape of the collection tree might need to update."
+    },
+    {
+      "path": "doc/en/example/pythoncollection.rst",
+      "before": "    <Module CWD/pythoncollection.py>\n      <Function test_function>\n      <Class TestClass>\n        <Function test_method>\n        <Function test_anothermethod>",
+      "after": "    <Dir pythoncollection.rst-194>\n      <Dir CWD>\n        <Module pythoncollection.py>\n          <Function test_function>\n          <Class TestClass>\n            <Function test_method>\n            <Function test_anothermethod>"
+    }
+  ],
+  "facts": [
+    {
+      "id": "tree-module-top",
+      "text": "`--collect-only` lists a test module at the top level of its output.",
+      "path": "doc/en/example/pythoncollection.rst",
+      "cited": "<Module CWD/pythoncollection.py>",
+      "stale": null
+    },
+    {
+      "id": "tree-package",
+      "text": "A folder of YAML tests shows as a `<Package>` in the collection tree.",
+      "path": "doc/en/example/nonpython.rst",
+      "cited": "<Package nonpython>",
+      "stale": null
+    },
+    {
+      "id": "start-dir",
+      "text": "With no arguments, collection starts from `testpaths` or the current folder.",
+      "path": "doc/en/explanation/goodpractices.rst",
+      "cited": "If no arguments are specified then collection starts from :confval:`testpaths` (if configured) or the current directory.",
+      "stale": null
+    },
+    {
+      "id": "file-pattern",
+      "text": "pytest looks for `test_*.py` or `*_test.py` files.",
+      "path": "doc/en/explanation/goodpractices.rst",
+      "cited": "search for ``test_*.py`` or ``*_test.py`` files",
+      "stale": null
+    },
+    {
+      "id": "norecurse",
+      "text": "pytest goes into folders unless they match `norecursedirs`.",
+      "path": "doc/en/explanation/goodpractices.rst",
+      "cited": "Recurse into directories, unless they match :confval:`norecursedirs`.",
+      "stale": null
+    },
+    {
+      "id": "test-prefix",
+      "text": "Functions starting with `test` outside a class are collected.",
+      "path": "doc/en/explanation/goodpractices.rst",
+      "cited": "``test`` prefixed test functions or methods outside of class.",
+      "stale": null
+    },
+    {
+      "id": "rootdir-package",
+      "text": "A test file next to `__init__.py` is treated as part of a package.",
+      "path": "doc/en/explanation/pythonpath.rst",
+      "cited": "realize it is part of a package given that\nthere's an ``__init__.py`` file in the same folder.",
+      "stale": null
+    },
+    {
+      "id": "unittest",
+      "text": "pytest also collects `unittest.TestCase` subclasses.",
+      "path": "doc/en/explanation/goodpractices.rst",
+      "cited": ":ref:`unittest.TestCase <unittest.TestCase>` subclassing technique.",
+      "stale": null
+    }
+  ]
+}

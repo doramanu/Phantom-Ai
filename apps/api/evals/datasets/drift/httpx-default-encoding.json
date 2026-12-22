@@ -1,0 +1,75 @@
+{
+  "id": "httpx-default-encoding",
+  "source": "https://github.com/encode/httpx/pull/2165",
+  "license": "BSD-3-Clause, Copyright © 2019, [Encode OSS Ltd](https://www.encode.io/).",
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## 0.23.0 (23rd May, 2022)\n\n### Changed\n\n* Drop support for Python 3.6. (#2097)\n* Use `utf-8` as the default character set, instead of falling back to `charset-normalizer` for auto-detection. To enable automatic character set detection, see [the documentation](https://www.python-httpx.org/advanced/#character-set-encodings-and-auto-detection). (#2165)\n\n### Fixed\n\n* Fix `URL.copy_with` for some oddly formed URL cases. (#2185)\n* Digest authentication should use case-insensitive comparison for determining which algorithm is being used. (#2204)\n* Fix console markup escaping in command line client. (#1866)\n* When files are used in multipart upload, ensure we always seek to the start of the file. (#2065)\n* Ensure that `iter_bytes` never yields zero-length chunks. (#2068)\n* Preserve `Authorization` header for redirects that are to the same origin, but are an `http`-to-`https` upgrade. (#2074)\n* When responses have binary output, don't print the output to the console in the command line client. Use output like `<16086 bytes of binary data>` instead. (#2076)\n* Fix display of `--proxies` argument in the command line client help. (#2125)\n* Close responses when task cancellations occur during stream reading. (#2156)\n* Fix type error on accessing `.request` on `HTTPError` exceptions. (#2158)"
+    },
+    {
+      "path": "docs/index.md",
+      "before": "* `httpcore` - The underlying transport implementation for `httpx`.\n  * `h11` - HTTP/1.1 support.\n* `certifi` - SSL certificates.\n* `charset_normalizer` - Charset auto-detection.\n* `rfc3986` - URL parsing & normalization.\n  * `idna` - Internationalized domain name support.\n* `sniffio` - Async library autodetection.",
+      "after": "* `httpcore` - The underlying transport implementation for `httpx`.\n  * `h11` - HTTP/1.1 support.\n* `certifi` - SSL certificates.\n* `rfc3986` - URL parsing & normalization.\n  * `idna` - Internationalized domain name support.\n* `sniffio` - Async library autodetection."
+    }
+  ],
+  "facts": [
+    {
+      "id": "auto-detect",
+      "text": "If a response declares no encoding, HTTPX works one out automatically.",
+      "path": "docs/quickstart.md",
+      "cited": "In some cases the response may not contain an explicit encoding, in which case HTTPX\nwill attempt to automatically determine an encoding to use.",
+      "stale": null
+    },
+    {
+      "id": "encoding-none",
+      "text": "`r.encoding` is `None` when the response declares no encoding.",
+      "path": "docs/quickstart.md",
+      "cited": ">>> r.encoding\nNone",
+      "stale": null
+    },
+    {
+      "id": "charset-dependency",
+      "text": "HTTPX depends on `charset_normalizer` to detect text encodings.",
+      "path": "docs/index.md",
+      "cited": "`charset_normalizer` - Charset auto-detection.",
+      "stale": null
+    },
+    {
+      "id": "override",
+      "text": "You can set the response encoding yourself to override the default.",
+      "path": "docs/quickstart.md",
+      "cited": "If you need to override the standard behaviour and explicitly set the encoding to\nuse, then you can do that too.",
+      "stale": null
+    },
+    {
+      "id": "request-utf8",
+      "text": "HTTPX encodes `str` request bodies as utf-8.",
+      "path": "docs/compatibility.md",
+      "cited": "HTTPX uses `utf-8` for encoding `str` request bodies.",
+      "stale": null
+    },
+    {
+      "id": "inspect",
+      "text": "You can check which encoding will be used to decode a response.",
+      "path": "docs/quickstart.md",
+      "cited": "You can inspect what encoding will be used to decode the response.",
+      "stale": null
+    },
+    {
+      "id": "gzip",
+      "text": "gzip and deflate responses are decoded automatically.",
+      "path": "docs/quickstart.md",
+      "cited": "Any `gzip` and `deflate` HTTP response encodings will automatically be decoded for you.",
+      "stale": null
+    },
+    {
+      "id": "brotli",
+      "text": "brotli responses are supported when an extra brotli package is installed.",
+      "path": "docs/quickstart.md",
+      "cited": "then the `brotli` response encoding will also be supported.",
+      "stale": null
+    }
+  ]
+}

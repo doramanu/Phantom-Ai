@@ -1,0 +1,90 @@
+{
+  "id": "flask-server-name",
+  "source": "https://github.com/pallets/flask/issues/5553",
+  "license": "BSD-3-Clause, Copyright 2010 Pallets",
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "Version 3.1.0\n-------------\n\nReleased 2024-11-13\n\n-   Drop support for Python 3.8. :pr:`5623`\n-   Update minimum dependency versions to latest feature releases.\n    Werkzeug >= 3.1, ItsDangerous >= 2.2, Blinker >= 1.9. :pr:`5624,5633`\n-   Provide a configuration option to control automatic option\n    responses. :pr:`5496`\n-   ``Flask.open_resource``/``open_instance_resource`` and\n    ``Blueprint.open_resource`` take an ``encoding`` parameter to use when\n    opening in text mode. It defaults to ``utf-8``. :issue:`5504`\n-   ``Request.max_content_length`` can be customized per-request instead of only\n    through the ``MAX_CONTENT_LENGTH`` config. Added\n    ``MAX_FORM_MEMORY_SIZE`` and ``MAX_FORM_PARTS`` config. Added documentation\n    about resource limits to the security page. :issue:`5625`\n-   Add support for the ``Partitioned`` cookie attribute (CHIPS), with the\n    ``SESSION_COOKIE_PARTITIONED`` config. :issue:`5472`\n-   ``-e path`` takes precedence over default ``.env`` and ``.flaskenv`` files.\n    ``load_dotenv`` loads default files in addition to a path unless\n    ``load_defaults=False`` is passed. :issue:`5628`\n-   Support key rotation with the ``SECRET_KEY_FALLBACKS`` config, a list of old\n    secret keys that can still be used for unsigning. Extensions will need to\n    add support. :issue:`5621`\n-   Fix how setting ``host_matching=True`` or ``subdomain_matching=False``\n    interacts with ``SERVER_NAME``. Setting ``SERVER_NAME`` no longer restricts\n    requests to only that domain. :issue:`5553`\n-   ``Request.trusted_hosts`` is checked during routing, and can be set through\n    the ``TRUSTED_HOSTS`` config. :issue:`5636`"
+    },
+    {
+      "path": "docs/config.rst",
+      "before": "    Inform the application what host and port it is bound to. Required\n    for subdomain route matching support.",
+      "after": "    Inform the application what host and port it is bound to."
+    },
+    {
+      "path": "docs/config.rst",
+      "before": "    If set, ``url_for`` can generate external URLs with only an application\n    context instead of a request context.",
+      "after": "    Must be set for ``url_for`` to generate external URLs outside of a\n    request context."
+    },
+    {
+      "path": "docs/installation.rst",
+      "before": "We recommend using the latest version of Python. Flask supports Python 3.8 and newer.",
+      "after": "We recommend using the latest version of Python. Flask supports Python 3.9 and newer."
+    },
+    {
+      "path": "docs/config.rst",
+      "before": "    Don't read more than this many bytes from the incoming request data. If not\n    set and the request does not specify a ``CONTENT_LENGTH``, no data will be\n    read for security.",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "bound-host",
+      "text": "`SERVER_NAME` tells the app which host and port it is bound to.",
+      "path": "docs/config.rst",
+      "cited": "Inform the application what host and port it is bound to.",
+      "stale": null
+    },
+    {
+      "id": "subdomains",
+      "text": "`SERVER_NAME` is required for subdomain route matching.",
+      "path": "docs/config.rst",
+      "cited": "Required for subdomain route matching support.",
+      "stale": null
+    },
+    {
+      "id": "url-for",
+      "text": "With `SERVER_NAME` set, `url_for` can build external URLs without a request.",
+      "path": "docs/config.rst",
+      "cited": "If set, ``url_for`` can generate external URLs with only an application context\n    instead of a request context.",
+      "stale": null
+    },
+    {
+      "id": "python-version",
+      "text": "Flask supports Python 3.8 and newer.",
+      "path": "docs/installation.rst",
+      "cited": "Flask supports Python 3.8 and newer.",
+      "stale": null
+    },
+    {
+      "id": "cookie-domain",
+      "text": "With no cookie domain set, browsers send the session cookie only to the exact domain.",
+      "path": "docs/config.rst",
+      "cited": "If not set, browsers will only send the cookie to\n    the exact domain it was set from.",
+      "stale": null
+    },
+    {
+      "id": "max-content",
+      "text": "`MAX_CONTENT_LENGTH` limits how many bytes are read from a request.",
+      "path": "docs/config.rst",
+      "cited": "Don't read more than this many bytes from the incoming request data.",
+      "stale": null
+    },
+    {
+      "id": "dotenv",
+      "text": "`.env` files are loaded only by the `flask` command or `app.run()`.",
+      "path": "docs/cli.rst",
+      "cited": "The files are only loaded by the ``flask`` command or calling\n:meth:`~Flask.run`.",
+      "stale": null
+    },
+    {
+      "id": "secret-key",
+      "text": "`SECRET_KEY` is used to sign the session cookie.",
+      "path": "docs/config.rst",
+      "cited": "A secret key that will be used for securely signing the session cookie",
+      "stale": null
+    }
+  ]
+}
