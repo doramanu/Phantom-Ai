@@ -1,6 +1,7 @@
 """Night work: nothing is lost and nothing is done twice, whatever goes wrong."""
 
 import asyncio
+from datetime import UTC, datetime
 from unittest.mock import MagicMock
 
 import pytest
@@ -387,6 +388,14 @@ def test_nothing_new_or_a_problem_adds_no_job(looked):
 def test_hours():
     assert in_hours(12, "") and in_hours(3, "1-7") and not in_hours(7, "1-7")
     assert in_hours(23, "22-6") and in_hours(2, "22-6") and not in_hours(12, "22-6")
+
+
+def test_a_new_job_is_due_by_the_clock_that_claims_it(monkeypatch):
+    table = MagicMock()
+    monkeypatch.setattr(night_store, "_table", lambda _name: table)
+    night_store.add_job(WATCH, "0.20.0", "Redirects are off.", 1, 0)
+    row = table.upsert.call_args.args[0]
+    assert datetime.fromisoformat(row["run_after"]) <= datetime.now(UTC)
 
 
 def test_not_now_keeps_its_reason():

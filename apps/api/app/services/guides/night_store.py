@@ -101,6 +101,9 @@ def add_job(
         "change_text": change_text,
         "releases": releases,
         "without_note": without_note,
+        # Our clock, not the database's: if that one is a little ahead, claim_job would
+        # not find the new job.
+        "run_after": _now().isoformat(),
     }
     _table("night_jobs").upsert(
         row, on_conflict="document_id,new_release", ignore_duplicates=True
