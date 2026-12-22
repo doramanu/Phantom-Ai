@@ -22,7 +22,9 @@ create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
 create schema auth;
-create table auth.users (id uuid primary key);
+create table auth.users (
+  id uuid primary key, email text default 'someone@example.com',
+  raw_user_meta_data jsonb);
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 create schema extensions;
@@ -33,10 +35,6 @@ alter default privileges in schema public
   grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public
   grant execute on functions to anon, authenticated, service_role;
-create table public.messages (
-  id uuid primary key default gen_random_uuid(),
-  conversation_id uuid, role text, content text);
-grant all on public.messages to anon, authenticated, service_role;
 """
 
 
@@ -692,3 +690,62 @@ def test_night_work_is_private_and_read_only(conn):
         assert [str(r[0]) for r in rows] == [USER_A]
         changed = conn.execute(f"update public.{table} set package = 'x'")
         assert changed.rowcount == 0
+
+
+# ---------- The first tables: a new project is set up from the files alone ----------
+
+
+def test_signing_up_creates_the_profile(conn):
+    user = "cccccccc-cccc-cccc-cccc-cccccccccccc"
+    conn.execute(
+        "insert into auth.users (id, email, raw_user_meta_data)"
+        " values (%s, 'c@example.com', '{\"full_name\": \"Cee\"}')",
+        (user,),
+    )
+    find = "select email, full_name from public.profiles where id = %s"
+    assert conn.execute(find, (user,)).fetchone() == ("c@example.com", "Cee")
+    conn.execute("delete from auth.users where id = %s", (user,))
+    assert conn.execute(find, (user,)).fetchone() is None
+
+
+def add_message(conn, conversation, role="user"):
+    conn.execute(
+        "insert into public.messages (conversation_id, role, content)"
+        " values (%s, %s, 'hi')",
+        (conversation, role),
+    )
+
+
+def test_chats_are_private_and_deleted_as_a_whole(conn):
+    chats = {
+        user: conn.execute(
+            "insert into public.conversations (user_id) values (%s) returning id",
+            (user,),
+        ).fetchone()[0]
+        for user in (USER_A, USER_B)
+    }
+    for chat in chats.values():
+        add_message(conn, chat)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_message(conn, chats[USER_A], role="system")
+
+    as_role(conn, "authenticated", USER_A)
+    seen = conn.execute("select id, title from public.conversations").fetchall()
+    assert seen == [(chats[USER_A], "New Chat")]
+    seen = conn.execute("select conversation_id from public.messages").fetchall()
+    assert seen == [(chats[USER_A],)]
+    profiles = conn.execute("select id from public.profiles").fetchall()
+    assert [str(row[0]) for row in profiles] == [USER_A]
+    add_message(conn, chats[USER_A])
+    for refused in (
+        lambda: add_message(conn, chats[USER_B]),
+        lambda: conn.execute(
+            "insert into public.conversations (user_id) values (%s)", (USER_B,)
+        ),
+    ):
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            refused()
+
+    conn.execute("reset role")
+    conn.execute("delete from public.conversations")
+    assert conn.execute("select count(*) from public.messages").fetchone() == (0,)
