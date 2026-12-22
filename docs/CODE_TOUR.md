@@ -39,8 +39,7 @@ Browser (apps/web)  -->  API (apps/api)  -->  Database (Supabase)
 | `tracing.py` | Record how long each step took | top of the file |
 
 Elsewhere: `sandbox/` runs untrusted tests on GitHub's computers, `app/routes/` are the web
-addresses, `evals/` measures quality, `tests/` checks
-that nothing broke.
+addresses, `evals/` measures quality, `tests/` checks that nothing broke.
 
 ## Five ideas worth understanding
 

@@ -1,6 +1,7 @@
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -210,6 +211,18 @@ def test_only_true_and_false_are_answers(tmp_path):
     assert "SyntaxError" in results["broken"]["new_behaviour"]["error"]
     assert "without an answer" in results["quits"]["old_behaviour"]["error"]
     assert "SystemExit" in results["quits"]["new_behaviour"]["error"]
+
+
+def test_tests_that_hang_do_not_add_up(tmp_path, monkeypatch):
+    source = Path(inside.__file__).read_text(encoding="utf-8")
+    copy = tmp_path / "inside.py"
+    copy.write_text(source.replace("TIMEOUT_S = 20", "TIMEOUT_S = 2"), encoding="utf-8")
+    monkeypatch.setattr(inside, "__file__", str(copy))
+    hang = "import time\ndef old_behaviour(): time.sleep(60)\nnew_behaviour = None"
+    started = time.monotonic()
+    results = run_inside(tmp_path, **{f"t{n}": hang for n in range(4)})
+    assert time.monotonic() - started < 8  # one after the other: more than 8
+    assert results["t3"]["old_behaviour"] == {"error": "took too long"}
 
 
 def test_tests_can_use_a_local_web_server(tmp_path):
