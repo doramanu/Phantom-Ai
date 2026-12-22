@@ -5,7 +5,7 @@ import math
 import re
 from collections.abc import Awaitable, Callable
 
-from app.services.agent.loop import _first_json_object
+from app.services.llm.json_reply import first_json_object
 from evals.drift.cases import Case, Change, Fact
 
 Judge = Callable[[Fact, list[Change]], Awaitable[str]]
@@ -97,5 +97,5 @@ def judge_prompt(fact: Fact, changes: list[Change]) -> str:
 
 
 def parse_judgement(raw: str) -> str:
-    verdict = (_first_json_object(raw) or {}).get("verdict")
+    verdict = (first_json_object(raw) or {}).get("verdict")
     return verdict if verdict in ("stale", "valid", "unsure") else "unsure"

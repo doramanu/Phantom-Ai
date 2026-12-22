@@ -140,7 +140,7 @@ Testing alarms, opening pull requests and working by itself are off at first.
 ```bash
 cd apps/api && uv run pytest && uv run ruff check .     # 600 tests, no keys needed
 cd apps/web && pnpm lint && pnpm exec tsc --noEmit && pnpm build
-cd apps/api && uv run python -m evals.drift             # the results table, needs .env but no keys
+cd apps/api && uv run python -m evals.drift             # the results table, no keys needed
 ```
 
 GitHub runs the first two on every pull request. The chat, agent and memory features have

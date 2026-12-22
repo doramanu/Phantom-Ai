@@ -11,8 +11,9 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from app.services import tracing
-from app.services.agent.loop import _complete, _first_json_object, gather_evidence
+from app.services.agent.loop import _complete, gather_evidence
 from app.services.agent.tools import Tool, ToolContext
+from app.services.llm.json_reply import first_json_object
 from app.services.llm.router import AllProvidersFailed, LLMRouter, StreamInterrupted
 
 logger = logging.getLogger(__name__)
@@ -34,7 +35,7 @@ class ResearcherResult:
 
 
 def parse_plan(raw: str, limit: int) -> list[str]:
-    obj = _first_json_object(raw) or {}
+    obj = first_json_object(raw) or {}
     questions = obj.get("questions")
     if not isinstance(questions, list):
         return []
@@ -50,7 +51,7 @@ def parse_plan(raw: str, limit: int) -> list[str]:
 def parse_verdict(raw: str) -> tuple[str, list[str]]:
     """Returns ("approve" | "revise" | "unverified", issues). Unreadable output
     is "unverified": the answer still goes out, but nobody may call it checked."""
-    obj = _first_json_object(raw) or {}
+    obj = first_json_object(raw) or {}
     issues = [
         str(i).strip()[:300]
         for i in obj.get("issues", [])

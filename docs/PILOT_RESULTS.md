@@ -49,8 +49,7 @@ Both pass, **but only just**. One different answer could flip either of them.
 - All methods reuse the same saved replies, so their differences come from *which*
   statements they check, not from luck.
 
-Reproduce it without any keys (copy `.env.example` to `.env` first):
-`cd apps/api && uv run python -m evals.drift`
+Reproduce it without any keys: `cd apps/api && uv run python -m evals.drift`
 
 ## The checker built for step 3, on the same 12 changes
 
