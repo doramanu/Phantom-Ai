@@ -32,6 +32,8 @@ class SourceItem:
 class ToolResult:
     text: str = ""
     items: list[SourceItem] = field(default_factory=list)
+    # set by action tools: the pending action awaiting the user's approval
+    action: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -39,12 +41,16 @@ class ToolContext:
     user_id: str
     embedder: Embedder
     top_k: int = 5
+    conversation_id: str | None = None
+    # True once web/document text has been read this turn (shown on approvals)
+    after_untrusted: bool = False
 
 
 class Tool:
     name: str
     description: str
     args_help: str  # e.g. '{"query": "..."}'
+    requires_approval: bool = False
 
     async def run(self, args: dict, ctx: ToolContext) -> ToolResult:
         raise NotImplementedError

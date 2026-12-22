@@ -11,6 +11,7 @@ import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import Sidebar from "@/components/Sidebar";
 import MessageContent from "@/components/MessageContent";
+import ActionCards from "@/components/ActionCards";
 
 type Source = {
   n: number;
@@ -108,11 +109,13 @@ export default function ChatConversationPage() {
   const [useDocuments, setUseDocuments] = useState(false);
   const [agentMode, setAgentMode] = useState(false);
   const [researchMode, setResearchMode] = useState(false);
+  // Bumped when the agent proposes something, so its approval card appears.
+  const [actionsVersion, setActionsVersion] = useState(0);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+  }, [messages, actionsVersion]);
 
   useEffect(() => {
     if (!user || !conversationId) return;
@@ -246,6 +249,10 @@ export default function ChatConversationPage() {
             return;
           }
 
+          if (ev.type === "approval_required") {
+            setActionsVersion((v) => v + 1);
+            return;
+          }
           const step = trace.find((s) => s.n === ev.n);
           if (ev.type === "thought") {
             trace.push({ n: ev.n ?? trace.length + 1, thought: ev.text ?? "" });
@@ -431,6 +438,10 @@ export default function ChatConversationPage() {
                 </div>
               </div>
             ))}
+          <ActionCards
+            conversationId={conversationId}
+            refreshKey={actionsVersion}
+          />
           <div ref={bottomRef} />
         </div>
 
@@ -442,7 +453,7 @@ export default function ChatConversationPage() {
               onChange={(e) => setAgentMode(e.target.checked)}
               disabled={streaming || researchMode}
             />
-            Agent mode (web search, documents, calculator)
+            Agent mode (search, documents, calculator, actions)
           </label>
           <label className="flex items-center gap-2">
             <input

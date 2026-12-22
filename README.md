@@ -228,6 +228,27 @@ Every chat request produces a **trace**: a tree of timed spans for memory recall
 - Traces hold short, truncated attributes (a 160-character preview of the question, never whole prompts or documents), are readable only by their owner (row-level security), and are written only by the API.
 - Tracing has already paid for itself: a document question showed memory recall running after retrieval for no reason (now concurrent), and a 429 from Groq's daily request limit was visible in one click.
 
+## Actions that need your approval
+
+In agent mode the assistant can save and delete notes, create calendar events (`.ics`) and draft emails (`.eml`). It can only **propose** them:
+
+- The tool validates the arguments and stores a pending action. Nothing runs inside the agent loop.
+- You see an approval card with the exact arguments. **Approve** runs the arguments stored on the server, exactly once (an atomic `pending -> executing` update), and requests expire after 24 hours.
+- If the agent had read web pages or documents before proposing, the card says so: that is how prompt injection would arrive.
+- Emails are never sent; you get a draft file. The research team and the evals have read-only tools.
+- Browsers cannot insert or change actions (row-level security plus revoked writes).
+
+## MCP server
+
+The same tools are available to MCP clients over stdio:
+
+```bash
+cd apps/api
+PHANTOM_USER_ID=<your Supabase user id> uv run python -m app.mcp_server
+```
+
+It runs on your machine with your `.env` and acts as that one user. Read-only tools answer directly. Anything that changes something is only queued: there is no approve tool, so you approve it in the web app.
+
 ## Security notes
 
 The API uses Supabase's service-role key, which bypasses Row Level Security,
@@ -245,7 +266,7 @@ documents). This is covered by tests in `apps/api/tests`.
 - [x] Phase 5: RAG over uploaded files (pgvector, hybrid search, citations)
 - [x] Phase 6a: tool-using agent with live trace (documents, web, calculator)
 - [x] Phase 6b: multi-agent research team (planner / parallel researchers / writer / critic)
-- [ ] Phase 6c: MCP server exposing the tools
+- [x] Phase 6c: approval-gated actions (notes, calendar, email drafts) and an MCP server
 - [x] Phase 7: long-term memory (recall, background learning, /memory page)
 - [x] Phase 8a: evaluation harness (RAG, agent, memory suites, regression gate)
 - [x] Phase 8b: request tracing (span waterfall on /traces)
