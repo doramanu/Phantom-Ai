@@ -21,8 +21,18 @@ A model may suggest statements. It never decides `stale`.
 
 ## Cases and credits
 
-| File | From | Licence |
-|---|---|---|
-| `pydantic-partial-json.json` | [Pydantic](https://github.com/pydantic/pydantic), docs at v2.9.2 and v2.10.0 | MIT, Copyright (c) 2017 to present Pydantic Services Inc. and individual contributors |
+12 changes, 93 statements. In most cases the change is the project's own release note,
+and each statement quotes a guide from the version before it. Where a quoted passage was
+later edited, that edit is recorded too.
 
-Quoted documentation text belongs to its authors and is used under the licence above.
+| Files | Project | Versions | Licence |
+|---|---|---|---|
+| `pydantic-partial-json` | [Pydantic](https://github.com/pydantic/pydantic) | 2.9.2 → 2.10.0 | [MIT](licenses/pydantic.txt) |
+| `uv-macos-directories` | [uv](https://github.com/astral-sh/uv) | 0.2.37 → 0.3.0 | [MIT](licenses/uv.txt) |
+| `httpx-redirects`, `httpx-default-encoding`, `httpx-netrc-and-logging` | [HTTPX](https://github.com/encode/httpx) | 0.19.0 → 0.24.0 | [BSD-3-Clause](licenses/httpx.txt) |
+| `flask-env-deprecated`, `flask-old-settings-removed`, `flask-server-name` | [Flask](https://github.com/pallets/flask) | 2.1.3 → 3.1.0 | [BSD-3-Clause](licenses/flask.txt) |
+| `click-flag-defaults`, `click-deprecated-classes` | [Click](https://github.com/pallets/click) | 8.1.8 → 8.3.0 | [BSD-3-Clause](licenses/click.txt) |
+| `pytest-warnings-now-errors`, `pytest-collection-order` | [pytest](https://github.com/pytest-dev/pytest) | 7.4.4 → 8.0.0 | [MIT](licenses/pytest.txt) |
+
+Quoted documentation text belongs to its authors and is used under those licences. Using
+it does not mean any of these projects reviewed or endorses this work.

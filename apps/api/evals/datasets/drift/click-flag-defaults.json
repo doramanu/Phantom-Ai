@@ -1,0 +1,85 @@
+{
+  "id": "click-flag-defaults",
+  "source": "https://github.com/pallets/click/pull/3030",
+  "license": "BSD-3-Clause, Copyright 2014 Pallets",
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "Version 8.3.0\n--------------\n\nReleased 2025-09-15\n\n-   **Improved flag option handling**: Reworked the relationship between ``flag_value``\n    and ``default`` parameters for better consistency:\n\n    * The ``default`` parameter value is now preserved as-is and passed directly\n      to CLI functions (no more unexpected transformations)\n    * Exception: flag options with ``default=True`` maintain backward compatibility\n      by defaulting to their ``flag_value``\n    * The ``default`` parameter can now be any type (``bool``, ``None``, etc.)\n    * Fixes inconsistencies reported in: :issue:`1992` :issue:`2514` :issue:`2610`\n      :issue:`3024` :pr:`3030`\n-   Allow ``default`` to be set on ``Argument`` for ``nargs = -1``. :issue:`2164`\n    :pr:`3030`\n-   Show correct auto complete value for ``nargs`` option in combination with flag\n    option :issue:`2813`\n-   Show correct auto complete value for nargs option in combination with flag option :issue:`2813`\n-   Fix handling of quoted and escaped parameters in Fish autocompletion. :issue:`2995` :pr:`3013`\n-   Lazily import ``shutil``. :pr:`3023`\n-   Properly forward exception information to resources registered with\n    ``click.core.Context.with_resource()``. :issue:`2447` :pr:`3058`\n-   Fix regression related to EOF handling in CliRunner. :issue:`2939`:pr:`2940`"
+    },
+    {
+      "path": "docs/options.md",
+      "before": "To have an flag pass a value to the underlying function set `flag_value`. This automatically sets `is_flag=True`. To set a default flag, set `default=True`. Setting flag values can be used to create patterns like this:",
+      "after": "To have an flag pass a value to the underlying function set `flag_value`. This automatically sets `is_flag=True`. To mark the flag as default, set `default=True`. Setting flag values can be used to create patterns like this:"
+    },
+    {
+      "path": "docs/options.md",
+      "before": "Setting `is_flag=False, flag_value=value` tells Click that the option\ncan still be passed a value, but only if the flag is given the\n`flag_value`.",
+      "after": "Setting `is_flag=False, flag_value=value` tells Click that the option\ncan still be passed a value, but if only the flag is given, the\nvalue will be `flag_value`."
+    },
+    {
+      "path": "docs/documentation.rst",
+      "before": "For single option boolean flags, the default remains hidden if the default value is False even if show default is true.",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "default-flag",
+      "text": "A flag with a `flag_value` is made the default by setting `default=True`.",
+      "path": "docs/options.md",
+      "cited": "To set a default flag, set `default=True`.",
+      "stale": null
+    },
+    {
+      "id": "flag-value",
+      "text": "Setting `flag_value` turns an option into a flag that passes that value.",
+      "path": "docs/options.md",
+      "cited": "To have an flag pass a value to the underlying function set `flag_value`. This automatically sets `is_flag=True`.",
+      "stale": null
+    },
+    {
+      "id": "optional-value",
+      "text": "With `is_flag=False` and a `flag_value`, the option still accepts a typed value.",
+      "path": "docs/options.md",
+      "cited": "Setting `is_flag=False, flag_value=value` tells Click that the option can still be passed a value, but only if the flag\nis given the `flag_value`.",
+      "stale": null
+    },
+    {
+      "id": "boolean",
+      "text": "A simple boolean flag is `False` when not passed and `True` when passed.",
+      "path": "docs/options.md",
+      "cited": "The simplest case sets the default value to `False` if the flag is not passed, and\n`True` if it is.",
+      "stale": null
+    },
+    {
+      "id": "envvar-list",
+      "text": "With a list of environment variables, Click uses the first one found.",
+      "path": "docs/options.md",
+      "cited": "If a list is passed to `envvar`, the first environment variable found is picked.",
+      "stale": null
+    },
+    {
+      "id": "type-from-default",
+      "text": "An argument with no type takes the type of its default value.",
+      "path": "docs/arguments.rst",
+      "cited": "If no type is provided, the type of the default value is used.",
+      "stale": null
+    },
+    {
+      "id": "hidden-false",
+      "text": "A boolean flag defaulting to False does not show its default in help.",
+      "path": "docs/documentation.rst",
+      "cited": "For single option boolean flags, the default remains hidden if the default value is False even if show default is true.",
+      "stale": null
+    },
+    {
+      "id": "default-source",
+      "text": "A parameter's default normally comes from its `default` argument.",
+      "path": "docs/commands.rst",
+      "cited": "By default, the default value for a parameter is pulled from the ``default`` flag that is provided when it's\ndefined",
+      "stale": null
+    }
+  ]
+}

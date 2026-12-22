@@ -1,0 +1,110 @@
+{
+  "id": "flask-env-deprecated",
+  "source": "https://github.com/pallets/flask/pull/4720",
+  "license": "BSD-3-Clause, Copyright 2010 Pallets",
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "Version 2.2.0\n-------------\n\nReleased 2022-08-01\n\n-   Remove previously deprecated code. :pr:`4337`\n\n    -   Old names for some ``send_file`` parameters have been removed.\n        ``download_name`` replaces ``attachment_filename``, ``max_age``\n        replaces ``cache_timeout``, and ``etag`` replaces ``add_etags``.\n        Additionally, ``path`` replaces ``filename`` in\n        ``send_from_directory``.\n    -   The ``RequestContext.g`` property returning ``AppContext.g`` is\n        removed.\n\n-   Update Werkzeug dependency to >= 2.2.\n-   The app and request contexts are managed using Python context vars\n    directly rather than Werkzeug's ``LocalStack``. This should result\n    in better performance and memory use. :pr:`4682`\n\n    -   Extension maintainers, be aware that ``_app_ctx_stack.top``\n        and ``_request_ctx_stack.top`` are deprecated. Store data on\n        ``g`` instead using a unique prefix, like\n        ``g._extension_name_attr``.\n\n-   The ``FLASK_ENV`` environment variable and ``app.env`` attribute are\n    deprecated, removing the distinction between development and debug\n    mode. Debug mode should be controlled directly using the ``--debug``\n    option or ``app.run(debug=True)``. :issue:`4714`\n-   Some attributes that proxied config keys on ``app`` are deprecated:\n    ``session_cookie_name``, ``send_file_max_age_default``,\n    ``use_x_sendfile``, ``propagate_exceptions``, and\n    ``templates_auto_reload``. Use the relevant config keys instead.\n    :issue:`4716`\n-   Add new customization points to the ``Flask`` app object for many\n    previously global behaviors.\n\n    -   ``flask.url_for`` will call ``app.url_for``. :issue:`4568`\n    -   ``flask.abort`` will call ``app.aborter``.\n        ``Flask.aborter_class`` and ``Flask.make_aborter`` can be used\n        to customize this aborter. :issue:`4567`\n    -   ``flask.redirect`` will call ``app.redirect``. :issue:`4569`\n    -   ``flask.json`` is an instance of ``JSONProvider``. A different\n        provider can be set to use a different JSON library.\n        ``flask.jsonify`` will call ``app.json.response``, other\n        functions in ``flask.json`` will call corresponding functions in\n        ``app.json``. :pr:`4688`\n\n-   JSON configuration is moved to attributes on the default\n    ``app.json`` provider. ``JSON_AS_ASCII``, ``JSON_SORT_KEYS``,\n    ``JSONIFY_MIMETYPE``, and ``JSONIFY_PRETTYPRINT_REGULAR`` are\n    deprecated. :pr:`4688`\n-   Setting custom ``json_encoder`` and ``json_decoder`` classes on the\n    app or a blueprint, and the corresponding ``json.JSONEncoder`` and\n    ``JSONDecoder`` classes, are deprecated. JSON behavior can now be\n    overridden using the ``app.json`` provider interface. :pr:`4688`\n-   ``json.htmlsafe_dumps`` and ``json.htmlsafe_dump`` are deprecated,\n    the function is built-in to Jinja now. :pr:`4688`\n-   Refactor ``register_error_handler`` to consolidate error checking.\n    Rewrite some error messages to be more consistent. :issue:`4559`\n-   Use Blueprint decorators and functions intended for setup after\n    registering the blueprint will show a warning. In the next version,\n    this will become an error just like the application setup methods.\n    :issue:`4571`\n-   ``before_first_request`` is deprecated. Run setup code when creating\n    the application instead. :issue:`4605`\n-   Added the ``View.init_every_request`` class attribute. If a view\n    subclass sets this to ``False``, the view will not create a new\n    instance on every request. :issue:`2520`.\n-   A ``flask.cli.FlaskGroup`` Click group can be nested as a\n    sub-command in a custom CLI. :issue:`3263`\n-   Add ``--app`` and ``--debug`` options to the ``flask`` CLI, instead\n    of requiring that they are set through environment variables.\n    :issue:`2836`\n-   Add ``--env-file`` option to the ``flask`` CLI. This allows\n    specifying a dotenv file to load in addition to ``.env`` and\n    ``.flaskenv``. :issue:`3108`\n-   It is no longer required to decorate custom CLI commands on\n    ``app.cli`` or ``blueprint.cli`` with ``@with_appcontext``, an app\n    context will already be active at that point. :issue:`2410`\n-   ``SessionInterface.get_expiration_time`` uses a timezone-aware\n    value. :pr:`4645`\n-   View functions can return generators directly instead of wrapping\n    them in a ``Response``. :pr:`4629`\n-   Add ``stream_template`` and ``stream_template_string`` functions to\n    render a template as a stream of pieces. :pr:`4629`\n-   A new implementation of context preservation during debugging and\n    testing. :pr:`4666`\n\n    -   ``request``, ``g``, and other context-locals point to the\n        correct data when running code in the interactive debugger\n        console. :issue:`2836`\n    -   Teardown functions are always run at the end of the request,\n        even if the context is preserved. They are also run after the\n        preserved context is popped.\n    -   ``stream_with_context`` preserves context separately from a\n        ``with client`` block. It will be cleaned up when\n        ``response.get_data()`` or ``response.close()`` is called.\n\n-   Allow returning a list from a view function, to convert it to a\n    JSON response like a dict is. :issue:`4672`\n-   When type checking, allow ``TypedDict`` to be returned from view\n    functions. :pr:`4695`\n-   Remove the ``--eager-loading/--lazy-loading`` options from the\n    ``flask run`` command. The app is always eager loaded the first\n    time, then lazily loaded in the reloader. The reloader always prints\n    errors immediately but continues serving. Remove the internal\n    ``DispatchingApp`` middleware used by the previous implementation.\n    :issue:`4715`"
+    },
+    {
+      "path": "docs/config.rst",
+      "before": "Setting :envvar:`FLASK_ENV` to ``development`` will enable debug mode.\n``flask run`` will use the interactive debugger and reloader by default\nin debug mode. To control this separately from the environment, use the\n:envvar:`FLASK_DEBUG` flag.",
+      "after": ""
+    },
+    {
+      "path": "docs/quickstart.rst",
+      "before": "To enable all development features, set the ``FLASK_ENV`` environment\nvariable to ``development`` before calling ``flask run``.",
+      "after": ""
+    },
+    {
+      "path": "docs/debugging.rst",
+      "before": "To enable the debugger, run the development server with the\n``FLASK_ENV`` environment variable set to ``development``. This puts\nFlask in debug mode, which changes how it handles some errors, and\nenables the debugger and reloader.",
+      "after": ""
+    },
+    {
+      "path": "docs/cli.rst",
+      "before": "The environment in which the Flask app runs is set by the\n:envvar:`FLASK_ENV` environment variable. If not set it defaults to\n``production``. The other recognized environment is ``development``.\nFlask and extensions may choose to enable behaviors based on the\nenvironment.",
+      "after": ""
+    },
+    {
+      "path": "docs/server.rst",
+      "before": "    Prior to Flask 1.0 the ``FLASK_ENV`` environment variable was not\n    supported and you needed to enable debug mode by exporting\n    ``FLASK_DEBUG=1``. This can still be used to control debug mode, but\n    you should prefer setting the development environment as shown\n    above.",
+      "after": ""
+    },
+    {
+      "path": "docs/server.rst",
+      "before": "The ``flask run`` command line script is the recommended way to run the\ndevelopment server. It requires setting the ``FLASK_APP`` environment\nvariable to point to your application, and ``FLASK_ENV=development`` to\nfully enable development mode.",
+      "after": "The ``flask run`` CLI command is the recommended way to run the development server. Use\nthe ``--app`` option to point to your application, and the ``--debug`` option to enable\ndebug mode."
+    },
+    {
+      "path": "docs/extensiondev.rst",
+      "before": "An older technique for storing context data was to store it on\n``_app_ctx_stack.top`` or ``_request_ctx_stack.top``. However, this just\nmoves the same namespace collision problem elsewhere (although less\nlikely) and modifies objects that are very internal to Flask's\noperations. Prefer storing data under a unique name in ``g``.",
+      "after": ""
+    },
+    {
+      "path": "docs/appcontext.rst",
+      "before": "If you're writing an extension, :data:`g` should be reserved for user\ncode. You may store internal data on the context itself, but be sure to\nuse a sufficiently unique name. The current context is accessed with\n:data:`_app_ctx_stack.top <_app_ctx_stack>`. For more information see\n:doc:`/extensiondev`.",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "env-enables-debug",
+      "text": "Setting `FLASK_ENV=development` enables debug mode.",
+      "path": "docs/config.rst",
+      "cited": "Setting :envvar:`FLASK_ENV` to ``development`` will enable debug mode.",
+      "stale": null
+    },
+    {
+      "id": "dev-features",
+      "text": "To turn on all development features, set `FLASK_ENV=development` before `flask run`.",
+      "path": "docs/quickstart.rst",
+      "cited": "To enable all development features, set the ``FLASK_ENV`` environment variable to\n``development`` before calling ``flask run``.",
+      "stale": null
+    },
+    {
+      "id": "debugger",
+      "text": "The debugger is enabled by running the server with `FLASK_ENV=development`.",
+      "path": "docs/debugging.rst",
+      "cited": "run the development server with the\n``FLASK_ENV`` environment variable set to ``development``.",
+      "stale": null
+    },
+    {
+      "id": "env-default",
+      "text": "If `FLASK_ENV` is not set, the environment is `production`.",
+      "path": "docs/cli.rst",
+      "cited": "If not set it defaults to ``production``.",
+      "stale": null
+    },
+    {
+      "id": "flask-debug-var",
+      "text": "Debug mode can be enabled with `FLASK_DEBUG=1`.",
+      "path": "docs/server.rst",
+      "cited": "you needed to enable debug mode by exporting ``FLASK_DEBUG=1``.",
+      "stale": null
+    },
+    {
+      "id": "flask-run",
+      "text": "`flask run` is the recommended way to start the development server.",
+      "path": "docs/server.rst",
+      "cited": "The ``flask run`` command line script is the recommended way to run the development server.",
+      "stale": null
+    },
+    {
+      "id": "context-stack",
+      "text": "Storing data on `_app_ctx_stack.top` is an older technique for extensions.",
+      "path": "docs/extensiondev.rst",
+      "cited": "An older technique for storing context data was to store it on\n``_app_ctx_stack.top`` or ``_request_ctx_stack.top``.",
+      "stale": null
+    },
+    {
+      "id": "g-reserved",
+      "text": "Extensions should leave `g` for the application's own code.",
+      "path": "docs/appcontext.rst",
+      "cited": "If you're writing an extension, :data:`g` should be reserved for user code.",
+      "stale": null
+    }
+  ]
+}
