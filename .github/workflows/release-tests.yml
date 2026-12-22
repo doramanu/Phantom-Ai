@@ -1,0 +1,49 @@
+name: Release tests
+run-name: Release tests ${{ inputs.id }}
+
+# Runs small tests, written by a model, on old and new releases of a package.
+# Started by the app (one job), or by a pull request that changes the runner
+# (the recorded pilot tests). The tests are not trusted: see apps/api/sandbox/run.py.
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: Finds this run again
+        required: true
+      jobs:
+        description: The jobs, as JSON
+        required: true
+  pull_request:
+    paths:
+      - apps/api/sandbox/**
+      - apps/api/evals/drift/release_jobs.json
+      - .github/workflows/release-tests.yml
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    name: Run the tests on each release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+      - name: Save the jobs
+        env:
+          JOBS: ${{ inputs.jobs }} # never pasted into a command
+        run: |
+          if [ -n "$JOBS" ]; then printf '%s' "$JOBS" > jobs.json
+          else cp evals/drift/release_jobs.json jobs.json; fi
+      - run: uv run --no-project --with packaging python sandbox/run.py jobs.json results.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: results
+          path: apps/api/results.json
+          retention-days: 3

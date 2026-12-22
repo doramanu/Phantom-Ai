@@ -35,6 +35,13 @@ class Settings(BaseSettings):
     MAX_VERSIONS_PER_DOCUMENT: int = 10
     MAX_STATEMENTS_PER_DOCUMENT: int = 200
     MAX_CHECKS_PER_DOCUMENT: int = 20
+
+    # Release tests (roadmap step 4) run on GitHub's computers. Off without a token:
+    # a fine-grained one for this repository with only "Actions: read and write".
+    GITHUB_RUNNER_TOKEN: str = ""
+    GITHUB_RUNNER_REPO: str = ""  # owner/name
+    GITHUB_RUNNER_BRANCH: str = "main"
+    MAX_RELEASE_TESTS_PER_RUN: int = 20
     STATEMENT_CALLS_PER_RUN: int = 30  # free-tier APIs are rate limited
 
     # Long-term memory (Phase 7)

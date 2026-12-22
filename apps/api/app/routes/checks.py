@@ -8,15 +8,17 @@ from pydantic import BaseModel, Field
 from app.core.config import settings
 from app.core.security import get_current_user
 from app.routes.documents import own_document
-from app.services.guides import check_store, store
+from app.services.guides import check_store, github_runner, release_store, store
 from app.services.guides.check import describe_changes, run_check, statements_to_check
 from app.services.guides.compare import compare
+from app.services.guides.releases import alarms, run_release_tests
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter
 
 router = APIRouter(prefix="/api/documents/{document_id}/checks", tags=["checks"])
 
 MAX_CHANGE_CHARS = 20_000
+RELEASE = r"^[A-Za-z0-9][A-Za-z0-9.!+_-]{0,39}$"
 RUNNING = "A check of this document is still running"
 
 
@@ -102,7 +104,16 @@ def get_check(
 ):
     check = _own_check(document_id, check_id, user["sub"])
     results = check_store.list_results(str(check_id), user["sub"])
-    return {"check": check, "results": results}
+    run = release_store.get_run(str(check_id), user["sub"])
+    return {
+        "check": check,
+        "results": results,
+        "release_run": run,
+        "release_tests": release_store.list_tests(run["id"], user["sub"])
+        if run
+        else [],
+        "can_run_tests": github_runner.available(),
+    }
 
 
 @router.post("/{check_id}/continue", status_code=202)
@@ -129,3 +140,65 @@ def delete_check(
 ):
     if not check_store.delete_check(str(check_id), str(document_id), user["sub"]):
         raise HTTPException(status_code=404, detail="Check not found")
+
+
+class NewReleaseRun(BaseModel):
+    package: str = Field(pattern=r"^[A-Za-z0-9]([A-Za-z0-9._-]{0,60}[A-Za-z0-9])?$")
+    old_release: str = Field(pattern=RELEASE)
+    new_release: str = Field(pattern=RELEASE)
+
+
+TESTS_RUNNING = "The tests of this check are still running"
+
+
+@router.post("/{check_id}/release-run", status_code=202)
+def start_release_run(
+    document_id: UUID,
+    check_id: UUID,
+    body: NewReleaseRun,
+    background_tasks: BackgroundTasks,
+    user: dict = Depends(get_current_user),
+    llm: LLMRouter = Depends(get_router),
+):
+    """Writes a small test for every alarm and runs it on the releases in between."""
+    user_id = user["sub"]
+    check = _own_check(document_id, check_id, user_id)
+    if not github_runner.available():
+        raise HTTPException(status_code=503, detail="Running tests is not set up")
+    if check["status"] != "ready":
+        raise HTTPException(status_code=409, detail="Finish this check first")
+    if not alarms(check_store.list_results(str(check_id), user_id)):
+        raise HTTPException(status_code=409, detail="There are no alarms to test")
+    run = release_store.replace_run(
+        str(check_id), user_id, body.package, body.old_release, body.new_release
+    )
+    if not run:
+        raise HTTPException(status_code=409, detail=TESTS_RUNNING)
+    background_tasks.add_task(
+        run_release_tests, str(check_id), str(document_id), user_id, llm
+    )
+    return {"status": "working"}
+
+
+@router.post("/{check_id}/release-run/continue", status_code=202)
+def continue_release_run(
+    document_id: UUID,
+    check_id: UUID,
+    background_tasks: BackgroundTasks,
+    user: dict = Depends(get_current_user),
+    llm: LLMRouter = Depends(get_router),
+):
+    """Finishes a run that stopped early. Tests that were already run are kept."""
+    user_id = user["sub"]
+    _own_check(document_id, check_id, user_id)
+    run = release_store.get_run(str(check_id), user_id)
+    if not run:
+        raise HTTPException(status_code=404, detail="No tests were started")
+    if not github_runner.available():
+        raise HTTPException(status_code=503, detail="Running tests is not set up")
+    if not release_store.claim_run(run["id"], user_id):
+        raise HTTPException(status_code=409, detail=TESTS_RUNNING)
+    background_tasks.add_task(
+        run_release_tests, str(check_id), str(document_id), user_id, llm
+    )
+    return {"status": "working"}

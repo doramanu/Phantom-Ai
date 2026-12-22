@@ -1,0 +1,151 @@
+[
+  {
+    "id": "click-deprecated-classes",
+    "package": "click",
+    "old": "8.1.8",
+    "new": "8.2.0",
+    "tests": {
+      "split-arg": "def old_behaviour():\n    try:\n        from click.parser import split_arg_string\n        return True\n    except ImportError:\n        return False\n\ndef new_behaviour():\n    try:\n        from click.shell_completion import split_arg_string\n        return True\n    except ImportError:\n        return False\n",
+      "lazy-loading": "import click\n\ndef old_behaviour():\n    class MyGroup(click.MultiCommand):\n        def list_commands(self, ctx):\n            return ['foo']\n        def get_command(self, ctx, name):\n            if name == 'foo':\n                @click.command()\n                def foo():\n                    pass\n                return foo\n            return None\n    g = MyGroup()\n    return 'foo' in g.list_commands(None) and g.get_command(None, 'foo') is not None\n\ndef new_behaviour():\n    return old_behaviour()\n"
+    },
+    "untestable": [
+      "error-handling",
+      "multicommand-callback"
+    ]
+  },
+  {
+    "id": "click-flag-defaults",
+    "package": "click",
+    "old": "8.2.1",
+    "new": "8.3.0",
+    "tests": {
+      "default-flag": "import click\n\ndef old_behaviour():\n    @click.command()\n    @click.option('--mode', is_flag=True, flag_value='foo', default=True)\n    def cli(mode):\n        click.echo(mode)\n\n    runner = click.testing.CliRunner()\n    result = runner.invoke(cli, [])\n    return result.exit_code == 0 and result.output.strip() == 'True'\n\ndef new_behaviour():\n    @click.command()\n    @click.option('--mode', is_flag=True, flag_value='foo', default=True)\n    def cli(mode):\n        click.echo(mode)\n\n    runner = click.testing.CliRunner()\n    result = runner.invoke(cli, [])\n    return result.exit_code == 0 and result.output.strip() == 'foo'\n",
+      "boolean": "import click\nfrom click.testing import CliRunner\n\n\ndef old_behaviour():\n    @click.command()\n    @click.option(\"--foo\", is_flag=True)\n    def cli(foo):\n        print(foo)\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [])\n    if result.exit_code != 0:\n        return False\n    return result.output.strip() == \"False\"\n\n\ndef new_behaviour():\n    @click.command()\n    @click.option(\"--foo\", is_flag=True, default=None)\n    def cli(foo):\n        print(repr(foo))\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [])\n    if result.exit_code != 0:\n        return False\n    return result.output.strip() == \"None\"\n",
+      "hidden-false": "import click\nfrom click.testing import CliRunner\n\n\ndef old_behaviour():\n    @click.command()\n    @click.option(\"--foo\", is_flag=True, default=False, show_default=True)\n    def cli(foo):\n        pass\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [\"--help\"])\n    return \"[default: False]\" not in result.output\n\n\ndef new_behaviour():\n    @click.command()\n    @click.option(\"--foo\", is_flag=True, default=False, show_default=True)\n    def cli(foo):\n        pass\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [\"--help\"])\n    return \"[default: False]\" in result.output\n"
+    },
+    "untestable": [
+      "optional-value"
+    ]
+  },
+  {
+    "id": "flask-env-deprecated",
+    "package": "flask",
+    "old": "2.1.3",
+    "new": "2.2.0",
+    "tests": {
+      "dev-features": "import os\nimport subprocess\nimport sys\n\n\ndef old_behaviour():\n    env = os.environ.copy()\n    env[\"FLASK_ENV\"] = \"development\"\n    env[\"FLASK_APP\"] = \"nonexistent_app_should_fail_import\"\n    res = subprocess.run(\n        [sys.executable, \"-m\", \"flask\", \"run\"],\n        env=env,\n        capture_output=True,\n        text=True,\n    )\n    # In older flask, FLASK_ENV=development turns on debug mode, which changes output or behavior.\n    # Specifically, it mentions debug mode is enabled.\n    return \"debug mode: on\" in res.stderr.lower() or \"debugger is active\" in res.stderr.lower()\n\n\ndef new_behaviour():\n    env = os.environ.copy()\n    env[\"FLASK_ENV\"] = \"development\"\n    env[\"FLASK_APP\"] = \"nonexistent_app_should_fail_import\"\n    res = subprocess.run(\n        [sys.executable, \"-m\", \"flask\", \"run\"],\n        env=env,\n        capture_output=True,\n        text=True,\n    )\n    # In newer flask, FLASK_ENV is deprecated/removed and does not enable debug mode,\n    # or warns about it, and debug mode is not on.\n    return \"debug mode: off\" in res.stderr.lower() or \"flask_env\" in res.stderr.lower()\n",
+      "debugger": "import os\nimport subprocess\nimport sys\n\n\ndef old_behaviour():\n    env = os.environ.copy()\n    env[\"FLASK_ENV\"] = \"development\"\n    env[\"FLASK_APP\"] = \"test_app:app\"\n\n    with open(\"test_app.py\", \"w\") as f:\n        f.write(\"from flask import Flask\\napp = Flask(__name__)\\n\")\n\n    try:\n        res = subprocess.run(\n            [sys.executable, \"-m\", \"flask\", \"run\", \"--help\"],\n            env=env,\n            capture_output=True,\n            text=True,\n            timeout=5,\n        )\n        # In old flask, setting FLASK_ENV=development turns on debug by default.\n        # Let's check app.debug using a small script that inspects app.run arguments or app.debug\n        script = \"\"\"\nimport os\nos.environ['FLASK_ENV'] = 'development'\nfrom test_app import app\nprint(app.debug)\n\"\"\"\n        res2 = subprocess.run(\n            [sys.executable, \"-c\", script],\n            capture_output=True,\n            text=True,\n            timeout=5,\n        )\n        return \"True\" in res2.stdout\n    finally:\n        try:\n            os.remove(\"test_app.py\")\n        except OSError:\n            pass\n\n\ndef new_behaviour():\n    script = \"\"\"\nimport os\nos.environ['FLASK_ENV'] = 'development'\nfrom flask import Flask\napp = Flask('test_app')\nprint(app.debug)\n\"\"\"\n    res = subprocess.run(\n        [sys.executable, \"-c\", script],\n        capture_output=True,\n        text=True,\n        timeout=5,\n    )\n    # In new flask, FLASK_ENV does not enable debug mode, so app.debug should be False.\n    return \"False\" in res.stdout\n",
+      "env-enables-debug": "import os\nfrom flask import Flask\n\n\ndef old_behaviour():\n    os.environ[\"FLASK_ENV\"] = \"development\"\n    try:\n        app = Flask(__name__)\n        return app.debug is True\n    finally:\n        os.environ.pop(\"FLASK_ENV\", None)\n\n\ndef new_behaviour():\n    os.environ[\"FLASK_ENV\"] = \"development\"\n    try:\n        app = Flask(__name__)\n        return app.debug is False\n    finally:\n        os.environ.pop(\"FLASK_ENV\", None)\n"
+    },
+    "untestable": [
+      "env-default"
+    ]
+  },
+  {
+    "id": "flask-old-settings-removed",
+    "package": "flask",
+    "old": "2.2.5",
+    "new": "2.3.0",
+    "tests": {
+      "env-key": "def old_behaviour():\n    from flask import Flask\n    app = Flask(__name__)\n    try:\n        val = app.config['ENV']\n    except KeyError:\n        return False\n    return val is not None\n\n\ndef new_behaviour():\n    from flask import Flask\n    app = Flask(__name__)\n    try:\n        app.config['ENV']\n    except KeyError:\n        return True\n    return False\n",
+      "json-ascii": "def old_behaviour():\n    from flask import Flask, jsonify\n    app = Flask(__name__)\n    app.config[\"JSON_AS_ASCII\"] = True\n    with app.test_request_context():\n        response = jsonify({\"test\": \"\u00e9\"})\n        return b\"\\\\u00e9\" in response.data\n\ndef new_behaviour():\n    from flask import Flask, jsonify\n    app = Flask(__name__)\n    try:\n        app.config[\"JSON_AS_ASCII\"] = True\n    except KeyError:\n        return True\n    return False\n",
+      "json-encoder": "def old_behaviour():\n    try:\n        import flask.json\n        return hasattr(flask.json, 'JSONEncoder')\n    except AttributeError:\n        return False\n\ndef new_behaviour():\n    try:\n        import flask.json\n        return not hasattr(flask.json, 'JSONEncoder')\n    except AttributeError:\n        return True\n",
+      "json-sort": "def old_behaviour():\n    from flask import Flask, jsonify\n    app = Flask(__name__)\n    app.config['JSON_SORT_KEYS'] = False\n    with app.test_request_context():\n        response = jsonify({'b': 1, 'a': 2})\n        return response.get_data() == b'{\"b\":1,\"a\":2}\\n'\n\ndef new_behaviour():\n    from flask import Flask, jsonify\n    app = Flask(__name__)\n    try:\n        app.config['JSON_SORT_KEYS'] = False\n    except KeyError:\n        return True\n    with app.test_request_context():\n        response = jsonify({'b': 1, 'a': 2})\n        return response.get_data() == b'{\"b\":1,\"a\":2}\\n'\n",
+      "signals-flag": "def old_behaviour():\n    import flask\n    try:\n        return flask.signals_available\n    except AttributeError:\n        return False\n\ndef new_behaviour():\n    import flask\n    try:\n        return bool(flask.signals.signal('test'))\n    except Exception:\n        return False\n",
+      "blinker-listed": "import flask\n\ndef old_behaviour():\n    try:\n        from flask.signals import signals_available\n        return isinstance(signals_available, bool)\n    except ImportError:\n        return False\n\ndef new_behaviour():\n    try:\n        from flask.signals import signals_available\n        return False\n    except ImportError:\n        return True\n"
+    },
+    "untestable": [
+      "blinker-optional"
+    ]
+  },
+  {
+    "id": "flask-server-name",
+    "package": "flask",
+    "old": "3.0.3",
+    "new": "3.1.0",
+    "tests": {
+      "url-for": "from flask import Flask, url_for\n\ndef old_behaviour():\n    app = Flask(__name__)\n    app.config['SERVER_NAME'] = 'localhost:5000'\n    @app.route('/')\n    def index():\n        return 'index'\n    \n    try:\n        with app.app_context():\n            url = url_for('index', _external=True)\n            return bool(url)\n    except RuntimeError:\n        return False\n\ndef new_behaviour():\n    app = Flask(__name__)\n    app.config['SERVER_NAME'] = 'localhost:5000'\n    @app.route('/')\n    def index():\n        return 'index'\n    \n    try:\n        with app.app_context():\n            url = url_for('index', _external=True)\n            return bool(url)\n    except RuntimeError:\n        return True\n"
+    },
+    "untestable": [
+      "bound-host",
+      "python-version",
+      "max-content",
+      "dotenv"
+    ]
+  },
+  {
+    "id": "httpx-default-encoding",
+    "package": "httpx",
+    "old": "0.22.0",
+    "new": "0.23.0",
+    "tests": {
+      "auto-detect": "from phantom import serve\nimport httpx\n\n\ndef old_behaviour():\n    with serve(lambda path: (200, {'Content-Type': 'text/plain'}, b'\\xc3\\xa9')) as url:\n        response = httpx.get(url)\n        return response.text == '\\xe9'\n\n\ndef new_behaviour():\n    with serve(lambda path: (200, {'Content-Type': 'text/plain'}, b'\\xc3\\xa9')) as url:\n        response = httpx.get(url)\n        try:\n            return response.text == '\\ufffd' or response.text != '\\xe9'\n        except Exception:\n            return True\n"
+    },
+    "untestable": [
+      "charset-dependency"
+    ]
+  },
+  {
+    "id": "httpx-netrc-and-logging",
+    "package": "httpx",
+    "old": "0.23.3",
+    "new": "0.24.0",
+    "tests": {
+      "netrc-default-files": "import os\nimport httpx\n\ndef old_behaviour() -> bool:\n    # In old versions, NetRC authentication is automatically handled.\n    # We can check if `httpx.NetRCAuth` exists (if it doesn't, it's old).\n    try:\n        getattr(httpx, 'NetRCAuth')\n        return False\n    except AttributeError:\n        # NetRCAuth doesn't exist, meaning netrc is handled automatically.\n        # Ensure NETRC is unset.\n        old_netrc = os.environ.pop('NETRC', None)\n        try:\n            client = httpx.Client(trust_env=True)\n            # The client should have netrc handling enabled by default\n            return getattr(client, '_netrc', None) is not None or hasattr(client, 'netrc')\n        finally:\n            if old_netrc is not None:\n                os.environ['NETRC'] = old_netrc\n\ndef new_behaviour() -> bool:\n    # In new versions, NetRC authentication requires explicit NetRCAuth class.\n    try:\n        auth = httpx.NetRCAuth()\n        return isinstance(auth, httpx.Auth)\n    except (AttributeError, TypeError):\n        return False\n",
+      "iter-lines": "from phantom import serve\nimport httpx\n\ndef old_behaviour():\n    try:\n        with serve(lambda path: (200, {}, b'line1\\nline2\\n')) as url:\n            with httpx.stream('GET', url) as r:\n                lines = list(r.iter_lines())\n                return lines == ['line1\\n', 'line2\\n'] or lines == ['line1\\n', 'line2']\n    except AttributeError:\n        return False\n\ndef new_behaviour():\n    try:\n        with serve(lambda path: (200, {}, b'line1\\nline2\\n')) as url:\n            with httpx.stream('GET', url) as r:\n                lines = list(r.iter_lines())\n                return lines == ['line1', 'line2']\n    except AttributeError:\n        return False\n",
+      "log-level-values": "import os\nimport subprocess\nimport sys\n\n\ndef old_behaviour():\n    env = os.environ.copy()\n    env[\"HTTPX_LOG_LEVEL\"] = \"trace\"\n    # In older versions, setting HTTPX_LOG_LEVEL configures logging via httpx._config\n    # Let's run a subprocess that imports httpx and checks if it works or sets the log level.\n    code = \"import httpx; import os; print(os.environ.get('HTTPX_LOG_LEVEL'))\"\n    res = subprocess.run(\n        [sys.executable, \"-c\", code], env=env, capture_output=True, text=True\n    )\n    # If the old behaviour is present, httpx recognizes HTTPX_LOG_LEVEL.\n    # Actually, let's test specifically if importing/using httpx with HTTPX_LOG_LEVEL works without error.\n    try:\n        import httpx\n\n        # In 0.24.0+, HTTPX_LOG_LEVEL is no longer used.\n        # But wait, we need to test the claim: `HTTPX_LOG_LEVEL` accepts `debug` and `trace`.\n        # Let's execute a small snippet that triggers the log level configuration if it exists.\n        # In older httpx, importing or initializing might touch the env var or raise if invalid,\n        # or we can check httpx._config.\n        import httpx._config\n\n        return hasattr(httpx._config, \"LOG_LEVEL\") or \"HTTPX_LOG_LEVEL\" in open(\n            httpx.__file__\n        ).read()\n    except Exception:\n        return False\n\n\ndef new_behaviour():\n    try:\n        import httpx\n        # In new versions, HTTPX_LOG_LEVEL environment variable is no longer used.\n        # Let's verify that HTTPX_LOG_LEVEL is not processed or TRACE level doesn't exist.\n        import logging\n\n        # Check if TRACE level exists in logging or httpx\n        has_trace = hasattr(logging, \"TRACE\")\n        return not has_trace\n    except Exception:\n        return False\n"
+    },
+    "untestable": [
+      "env-used",
+      "netrc-auto",
+      "log-level-debug"
+    ]
+  },
+  {
+    "id": "httpx-redirects",
+    "package": "httpx",
+    "old": "0.19.0",
+    "new": "0.20.0",
+    "tests": {
+      "follows-default": "import httpx\nfrom phantom import serve\n\ndef old_behaviour():\n    with serve(lambda path: (302, {'Location': '/target'}, b'')) as url:\n        try:\n            r = httpx.get(url + '/source', timeout=2)\n            return r.status_code == 200 and len(r.history) > 0\n        except httpx.HTTPError:\n            return False\n\ndef new_behaviour():\n    with serve(lambda path: (302, {'Location': '/target'}, b'')) as url:\n        try:\n            r = httpx.get(url + '/source', timeout=2)\n            return r.status_code == 302 and len(r.history) == 0\n        except httpx.HTTPError:\n            return False\n",
+      "allow-redirects": "from phantom import serve\nimport httpx\n\ndef old_behaviour():\n    try:\n        with serve(lambda path: (301, {'Location': '/target'}, b'')) as url:\n            with httpx.Client() as client:\n                r = client.get(f\"{url}/\", allow_redirects=False)\n                return r.status_code == 301\n    except TypeError:\n        return False\n\ndef new_behaviour():\n    try:\n        with serve(lambda path: (301, {'Location': '/target'}, b'')) as url:\n            with httpx.Client() as client:\n                r = client.get(f\"{url}/\", follow_redirects=False)\n                return r.status_code == 301\n    except TypeError:\n        return False\n",
+      "head": "import httpx\nfrom phantom import serve\n\ndef old_behaviour():\n    with serve(lambda path: (302, {'Location': '/target'}, b'') if path == '/redirect' else (200, {}, b'ok')) as url:\n        try:\n            r = httpx.head(url + '/redirect')\n            return r.status_code == 200 and len(r.history) > 0\n        except TypeError:\n            return False\n\ndef new_behaviour():\n    with serve(lambda path: (302, {'Location': '/target'}, b'') if path == '/redirect' else (200, {}, b'ok')) as url:\n        try:\n            r = httpx.head(url + '/redirect')\n            return r.status_code == 302 and len(r.history) == 0\n        except TypeError:\n            return False\n",
+      "https-example": "import httpx\nfrom phantom import serve\n\ndef old_behaviour():\n    with serve(lambda path: (301, {'Location': 'https://example.com/'}, b'')) as url:\n        r = httpx.get(url)\n        return str(r.url) == 'https://example.com/'\n\ndef new_behaviour():\n    with serve(lambda path: (301, {'Location': 'https://example.com/'}, b'')) as url:\n        r = httpx.get(url)\n        return str(r.url) != 'https://example.com/'\n",
+      "cookies": "import httpx\nfrom phantom import serve\n\ndef old_behaviour():\n    try:\n        def handler(path):\n            return (302, {'Location': '/destination', 'Set-Cookie': 'chocolate=chip; Path=/'}, b'')\n        with serve(handler) as url:\n            r = httpx.get(url + '/set', allow_redirects=False)\n            return r.cookies['chocolate'] == 'chip'\n    except TypeError:\n        return False\n\ndef new_behaviour():\n    try:\n        def handler(path):\n            return (302, {'Location': '/destination', 'Set-Cookie': 'chocolate=chip; Path=/'}, b'')\n        with serve(handler) as url:\n            r = httpx.get(url + '/set', follow_redirects=False)\n            return r.cookies['chocolate'] == 'chip'\n    except TypeError:\n        return False\n"
+    },
+    "untestable": []
+  },
+  {
+    "id": "pydantic-partial-json",
+    "package": "pydantic",
+    "old": "2.9.2",
+    "new": "2.10.0",
+    "tests": {
+      "typeadapter": "from pydantic import TypeAdapter\nfrom pydantic_core import ValidationError\n\n\ndef old_behaviour() -> bool:\n    ta = TypeAdapter(int)\n    try:\n        ta.validate_json(b'12', experimental_allow_partial=True)\n        return False\n    except (TypeError, ValidationError):\n        return True\n\n\ndef new_behaviour() -> bool:\n    ta = TypeAdapter(int)\n    try:\n        res = ta.validate_json(b'12', experimental_allow_partial=True)\n        return res == 12\n    except TypeError:\n        return False\n",
+      "basemodel": "from pydantic import BaseModel, ValidationError\n\ndef old_behaviour():\n    class Model(BaseModel):\n        x: int\n    try:\n        Model.model_validate_json('{\"x\":', experimental_allow_partial=True)\n        return False\n    except (TypeError, ValidationError):\n        # In old versions, either experimental_allow_partial is an unexpected keyword argument (TypeError)\n        # or it raises ValidationError because it can't read partial JSON.\n        return True\n\ndef new_behaviour():\n    class Model(BaseModel):\n        x: int\n    try:\n        Model.model_validate_json('{\"x\":', experimental_allow_partial=True)\n        return False\n    except TypeError:\n        # The change specifically states it's not yet supported via BaseModel,\n        # so passing experimental_allow_partial to BaseModel.model_validate_json() should raise TypeError.\n        return True\n    except ValidationError:\n        return False\n"
+    },
+    "untestable": [
+      "workaround"
+    ]
+  },
+  {
+    "id": "pytest-collection-order",
+    "package": "pytest",
+    "old": "7.4.4",
+    "new": "8.0.0",
+    "tests": {
+      "tree-module-top": "import subprocess\nimport sys\nimport pathlib\n\ndef old_behaviour():\n    pathlib.Path(\"test_sample.py\").write_text(\"def test_it(): pass\\n\")\n    res = subprocess.run([sys.executable, \"-m\", \"pytest\", \"--collect-only\", \"test_sample.py\"], capture_output=True, text=True)\n    output = res.stdout + res.stderr\n    # The claim: `--collect-only` lists a test module at the top level of its output.\n    # In old pytest, running `pytest --collect-only test_sample.py` outputs `<Module CWD/test_sample.py>` right under `<Session>`.\n    # Let's see if \"<Module\" appears at the start of a line or near the top without being nested under a <Dir> or <Package>.\n    lines = [line.strip() for line in output.splitlines() if line.strip()]\n    # In old behavior, the module is listed directly (e.g. indentation or order).\n    # Specifically, check if a line starts with \"<Module\" and is not indented (top level under session).\n    for line in output.splitlines():\n        if line.startswith(\"<Module\"):\n            return True\n    return False\n\ndef new_behaviour():\n    pathlib.Path(\"test_sample.py\").write_text(\"def test_it(): pass\\n\")\n    res = subprocess.run([sys.executable, \"-m\", \"pytest\", \"--collect-only\", \"test_sample.py\"], capture_output=True, text=True)\n    output = res.stdout + res.stderr\n    # In new pytest, files and directories are wrapped in <Dir> nodes, so <Module> is not at the top level (it's nested).\n    # Thus, no line starting with \"<Module\" should appear without indentation (or top level).\n    has_top_level_module = False\n    for line in output.splitlines():\n        if line.startswith(\"<Module\"):\n            has_top_level_module = True\n            break\n    # New behaviour means it's wrapped, so no top-level <Module>\n    return not has_top_level_module\n"
+    },
+    "untestable": []
+  },
+  {
+    "id": "pytest-warnings-now-errors",
+    "package": "pytest",
+    "old": "7.4.4",
+    "new": "8.0.0",
+    "tests": {},
+    "untestable": [
+      "private-constructors"
+    ]
+  }
+]
