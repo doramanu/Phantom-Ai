@@ -1,13 +1,16 @@
 """The change is about folders on macOS, so these run on a Mac (in CI)."""
 
 import subprocess
-import sysconfig
 import tempfile
+from importlib.metadata import files, version
 from pathlib import Path
 
 from harness import check, clean_env, instead, skip, write
 
-UV = str(Path(sysconfig.get_path("scripts")) / "uv")
+# The uv under test, not the one that started this script.
+UV = next(str(f.locate()) for f in files("uv") if f.name in ("uv", "uv.exe"))
+shown = subprocess.run([UV, "--version"], capture_output=True, text=True).stdout
+assert shown.split()[1] == version("uv"), shown
 
 
 def uv(home, *args, **env):

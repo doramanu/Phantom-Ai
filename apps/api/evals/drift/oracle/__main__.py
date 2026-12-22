@@ -149,6 +149,9 @@ def main():
             print(f"    {fact['verdict']:8} {fact_id} {fact.get('why', '')}".rstrip())
 
     if args.check:
+        # From another operating system: paste this into results.json.
+        for case_id in fresh.keys() - recorded.keys():
+            print("NOT RECORDED " + json.dumps({case_id: fresh[case_id]}))
         changed = differences(recorded, fresh)
         raise SystemExit("\n".join(changed) if changed else None)
     results = {c: (recorded | fresh)[c] for c in VERSIONS if c in recorded | fresh}
