@@ -502,3 +502,58 @@ def test_versions_and_statements_are_private_and_read_only(conn, table):
                 conn.execute(sql)
         else:
             assert conn.execute(sql).rowcount == 0
+
+
+# ---------- Roadmap step 3: checks against a change ----------
+
+
+def add_check(conn, doc, user=USER_A, status="working"):
+    return conn.execute(
+        "insert into public.guide_checks (document_id, user_id, version, title,"
+        " source, change_text, status) values (%s, %s, 1, 'v2', 'text', 'New', %s)"
+        " returning id",
+        (doc, user, status),
+    ).fetchone()[0]
+
+
+def add_result(conn, check, user=USER_A, verdict="wrong", quote="now 5 times"):
+    conn.execute(
+        "insert into public.guide_check_results"
+        " (check_id, statement_id, user_id, verdict, quote)"
+        " select %s, id, %s, %s, %s from public.statements where user_id = %s",
+        (check, user, verdict, quote, user),
+    )
+
+
+def test_check_rules(conn):
+    doc = add_doc(conn, USER_A, "g.md")
+    add_statement(conn, doc)
+    check = add_check(conn, doc)
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        add_check(conn, doc)  # one running check per document
+    add_check(conn, doc, status="ready")
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_result(conn, check, quote=None)  # no proof, no alarm
+    add_result(conn, check)
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        add_result(conn, check, verdict="true")
+
+    conn.execute("delete from public.documents where id = %s", (doc,))
+    for table in ("guide_checks", "guide_check_results"):
+        count = conn.execute(f"select count(*) from public.{table}").fetchone()[0]
+        assert count == 0
+
+
+@pytest.mark.parametrize("table", ["guide_checks", "guide_check_results"])
+def test_checks_are_private_and_read_only(conn, table):
+    for user in (USER_A, USER_B):
+        doc = add_doc(conn, user, "g.md")
+        add_statement(conn, doc, user)
+        add_result(conn, add_check(conn, doc, user), user)
+    as_role(conn, "authenticated", USER_A)
+
+    owners = conn.execute(f"select user_id from public.{table}").fetchall()
+    assert [str(r[0]) for r in owners] == [USER_A]
+    assert conn.execute(f"delete from public.{table}").rowcount == 0
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute(f"insert into public.{table} select * from public.{table} limit 1")

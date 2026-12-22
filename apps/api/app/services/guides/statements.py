@@ -10,7 +10,8 @@ import logging
 from app.core.config import settings
 from app.services.guides import store
 from app.services.guides.compare import Passage, flat
-from app.services.llm.router import AllProvidersFailed, LLMRouter
+from app.services.guides.model import ask
+from app.services.llm.router import LLMRouter
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +20,6 @@ logger = logging.getLogger(__name__)
 # the main model refuses requests that need a long reply.
 BATCH_CHARS = 1500
 BATCH_PASSAGES = 10
-RATE_LIMIT_WAITS_S = (20, 60)
 MIN_PASSAGE_CHARS = 25  # shorter ones are headings and labels
 MIN_QUOTE_CHARS = 12  # shorter quotes match by accident
 
@@ -90,30 +90,11 @@ async def _ask(router: LLMRouter, user_id: str, passages: list[Passage]) -> list
         {"role": "user", "content": numbered},
     ]
     for _ in range(2):  # one more try if the reply is not usable JSON
-        reply = "".join(
-            [
-                chunk
-                async for chunk in router.stream_chat(
-                    messages, purpose="statements", tier="smart", user_id=user_id
-                )
-            ]
-        )
+        reply = await ask(router, messages, user_id, "statements")
         found = parse_statements(reply, passages)
         if found is not None:
             return found
     raise ValueError("The model's reply could not be read")
-
-
-async def _ask_patiently(
-    router: LLMRouter, user_id: str, passages: list[Passage]
-) -> list[dict]:
-    """Free tiers have limits per minute, so waiting often helps."""
-    for wait in RATE_LIMIT_WAITS_S:
-        try:
-            return await _ask(router, user_id, passages)
-        except AllProvidersFailed:
-            await asyncio.sleep(wait)
-    return await _ask(router, user_id, passages)
 
 
 def last_version_with(
@@ -174,7 +155,7 @@ async def _update_once(
         if room <= 0:
             break
         fresh = []
-        for item in await _ask_patiently(router, user_id, batch):
+        for item in await _ask(router, user_id, batch):
             content = item["content"].lower()
             if content in known or item["cited"] in known_quotes or len(fresh) == room:
                 continue

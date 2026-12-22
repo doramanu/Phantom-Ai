@@ -50,3 +50,27 @@ Both pass, **but only just**. One different answer could flip either of them.
   statements they check, not from luck.
 
 Reproduce it without any keys: `cd apps/api && uv run python -m evals.drift`
+
+## The checker built for step 3, on the same 12 changes
+
+The app asks about up to 8 statements at once, demands a quote from the change, and gives
+every alarm a second, sceptical look.
+
+| | Wrong statements found | Hidden ones found | Alarms that were right |
+|---|---|---|---|
+| Method A above | **26 of 29** (90%) | **6 of 9** | 26 of 46 (57%) |
+| App, first look only | 23 of 29 (79%) | 5 of 9 | 23 of 39 (59%) |
+| App, listed as *Now wrong* | 21 of 29 (72%) | 4 of 9 | **21 of 29** (72%) |
+| App, *Now wrong* or *Needs a look* | 24 of 29 (83%) | 5 of 9 | 24 of 46 (52%) |
+
+- The second look helps: false alarms fell from 16 to 8. The price is two real ones, which
+  moved to *Needs a look*.
+- **It finds less than method A.** Two things differ, so the cause is not known: it asks
+  about several statements at once, and all its answers came from the weakest free model,
+  `gemini-flash-lite`, because the others were at their limits.
+- An earlier run, partly answered by `qwen3.8-27b`, listed 17 of 29 with 17 of 22 alarms
+  right and 6 of 9 hidden ones. So results move by several statements from run to run.
+- The checker was built while looking at these 12 changes. This shows progress, not how
+  well it does on changes it has never seen.
+
+Reproduce it: `uv run python -m evals.drift.evidence`

@@ -1,0 +1,121 @@
+"""Database access for checks of a guide against a change (service-role client, so
+every function that reads for a user filters on user_id)."""
+
+from datetime import UTC, datetime
+
+from postgrest.exceptions import APIError
+
+from app.services.guides.store import UNIQUE_VIOLATION, _stuck_before, _table
+
+CHECK_FIELDS = "id, title, source, version, status, note, created_at"
+
+
+class CheckRunning(Exception):
+    """The database allows one running check per document."""
+
+
+def _write(query):
+    try:
+        return query.execute().data
+    except APIError as exc:
+        if exc.code == UNIQUE_VIOLATION:
+            raise CheckRunning from None
+        raise
+
+
+def list_checks(document_id: str, user_id: str) -> list[dict]:
+    return (
+        _table("guide_checks")
+        .select(CHECK_FIELDS)
+        .eq("document_id", document_id)
+        .eq("user_id", user_id)
+        .order("created_at", desc=True)
+        .execute()
+        .data
+    )
+
+
+def create_check(
+    document_id: str, user_id: str, version: int, title: str, source: str, text: str
+) -> dict:
+    row = {
+        "document_id": document_id,
+        "user_id": user_id,
+        "version": version,
+        "title": title,
+        "source": source,
+        "change_text": text,
+    }
+    return _write(_table("guide_checks").insert(row))[0]
+
+
+def get_check(check_id: str, document_id: str, user_id: str) -> dict | None:
+    rows = (
+        _table("guide_checks")
+        .select(CHECK_FIELDS + ", change_text")
+        .eq("id", check_id)
+        .eq("document_id", document_id)
+        .eq("user_id", user_id)
+        .execute()
+        .data
+    )
+    return rows[0] if rows else None
+
+
+def claim_check(check_id: str, user_id: str) -> bool:
+    """Starts a stopped check again. False if a check is still running."""
+    fields = {
+        "status": "working",
+        "note": None,
+        "started_at": datetime.now(UTC).isoformat(),
+    }
+    query = (
+        _table("guide_checks")
+        .update(fields)
+        .eq("id", check_id)
+        .eq("user_id", user_id)
+        .or_(f'status.neq.working,started_at.lt."{_stuck_before()}"')
+    )
+    try:
+        return bool(_write(query))
+    except CheckRunning:
+        return False
+
+
+def update_check(check_id: str, **fields) -> None:
+    _table("guide_checks").update(fields).eq("id", check_id).execute()
+
+
+def delete_check(check_id: str, document_id: str, user_id: str) -> bool:
+    deleted = (
+        _table("guide_checks")
+        .delete()
+        .eq("id", check_id)
+        .eq("document_id", document_id)
+        .eq("user_id", user_id)
+        .execute()
+        .data
+    )
+    return bool(deleted)
+
+
+def list_results(check_id: str, user_id: str) -> list[dict]:
+    """Each verdict with its statement, so old and new evidence are together."""
+    return (
+        _table("guide_check_results")
+        .select(
+            "statement_id, verdict, quote, reason, statements(content, cited, page)"
+        )
+        .eq("check_id", check_id)
+        .eq("user_id", user_id)
+        .order("created_at")
+        .execute()
+        .data
+    )
+
+
+def save_results(check_id: str, user_id: str, rows: list[dict]) -> None:
+    """Saves a finished batch and shows that the job is still alive."""
+    owned = [{"check_id": check_id, "user_id": user_id, **r} for r in rows]
+    _table("guide_check_results").insert(owned).execute()
+    update_check(check_id, started_at=datetime.now(UTC).isoformat())

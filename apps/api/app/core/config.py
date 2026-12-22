@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     # Guide versions and statements (roadmap step 2)
     MAX_VERSIONS_PER_DOCUMENT: int = 10
     MAX_STATEMENTS_PER_DOCUMENT: int = 200
+    MAX_CHECKS_PER_DOCUMENT: int = 20
     STATEMENT_CALLS_PER_RUN: int = 30  # free-tier APIs are rate limited
 
     # Long-term memory (Phase 7)

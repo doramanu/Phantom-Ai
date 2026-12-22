@@ -1,0 +1,244 @@
+import asyncio
+from unittest.mock import MagicMock
+
+import pytest
+
+from app.routes import checks as routes
+from app.routes import documents
+from app.services.guides import check as module
+from app.services.guides.check import describe_changes, run_check, statements_to_check
+from app.services.guides.check_store import CheckRunning
+from app.services.guides.compare import Passage, compare
+from app.services.guides.judge import Verdict
+from app.services.llm.factory import get_router
+
+USER = "11111111-1111-1111-1111-111111111111"
+DOC = "33333333-3333-3333-3333-333333333333"
+CHECK = "44444444-4444-4444-4444-444444444444"
+URL = f"/api/documents/{DOC}/checks"
+
+
+def statement(name, first=1, last=2):
+    return {
+        "id": name,
+        "content": f"Statement {name}.",
+        "first_version": first,
+        "last_version": last,
+    }
+
+
+# ---------- the background job ----------
+
+
+@pytest.fixture
+def db(monkeypatch):
+    """Keeps results in a list, like the real table."""
+    fake, saved = MagicMock(), []
+    fake.get_check.return_value = {"version": 2, "source": "text", "change_text": "New"}
+    fake.list_results.side_effect = lambda *_: list(saved)
+    fake.save_results.side_effect = lambda _check, _user, rows: saved.extend(rows)
+    fake.saved = saved
+    monkeypatch.setattr(module, "check_store", fake)
+    monkeypatch.setattr(module, "store", MagicMock())
+    module.store.list_statements.return_value = [statement(f"s{n}") for n in range(10)]
+    return fake
+
+
+def judge_with(monkeypatch, fail_on_call=None):
+    calls = []
+
+    async def fake(_ask, statements, _parts):
+        calls.append(statements)
+        if len(calls) == fail_on_call:
+            raise RuntimeError("limit")
+        verdicts = [Verdict("true") for _ in statements]
+        return verdicts, verdicts
+
+    monkeypatch.setattr(module, "judge_and_doubt", fake)
+    return calls
+
+
+def test_every_statement_is_judged_in_small_batches(db, monkeypatch):
+    calls = judge_with(monkeypatch)
+    asyncio.run(run_check(CHECK, DOC, USER, None))
+    assert [len(c) for c in calls] == [8, 2]
+    assert [r["statement_id"] for r in db.saved] == [f"s{n}" for n in range(10)]
+    db.update_check.assert_called_once_with(CHECK, status="ready", note=None)
+
+
+def test_a_stopped_check_keeps_its_results_and_continues(db, monkeypatch):
+    judge_with(monkeypatch, fail_on_call=2)
+    asyncio.run(run_check(CHECK, DOC, USER, None))
+    fields = db.update_check.call_args.kwargs
+    assert fields["status"] == "failed" and "8 of 10" in fields["note"]
+
+    calls = judge_with(monkeypatch)
+    asyncio.run(run_check(CHECK, DOC, USER, None))
+    assert calls == [["Statement s8.", "Statement s9."]]
+    assert len({r["statement_id"] for r in db.saved}) == len(db.saved) == 10
+    assert db.update_check.call_args.kwargs["status"] == "ready"
+
+
+def test_a_deleted_check_does_nothing(db, monkeypatch):
+    db.get_check.return_value = None
+    calls = judge_with(monkeypatch)
+    asyncio.run(run_check(CHECK, DOC, USER, None))
+    assert calls == [] and not db.save_results.called
+
+
+def test_only_statements_of_the_checked_version_are_used():
+    rows = [statement("old", 1, 1), statement("both"), statement("new", 2, 2)]
+    ids = lambda source: [  # noqa: E731
+        s["id"] for s in statements_to_check({"version": 2, "source": source}, rows)
+    ]
+    assert ids("text") == ["both", "new"]
+    assert ids("version") == ["both"]  # "new" is part of the edit itself
+
+
+def test_changes_are_written_out_for_the_model():
+    old = [Passage("Retried 3 times by default."), Passage("Gone soon and unique.")]
+    new = [Passage("Retried 5 times by default."), Passage("Completely fresh words!")]
+    text = describe_changes(compare(old, new))
+    assert "BEFORE:\nRetried 3 times by default.\nAFTER:\nRetried 5 times" in text
+    assert "REMOVED\nBEFORE:\nGone soon" in text and "ADDED\nAFTER:\nCompl" in text
+
+
+# ---------- the web addresses ----------
+
+
+@pytest.fixture
+def api(monkeypatch):
+    """(guide store, check store, started jobs)"""
+    from app.main import app
+
+    guides, checks, jobs = MagicMock(), MagicMock(), []
+    guides.get_document.return_value = {
+        "id": DOC,
+        "status": "ready",
+        "current_version": 2,
+        "statements_status": "ready",
+        "statements_followed": 2,
+    }
+    guides.list_statements.return_value = [statement("s1")]
+    checks.CheckRunning = CheckRunning
+    checks.list_checks.return_value = []
+    checks.create_check.return_value = {"id": CHECK}
+
+    async def job(*args):
+        jobs.append(args)
+
+    monkeypatch.setattr(documents, "guides", guides)
+    monkeypatch.setattr(routes, "store", guides)
+    monkeypatch.setattr(routes, "check_store", checks)
+    monkeypatch.setattr(routes, "run_check", job)
+    app.dependency_overrides[get_router] = lambda: "router"
+    yield guides, checks, jobs
+    app.dependency_overrides.clear()
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body"),
+    [
+        ("POST", URL, {"text": "New"}),
+        ("GET", f"{URL}/{CHECK}", None),
+        ("POST", f"{URL}/{CHECK}/continue", None),
+        ("DELETE", f"{URL}/{CHECK}", None),
+    ],
+)
+def test_checks_are_private(anon_client, client, api, method, path, body):
+    guides, checks, jobs = api
+    guides.get_document.return_value = None
+    checks.get_check.return_value = None
+    checks.delete_check.return_value = False
+    assert client.request(method, path, json=body).status_code == 404
+    assert jobs == []
+
+    from app.core.security import get_current_user
+    from app.main import app
+
+    del app.dependency_overrides[get_current_user]
+    assert anon_client.request(method, path, json=body).status_code in (401, 403)
+
+
+def test_check_against_a_release_note(client, api):
+    _, checks, jobs = api
+    res = client.post(URL, json={"title": " v2.0 ", "text": " Retries are gone. "})
+    assert res.status_code == 202 and res.json()["id"] == CHECK
+    checks.create_check.assert_called_once_with(
+        DOC, USER, 2, "v2.0", "text", "Retries are gone."
+    )
+    assert jobs == [(CHECK, DOC, USER, "router")]
+
+
+def test_check_against_the_documents_own_new_version(client, api):
+    guides, checks, _ = api
+    guides.load_passages.return_value = {
+        1: [Passage("Retried 3 times by default.")],
+        2: [Passage("Retried 5 times by default.")],
+    }
+    assert client.post(URL, json={}).status_code == 202
+    title, source, text = checks.create_check.call_args.args[3:]
+    assert (title, source) == ("Changes in version 2", "version")
+    assert "Retried 5 times" in text
+
+
+@pytest.mark.parametrize(
+    ("saved", "message"),
+    [
+        ({2: [Passage("a")]}, "no older version"),
+        ({1: [Passage("a")], 2: [Passage("a")]}, "Nothing changed"),
+        ({1: [Passage("a")], 2: [Passage("b" * 20_001)]}, "Too much"),
+    ],
+)
+def test_own_version_without_a_usable_change(client, api, saved, message):
+    guides, _, jobs = api
+    guides.load_passages.return_value = saved
+    res = client.post(URL, json={})
+    assert res.status_code == 409 and message in res.json()["detail"]
+    assert jobs == []
+
+
+@pytest.mark.parametrize(
+    ("document", "message"),
+    [
+        ({"statements_status": "working"}, "Still reading"),
+        ({"statements_followed": 1}, "Find or update"),
+        ({"statements_followed": None}, "Find or update"),
+    ],
+)
+def test_statements_must_be_ready_first(client, api, document, message):
+    guides, _, jobs = api
+    guides.get_document.return_value.update(document)
+    res = client.post(URL, json={"text": "New"})
+    assert res.status_code == 409 and message in res.json()["detail"]
+    assert jobs == []
+
+
+def test_check_refused_for_bad_input_limits_and_double_clicks(client, api):
+    guides, checks, jobs = api
+    status = lambda body: client.post(URL, json=body).status_code  # noqa: E731
+    assert status({"text": "  "}) == 400
+    assert status({"text": "x" * 20_001}) == 422
+    assert status({"text": "New", "title": "x" * 61}) == 422
+
+    checks.list_checks.return_value = [{"status": "working"}]
+    assert status({"text": "New"}) == 409
+    checks.list_checks.return_value = [{"status": "ready"}] * 20
+    assert status({"text": "New"}) == 409
+    checks.list_checks.return_value = []
+    checks.create_check.side_effect = CheckRunning
+    assert status({"text": "New"}) == 409
+    checks.create_check.side_effect = None
+    guides.list_statements.return_value = [statement("gone", 1, 1)]
+    assert status({"text": "New"}) == 409
+    assert jobs == []
+
+
+def test_continue_runs_once_and_delete_works(client, api):
+    _, checks, jobs = api
+    assert client.post(f"{URL}/{CHECK}/continue").status_code == 202
+    checks.claim_check.return_value = False
+    assert client.post(f"{URL}/{CHECK}/continue").status_code == 409
+    assert jobs == [(CHECK, DOC, USER, "router")]
+    assert client.delete(f"{URL}/{CHECK}").status_code == 204
+    checks.delete_check.assert_called_once_with(CHECK, DOC, USER)

@@ -177,3 +177,29 @@ async def test_replies_are_saved_and_never_asked_twice(tmp_path):
     judge = recorded_judge(load_judgements(path))
     report = await run(cases, "rescan", judge)
     assert (report["recall"], report["precision"]) == (1.0, 0.667)
+
+
+# ---------- the product's claim checker, scored on the pilot ----------
+
+
+def test_recorded_evidence_covers_every_statement_and_every_alarm_has_proof():
+    from app.services.guides.compare import flat
+    from evals.drift.evidence import change_text, load_recorded
+
+    recorded = load_recorded()
+    cases = load_cases()
+    assert set(recorded) == {c.id for c in cases}
+    for case in cases:
+        facts = recorded[case.id]["facts"]
+        assert set(facts) == {f.id for f in case.facts}
+        for fact in facts.values():
+            if fact["final"] == "wrong":
+                assert fact["quote"] in flat(change_text(case))
+
+
+def test_evidence_report_counts_both_lists_the_user_sees():
+    from evals.drift.evidence import load_recorded, report
+
+    results = report(load_cases(), load_recorded())
+    assert results["shown"]["recall"] >= results["now wrong"]["recall"]
+    assert results["now wrong"]["precision"] >= results["first look"]["precision"]
