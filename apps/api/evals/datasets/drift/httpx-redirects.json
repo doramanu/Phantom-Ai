@@ -1,0 +1,100 @@
+{
+  "id": "httpx-redirects",
+  "source": "https://github.com/encode/httpx/pull/1808",
+  "license": "BSD-3-Clause, Copyright © 2019, [Encode OSS Ltd](https://www.encode.io/).",
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## 0.20.0 (13th October, 2021)\n\nThe 0.20.0 release adds an integrated command-line client, and also includes some\ndesign changes. The most notable of these is that redirect responses are no longer\nautomatically followed, unless specifically requested.\n\nThis design decision prioritises a more explicit approach to redirects, in order\nto avoid code that unintentionally issues multiple requests as a result of\nmisconfigured URLs.\n\nFor example, previously a client configured to send requests to `http://api.github.com/`\nwould end up sending every API request twice, as each request would be redirected to `https://api.github.com/`.\n\nIf you do want auto-redirect behaviour, you can enable this either by configuring\nthe client instance with `Client(follow_redirects=True)`, or on a per-request\nbasis, with `.get(..., follow_redirects=True)`.\n\nThis change is a classic trade-off between convenience and precision, with no \"right\"\nanswer. See [discussion #1785](https://github.com/encode/httpx/discussions/1785) for more\ncontext.\n\nThe other major design change is an update to the Transport API, which is the low-level\ninterface against which requests are sent. Previously this interface used only primitive\ndatastructures, like so...\n\n```python\n(status_code, headers, stream, extensions) = transport.handle_request(method, url, headers, stream, extensions)\ntry\n    ...\nfinally:\n    stream.close()\n```\n\nNow the interface is much simpler...\n\n```python\nresponse = transport.handle_request(request)\ntry\n    ...\nfinally:\n    response.close()\n```\n\n### Changed\n\n* The `allow_redirects` flag is now `follow_redirects` and defaults to `False`.\n* The `raise_for_status()` method will now raise an exception for any responses\n  except those with 2xx status codes. Previously only 4xx and 5xx status codes\n  would result in an exception.\n* The low-level transport API changes to the much simpler `response = transport.handle_request(request)`.\n* The `client.send()` method no longer accepts a `timeout=...` argument, but the\n  `client.build_request()` does. This required by the signature change of the\n  Transport API. The request timeout configuration is now stored on the request\n  instance, as `request.extensions['timeout']`.\n\n### Added\n\n* Added the `httpx` command-line client.\n* Response instances now include `.is_informational`, `.is_success`, `.is_redirect`, `.is_client_error`, and `.is_server_error`\n  properties for checking 1xx, 2xx, 3xx, 4xx, and 5xx response types. Note that the behaviour of `.is_redirect` is slightly different in that it now returns True for all 3xx responses, in order to allow for a consistent set of properties onto the different HTTP status code types. The `response.has_redirect_location` location may be used to determine responses with properly formed URL redirects.\n\n### Fixed\n\n* `response.iter_bytes()` no longer raises a ValueError when called on a response with no content. (Pull #1827)\n* The `'wsgi.error'` configuration now defaults to `sys.stderr`, and is corrected to be a `TextIO` interface, not a `BytesIO` interface. Additionally, the WSGITransport now accepts a `wsgi_error` confguration. (Pull #1828)\n* Follow the WSGI spec by properly closing the iterable returned by the application. (Pull #1830)"
+    },
+    {
+      "path": "docs/quickstart.md",
+      "before": "By default, HTTPX will follow redirects for all HTTP methods.",
+      "after": "By default, HTTPX will **not** follow redirects for all HTTP methods, although\nthis can be explicitly enabled."
+    },
+    {
+      "path": "docs/quickstart.md",
+      "before": "You can modify the default redirection handling with the allow_redirects parameter:",
+      "after": "You can modify the default redirection handling with the `follow_redirects` parameter:"
+    },
+    {
+      "path": "docs/compatibility.md",
+      "before": "In `requests`, all top-level API follow redirects by default except `HEAD`.\nIn consideration of consistency, we make `HEAD` follow redirects by default in HTTPX.",
+      "after": ""
+    },
+    {
+      "path": "docs/quickstart.md",
+      "before": "```pycon\n>>> r = httpx.get('http://github.com/')\n>>> r.url\nURL('https://github.com/')\n>>> r.status_code\n200\n>>> r.history\n[<Response [301 Moved Permanently]>]\n```",
+      "after": "```pycon\n>>> r = httpx.get('http://github.com/', follow_redirects=True)\n>>> r.url\nURL('https://github.com/')\n>>> r.status_code\n200\n>>> r.history\n[<Response [301 Moved Permanently]>]\n```"
+    },
+    {
+      "path": "docs/quickstart.md",
+      "before": "```pycon\n>>> r = httpx.get('http://httpbin.org/cookies/set?chocolate=chip', allow_redirects=False)\n>>> r.cookies['chocolate']\n'chip'\n```",
+      "after": "```pycon\n>>> r = httpx.get('https://httpbin.org/cookies/set?chocolate=chip')\n>>> r.cookies['chocolate']\n'chip'\n```"
+    },
+    {
+      "path": "docs/compatibility.md",
+      "before": "When using `allow_redirects=False`, the `requests` library exposes an attribute `response.next`, which can be used to obtain the next redirect request.",
+      "after": "The `requests` library exposes an attribute `response.next`, which can be used to obtain the next redirect request."
+    }
+  ],
+  "facts": [
+    {
+      "id": "follows-default",
+      "text": "HTTPX follows redirects by default for all HTTP methods.",
+      "path": "docs/quickstart.md",
+      "cited": "By default, HTTPX will follow redirects for all HTTP methods.",
+      "stale": null
+    },
+    {
+      "id": "allow-redirects",
+      "text": "Redirect handling is changed with the `allow_redirects` parameter.",
+      "path": "docs/quickstart.md",
+      "cited": "You can modify the default redirection handling with the allow_redirects parameter:",
+      "stale": null
+    },
+    {
+      "id": "history",
+      "text": "A response's `history` property lists the redirects that were followed.",
+      "path": "docs/quickstart.md",
+      "cited": "The `history` property of the response can be used to inspect any followed redirects.",
+      "stale": null
+    },
+    {
+      "id": "head",
+      "text": "In HTTPX, `HEAD` requests follow redirects by default.",
+      "path": "docs/compatibility.md",
+      "cited": "we make `HEAD` follow redirects by default in HTTPX.",
+      "stale": null
+    },
+    {
+      "id": "https-example",
+      "text": "A plain `httpx.get('http://github.com/')` ends up at the https address.",
+      "path": "docs/quickstart.md",
+      "cited": ">>> r = httpx.get('http://github.com/')\n>>> r.url\nURL('https://github.com/')",
+      "stale": null
+    },
+    {
+      "id": "cookies",
+      "text": "Cookies set by a redirect response can be read by passing `allow_redirects=False`.",
+      "path": "docs/quickstart.md",
+      "cited": "r = httpx.get('http://httpbin.org/cookies/set?chocolate=chip', allow_redirects=False)",
+      "stale": null
+    },
+    {
+      "id": "requests-next",
+      "text": "With redirects turned off, the `requests` library exposes `response.next`.",
+      "path": "docs/compatibility.md",
+      "cited": "the `requests` library exposes an attribute `response.next`",
+      "stale": null
+    },
+    {
+      "id": "cookie-strict",
+      "text": "HTTPX handles per-request cookies more strictly so that cookie persistence is clearer.",
+      "path": "docs/compatibility.md",
+      "cited": "it provides clearer expectations around cookie persistence, particularly when redirects occur.",
+      "stale": null
+    }
+  ]
+}

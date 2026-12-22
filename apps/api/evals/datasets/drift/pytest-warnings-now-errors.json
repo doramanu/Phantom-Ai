@@ -1,0 +1,70 @@
+{
+  "id": "pytest-warnings-now-errors",
+  "source": "https://github.com/pytest-dev/pytest/issues/7363",
+  "license": "MIT, Copyright (c) 2004 Holger Krekel and others",
+  "changes": [
+    {
+      "path": "doc/en/changelog.rst",
+      "before": "",
+      "after": "- `#7363 <https://github.com/pytest-dev/pytest/issues/7363>`_: **PytestRemovedIn8Warning deprecation warnings are now errors by default.**\n\n  Following our plan to remove deprecated features with as little disruption as\n  possible, all warnings of type ``PytestRemovedIn8Warning`` now generate errors\n  instead of warning messages by default.\n\n  **The affected features will be effectively removed in pytest 8.1**, so please consult the\n  :ref:`deprecations` section in the docs for directions on how to update existing code.\n\n  In the pytest ``8.0.X`` series, it is possible to change the errors back into warnings as a\n  stopgap measure by adding this to your ``pytest.ini`` file:\n\n  .. code-block:: ini\n\n      [pytest]\n      filterwarnings =\n          ignore::pytest.PytestRemovedIn8Warning\n\n  But this will stop working when pytest ``8.1`` is released.\n\n  **If you have concerns** about the removal of a specific feature, please add a\n  comment to :issue:`7363`.\n\n\nVersion Compatibility\n^^^^^^^^^^^^^^^^^^^^^"
+    }
+  ],
+  "facts": [
+    {
+      "id": "nose-support",
+      "text": "pytest has basic support for running tests written for nose.",
+      "path": "doc/en/how-to/nose.rst",
+      "cited": "``pytest`` has basic support for running tests written for nose_.",
+      "stale": null
+    },
+    {
+      "id": "nose-setup",
+      "text": "A plain function or method called `setup` runs before each test.",
+      "path": "doc/en/how-to/nose.rst",
+      "cited": "any function or method called ``setup`` will be called during the setup phase for each test",
+      "stale": null
+    },
+    {
+      "id": "nose-run",
+      "text": "nose style tests can be run by simply calling `pytest`.",
+      "path": "doc/en/how-to/nose.rst",
+      "cited": "you should be able to run your nose style tests and make use of pytest's capabilities.",
+      "stale": null
+    },
+    {
+      "id": "private-constructors",
+      "text": "Constructing pytest's private classes directly only gives a warning.",
+      "path": "doc/en/deprecations.rst",
+      "cited": "now issue a deprecation warning, which may become a hard error in pytest 8.",
+      "stale": null
+    },
+    {
+      "id": "policy",
+      "text": "When a deprecation expires, its warning becomes an error by default.",
+      "path": "doc/en/backwards-compatibility.rst",
+      "cited": "into **errors** by default.",
+      "stale": null
+    },
+    {
+      "id": "tmpdir",
+      "text": "The `tmpdir` fixture returns legacy `py.path.local` objects.",
+      "path": "doc/en/how-to/tmp_path.rst",
+      "cited": "but use/return legacy `py.path.local`_ objects",
+      "stale": null
+    },
+    {
+      "id": "filterwarnings",
+      "text": "Warning filters can be set with the `filterwarnings` ini option.",
+      "path": "doc/en/how-to/capture-warnings.rst",
+      "cited": "file using the\n``filterwarnings`` ini option.",
+      "stale": null
+    },
+    {
+      "id": "nose-doctests",
+      "text": "nose-style doctests are not collected and run correctly.",
+      "path": "doc/en/how-to/nose.rst",
+      "cited": "nose-style doctests are not collected and executed correctly",
+      "stale": null
+    }
+  ]
+}

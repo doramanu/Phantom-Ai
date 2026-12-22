@@ -57,6 +57,15 @@ def demo():
     return parse_case(CASE)
 
 
+def test_the_real_cases_load_with_credit_and_unique_names():
+    cases = load_cases()
+    assert len(cases) == 12
+    assert len({c.id for c in cases}) == 12
+    assert sum(len(c.facts) for c in cases) == 93
+    assert all(c.source.startswith("https://github.com/") for c in cases)
+    assert all("Copyright" in c.license for c in cases)
+
+
 async def says_payments_break_retries(item, changes):
     return "stale" if item.id in ("size", "retry") else "valid"
 

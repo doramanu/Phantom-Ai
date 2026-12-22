@@ -1,0 +1,70 @@
+{
+  "id": "uv-macos-directories",
+  "source": "https://github.com/astral-sh/uv/pull/8627",
+  "license": "MIT, Copyright (c) 2025-2026 Astral Software Inc.",
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "- Migrate to XDG and Linux strategy for macOS directories ([#5806](https://github.com/astral-sh/uv/pull/5806))"
+    }
+  ],
+  "facts": [
+    {
+      "id": "cache-help",
+      "text": "On macOS the uv cache folder is `$HOME/Library/Caches/uv`.",
+      "path": "crates/uv-cache/src/cli.rs",
+      "cited": "Defaults to `$HOME/Library/Caches/uv` on macOS",
+      "stale": null
+    },
+    {
+      "id": "cache-settings",
+      "text": "The `cache-dir` setting defaults to `~/Library/Caches/uv` on macOS.",
+      "path": "docs/reference/settings.md",
+      "cited": "Defaults to `$HOME/Library/Caches/uv` on macOS",
+      "stale": null
+    },
+    {
+      "id": "tools-dir",
+      "text": "uv tools are stored under `~/.local/share/uv/tools`, for example.",
+      "path": "docs/concepts/tools.md",
+      "cited": "is in the uv application state directory, e.g., `~/.local/share/uv/tools`.",
+      "stale": null
+    },
+    {
+      "id": "tools-bin",
+      "text": "Tool executables follow the XDG standard on every platform, including macOS.",
+      "path": "docs/concepts/tools.md",
+      "cited": "the XDG standard is used on _all platforms_ notably including Windows and macOS",
+      "stale": null
+    },
+    {
+      "id": "user-config",
+      "text": "On macOS, user settings are read from `~/.config/uv/uv.toml`.",
+      "path": "docs/configuration/files.md",
+      "cited": "uv will also discover user-level configuration at `~/.config/uv/uv.toml` (or `$XDG_CONFIG_HOME/uv/uv.toml`) on macOS and Linux",
+      "stale": null
+    },
+    {
+      "id": "thread-safe",
+      "text": "The uv cache is safe for several uv commands at once.",
+      "path": "docs/concepts/cache.md",
+      "cited": "uv's cache is designed to be thread-safe and append-only",
+      "stale": null
+    },
+    {
+      "id": "no-clean-running",
+      "text": "Running `uv cache clean` while other uv commands run is not safe.",
+      "path": "docs/concepts/cache.md",
+      "cited": "it's _not_ safe to modify the uv cache (e.g., `uv cache clean`) while other uv commands are running",
+      "stale": null
+    },
+    {
+      "id": "cache-dir-command",
+      "text": "`uv cache dir` shows where the cache is.",
+      "path": "docs/getting-started/features.md",
+      "cited": "`uv cache dir`: Show the uv cache directory path.",
+      "stale": null
+    }
+  ]
+}

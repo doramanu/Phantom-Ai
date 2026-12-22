@@ -1,0 +1,100 @@
+{
+  "id": "click-deprecated-classes",
+  "source": "https://github.com/pallets/click/issues/2590",
+  "license": "BSD-3-Clause, Copyright 2014 Pallets",
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "Version 8.2.0\n-------------\n\nReleased 2025-05-10\n\n-   Drop support for Python 3.7, 3.8, and 3.9. :pr:`2588` :pr:`2893`\n-   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.\n    :pr:`2438`\n-   Use ``flit_core`` instead of ``setuptools`` as build backend. :pr:`2543`\n-   Deprecate the ``__version__`` attribute. Use feature detection, or\n    ``importlib.metadata.version(\"click\")``, instead. :issue:`2598`\n-   ``BaseCommand`` is deprecated. ``Command`` is the base class for all\n    commands. :issue:`2589`\n-   ``MultiCommand`` is deprecated. ``Group`` is the base class for all group\n    commands. :issue:`2590`\n-   The current parser and related classes and methods, are deprecated.\n    :issue:`2205`\n\n    -   ``OptionParser`` and the ``parser`` module, which is a modified copy of\n        ``optparse`` in the standard library.\n    -   ``Context.protected_args`` is unneeded. ``Context.args`` contains any\n        remaining arguments while parsing.\n    -   ``Parameter.add_to_parser`` (on both ``Argument`` and ``Option``) is\n        unneeded. Parsing works directly without building a separate parser.\n    -   ``split_arg_string`` is moved from ``parser`` to ``shell_completion``.\n\n-   Enable deferred evaluation of annotations with\n    ``from __future__ import annotations``. :pr:`2270`\n-   When generating a command's name from a decorated function's name, the\n    suffixes ``_command``, ``_cmd``, ``_group``, and ``_grp`` are removed.\n    :issue:`2322`\n-   Show the ``types.ParamType.name`` for ``types.Choice`` options within\n    ``--help`` message if ``show_choices=False`` is specified.\n    :issue:`2356`\n-   Do not display default values in prompts when ``Option.show_default`` is\n    ``False``. :pr:`2509`\n-   Add ``get_help_extra`` method on ``Option`` to fetch the generated extra\n    items used in ``get_help_record`` to render help text. :issue:`2516`\n    :pr:`2517`\n-   Keep stdout and stderr streams independent in ``CliRunner``. Always\n    collect stderr output and never raise an exception. Add a new\n    output stream to simulate what the user sees in its terminal. Removes\n    the ``mix_stderr`` parameter in ``CliRunner``. :issue:`2522` :pr:`2523`\n-   ``Option.show_envvar`` now also shows environment variable in error messages.\n    :issue:`2695` :pr:`2696`\n-   ``Context.close`` will be called on exit. This results in all\n    ``Context.call_on_close`` callbacks and context managers added via\n    ``Context.with_resource`` to be closed on exit as well. :pr:`2680`\n-   Add ``ProgressBar(hidden: bool)`` to allow hiding the progressbar. :issue:`2609`\n-   A ``UserWarning`` will be shown when multiple parameters attempt to use the\n    same name. :issue:`2396`\n-   When using ``Option.envvar`` with ``Option.flag_value``, the ``flag_value``\n    will always be used instead of the value of the environment variable.\n    :issue:`2746` :pr:`2788`\n-   Add ``Choice.get_invalid_choice_message`` method for customizing the\n    invalid choice message. :issue:`2621` :pr:`2622`\n-   If help is shown because ``no_args_is_help`` is enabled (defaults to ``True``\n    for groups, ``False`` for commands), the exit code is 2 instead of 0.\n    :issue:`1489` :pr:`1489`\n-   Contexts created during shell completion are closed properly, fixing\n    a ``ResourceWarning`` when using ``click.File``. :issue:`2644` :pr:`2800`\n    :pr:`2767`\n-   ``click.edit(filename)`` now supports passing an iterable of filenames in\n    case the editor supports editing multiple files at once. Its return type\n    is now also typed: ``AnyStr`` if ``text`` is passed, otherwise ``None``.\n    :issue:`2067` :pr:`2068`\n-   Specialized typing of ``progressbar(length=...)`` as ``ProgressBar[int]``.\n    :pr:`2630`\n-   Improve ``echo_via_pager`` behaviour in face of errors.\n    :issue:`2674`\n\n    -   Terminate the pager in case a generator passed to ``echo_via_pager``\n        raises an exception.\n    -   Ensure to always close the pipe to the pager process and wait for it\n        to terminate.\n    -   ``echo_via_pager`` will not ignore ``KeyboardInterrupt`` anymore. This\n        allows the user to search for future output of the generator when\n        using less and then aborting the program using ctrl-c.\n\n-   ``deprecated: bool | str`` can now be used on options and arguments. This\n    previously was only available for ``Command``. The message can now also be\n    customised by using a ``str`` instead of a ``bool``. :issue:`2263` :pr:`2271`\n\n    -   ``Command.deprecated`` formatting in ``--help`` changed from\n        ``(Deprecated) help`` to ``help (DEPRECATED)``.\n    -   Parameters cannot be required nor prompted or an error is raised.\n    -   A warning will be printed when something deprecated is used.\n\n-   Add a ``catch_exceptions`` parameter to ``CliRunner``. If\n    ``catch_exceptions`` is not passed to ``CliRunner.invoke``, the value\n    from ``CliRunner`` is used. :issue:`2817` :pr:`2818`\n-   ``Option.flag_value`` will no longer have a default value set based on\n    ``Option.default`` if ``Option.is_flag`` is ``False``. This results in\n    ``Option.default`` not needing to implement `__bool__`. :pr:`2829`\n-   Incorrect ``click.edit`` typing has been corrected. :pr:`2804`\n-   ``Choice`` is now generic and supports any iterable value.\n    This allows you to use enums and other non-``str`` values. :pr:`2796`\n    :issue:`605`\n-   Fix setup of help option's defaults when using a custom class on its\n    decorator. Removes ``HelpOption``. :issue:`2832` :pr:`2840`"
+    },
+    {
+      "path": "docs/commands.rst",
+      "before": "The most important feature of Click is the concept of arbitrarily nesting\ncommand line utilities.  This is implemented through the :class:`Command`\nand :class:`Group` (actually :class:`MultiCommand`).",
+      "after": ""
+    },
+    {
+      "path": "docs/commands.rst",
+      "before": "    class MyCLI(click.MultiCommand):",
+      "after": ""
+    },
+    {
+      "path": "docs/complex.rst",
+      "before": "Large CLIs and CLIs with slow imports may benefit from deferring the loading of\nsubcommands. The interfaces which support this mode of use are\n:meth:`MultiCommand.list_commands` and :meth:`MultiCommand.get_command`. A custom\n:class:`MultiCommand` subclass can implement a lazy loader by storing extra data such\nthat :meth:`MultiCommand.get_command` is responsible for running imports.",
+      "after": "Large CLIs and CLIs with slow imports may benefit from deferring the loading of\nsubcommands. The interfaces which support this mode of use are\n:meth:`Group.list_commands` and :meth:`Group.get_command`. A custom\n:class:`Group` subclass can implement a lazy loader by storing extra data such\nthat :meth:`Group.get_command` is responsible for running imports."
+    },
+    {
+      "path": "docs/exceptions.rst",
+      "before": "Click's main error handling is happening in :meth:`BaseCommand.main`.  In\nthere it handles all subclasses of :exc:`ClickException` as well as the\nstandard :exc:`EOFError` and :exc:`KeyboardInterrupt` exceptions.  The\nlatter are internally translated into an :exc:`Abort`.",
+      "after": "Click's main error handling is happening in :meth:`Command.main`.  In\nthere it handles all subclasses of :exc:`ClickException` as well as the\nstandard :exc:`EOFError` and :exc:`KeyboardInterrupt` exceptions.  The\nlatter are internally translated into an :exc:`Abort`."
+    },
+    {
+      "path": "docs/upgrading.rst",
+      "before": "    def compatcallback(f):\n        # Click 1.0 does not have a version string stored, so we need to\n        # use getattr here to be safe.\n        if getattr(click, '__version__', '0.0') >= '2.0':\n            return f\n        return update_wrapper(lambda ctx, value: f(ctx, None, value), f)",
+      "after": ""
+    },
+    {
+      "path": "docs/commands.rst",
+      "before": "Where do the returned functions go?  The chained multicommand can register\na callback with :meth:`MultiCommand.result_callback` that goes over all\nthese functions and then invoke them.",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "group-multi",
+      "text": "`Group` is actually implemented by `MultiCommand`.",
+      "path": "docs/commands.rst",
+      "cited": ":class:`Command` and :class:`Group` (actually\n:class:`MultiCommand`).",
+      "stale": null
+    },
+    {
+      "id": "subclass-multi",
+      "text": "A custom multi command is written by subclassing `click.MultiCommand`.",
+      "path": "docs/commands.rst",
+      "cited": "class MyCLI(click.MultiCommand):",
+      "stale": null
+    },
+    {
+      "id": "lazy-loading",
+      "text": "Lazy loading uses `MultiCommand.list_commands` and `MultiCommand.get_command`.",
+      "path": "docs/complex.rst",
+      "cited": "The interfaces which support this mode of use are\n:meth:`MultiCommand.list_commands` and :meth:`MultiCommand.get_command`.",
+      "stale": null
+    },
+    {
+      "id": "error-handling",
+      "text": "Click's main error handling happens in `BaseCommand.main`.",
+      "path": "docs/exceptions.rst",
+      "cited": ":meth:`BaseCommand.main`",
+      "stale": null
+    },
+    {
+      "id": "version-attr",
+      "text": "Code can read `click.__version__` to detect the installed version.",
+      "path": "docs/upgrading.rst",
+      "cited": "getattr(click, '__version__', '0.0') >= '2.0'",
+      "stale": null
+    },
+    {
+      "id": "split-arg",
+      "text": "`split_arg_string` is imported from `click.parser`.",
+      "path": "docs/shell-completion.rst",
+      "cited": "from click.parser import split_arg_string",
+      "stale": null
+    },
+    {
+      "id": "virtualenv",
+      "text": "Installing Click in a virtual environment is recommended.",
+      "path": "docs/quickstart.rst",
+      "cited": "Installing into a virtual environment is highly recommended.",
+      "stale": null
+    },
+    {
+      "id": "multicommand-callback",
+      "text": "A chained command's results are handled with `result_callback`.",
+      "path": "docs/commands.rst",
+      "cited": ":meth:`MultiCommand.result_callback`",
+      "stale": null
+    }
+  ]
+}

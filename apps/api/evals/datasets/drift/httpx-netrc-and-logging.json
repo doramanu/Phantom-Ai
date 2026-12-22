@@ -1,0 +1,95 @@
+{
+  "id": "httpx-netrc-and-logging",
+  "source": "https://github.com/encode/httpx/pull/2525",
+  "license": "BSD-3-Clause, Copyright © 2019, [Encode OSS Ltd](https://www.encode.io/).",
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## 0.24.0 (6th April, 2023)\n\n### Changed\n\n* The logging behaviour has been changed to be more in-line with other standard Python logging usages. We no longer have a custom `TRACE` log level, and we no longer use the `HTTPX_LOG_LEVEL` environment variable to auto-configure logging. We now have a significant amount of `DEBUG` logging available at the network level. Full documentation is available at https://www.python-httpx.org/logging/ (#2547, encode/httpcore#648)\n* The `Response.iter_lines()` method now matches the stdlib behaviour and does not include the newline characters. It also resolves a performance issue. (#2423)\n* Query parameter encoding switches from using + for spaces and %2F for forward slash, to instead using %20 for spaces and treating forward slash as a safe, unescaped character. This differs from `requests`, but is in line with browser behavior in Chrome, Safari, and Firefox. Both options are RFC valid. (#2543)\n* NetRC authentication is no longer automatically handled, but is instead supported by an explicit `httpx.NetRCAuth()` authentication class. See the documentation at https://www.python-httpx.org/advanced/#netrc-support (#2525)\n\n### Removed\n\n* The `rfc3986` dependancy has been removed. (#2252)"
+    },
+    {
+      "path": "docs/advanced.md",
+      "before": "HTTPX supports .netrc file. In `trust_env=True` cases, if auth parameter is\nnot defined, HTTPX tries to add auth into request's header from .netrc file.",
+      "after": ""
+    },
+    {
+      "path": "docs/advanced.md",
+      "before": "If `NETRC` environment is empty, HTTPX tries to use default files.\n(`~/.netrc`, `~/_netrc`)",
+      "after": ""
+    },
+    {
+      "path": "docs/advanced.md",
+      "before": "As default `trust_env` is true. To set false:\n```pycon\n>>> httpx.get('https://example.org/', trust_env=False)\n```",
+      "after": "r = httpx.get(\"https://example.org\", verify=False)\n```"
+    },
+    {
+      "path": "docs/environment_variables.md",
+      "before": "If set to `debug`, then HTTP requests will be logged to `stderr`. This is useful for general purpose reporting of network activity.",
+      "after": ""
+    },
+    {
+      "path": "docs/environment_variables.md",
+      "before": "Valid values: `debug`, `trace` (case-insensitive)",
+      "after": "Valid values: a filename"
+    }
+  ],
+  "facts": [
+    {
+      "id": "netrc-auto",
+      "text": "With `trust_env=True` and no `auth` given, HTTPX takes credentials from the .netrc file.",
+      "path": "docs/advanced.md",
+      "cited": "In `trust_env=True` cases, if auth parameter is not defined, HTTPX tries to add auth into request's header from .netrc file.",
+      "stale": null
+    },
+    {
+      "id": "netrc-default-files",
+      "text": "With no `NETRC` variable set, HTTPX reads the default netrc files.",
+      "path": "docs/advanced.md",
+      "cited": "If `NETRC` environment is empty, HTTPX tries to use default files.",
+      "stale": null
+    },
+    {
+      "id": "trust-env-default",
+      "text": "`trust_env` is true by default.",
+      "path": "docs/advanced.md",
+      "cited": "As default `trust_env` is true.",
+      "stale": null
+    },
+    {
+      "id": "env-used",
+      "text": "HTTPX reads environment variables by default.",
+      "path": "docs/environment_variables.md",
+      "cited": "Environment variables are used by default.",
+      "stale": null
+    },
+    {
+      "id": "log-level-debug",
+      "text": "Setting `HTTPX_LOG_LEVEL=debug` logs HTTP requests to stderr.",
+      "path": "docs/environment_variables.md",
+      "cited": "If set to `debug`, then HTTP requests will be logged to `stderr`.",
+      "stale": null
+    },
+    {
+      "id": "log-level-values",
+      "text": "`HTTPX_LOG_LEVEL` accepts `debug` and `trace`.",
+      "path": "docs/environment_variables.md",
+      "cited": "Valid values: `debug`, `trace` (case-insensitive)",
+      "stale": null
+    },
+    {
+      "id": "iter-lines",
+      "text": "A streamed response can be read line by line with `iter_lines()`.",
+      "path": "docs/quickstart.md",
+      "cited": "for line in r.iter_lines():",
+      "stale": null
+    },
+    {
+      "id": "trust-env-off",
+      "text": "Setting `trust_env=False` makes HTTPX ignore environment variables.",
+      "path": "docs/environment_variables.md",
+      "cited": "To ignore environment variables, `trust_env` has to be set `False`.",
+      "stale": null
+    }
+  ]
+}
