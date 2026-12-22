@@ -9,7 +9,11 @@ export type Action = {
   summary: string;
   args: Record<string, unknown>;
   status: "pending" | "executing" | "executed" | "rejected" | "failed";
-  result: { error?: string; filename?: string } | null;
+  result: {
+    error?: string;
+    filename?: string;
+    outcome_unknown?: boolean;
+  } | null;
   after_untrusted: boolean;
   created_at: string;
 };
@@ -83,7 +87,9 @@ function Card({ action, onDecided }: { action: Action; onDecided: () => void }) 
         <span
           className={action.status === "failed" ? "text-red-600" : "text-gray-500"}
         >
-          {STATUS_LABEL[action.status]}
+          {action.result?.outcome_unknown
+            ? "Not sure it finished"
+            : STATUS_LABEL[action.status]}
           {action.result?.error ? `: ${action.result.error}` : ""}
         </span>
         {action.status === "pending" && (

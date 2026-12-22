@@ -59,11 +59,20 @@ class FakeStore:
         row = self.actions.get(action_id)
         if not row or row["user_id"] != user_id or row["status"] != "pending":
             return None
-        row["status"] = new_status
+        row.update(status=new_status, decided_at=datetime.now(UTC).isoformat())
         return dict(row)
 
     def finish_action(self, user_id, action_id, status, result):
         self.actions[action_id].update(status=status, result=result)
+
+    def close_stuck(self, user_id, started_before, result):
+        for row in self.actions.values():
+            if (
+                row["user_id"] == user_id
+                and row["status"] == "executing"
+                and datetime.fromisoformat(row["decided_at"]) < started_before
+            ):
+                row.update(status="failed", result=result)
 
     def count_notes(self, user_id):
         return len([n for n in self.notes if n["user_id"] == user_id])
@@ -366,3 +375,46 @@ def test_mcp_has_no_approve_tool(db):
 def test_mcp_tool_errors_keep_their_message(db):
     res = mcp_call("propose_email_draft", {"to": "bad", "subject": "s", "body": "b"})
     assert res.is_error and "email address" in res.content[0].text
+
+
+# ---- interrupted runs
+
+
+def _stuck(db, minutes_ago):
+    action = propose("save_note", NOTE).action
+    started = datetime.now(UTC) - timedelta(minutes=minutes_ago)
+    db.actions[action["id"]].update(status="executing", decided_at=started.isoformat())
+    return action["id"]
+
+
+def test_an_interrupted_action_is_closed_as_unknown_and_never_rerun(client, db):
+    action_id = _stuck(db, minutes_ago=10)
+
+    (listed,) = client.get("/api/actions").json()["actions"]
+
+    assert listed["status"] == "failed"
+    assert listed["result"]["outcome_unknown"] is True
+    assert approve(client, action_id).status_code == 409
+    assert db.notes == []
+
+
+def test_an_action_that_just_started_is_left_running(client, db):
+    action_id = _stuck(db, minutes_ago=0)
+
+    client.get("/api/actions")
+
+    assert db.actions[action_id]["status"] == "executing"
+
+
+def test_a_crash_while_running_reports_the_outcome_as_unknown(client, db, monkeypatch):
+    action = propose("save_note", NOTE).action
+
+    def boom(*args):
+        raise RuntimeError("connection lost")
+
+    monkeypatch.setattr(store, "insert_note", boom)
+
+    res = approve(client, action["id"]).json()
+
+    assert res["status"] == "failed"
+    assert res["result"]["outcome_unknown"] is True

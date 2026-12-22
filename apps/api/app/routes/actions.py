@@ -15,6 +15,15 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api", tags=["actions"])
 
 EXPIRES_AFTER = timedelta(hours=24)
+# Every action is a quick database write or file build. One still "executing"
+# after this long was interrupted.
+STUCK_AFTER = timedelta(minutes=2)
+# We cannot tell whether the change happened, so say that instead of guessing.
+OUTCOME_UNKNOWN = {
+    "error": "This was interrupted, so it may or may not have happened. "
+    "Check before asking again.",
+    "outcome_unknown": True,
+}
 
 
 def _not_found() -> HTTPException:
@@ -27,6 +36,7 @@ def my_actions(
     conversation_id: str | None = Query(None, max_length=64),
     user: dict = Depends(get_current_user),
 ):
+    store.close_stuck(user["sub"], datetime.now(UTC) - STUCK_AFTER, OUTCOME_UNKNOWN)
     return {"actions": store.list_actions(user["sub"], conversation_id)}
 
 
@@ -57,7 +67,8 @@ def approve(action_id: UUID, user: dict = Depends(get_current_user)):
         status, result = "failed", {"error": str(exc)}
     except Exception:
         logger.exception("Action %s failed", claimed["tool"])
-        status, result = "failed", {"error": "Something went wrong."}
+        # An unexpected crash can come after the write already happened.
+        status, result = "failed", OUTCOME_UNKNOWN
     store.finish_action(user_id, str(action_id), status, result)
     return {**claimed, "status": status, "result": result}
 
