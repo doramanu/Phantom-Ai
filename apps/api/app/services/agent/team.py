@@ -48,8 +48,8 @@ def parse_plan(raw: str, limit: int) -> list[str]:
 
 
 def parse_verdict(raw: str) -> tuple[str, list[str]]:
-    """Returns ("approve" | "revise", issues). Unreadable output means approve:
-    a flaky reviewer must never block an answer."""
+    """Returns ("approve" | "revise" | "unverified", issues). Unreadable output
+    is "unverified": the answer still goes out, but nobody may call it checked."""
     obj = _first_json_object(raw) or {}
     issues = [
         str(i).strip()[:300]
@@ -58,7 +58,9 @@ def parse_verdict(raw: str) -> tuple[str, list[str]]:
     ][:5]
     if obj.get("verdict") == "revise" and issues:
         return "revise", issues
-    return "approve", issues
+    if obj.get("verdict") == "approve":
+        return "approve", issues
+    return "unverified", issues
 
 
 def remap_citations(text: str, offset: int) -> str:
