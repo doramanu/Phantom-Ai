@@ -1,6 +1,7 @@
 # Code tour: what is inside Phantom
 
 Read this before changing code, and be able to explain each part in your own words.
+The details of each part are in [How each part works](HOW_IT_WORKS.md).
 
 ## The big picture
 
@@ -35,7 +36,6 @@ Browser (apps/web)  -->  API (apps/api)  -->  Database (Supabase)
 | `agent/` | Use tools step by step; the research team | `loop.py`, then `team.py` |
 | `memory/` | Remember facts about you | `service.py` |
 | `chat/` | Save conversations and titles | `conversations.py` |
-| `actions/` | Changes that wait for your approval | `tools.py` |
 | `tracing.py` | Record how long each step took | top of the file |
 
 Elsewhere: `sandbox/` runs untrusted tests on GitHub's computers, `app/routes/` are the web
@@ -55,9 +55,9 @@ ranked lists are combined, so passages found by both come first.
 **4. The agent is bounded.** It gets a few steps, cannot repeat the same call, and each
 tool has a time limit. Without limits it could loop forever.
 
-**5. Models only propose changes.** A tool that changes something saves a pending
-request. It runs only when you press Approve, and only once. This matters because a web
-page or document could try to trick the model.
+**5. Models only propose changes.** A corrected sentence is saved, not published. The pull
+request is opened only when you press Approve, and only once. This matters because the
+model can be wrong, and a document could try to trick it.
 
 ## Words you will meet
 
@@ -79,7 +79,7 @@ Answer these without looking:
 2. When can the router switch to another model, and when not?
 3. Why search documents in two ways?
 4. What stops the agent running forever?
-5. Why does an action wait for approval?
+5. Why does a fix wait for approval?
 
 ## How to run the checks
 
