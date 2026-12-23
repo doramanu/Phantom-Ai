@@ -1,9 +1,13 @@
 "use client";
 
+import { ArrowUp, Mic, Square } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
-import { TestOutcome, type ReleaseTest } from "../documents/[documentId]/ReleaseTests";
+import LivingOrb from "@/components/LivingOrb";
+import ReleaseLine from "@/components/ReleaseLine";
+import { cn } from "@/lib/utils";
+import type { ReleaseTest } from "../documents/[documentId]/ReleaseTests";
 import { Words, type Word } from "../documents/[documentId]/Words";
 import {
   canSpeak,
@@ -64,24 +68,24 @@ async function askPhantom(question: string, item: Item | null): Promise<Answer> 
 /** The saved evidence for what was just said. */
 function Evidence({ shown }: { shown: Shown }) {
   return (
-    <div className="mt-2 space-y-2 rounded border p-3 text-sm break-words">
+    <div className="mt-4 space-y-4 rounded-3xl border bg-card p-6 text-sm leading-relaxed break-words">
       <p>
-        <span className="text-gray-500">The guide: </span>
+        <span className="text-muted-foreground">The guide: </span>
         {shown.statement}
       </p>
       {shown.cited && shown.cited !== shown.statement && (
-        <p className="border-l-2 pl-2 whitespace-pre-wrap text-gray-600">{shown.cited}</p>
+        <p className="border-l-2 pl-2 whitespace-pre-wrap text-muted-foreground">{shown.cited}</p>
       )}
       <p>
-        <span className="text-gray-500">
+        <span className="text-muted-foreground">
           {shown.quote ? "The release notes: " : "The reason: "}
         </span>
         {shown.quote || shown.reason}
       </p>
-      {shown.test && <TestOutcome test={shown.test} />}
+      {shown.test && <ReleaseLine test={shown.test} />}
       {shown.words && (
         <p className="whitespace-pre-wrap">
-          <span className="text-gray-500">The correction: </span>
+          <span className="text-muted-foreground">The correction: </span>
           <Words words={shown.words} />
         </p>
       )}
@@ -220,72 +224,86 @@ export function Talk() {
   }, [ask]);
 
   const busy = state !== "idle";
+  const started = lines.length > 0;
   // Several questions about one problem share one card, under the newest answer.
   const about = (line: Line) => line.answer?.shown && line.answer.item?.statement_id;
   const hasCard = (line: Line, i: number) =>
     !lines.slice(i + 1).some((later) => about(later) === about(line));
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div ref={talk} className="min-h-0 flex-1 overflow-y-auto">
-        <div className="max-w-3xl space-y-4 p-4">
-          {lines.length === 0 && (
-            <p className="text-sm text-gray-500">
-              Ask what changed. Phantom answers from its saved report, so every answer
-              can be checked.
-            </p>
+    <div className="night stars flex min-h-0 flex-1 flex-col text-foreground">
+      <div
+        className={cn(
+          "flex flex-col items-center px-5 text-center",
+          started ? "shrink-0 pt-3 pb-4" : "min-h-0 flex-1 justify-center overflow-y-auto py-4"
+        )}
+      >
+        <LivingOrb
+          mood={state === "idle" ? "calm" : state}
+          className={cn("shrink-0", started ? "w-32 sm:w-44" : "w-[min(80vw,30dvh)] sm:w-[44dvh]")}
+        />
+        {!started && (
+          <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em] text-balance sm:text-6xl">
+            What do you want to know?
+          </h1>
+        )}
+        <p
+          aria-live="polite"
+          className={cn(
+            "max-w-lg text-balance text-muted-foreground",
+            started ? "min-h-6" : "mt-3 min-h-7 text-lg"
           )}
-          {lines.map((line, i) => (
-            <div key={line.id}>
-              <p className="text-sm text-gray-500">You: {line.asked}</p>
-              {line.answer && <p>{line.answer.say}</p>}
-              {line.answer?.shown && hasCard(line, i) && <Evidence shown={line.answer.shown} />}
-              {line.error && (
-                <p role="alert" className="text-sm text-red-600">
-                  {line.error}
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="max-w-3xl space-y-3 border-t p-4">
-        <p aria-live="polite" className="h-5 truncate text-sm text-gray-500">
+        >
           {state === "listening" && (heard || "Listening...")}
           {state === "thinking" && "Looking at the report..."}
           {state === "speaking" && "Speaking..."}
+          {state === "idle" && !started && "Phantom only tells you what is in its saved report."}
         </p>
+      </div>
+      {started && (
+        <div ref={talk} className="min-h-0 flex-1 overflow-y-auto border-t">
+          <div className="mx-auto max-w-3xl space-y-10 px-5 py-8">
+            {lines.map((line, i) => (
+              <div key={line.id} className="space-y-4">
+                <p className="ml-auto w-fit max-w-[85%] rounded-3xl bg-secondary px-5 py-2.5">
+                  {line.asked}
+                </p>
+                {line.answer && (
+                  <p className="text-xl leading-relaxed font-medium tracking-[-0.01em]">
+                    {line.answer.say}
+                  </p>
+                )}
+                {line.answer?.shown && hasCard(line, i) && (
+                  <Evidence shown={line.answer.shown} />
+                )}
+                {line.error && (
+                  <p role="alert" className="text-wrong">
+                    {line.error}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className="mx-auto w-full max-w-3xl space-y-4 px-5 pt-3 pb-6">
         {problem && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-center text-sm text-wrong">
             {problem}
           </p>
         )}
-        <div className="flex flex-wrap items-center gap-3">
-          {(listens || busy) && (
+        <div className="flex flex-wrap justify-center gap-2">
+          {EXAMPLES.map((example) => (
             <button
-              onClick={busy ? quiet : listen}
-              className={`rounded-full px-6 py-3 text-white ${
-                state === "listening" ? "bg-red-600" : "bg-black"
-              }`}
+              key={example}
+              onClick={() => ask(example, false)}
+              className="rounded-full border px-3.5 py-1.5 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
             >
-              {busy ? "Stop" : "Talk to Phantom"}
+              {example}
             </button>
-          )}
-          {listens && (
-            <label className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={goOn}
-                onChange={(e) => {
-                  setGoOn(e.target.checked);
-                  goOnNow.current = e.target.checked;
-                }}
-              />
-              Listen again after each answer
-            </label>
-          )}
+          ))}
         </div>
         <form
-          className="flex gap-2"
+          className="relative"
           onSubmit={(e) => {
             e.preventDefault();
             if (!typed.trim()) return;
@@ -296,25 +314,52 @@ export function Talk() {
           <input
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
-            placeholder="Or type a question"
+            placeholder="Ask Phantom"
             aria-label="Question"
             maxLength={300}
-            className="min-w-0 flex-1 rounded border px-3 py-2 text-sm"
+            className="w-full rounded-full border bg-card py-4 pr-32 pl-6 text-base placeholder:text-muted-foreground"
           />
-          <button className="rounded border px-3 py-2 text-sm">Ask</button>
-        </form>
-        <div className="flex flex-wrap gap-2">
-          {EXAMPLES.map((example) => (
+          <div className="absolute top-1/2 right-2.5 flex -translate-y-1/2 gap-2">
+            {(listens || busy) && (
+              <button
+                type="button"
+                onClick={busy ? quiet : listen}
+                aria-label={busy ? "Stop" : "Talk to Phantom"}
+                title={busy ? "Stop" : "Talk to Phantom"}
+                className={cn(
+                  "flex size-10 items-center justify-center rounded-full",
+                  state === "listening" ? "bg-wrong text-background" : "bg-secondary"
+                )}
+              >
+                {busy ? (
+                  <Square className="size-3.5 fill-current" aria-hidden />
+                ) : (
+                  <Mic className="size-[18px]" aria-hidden />
+                )}
+              </button>
+            )}
             <button
-              key={example}
-              onClick={() => ask(example, false)}
-              className="rounded-full border px-3 py-1 text-xs"
+              aria-label="Ask"
+              className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground hover:opacity-85"
             >
-              {example}
+              <ArrowUp className="size-[18px]" aria-hidden />
             </button>
-          ))}
-        </div>
-        <p className="text-xs text-gray-500">
+          </div>
+        </form>
+        {listens && (
+          <label className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={goOn}
+              onChange={(e) => {
+                setGoOn(e.target.checked);
+                goOnNow.current = e.target.checked;
+              }}
+            />
+            Listen again after each answer
+          </label>
+        )}
+        <p className="mx-auto max-w-xl text-center text-xs text-balance text-muted-foreground">
           {listens
             ? "To turn speech into text, some browsers send the recording to their maker (Chrome: Google). Phantom never gets the recording."
             : "This browser can not listen. Typing works, and Chrome or Edge can listen."}

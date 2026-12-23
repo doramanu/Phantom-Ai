@@ -1,6 +1,6 @@
 import { ArrowUp, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import Orb from "@/components/Orb";
+import LivingOrb from "@/components/LivingOrb";
 import ReleaseLine, { type ReleaseTest } from "@/components/ReleaseLine";
 import { Words, type Word } from "@/app/documents/[documentId]/Words";
 import { plainName } from "@/lib/packages";
@@ -81,12 +81,12 @@ function Verdict({ verdict }: { verdict: Problem["verdict"] }) {
 function FirstProblem({ problem: p }: { problem: Problem }) {
   const short = p.words && p.words.reduce((n, w) => n + w.text.length, 0) <= LONG;
   return (
-    <article className="space-y-6 rounded-3xl border bg-card p-6 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-12px_rgb(0_0_0/0.10)] sm:p-8">
+    <article className="space-y-6 correcting rounded-3xl border bg-card p-6 sm:p-8">
       <header className="flex items-baseline justify-between gap-4">
         <span className="min-w-0 text-sm break-all text-muted-foreground">{p.guide}</span>
         <Verdict verdict={p.verdict} />
       </header>
-      <blockquote className="text-xl leading-relaxed font-medium tracking-[-0.01em] break-words whitespace-pre-line sm:text-[22px]">
+      <blockquote className="text-[22px] leading-relaxed font-medium tracking-[-0.02em] break-words whitespace-pre-line sm:text-[28px] sm:leading-[1.45]">
         {short ? <Words words={p.words!} /> : p.sentence}
       </blockquote>
       <ReleaseLine test={p.test} />
@@ -110,40 +110,54 @@ function ProblemRow({ problem: p }: { problem: Problem }) {
   return (
     <li>
       <Link href={`/documents/${p.document_id}`} className={rowLink}>
-        <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 font-medium">{p.sentence}</span>
-          <span className="mt-0.5 block text-sm break-all text-muted-foreground">
+        <span className="min-w-0 flex-1 space-y-1">
+          <Verdict verdict={p.verdict} />
+          <span className="line-clamp-3 block font-medium">{p.sentence}</span>
+          <span className="block text-sm break-all text-muted-foreground">
             {p.guide}
             {p.test?.outcome === "changed" && `, wrong since ${p.test.first_wrong}`}
           </span>
         </span>
-        <Verdict verdict={p.verdict} />
         <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       </Link>
     </li>
   );
 }
 
+const QUESTIONS = ["What changed?", "Read the first problem", "Since which release?"];
+
 function AskBar() {
   return (
-    <form action="/voice" className="relative">
-      <Orb className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2" />
-      <input
-        name="q"
-        required
-        maxLength={300}
-        autoComplete="off"
-        aria-label="Ask Phantom"
-        placeholder="Ask Phantom what changed"
-        className="w-full rounded-full border bg-card py-4 pr-16 pl-14 text-base shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] placeholder:text-muted-foreground"
-      />
-      <button
-        aria-label="Ask"
-        className="absolute top-1/2 right-2.5 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground hover:opacity-85"
-      >
-        <ArrowUp className="size-[18px]" aria-hidden />
-      </button>
-    </form>
+    <div className="space-y-3">
+      <form action="/voice" className="relative">
+        <input
+          name="q"
+          required
+          maxLength={300}
+          autoComplete="off"
+          aria-label="Ask Phantom"
+          placeholder="Ask Phantom what changed"
+          className="w-full rounded-full border bg-card/80 py-4 pr-16 pl-6 text-base backdrop-blur-sm placeholder:text-muted-foreground"
+        />
+        <button
+          aria-label="Ask"
+          className="absolute top-1/2 right-2.5 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground hover:opacity-85"
+        >
+          <ArrowUp className="size-[18px]" aria-hidden />
+        </button>
+      </form>
+      <p className="flex flex-wrap gap-2">
+        {QUESTIONS.map((question) => (
+          <Link
+            key={question}
+            href={`/voice?q=${encodeURIComponent(question)}`}
+            className="rounded-full border px-3.5 py-1.5 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground"
+          >
+            {question}
+          </Link>
+        ))}
+      </p>
+    </div>
   );
 }
 
@@ -154,8 +168,8 @@ function Start() {
     ["Leave the rest to Phantom", "It reads every new release and tells you here when a sentence is no longer true."],
   ];
   return (
-    <section className="space-y-6">
-      <ol className="space-y-5">
+    <section className="space-y-8 px-2 sm:px-4">
+      <ol className="grid gap-8 md:grid-cols-3">
         {steps.map(([title, text], i) => (
           <li key={title} className="flex gap-4">
             <span className="font-mono text-muted-foreground">{i + 1}</span>
@@ -173,30 +187,54 @@ function Start() {
   );
 }
 
+/** A whole line for a guide that is right, a broken one for a guide that is not. */
+function Health({ guide }: { guide: Guide }) {
+  if (guide.open_problems > 0) {
+    return (
+      <span aria-hidden className="flex items-center">
+        <span className="h-0.5 flex-[3] bg-foreground" />
+        <span className="h-3 w-0.5 -skew-x-12 bg-foreground" />
+        <span className="w-1.5" />
+        <span className="h-3 w-0.5 -skew-x-12 bg-wrong" />
+        <span className="flex-[2] border-t-2 border-dashed border-wrong" />
+      </span>
+    );
+  }
+  return (
+    <span
+      aria-hidden
+      className={`my-[5px] block border-t-2 ${
+        guide.last_check ? "border-foreground" : "border-dotted border-input"
+      }`}
+    />
+  );
+}
+
 function GuideList({ guides }: { guides: Guide[] }) {
   return (
     <section className="space-y-4">
       <h2 className={title}>Your guides</h2>
-      <ul className={rows}>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {guides.map((g) => (
           <li key={g.id}>
-            <Link href={`/documents/${g.id}`} className={rowLink}>
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium break-all">{g.name}</span>
-                <span className="block text-sm text-muted-foreground">
+            <Link
+              href={`/documents/${g.id}`}
+              className="flex h-full min-h-40 flex-col gap-4 rounded-3xl border bg-card p-6 transition-transform hover:-translate-y-0.5 hover:bg-muted motion-reduce:transform-none"
+            >
+              <span className="font-medium break-all">{g.name}</span>
+              <span className="mt-auto space-y-3 text-sm">
+                <Health guide={g} />
+                <span className="block text-muted-foreground">
+                  {g.open_problems > 0 && (
+                    <span className="text-wrong">{many(g.open_problems, "problem")}, </span>
+                  )}
                   {g.last_check
-                    ? `Checked against ${g.last_check.against}`
+                    ? `checked against ${g.last_check.against}`
                     : g.watched_package
-                      ? `Watching ${plainName(g.watched_package)}, no new release yet`
-                      : "Never checked"}
+                      ? `watching ${plainName(g.watched_package)}, no new release yet`
+                      : "never checked"}
                 </span>
               </span>
-              {g.open_problems > 0 && (
-                <span className="shrink-0 text-sm text-wrong">
-                  {many(g.open_problems, "problem")}
-                </span>
-              )}
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             </Link>
           </li>
         ))}
@@ -217,26 +255,39 @@ export default function HomeView({ data }: { data: HomeData }) {
   ].filter(Boolean);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-12 px-5 py-10 sm:px-8 sm:py-20">
-      <header className="space-y-3">
-        <h1 className="max-w-2xl text-[34px] leading-[1.1] font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
-          {headline(data)}
-        </h1>
-        {status.length > 0 && <p className="text-[17px] text-muted-foreground">{status.join(" ")}</p>}
+    <div className="mx-auto max-w-6xl space-y-12 px-4 py-4 sm:px-6 sm:py-6">
+      <header className="night stars relative overflow-hidden rounded-[32px] border text-foreground">
+        <LivingOrb
+          mood={data.working > 0 ? "thinking" : "calm"}
+          className="mx-auto -mb-6 w-56 lg:absolute lg:top-1/2 lg:right-2 lg:mb-0 lg:w-[400px] lg:-translate-y-1/2"
+        />
+        <div className="relative z-[3] flex flex-col gap-8 px-6 pb-8 sm:px-10 sm:pb-10 lg:min-h-[420px] lg:max-w-[62%] lg:justify-between lg:pt-12">
+          <div className="space-y-4">
+            <h1 className="text-[34px] leading-[1.06] font-semibold tracking-[-0.035em] text-balance sm:text-5xl xl:text-[56px]">
+              {headline(data)}
+            </h1>
+            {status.length > 0 && (
+              <p className="max-w-md text-[17px] text-muted-foreground">{status.join(" ")}</p>
+            )}
+          </div>
+          {guides.length > 0 && <AskBar />}
+        </div>
       </header>
 
-      {guides.length === 0 ? <Start /> : <AskBar />}
+      {guides.length === 0 && <Start />}
 
       {problems.length > 0 && (
         <section aria-label="What needs you" className="space-y-4">
-          <FirstProblem problem={problems[0]} />
-          {problems.length > 1 && (
-            <ul className={rows}>
-              {problems.slice(1, SHOWN).map((p) => (
-                <ProblemRow key={p.id} problem={p} />
-              ))}
-            </ul>
-          )}
+          <div className="grid items-start gap-4 lg:grid-cols-[1.7fr_1fr]">
+            <FirstProblem problem={problems[0]} />
+            {problems.length > 1 && (
+              <ul className={rows}>
+                {problems.slice(1, SHOWN).map((p) => (
+                  <ProblemRow key={p.id} problem={p} />
+                ))}
+              </ul>
+            )}
+          </div>
           {data.count > SHOWN && (
             <p>
               <Link href="/report" className={link}>

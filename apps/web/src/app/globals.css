@@ -56,81 +56,51 @@
    Phantom. Red means wrong, amber means not sure, blue is a correction. */
 :root {
   color-scheme: light dark;
+}
+/* Always dark, also on a light page: where the orb shines. */
+.night {
+  color-scheme: dark;
+}
+:root,
+.night {
   --radius: 0.75rem;
-  --background: #ffffff;
-  --foreground: #17171a;
-  --card: #ffffff;
-  --popover: #ffffff;
-  --primary: #17171a;
-  --secondary: #f3f3f5;
-  --muted: #f6f6f8;
-  --accent: #f3f3f5;
-  --destructive: #c8321f;
-  --border: #e7e7ea;
-  --input: #d5d5da;
-  --ring: #3563e9;
-  --sidebar: #f7f7f9;
-  --card-foreground: #17171a;
-  --popover-foreground: #17171a;
-  --primary-foreground: #ffffff;
-  --secondary-foreground: #17171a;
-  --muted-foreground: #66666e;
-  --accent-foreground: #17171a;
-  --sidebar-foreground: #17171a;
-  --sidebar-primary: #17171a;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e9e9ed;
-  --sidebar-accent-foreground: #17171a;
-  --sidebar-border: #ececef;
-  --sidebar-ring: #3563e9;
-  --wrong: #c8321f;
-  --wrong-soft: #fdeeeb;
-  --unsure: #8a5300;
-  --unsure-soft: #fbf3e4;
-  --fix: #1c49c2;
-  --fix-soft: #e9effe;
+  --background: light-dark(#ffffff, #0b0b10);
+  --foreground: light-dark(#17171a, #ececef);
+  --card: light-dark(#ffffff, #15151c);
+  --popover: light-dark(#ffffff, #1b1b23);
+  --primary: light-dark(#17171a, #f2f2f4);
+  --secondary: light-dark(#f3f3f5, #22222b);
+  --muted: light-dark(#f6f6f8, #1a1a22);
+  --accent: light-dark(#f3f3f5, #22222b);
+  --destructive: light-dark(#c8321f, #ff8f7d);
+  --border: light-dark(#e7e7ea, #272731);
+  --input: light-dark(#d5d5da, #3d3d4a);
+  --ring: light-dark(#3563e9, #8fabff);
+  --sidebar: light-dark(#f7f7f9, #08080c);
+  --card-foreground: light-dark(#17171a, #ececef);
+  --popover-foreground: light-dark(#17171a, #ececef);
+  --primary-foreground: light-dark(#ffffff, #0b0b10);
+  --secondary-foreground: light-dark(#17171a, #ececef);
+  --muted-foreground: light-dark(#66666e, #9d9da6);
+  --accent-foreground: light-dark(#17171a, #ececef);
+  --sidebar-foreground: light-dark(#17171a, #ececef);
+  --sidebar-primary: light-dark(#17171a, #f2f2f4);
+  --sidebar-primary-foreground: light-dark(#ffffff, #131315);
+  --sidebar-accent: light-dark(#e9e9ed, #1d1d26);
+  --sidebar-accent-foreground: light-dark(#17171a, #ececef);
+  --sidebar-border: light-dark(#ececef, #1a1a22);
+  --sidebar-ring: light-dark(#3563e9, #8fabff);
+  --wrong: light-dark(#c8321f, #ff8f7d);
+  --wrong-soft: light-dark(#fdeeeb, #38201c);
+  --unsure: light-dark(#8a5300, #eebb70);
+  --unsure-soft: light-dark(#fbf3e4, #30281a);
+  --fix: light-dark(#1c49c2, #b3c7ff);
+  --fix-soft: light-dark(#e9effe, #1f2a49);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #131315;
-    --foreground: #ececef;
-    --card: #1b1b1e;
-    --popover: #212125;
-    --primary: #f2f2f4;
-    --secondary: #27272b;
-    --muted: #1f1f23;
-    --accent: #27272b;
-    --destructive: #ff8f7d;
-    --border: #2b2b30;
-    --input: #404047;
-    --ring: #8fabff;
-    --sidebar: #0e0e10;
-    --card-foreground: #ececef;
-    --popover-foreground: #ececef;
-    --primary-foreground: #131315;
-    --secondary-foreground: #ececef;
-    --muted-foreground: #9d9da6;
-    --accent-foreground: #ececef;
-    --sidebar-foreground: #ececef;
-    --sidebar-primary: #f2f2f4;
-    --sidebar-primary-foreground: #131315;
-    --sidebar-accent: #232327;
-    --sidebar-accent-foreground: #ececef;
-    --sidebar-border: #212125;
-    --sidebar-ring: #8fabff;
-    --wrong: #ff8f7d;
-    --wrong-soft: #38201c;
-    --unsure: #eebb70;
-    --unsure-soft: #30281a;
-    --fix: #b3c7ff;
-    --fix-soft: #1f2a49;
-  }
 }
 
 @layer base {
@@ -155,7 +125,15 @@
 
 .orb {
   border-radius: 9999px;
-  background: radial-gradient(circle at 32% 26%, #fff1e6 0%, #ffb08a 20%, #6f8cff 56%, #1d2f9c 100%);
+  background:
+    radial-gradient(ellipse 34% 22% at 34% 24%, rgb(255 255 255 / 0.95), transparent),
+    radial-gradient(circle at 70% 82%, rgb(255 150 210 / 0.75), transparent 38%),
+    radial-gradient(circle at 34% 30%, #ff9a6e 0%, #ff8a66 22%, #4a63ff 60%, #141c7a 100%);
+}
+.stars {
+  background:
+    radial-gradient(60% 70% at 78% 45%, rgb(111 140 255 / 0.16), transparent),
+    radial-gradient(40% 50% at 60% 75%, rgb(255 176 138 / 0.1), transparent), var(--background);
 }
 .glow {
   background:
