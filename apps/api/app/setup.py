@@ -107,11 +107,16 @@ def wrong(name: str, text: str) -> str | None:
 def ask(name: str) -> str | None:
     """Asks until the answer can be right. Only Enter leaves it for later."""
     print(QUESTIONS[name])
+    before = ""
     while True:
         text = getpass.getpass("  paste it (stays hidden), then Enter: ")
         text = text.strip().strip("\"'")
         if not text:
             return None
+        # A key marked on Supabase's page has a line break inside, so it arrives in two.
+        if before.startswith("sb_") and not wrong(name, before + text):
+            return before + text
+        before = text
         if name == URL:
             text = project_url(text)
         if not (reason := wrong(name, text)):

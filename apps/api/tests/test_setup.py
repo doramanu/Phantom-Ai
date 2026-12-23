@@ -186,6 +186,12 @@ def test_a_refused_value_is_asked_for_again(world, capsys, monkeypatch):
     assert "Everything is ready" in capsys.readouterr().out
 
 
+def test_a_key_that_arrives_in_two_lines_is_joined(world, monkeypatch):
+    parts = iter([SECRET_KEY[:15], SECRET_KEY[15:]])
+    monkeypatch.setattr(setup.getpass, "getpass", lambda _: next(parts))
+    assert setup.ask("SUPABASE_SERVICE_ROLE_KEY") == SECRET_KEY
+
+
 def test_other_problems_are_explained(world, capsys):
     world.alg, world.table_error = "HS256", "PGRST301"
     assert setup.main() == 1
