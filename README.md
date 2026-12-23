@@ -156,7 +156,7 @@ their own [quality checks](apps/api/evals/RESULTS.md) with real models.
 | Find statements a change made wrong | works, still misses some hidden ones |
 | Name the release that did it | works for Python packages on PyPI |
 | Suggest a fix, open a draft pull request | works, sentences need a careful read |
-| Run by itself | works while the app is running, not yet on a server |
+| Run by itself | works while the app is running, or on GitHub's machines twice a day |
 | Full study on 50 changes | practice done, exam not run yet |
 | Ask by voice "What changed?" | built |
 

@@ -1,0 +1,59 @@
+name: Night work
+
+# Looks for new releases of watched packages and checks the guides, also while your
+# computer is off. Off until it is set up: uv run python -m app.night_setup
+# It never publishes anything: it does not get the token for pull requests.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 21 * * *" # UTC
+    - cron: "17 9 * * *" # continues what a daily model limit stopped
+
+permissions:
+  contents: read
+  actions: write # starts release-tests.yml
+
+concurrency:
+  group: night-work # one at a time; the next one continues
+
+jobs:
+  work:
+    name: Do the waiting work
+    if: vars.NIGHT_WORK == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # Required by the app config, but not used by this work.
+      SUPABASE_ANON_KEY: unused
+      SUPABASE_JWT_SECRET: unused
+      DATABASE_URL: postgresql://unused
+    steps:
+      - name: Are the keys there?
+        working-directory: .
+        run: |
+          for name in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY GROQ_API_KEY GEMINI_API_KEY; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is missing. Run: uv run python -m app.night_setup"
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --no-dev
+      - name: Work
+        env:
+          # Made by GitHub for this run only, and worthless afterwards.
+          GITHUB_RUNNER_TOKEN: ${{ github.token }}
+          GITHUB_RUNNER_REPO: ${{ github.repository }}
+        run: uv run --no-dev python -m app.worker

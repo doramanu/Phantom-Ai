@@ -58,7 +58,22 @@ repository with only *Actions: read and write*, and put it in `apps/api/.env` as
 
 To let it work by itself while the app is running, set `NIGHT_WORK=true`, and for example
 `NIGHT_HOURS=1-7` to keep the free model limits for yourself during the day. Without the web
-app, `uv run python -m app.worker` does the waiting work once. Each release is one saved job:
+app, `uv run python -m app.worker` does the waiting work once.
+
+It can also work **while your computer is off**, on GitHub's free machines
+([night.yml](../.github/workflows/night.yml)), twice a day. Switch that on once, in `apps/api`:
+
+```
+uv run python -m app.night_setup
+```
+
+This copies four keys from your `.env` to the encrypted secrets of your private repository;
+`--off` deletes them again. The night work does not get the token for pull requests, so it can
+prepare fixes but never publish them. The weekly model evals use two of the same keys, so they
+start to run on Mondays, too. Logs of a public repository can be read by everyone: switch it
+off before you make yours public.
+
+Each release is one saved job:
 
 - The job remembers its step, and every step can be started again, so a crash or a daily
   limit means "continue later". Waits grow from 15 minutes to 12 hours, seven tries in all.
