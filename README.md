@@ -110,7 +110,7 @@ Phantom began as an AI workspace, and the guide checker is built on it:
 You need Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22 with
 [pnpm](https://pnpm.io/), and free accounts at Supabase, Groq and Google AI Studio.
 
-1. Create an empty project at [supabase.com](https://supabase.com/dashboard/new).
+1. Create an empty project at [supabase.com](https://supabase.com/dashboard).
 2. Let the setup ask for your keys. It says where to find each one, checks it and saves it on
    your computer:
 
