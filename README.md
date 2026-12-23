@@ -58,7 +58,10 @@ not by asking a model. Of 81 settled statements, 29 became wrong.
   sentence. That is why a person has to approve each one.
 
 This is a pilot, not proof: it is small, picked by hand, and the checker was improved on
-these same 12 changes. A [larger study](docs/STUDY_PLAN.md) with unseen projects has started.
+these same 12 changes. In a [larger study](docs/STUDY_PLAN.md), on 14 more releases used for
+practice, the checker now finds 21 of 23 wrong statements and 21 of its 23 alarms are right.
+The exam on 24 unseen releases has not run yet.
+[Practice results](docs/PRACTICE_RESULTS.md) ·
 [All numbers and limits](docs/PILOT_RESULTS.md) ·
 [How the true answers were made](docs/DRIFT_ANSWERS.md) ·
 [Closest related work](docs/ROADMAP.md#closest-work-to-read-before-claiming-anything-is-new)
@@ -153,7 +156,7 @@ their own [quality checks](apps/api/evals/RESULTS.md) with real models.
 | Name the release that did it | works for Python packages on PyPI |
 | Suggest a fix, open a draft pull request | works, sentences need a careful read |
 | Run by itself | works while the app is running, not yet on a server |
-| Full study on 50 changes | answers ready, methods not run yet |
+| Full study on 50 changes | practice done, exam not run yet |
 | Ask by voice "What changed?" | later |
 
 The full plan is in the [roadmap](docs/ROADMAP.md).

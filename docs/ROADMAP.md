@@ -46,8 +46,9 @@ which confirms it and names the release. It finds releases, not commits. Step 5 
 Phantom suggests a corrected sentence and opens one draft pull request after approval.
 Step 6 is built: Phantom looks for new releases, works through a saved list by itself, and
 writes a report. It runs while the app is running, not yet on a server. Step 7 has started:
-the [rules](STUDY_PLAN.md) and the answers for 38 more changes are ready. The methods have
-not been run on them yet.
+the [rules](STUDY_PLAN.md) and the answers for 38 more changes are ready, and the checker was
+improved on 14 of them ([practice results](PRACTICE_RESULTS.md)). The exam on the other 24 has
+not run yet.
 
 ## Step 1: the small test
 
