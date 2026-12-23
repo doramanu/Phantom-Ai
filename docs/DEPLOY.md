@@ -18,7 +18,8 @@ The setup in step 0 prepares the database. After an update of Phantom, run it ag
 if new tables are needed.
 Then, after you know your web address (step 3), go to
 **Authentication -> URL Configuration** and set *Site URL* to it
-(for example `https://phantom-ai.vercel.app`).
+(for example `https://phantom-ai.vercel.app`). Add the same address with `/**` at the end
+under *Redirect URLs*, so that the link for a forgotten password opens the right page.
 
 ## 2. API on Render
 

@@ -1,7 +1,13 @@
 # Phantom-Ai
 
-**Finds the guides that a software update made wrong, shows since which release, and
-prepares the fix for your approval.**
+**Finds the sentences in your guides that a software update made wrong, shows since which
+release, and prepares the fix for your approval.**
+
+Phantom is for people who write guides about software: maintainers, teachers and teams with
+their own handbooks. Give it a guide and the name of the Python or JavaScript package it is
+about. Phantom reads every new release, compares it with each claim in the guide, and checks
+its suspicions by running the old and the new version. You see the wrong sentence, the proof
+and a suggested correction, and you decide what gets published.
 
 [![CI](https://github.com/doramanu/Phantom-Ai/actions/workflows/ci.yml/badge.svg)](https://github.com/doramanu/Phantom-Ai/actions/workflows/ci.yml)
 
@@ -135,6 +141,10 @@ You need Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22 with
    pnpm install
    pnpm dev
    ```
+
+   For the links in Supabase's emails (new account, forgotten password), add
+   `http://localhost:3000/**` in Supabase under Authentication > URL Configuration >
+   *Redirect URLs*.
 
    Supabase sends an email with a link to confirm the new account. To skip that on your own
    computer, switch off *Confirm email* in Supabase under Authentication > Sign In / Providers.
