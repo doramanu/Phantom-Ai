@@ -9,6 +9,8 @@ from app import setup
 
 REF = "abcdefghijklmnopqrst"
 ADDRESS = f"https://{REF}.supabase.co"
+SECRET_KEY = "sb_secret_" + "a" * 31
+PUBLIC_KEY = "sb_publishable_" + "a" * 31
 
 
 def old_key(role: str) -> str:
@@ -33,8 +35,8 @@ def world(monkeypatch, tmp_path):
     class World:
         typed: dict = {
             "SUPABASE_URL": f"https://supabase.com/dashboard/project/{REF}/sql/new",
-            "SUPABASE_SERVICE_ROLE_KEY": "sb_secret_abc",
-            "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_abc",
+            "SUPABASE_SERVICE_ROLE_KEY": SECRET_KEY,
+            "NEXT_PUBLIC_SUPABASE_ANON_KEY": PUBLIC_KEY,
             "GROQ_API_KEY": "gsk_abc",
             "GEMINI_API_KEY": "AIza-abc",
         }
@@ -49,7 +51,7 @@ def world(monkeypatch, tmp_path):
 
     def getpass(prompt):
         name = next(n for n, q in setup.QUESTIONS.items() if prompt.startswith(q))
-        return w.typed.get(name, "")
+        return w.typed.pop(name, "")  # asked again: only Enter
 
     def get(url, headers, timeout):
         w.seen.append((url, headers))
@@ -73,18 +75,19 @@ def world(monkeypatch, tmp_path):
 
 
 def test_from_nothing_to_ready(world, capsys):
+    typed = dict(world.typed)
     assert setup.main() == 0
     out = capsys.readouterr().out
     assert "Everything is ready" in out and "click the link in an email" in out
     api = world.api.read_text(encoding="utf-8")
     assert api.startswith(f"# note\nSUPABASE_URL={ADDRESS}\nX=1\n")
-    assert "SUPABASE_SERVICE_ROLE_KEY=sb_secret_abc\n" in api
+    assert f"SUPABASE_SERVICE_ROLE_KEY={SECRET_KEY}\n" in api
     for file in (world.web, world.docker):
         text = file.read_text(encoding="utf-8")
         assert f"NEXT_PUBLIC_SUPABASE_URL={ADDRESS}\n" in text
-        assert text.count("NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_abc\n") == 1
+        assert text.count(f"NEXT_PUBLIC_SUPABASE_ANON_KEY={PUBLIC_KEY}\n") == 1
         assert "secret" not in text  # it would end up in the browser
-    assert not any(v in out for k, v in world.typed.items() if k != "SUPABASE_URL")
+    assert not any(v in out for k, v in typed.items() if k != "SUPABASE_URL")
 
 
 def test_the_second_run_asks_nothing_and_changes_nothing(world, monkeypatch):
@@ -98,10 +101,11 @@ def test_the_second_run_asks_nothing_and_changes_nothing(world, monkeypatch):
 @pytest.mark.parametrize(
     ("name", "text"),
     [
-        ("SUPABASE_SERVICE_ROLE_KEY", "sb_publishable_abc"),
+        ("SUPABASE_SERVICE_ROLE_KEY", PUBLIC_KEY),
         ("SUPABASE_SERVICE_ROLE_KEY", old_key("anon")),
-        ("NEXT_PUBLIC_SUPABASE_ANON_KEY", "sb_secret_abc"),
+        ("NEXT_PUBLIC_SUPABASE_ANON_KEY", SECRET_KEY),
         ("NEXT_PUBLIC_SUPABASE_ANON_KEY", old_key("service_role")),
+        ("SUPABASE_SERVICE_ROLE_KEY", "sb_secret_k-abc"),  # what the page shows
         ("GROQ_API_KEY", "two words"),
         ("GROQ_API_KEY", ""),
     ],
@@ -154,6 +158,24 @@ def test_each_refused_value_is_named(world, capsys, part, said):
     assert said in capsys.readouterr().out
 
 
+def test_a_refused_value_is_asked_for_again(world, capsys, monkeypatch):
+    setup.main()
+    world.codes["groq"] = 401
+    answers = iter(["gsk_wrong", "gsk_right"])
+
+    def getpass(prompt):
+        assert prompt.startswith(setup.QUESTIONS["GROQ_API_KEY"])
+        answer = next(answers)
+        if answer == "gsk_right":
+            world.codes.clear()
+        return answer
+
+    monkeypatch.setattr(setup.getpass, "getpass", getpass)
+    assert setup.main() == 0
+    assert "GROQ_API_KEY=gsk_right\n" in world.api.read_text(encoding="utf-8")
+    assert "Everything is ready" in capsys.readouterr().out
+
+
 def test_other_problems_are_explained(world, capsys):
     world.alg, world.table_error = "HS256", "PGRST301"
     assert setup.main() == 1
@@ -164,7 +186,13 @@ def test_other_problems_are_explained(world, capsys):
 def test_a_secret_key_in_the_web_settings_is_found(world, capsys):
     setup.main()
     text = world.web.read_text(encoding="utf-8")
-    world.web.write_text(text.replace("sb_publishable_abc", "sb_secret_abc"), "utf-8")
+    world.web.write_text(
+        text.replace(
+            PUBLIC_KEY,
+            SECRET_KEY,
+        ),
+        "utf-8",
+    )
     assert setup.main() == 1
     assert "SECRET key" in capsys.readouterr().out
 
