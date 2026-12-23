@@ -7,7 +7,7 @@ from pathlib import PurePath
 from docx import Document as DocxDocument
 from pypdf import PdfReader
 
-ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md"}
+ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".mdx", ".rst"}
 
 
 class ExtractionError(Exception):

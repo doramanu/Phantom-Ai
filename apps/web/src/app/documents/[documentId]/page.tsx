@@ -248,7 +248,7 @@ export default function DocumentPage() {
                   <input
                     ref={fileInput}
                     type="file"
-                    accept=".pdf,.docx,.txt,.md"
+                    accept=".pdf,.docx,.txt,.md,.mdx,.rst"
                     disabled={busy || uploading}
                     onChange={(e) => {
                       const file = e.target.files?.[0];

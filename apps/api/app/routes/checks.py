@@ -13,6 +13,7 @@ from app.services.guides import (
     fix_store,
     github_pr,
     github_runner,
+    project_store,
     release_store,
     store,
 )
@@ -128,6 +129,7 @@ def get_check(
             else f | {"words": None}
             for f in fix_store.list_for_check(str(check_id), user["sub"])
         ],
+        "source": project_store.source_of(str(document_id), user["sub"]),
         "pr_repos": github_pr.allowed_repos() if github_pr.available() else [],
     }
 

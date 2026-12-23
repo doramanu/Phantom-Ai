@@ -31,6 +31,7 @@ const TESTED = {
 export function FixBox({
   fix,
   repos,
+  source,
   busy,
   suggest,
   approve,
@@ -38,13 +39,16 @@ export function FixBox({
 }: {
   fix?: Fix;
   repos: string[];
+  source: { repo: string; path: string } | null;
   busy: boolean;
   suggest: () => void;
   approve: (fix: Fix, repo: string, path: string) => void;
   reject: (fix: Fix) => void;
 }) {
-  const [repo, setRepo] = useState(fix?.repo ?? "");
-  const [path, setPath] = useState(fix?.path ?? "");
+  // Where the guide was fetched from, if it was and Phantom may write there.
+  const home = repos.find((r) => r.toLowerCase() === source?.repo.toLowerCase());
+  const [repo, setRepo] = useState(fix?.repo ?? home ?? "");
+  const [path, setPath] = useState(fix?.path ?? (home && source?.path) ?? "");
   const link = "text-xs underline disabled:opacity-50";
   const input = "rounded border px-2 py-1 text-xs";
   const target = repo || repos[0] || "";

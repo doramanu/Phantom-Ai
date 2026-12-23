@@ -35,6 +35,7 @@ type Details = {
   alarms_to_test: number;
   fixes: Fix[];
   pr_repos: string[];
+  source: { repo: string; path: string } | null; // the file it was fetched from
 };
 
 const GROUPS = [
@@ -189,6 +190,7 @@ function Results({ path, check }: { path: string; check: Check }) {
                       <FixBox
                         fix={details.fixes.find((f) => f.statement_id === id)}
                         repos={details.pr_repos}
+                        source={details.source}
                         busy={busy}
                         suggest={() => test("fixes", { statement_id: id })}
                         approve={(fix, repo, path) =>

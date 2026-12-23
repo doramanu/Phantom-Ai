@@ -20,8 +20,10 @@ from app.services.guides import (
 from app.services.guides.check import run_check, statements_to_check
 from app.services.guides.fix import run_fix
 from app.services.guides.new_releases import LookError, Release, releases_since
+from app.services.guides.projects import sync_due
 from app.services.guides.releases import alarms, run_release_tests
 from app.services.llm.router import LLMRouter
+from app.services.rag.embeddings import get_embedder
 
 logger = logging.getLogger(__name__)
 
@@ -354,8 +356,13 @@ async def _save_end(job: dict, error: BaseException | None) -> None:
 async def run_once(
     router: LLMRouter, document_id: str | None = None, look_first: bool = True
 ) -> int:
-    """Looks for new releases, then works until nothing is due. Returns how many jobs
-    it worked on."""
+    """Updates the guides of followed projects, looks for new releases, then works
+    until nothing is due. Returns how many jobs it worked on."""
+    if look_first and not document_id:
+        try:
+            await sync_due(get_embedder(), router)
+        except Exception:  # the releases must be looked at anyway
+            logger.warning("Could not look at the projects", exc_info=True)
     if look_first:
         for watch in await asyncio.to_thread(night_store.due_watches, document_id):
             await look(watch)

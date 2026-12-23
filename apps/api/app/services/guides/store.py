@@ -108,6 +108,14 @@ def clear_unfinished_versions(document_id: str) -> None:
     base.eq("status", "processing").lt("created_at", _stuck_before()).execute()
 
 
+def delete_versions(document_id: str, version: int | None = None) -> None:
+    """One version, or all of them."""
+    query = _table("document_versions").delete().eq("document_id", document_id)
+    if version is not None:
+        query = query.eq("version", version)
+    query.execute()
+
+
 def load_passages(
     document_id: str, user_id: str, first: int, last: int
 ) -> dict[int, list[Passage]]:
