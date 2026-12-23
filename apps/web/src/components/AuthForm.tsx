@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Orb from "@/components/Orb";
 
 /** The frame that all pages around signing in share. */
 export function AuthPage({
@@ -12,8 +13,8 @@ export function AuthPage({
 }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col px-5 py-6">
-      <Link href="/" className="text-lg font-semibold tracking-tight">
-        Phantom
+      <Link href="/" className="flex items-center gap-2.5 self-start text-[17px] font-semibold tracking-tight">
+        <Orb className="size-5" /> Phantom
       </Link>
       <div className="flex flex-1 flex-col justify-center gap-6 pb-24">
         <header className="space-y-2">
@@ -36,7 +37,7 @@ export function Field({
       <input
         {...input}
         required
-        className="block w-full rounded-md border border-input bg-card px-3 py-2.5 text-base font-normal"
+        className="block w-full rounded-xl border border-input bg-card px-4 py-3 text-base font-normal"
       />
     </label>
   );
@@ -46,7 +47,7 @@ export function Submit({ busy, children }: { busy: boolean; children: string }) 
   return (
     <button
       disabled={busy}
-      className="w-full rounded-md bg-primary px-4 py-2.5 font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+      className="w-full rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
     >
       {busy ? "One moment..." : children}
     </button>
@@ -56,10 +57,10 @@ export function Submit({ busy, children }: { busy: boolean; children: string }) 
 export function Problem({ children }: { children: string | null }) {
   if (!children) return null;
   return (
-    <p role="alert" className="rounded-md bg-wrong-soft p-3 text-sm text-wrong">
+    <p role="alert" className="rounded-xl bg-wrong-soft px-4 py-3 text-sm text-wrong">
       {children}
     </p>
   );
 }
 
-export const authLink = "font-medium text-primary underline underline-offset-4";
+export const authLink = "font-medium underline decoration-input underline-offset-4 hover:decoration-current";
