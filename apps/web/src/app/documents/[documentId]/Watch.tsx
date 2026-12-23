@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import PackageName from "@/components/PackageName";
+import { fullName, plainName, type Registry } from "@/lib/packages";
 import { call } from "./api";
 
 type Watched = {
@@ -16,6 +18,7 @@ export default function Watch({ documentId }: { documentId: string }) {
   const [watch, setWatch] = useState<Watched | null>(null);
   const [byItself, setByItself] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [registry, setRegistry] = useState<Registry>("pypi");
   const [name, setName] = useState("");
   const [release, setRelease] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,8 +63,8 @@ export default function Watch({ documentId }: { documentId: string }) {
     <section className="space-y-2">
       <h2 className="font-bold">Watch for new releases</h2>
       <p className="text-sm text-gray-500">
-        For Python packages on PyPI. When a new release comes out, Phantom checks this
-        guide, tests the alarms and prepares fixes. It never publishes them: you find
+        For Python and JavaScript packages. When a new release comes out, Phantom checks
+        this guide, tests the alarms and prepares fixes. It never publishes them: you find
         everything in the <Link href="/report" className="underline">report</Link>.
       </p>
       {loaded && !byItself && (
@@ -79,19 +82,20 @@ export default function Watch({ documentId }: { documentId: string }) {
               call(path, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ package: name.trim(), release: release.trim() }),
+                body: JSON.stringify({
+                  package: fullName(registry, name),
+                  release: release.trim(),
+                }),
               })
             );
           }}
         >
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Package, e.g. httpx"
-            aria-label="Package to watch"
-            maxLength={62}
-            required
-            className={`w-44 ${input}`}
+          <PackageName
+            registry={registry}
+            setRegistry={setRegistry}
+            name={name}
+            setName={setName}
+            label="Package to watch"
           />
           <input
             value={release}
@@ -103,14 +107,14 @@ export default function Watch({ documentId }: { documentId: string }) {
             className={`w-60 ${input}`}
           />
           <button disabled={busy} className={button}>
-            {busy ? "Asking PyPI..." : "Watch"}
+            {busy ? "Looking..." : "Watch"}
           </button>
         </form>
       )}
       {watch && (
         <div className="space-y-2 text-sm">
           <p>
-            Watching <strong>{watch.package}</strong>, seen up to {watch.last_release}.{" "}
+            Watching <strong>{plainName(watch.package)}</strong>, seen up to {watch.last_release}.{" "}
             <span className="text-gray-500">
               {watch.looked_at
                 ? `Last look: ${new Date(watch.looked_at).toLocaleString()}.`

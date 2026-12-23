@@ -20,6 +20,7 @@ from app.services.guides import (
 from app.services.guides.check import run_check, statements_to_check
 from app.services.guides.fix import run_fix
 from app.services.guides.new_releases import LookError, Release, releases_since
+from app.services.guides.packages import plain
 from app.services.guides.projects import sync_due
 from app.services.guides.releases import alarms, run_release_tests
 from app.services.llm.router import LLMRouter
@@ -140,7 +141,7 @@ async def _create_check(job: dict) -> None:
             document_id,
             user_id,
             version,
-            f"{job['package']} {job['new_release']}"[:60],
+            f"{plain(job['package'])} {job['new_release']}"[:60],
             "text",
             job["change_text"],
             job["check_id"],

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import PackageName from "@/components/PackageName";
+import { fullName, plainName, type Registry } from "@/lib/packages";
 import { supabase } from "@/lib/supabase";
 
 type Project = {
@@ -60,6 +62,7 @@ function Choose({
     // Not too many at first: each one uses some of the free limit.
     open.slice(0, Math.min(5, found.free)).map((f) => f.path)
   );
+  const [registry, setRegistry] = useState<Registry>("pypi");
   const [name, setName] = useState("");
   const [release, setRelease] = useState("");
   const full = chosen.length >= found.free;
@@ -84,7 +87,10 @@ function Choose({
         follow({
           repo: found.repo,
           paths: chosen,
-          ...(name.trim() && { package: name.trim(), release: release.trim() }),
+          ...(name.trim() && {
+            package: fullName(registry, name),
+            release: release.trim(),
+          }),
         });
       }}
     >
@@ -120,17 +126,17 @@ function Choose({
       {!known && (
         <div className="space-y-1">
           <p className="text-sm text-gray-500">
-            Do they describe a Python package? Then Phantom also finds their statements and
+            Do they describe a Python or JavaScript package? Then Phantom also finds their statements and
             checks every new release.
           </p>
           <div className="flex flex-wrap gap-2">
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Package (optional)"
-              aria-label="Package the guides describe"
-              maxLength={62}
-              className={`w-44 ${input}`}
+            <PackageName
+              registry={registry}
+              setRegistry={setRegistry}
+              name={name}
+              setName={setName}
+              label="Package the guides describe"
+              required={false}
             />
             <input
               value={release}
@@ -282,7 +288,7 @@ export default function Projects({ changed }: { changed: () => void }) {
                   {p.repo}
                 </a>
                 , {guides.filter((g) => g.sha).length} of {guides.length} guides fetched
-                {p.package && `, about ${p.package}`}
+                {p.package && `, about ${plainName(p.package)}`}
               </p>
               <p className="text-gray-500">
                 {isBusy(p)

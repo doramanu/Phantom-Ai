@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { plainName } from "@/lib/packages";
 import { supabase } from "@/lib/supabase";
 import Sidebar from "@/components/Sidebar";
 
@@ -63,7 +64,7 @@ function JobCard({ job, act }: { job: Job; act: (path: string) => void }) {
         </Link>
       </p>
       <p className="text-gray-500">
-        {job.package} {job.old_release} to {job.new_release}
+        {plainName(job.package)} {job.old_release} to {job.new_release}
         {job.finished_at && `, ${new Date(job.finished_at).toLocaleString()}`}
       </p>
       {s && (

@@ -7,10 +7,11 @@ from pydantic import BaseModel, Field
 
 from app.core.config import settings
 from app.core.security import get_current_user
-from app.routes.checks import PACKAGE, RELEASE
+from app.routes.checks import RELEASE, must_exist
 from app.routes.documents import own_document
-from app.services.guides import new_releases, night_store
+from app.services.guides import night_store
 from app.services.guides.night import run_once
+from app.services.guides.packages import MAX_CHARS, PATTERN
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter
 
@@ -20,7 +21,7 @@ WATCH = "/api/documents/{document_id}/watch"
 
 
 class NewWatch(BaseModel):
-    package: str = Field(pattern=PACKAGE)
+    package: str = Field(pattern=PATTERN, max_length=MAX_CHARS)
     release: str = Field(pattern=RELEASE)  # the release the guide is right for
 
 
@@ -38,14 +39,7 @@ async def save_watch(
     document_id: UUID, body: NewWatch, user: dict = Depends(get_current_user)
 ):
     own_document(document_id, user["sub"])
-    try:
-        known = await new_releases.exists(body.package, body.release)
-    except new_releases.LookError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from None
-    if not known:
-        raise HTTPException(
-            status_code=404, detail="PyPI does not know this package and release"
-        )
+    await must_exist(body.package, body.release)
     night_store.save_watch(str(document_id), user["sub"], body.package, body.release)
 
 
