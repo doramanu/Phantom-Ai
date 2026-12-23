@@ -1,7 +1,7 @@
 import Link from "next/link";
+import LivingOrb from "@/components/LivingOrb";
 import Orb from "@/components/Orb";
-import ReleaseLine from "@/components/ReleaseLine";
-import { Words } from "@/app/documents/[documentId]/Words";
+import ReleaseScrubber from "@/components/ReleaseScrubber";
 
 const STEPS = [
   ["Reads your guide", "It lists every claim the guide makes, each with a quote from the text."],
@@ -9,12 +9,15 @@ const STEPS = [
   ["Checks its suspicions", "It runs the old and the new version to see since when a sentence is wrong."],
   ["Writes the correction", "After you approve, it opens a draft pull request on GitHub. It never publishes by itself."],
 ];
+const RELEASES = ["httpx 0.20.0", "express 5.0.0", "react 19.0.0", "pydantic 2.0", "vite 6.0.0"];
+const button =
+  "inline-block rounded-full bg-primary px-7 py-3.5 font-medium text-primary-foreground hover:opacity-85";
 
-/** For visitors: one real example says more than a list of features. */
+/** For visitors: Phantom itself, then its work to play with. */
 export default function Landing() {
   return (
-    <main className="overflow-x-clip">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
+    <main className="night stars min-h-dvh overflow-x-clip text-foreground">
+      <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
         <span className="flex items-center gap-2.5 text-[17px] font-semibold tracking-tight">
           <Orb className="size-5" /> Phantom
         </span>
@@ -23,60 +26,57 @@ export default function Landing() {
         </Link>
       </header>
 
-      <section className="mx-auto max-w-4xl px-5 pt-16 text-center sm:pt-24">
-        <h1 className="text-[44px] leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-7xl">
-          Your guide was right. Then the software changed.
-        </h1>
-        <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-balance text-muted-foreground sm:text-xl">
-          Phantom reads every new release, finds the sentences it made wrong, and writes the
-          correction. You decide what gets published.
-        </p>
-        <Link
-          href="/register"
-          className="mt-9 inline-block rounded-full bg-primary px-7 py-3.5 font-medium text-primary-foreground hover:opacity-85"
-        >
-          Create an account
-        </Link>
+      <section className="mx-auto grid max-w-7xl items-center gap-4 px-5 pb-20 sm:px-8 lg:min-h-[calc(100dvh-80px)] lg:grid-cols-[1fr_1.05fr] lg:pb-28">
+        <LivingOrb
+          releases={RELEASES}
+          className="mx-auto w-full max-w-[min(88vw,46dvh)] lg:order-2 lg:max-w-[min(100%,74dvh)]"
+        />
+        <div className="space-y-7 text-center lg:text-left">
+          <h1 className="text-[44px] leading-none font-semibold tracking-[-0.045em] sm:text-6xl xl:text-[80px]">
+            <span className="block text-balance">Your guide was right.</span>{" "}
+            <span className="block text-balance text-muted-foreground">
+              Then the software changed.
+            </span>
+          </h1>
+          <p className="mx-auto max-w-lg text-lg leading-relaxed text-muted-foreground lg:mx-0 xl:text-xl">
+            Phantom reads every new release, finds the sentences it made wrong, and writes
+            the correction. You decide what gets published.
+          </p>
+          <Link href="/register" className={button}>
+            Create an account
+          </Link>
+        </div>
       </section>
 
-      <div className="relative mx-auto mt-16 max-w-3xl px-5 sm:mt-20">
-        <div aria-hidden className="glow absolute inset-x-0 -inset-y-10" />
-        <figure className="correcting relative space-y-8 rounded-[28px] border bg-card p-7 shadow-[0_30px_80px_-30px_rgb(20_24_60/0.35)] sm:p-12">
-          <figcaption className="text-sm text-muted-foreground">
-            Example: a guide about the Python package httpx
-          </figcaption>
-          <blockquote className="text-2xl leading-relaxed font-medium tracking-[-0.02em] sm:text-[32px] sm:leading-[1.45]">
-            <Words
-              words={[
-                { op: "same", text: "The client " },
-                { op: "removed", text: "follows redirects by default." },
-                { op: "same", text: " " },
-                { op: "added", text: "only follows redirects if you set follow_redirects=True." },
-              ]}
-            />
-          </blockquote>
-          <ReleaseLine
-            test={{ outcome: "changed", last_true: "0.19.0", first_wrong: "0.20.0" }}
-          />
-        </figure>
-      </div>
+      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+        <h2 className="mx-auto mb-14 max-w-3xl text-center text-4xl leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-6xl">
+          Watch a true sentence turn wrong.
+        </h2>
+        <ReleaseScrubber />
+      </section>
 
-      <section className="mx-auto max-w-5xl px-5 py-28 sm:px-8 sm:py-36">
-        <h2 className="max-w-2xl text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance sm:text-[40px]">
+      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+        <h2 className="max-w-2xl text-4xl leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-5xl">
           For people who write guides about software.
         </h2>
-        <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-          Maintainers, teachers, and teams with their own handbooks.
-        </p>
-        <ol className="mt-14 grid gap-x-16 gap-y-10 sm:grid-cols-2">
+        <ol className="mt-14 grid gap-x-16 gap-y-12 sm:grid-cols-2">
           {STEPS.map(([title, text], i) => (
-            <li key={title} className="border-t pt-5">
-              <span className="text-sm text-muted-foreground">{i + 1}</span>
-              <h3 className="mt-2 text-lg font-semibold tracking-tight">{title}</h3>
-              <p className="mt-1 leading-relaxed text-muted-foreground">{text}</p>
+            <li key={title} className="flex gap-6">
+              <span className="text-5xl leading-none font-semibold tracking-tighter text-muted-foreground/50">
+                {i + 1}
+              </span>
+              <div>
+                <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
+                <p className="mt-1.5 leading-relaxed text-muted-foreground">{text}</p>
+              </div>
             </li>
           ))}
         </ol>
+        <p className="mt-20 text-center">
+          <Link href="/register" className={button}>
+            Give Phantom your first guide
+          </Link>
+        </p>
       </section>
     </main>
   );
