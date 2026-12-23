@@ -17,7 +17,7 @@ from app.services.guides import (
     store,
 )
 from app.services.guides.check import describe_changes, run_check, statements_to_check
-from app.services.guides.compare import compare
+from app.services.guides.compare import compare, word_changes
 from app.services.guides.releases import alarms, run_release_tests
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter
@@ -122,7 +122,12 @@ def get_check(
         else [],
         "can_run_tests": github_runner.available(),
         "alarms_to_test": len(alarms(results)),
-        "fixes": fix_store.list_for_check(str(check_id), user["sub"]),
+        "fixes": [
+            f | {"words": word_changes(f["old_text"], f["new_text"])}
+            if f["new_text"]
+            else f | {"words": None}
+            for f in fix_store.list_for_check(str(check_id), user["sub"])
+        ],
         "pr_repos": github_pr.allowed_repos() if github_pr.available() else [],
     }
 
