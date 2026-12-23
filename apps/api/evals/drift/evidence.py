@@ -36,12 +36,21 @@ def change_text(case: Case) -> str:
     )
 
 
-async def run_missing(cases: list[Case], path: Path = RECORDED) -> list[str]:
-    """Checks and saves each case that has no recorded answer. Returns failures."""
+async def run_missing(
+    cases: list[Case], path: Path = RECORDED, router_for=None, version_of=None
+) -> list[str]:
+    """Checks and saves each case that has no recorded answer. Returns failures.
+    With `version_of`, an answer from another version does not count as recorded."""
     from app.services.guides.model import ask
     from app.services.llm.factory import build_router
 
     saved, failed = load_recorded(path), []
+
+    def done(case: Case) -> bool:
+        if case.id not in saved:
+            return False
+        return not version_of or saved[case.id].get("version") == version_of(case)
+
     gate = asyncio.Semaphore(AT_ONCE)
 
     async def one(case: Case) -> None:
@@ -52,7 +61,7 @@ async def run_missing(cases: list[Case], path: Path = RECORDED) -> list[str]:
                 if log.status == "ok":
                     models[log.model] = models.get(log.model, 0) + 1
 
-        router = build_router(Recorder())
+        router = (router_for or build_router)(Recorder())
         router.record_in_background = False
         async with gate:
             try:
@@ -70,6 +79,7 @@ async def run_missing(cases: list[Case], path: Path = RECORDED) -> list[str]:
                 failed.append(f"{case.id}: {type(exc).__name__}")
                 return
         saved[case.id] = {
+            **({"version": version_of(case)} if version_of else {}),
             "models": models,
             "facts": {
                 fact.id: {
@@ -84,7 +94,7 @@ async def run_missing(cases: list[Case], path: Path = RECORDED) -> list[str]:
         text = json.dumps(dict(sorted(saved.items())), indent=2, ensure_ascii=False)
         path.write_text(text + "\n", encoding="utf-8", newline="\n")
 
-    await asyncio.gather(*(one(c) for c in cases if c.id not in saved))
+    await asyncio.gather(*(one(c) for c in cases if not done(c)))
     return failed
 
 
