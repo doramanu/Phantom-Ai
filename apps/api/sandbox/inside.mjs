@@ -39,6 +39,24 @@ async function serve(reply, use) {
   }
 }
 
+/** One web request: {status, headers, text}. Old versions of Node have no fetch. */
+function request(url, { method = "GET", headers = {}, body = "" } = {}) {
+  return new Promise((done, failed) => {
+    const options = { method, headers: { Connection: "close", ...headers } };
+    const sent = http.request(url, options, (reply) => {
+      const parts = [];
+      reply.on("data", (part) => parts.push(part));
+      reply.on("error", failed);
+      reply.on("end", () => {
+        const text = Buffer.concat(parts).toString("utf8");
+        done({ status: reply.statusCode, headers: reply.headers, text });
+      });
+    });
+    sent.on("error", failed);
+    sent.end(body);
+  });
+}
+
 /** Ends the process at once: open servers and timers must not keep it alive. */
 function answer(result) {
   fs.writeSync(1, `\n${MARK}${JSON.stringify(result)}\n`);
@@ -59,6 +77,7 @@ async function runOne(testsPath, id, name) {
   fs.writeFileSync(file, `${code}\nexport { ${FUNCTIONS.join(", ")} };\n`);
   globalThis.require = createRequire(file);
   globalThis.serve = serve;
+  globalThis.request = request;
   const value = await (await import(pathToFileURL(file)))[name]();
   // Only a real true or false is an answer.
   answer(typeof value === "boolean" ? { value } : { error: "no answer" });
