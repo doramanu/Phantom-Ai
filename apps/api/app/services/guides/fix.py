@@ -61,6 +61,8 @@ def parse_fix(raw: str, old: str) -> str:
     if value is None:
         raise FixError("The model thinks this sentence is still right")
     new = value.strip() if isinstance(value, str) else ""
+    if value == "":
+        raise FixError("The model would remove this text. Please decide yourself")
     if not new or len(new) > min(max(3 * len(old), 300), MAX_NEW_CHARS):
         raise FixError("The model's new sentence is empty or far too long")
     if " ".join(new.split()).lower() == " ".join(old.split()).lower():

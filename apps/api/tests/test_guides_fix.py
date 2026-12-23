@@ -131,6 +131,11 @@ def test_the_model_sees_the_place_and_the_checked_words():
         assert part in asked[0]
 
 
+def test_removing_the_text_is_left_to_the_user():
+    with pytest.raises(FixError, match="decide yourself"):
+        parse_fix(reply(""), OLD)
+
+
 def test_code_with_empty_lines_may_keep_them():
     code = "```\na = 1\n\nb = 2\n```"
     assert parse_fix(reply(code.replace("2", "3")), code).count("\n\n") == 1
