@@ -152,7 +152,7 @@ their own [quality checks](apps/api/evals/RESULTS.md) with real models.
 | Step | |
 |---|---|
 | Small test on 12 real changes | done |
-| Remember versions and statements | done |
+| Remember versions and statements | done, by upload or from a GitHub project |
 | Find statements a change made wrong | works, still misses some hidden ones |
 | Name the release that did it | works for Python packages on PyPI |
 | Suggest a fix, open a draft pull request | works, sentences need a careful read |

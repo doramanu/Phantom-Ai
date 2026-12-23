@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     # and pull requests, read and write) and a list of repositories it may use.
     GITHUB_PR_TOKEN: str = ""
     GITHUB_PR_REPOS: str = ""  # "owner/name,owner/other"
+    # Your own login. Only this account may read the private ones of these repositories.
+    OWNER_EMAIL: str = ""
 
     # Night work (roadmap step 6): look for new releases and check guides by itself
     # while the app is running. It uses the same free model limits as the chat.

@@ -2,7 +2,7 @@
 
 import asyncio
 from datetime import UTC, datetime
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
@@ -157,6 +157,8 @@ def world(monkeypatch):
     for name in ("store", "check_store", "release_store", "fix_store", "github_runner"):
         monkeypatch.setattr(night, name, getattr(w, name))
     monkeypatch.setattr(night, "run_check", run_check)
+    monkeypatch.setattr(night, "sync_due", AsyncMock())
+    monkeypatch.setattr(night, "get_embedder", lambda: "embedder")
     monkeypatch.setattr(night, "run_release_tests", run_tests)
     monkeypatch.setattr(night, "run_fix", run_fix)
 

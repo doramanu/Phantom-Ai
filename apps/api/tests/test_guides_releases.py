@@ -291,6 +291,8 @@ def api(monkeypatch):
     fixes.list_for_check.return_value = []
     monkeypatch.setattr(routes, "fix_store", fixes)
     monkeypatch.setattr(routes, "run_release_tests", job)
+    source = {"repo": "me/repo", "path": "docs/a.md"}
+    monkeypatch.setattr(routes.project_store, "source_of", lambda *_: source)
     monkeypatch.setattr(routes.github_runner, "available", lambda: True)
     app.dependency_overrides[get_router] = lambda: "router"
     yield checks, releases, jobs
@@ -362,6 +364,7 @@ def test_reading_a_check_includes_its_release_tests(client, api):
     body = client.get(URL.removesuffix("/release-run")).json()
     assert body["release_tests"][0]["first_wrong"] == "0.20.0"
     assert body["alarms_to_test"] == 2
+    assert body["source"] == {"repo": "me/repo", "path": "docs/a.md"}
     assert body["can_run_tests"] is True and "secret" not in str(body)
 
     releases.get_run.return_value = None

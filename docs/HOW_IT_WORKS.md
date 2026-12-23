@@ -17,7 +17,8 @@ works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md
 
 1. **Keep**: every upload of a document is saved as a version, optionally with a release name.
    Its sections are stored beside the old ones and search switches over in one step, so a
-   failed upload leaves the previous version working.
+   failed upload leaves the previous version working. Or **follow a GitHub project**:
+   choose its guides once, and Phantom fetches them and saves a new version when one changes.
 2. **Compare**: the text is cut into passages (paragraph, list item, heading, code block).
    Moved or re-wrapped text is not a change; similar passages are shown as one edit. This is
    plain code, so the same two versions always give the same answer.
@@ -83,6 +84,18 @@ Each release is one saved job:
   the check exists, so a crash in between creates nothing twice.
 
 Only release notes on GitHub are read. The report says how many releases had none.
+
+Following a project only reads ([projects.py](../apps/api/app/services/guides/projects.py)).
+Every file is compared by the name git gives its content, so only real changes are fetched,
+and it counts as fetched only after it was saved. If you name the package it describes, the
+statements are found and new releases are checked, too. Fixes already know their project and
+file. A guide that disappears from the project is reported, and its document stays. At ten
+versions the oldest one that is no longer needed makes room.
+
+Public projects need no key. A **private** one is read with `GITHUB_PR_TOKEN`, must be listed
+in `GITHUB_PR_REPOS`, and only the account in `OWNER_EMAIL` can add it: everybody can register
+in the app, and without that rule any user could read your private files. Leave it empty to
+switch this off. Limits: `.md`, `.mdx` and `.rst` files up to 300 KB, 20 documents in all.
 
 The voice asks no model. Plain rules find out which of a few questions was meant
 ([spoken.py](../apps/api/app/services/guides/spoken.py)), and the answer is put together from

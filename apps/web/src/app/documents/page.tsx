@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 import Sidebar from "@/components/Sidebar";
+import Projects from "./Projects";
 
 type Doc = {
   id: string;
@@ -113,13 +114,15 @@ export default function DocumentsPage() {
         <header className="border-b p-4">
           <h1 className="text-xl font-bold">Documents</h1>
           <p className="text-sm text-gray-500">
-            Upload PDF, DOCX, TXT or MD files (up to 10 MB), then tick
+            Upload PDF, DOCX, TXT, MD or RST files (up to 10 MB), then tick
             &ldquo;Answer from my documents&rdquo; in a chat. Open a document to
             add a newer version and see what changed.
           </p>
         </header>
 
         <div className="space-y-4 p-4">
+          <Projects changed={refresh} />
+          <h2 className="font-bold">Your documents</h2>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <input
               value={label}
@@ -132,7 +135,7 @@ export default function DocumentsPage() {
             <input
               ref={fileInput}
               type="file"
-              accept=".pdf,.docx,.txt,.md"
+              accept=".pdf,.docx,.txt,.md,.mdx,.rst"
               disabled={uploading}
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -166,7 +169,7 @@ export default function DocumentsPage() {
               <tbody>
                 {docs.map((d) => (
                   <tr key={d.id} className="border-t align-top">
-                    <td className="py-1">
+                    <td className="py-1 pr-2 break-all">
                       {d.status === "ready" ? (
                         <Link href={`/documents/${d.id}`} className="underline">
                           {d.filename}

@@ -749,3 +749,40 @@ def test_chats_are_private_and_deleted_as_a_whole(conn):
     conn.execute("reset role")
     conn.execute("delete from public.conversations")
     assert conn.execute("select count(*) from public.messages").fetchone() == (0,)
+
+
+# ---------- followed GitHub projects ----------
+
+
+def add_project(conn, user, repo="me/repo", **more):
+    fields = {"user_id": user, "repo": repo} | more
+    names = ", ".join(fields)
+    marks = ", ".join(["%s"] * len(fields))
+    query = f"insert into public.guide_projects ({names}) values ({marks}) returning id"
+    return conn.execute(query, list(fields.values())).fetchone()[0]
+
+
+def test_deleting_a_project_keeps_its_documents(conn):
+    doc = add_doc(conn, USER_A, "README.md")
+    project = add_project(conn, USER_A)
+    link = (
+        "insert into public.project_guides (document_id, project_id, user_id, path)"
+        " values (%s, %s, %s, 'README.md')"
+    )
+    conn.execute(link, (doc, project, USER_A))
+    as_role(conn, "authenticated", USER_B)
+    for table in ("guide_projects", "project_guides"):
+        assert conn.execute(f"select * from public.{table}").fetchall() == []
+    conn.execute("reset role")
+    conn.execute("delete from public.guide_projects where id = %s", (project,))
+    left = conn.execute("select count(*) from public.project_guides").fetchone()
+    kept = conn.execute("select id from public.documents where id = %s", (doc,))
+    assert left == (0,) and kept.fetchone() == (doc,)
+
+
+@pytest.mark.parametrize(
+    "bad", [{"repo": "no-slash"}, {"repo": "a/b c"}, {"package": "httpx"}]
+)
+def test_bad_projects_are_refused(conn, bad):
+    with pytest.raises(psycopg.errors.CheckViolation):
+        add_project(conn, USER_A, **bad)
