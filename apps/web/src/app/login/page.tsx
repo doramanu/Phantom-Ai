@@ -1,82 +1,77 @@
-﻿"use client";
+"use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { AuthPage, Field, Problem, Submit, authLink } from "@/components/AuthForm";
 import { supabase } from "@/lib/supabase";
 
-export default function LoginPage() {
+function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
   const router = useRouter();
+  const registered = useSearchParams().has("registered");
 
-  const handleLogin = async (e: React.FormEvent) => {
+  const signIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setLoading(true);
-
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    setLoading(false);
-
-    if (error) {
-      setError(error.message);
-      return;
-    }
-
-    router.push("/chat");
+    setBusy(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setBusy(false);
+    if (error) setError(error.message);
+    else router.push("/");
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center">
-      <form
-        onSubmit={handleLogin}
-        className="w-full max-w-sm space-y-4 rounded-lg border p-6"
-      >
-        <h1 className="text-2xl font-bold">Welcome back</h1>
-
-        {error && (
-          <p className="rounded bg-red-100 p-2 text-sm text-red-700">
-            {error}
-          </p>
-        )}
-
-        <input
+    <AuthPage
+      title="Sign in"
+      intro={
+        registered
+          ? "Your account is created. If you got an email with a link, open it first."
+          : undefined
+      }
+    >
+      <form onSubmit={signIn} className="space-y-4">
+        <Problem>{error}</Problem>
+        <Field
+          label="Email"
           type="email"
-          placeholder="Email"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded border p-2"
-          required
         />
-        <input
+        <Field
+          label="Password"
           type="password"
-          placeholder="Password"
+          autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded border p-2"
-          required
         />
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded bg-black p-2 text-white disabled:opacity-50"
-        >
-          {loading ? "Logging in..." : "Log in"}
-        </button>
-
-        <p className="text-center text-sm">
-          {"Don't have an account? "}
-          <a href="/register" className="underline">
-            Sign up
-          </a>
-        </p>
+        <Submit busy={busy}>Sign in</Submit>
       </form>
-    </main>
+      <div className="space-y-2 text-sm">
+        <p>
+          <Link href="/forgot-password" className={authLink}>
+            Forgot password?
+          </Link>
+        </p>
+        <p className="text-muted-foreground">
+          No account yet?{" "}
+          <Link href="/register" className={authLink}>
+            Create one
+          </Link>
+        </p>
+      </div>
+    </AuthPage>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
   );
 }
