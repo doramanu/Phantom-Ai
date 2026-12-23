@@ -10,8 +10,10 @@ from app.routes import checks as check_routes
 from app.routes import fixes as routes
 from app.services.guides import fix as module
 from app.services.guides import github_pr
+from app.services.guides.compare import Passage
 from app.services.guides.fix import FixError, parse_fix, write_fix
 from app.services.guides.github_pr import PullError, replace_once
+from app.services.guides.place import AROUND_CHARS, MAX_TEXT_CHARS, Place, find_place
 from app.services.llm.factory import get_router
 
 USER = "11111111-1111-1111-1111-111111111111"
@@ -62,14 +64,14 @@ def scripted(*replies):
 def test_a_new_sentence_must_survive_a_second_look():
     true = json.dumps({"answers": [{"n": 1, "answer": "true"}]})
     assert asyncio.run(
-        write_fix(scripted(reply(NEW), true), OLD, "c", FOUND, "Off now.")
+        write_fix(scripted(reply(NEW), true), Place(OLD), OLD, "c", FOUND, "Off now.")
     ) == (
         NEW,
         True,
     )
     unsure = json.dumps({"answers": [{"n": 1, "answer": "unsure"}]})
     assert asyncio.run(
-        write_fix(scripted(reply(NEW), unsure), OLD, "c", FOUND, "x")
+        write_fix(scripted(reply(NEW), unsure), Place(OLD), OLD, "c", FOUND, "x")
     ) == (
         NEW,
         False,
@@ -81,7 +83,57 @@ def test_a_new_sentence_must_survive_a_second_look():
         '{"answer": "wrong"}',
     )
     with pytest.raises(FixError, match="still wrong"):
-        asyncio.run(write_fix(bad, OLD, "c", FOUND, "Redirects are not followed."))
+        asyncio.run(
+            write_fix(bad, Place(OLD), OLD, "c", FOUND, "Redirects are not followed.")
+        )
+
+
+PARAGRAPH = f"{OLD}\n(Up to 20 times.)"
+GUIDE = [
+    Passage("# Redirects"),
+    Passage("a"),
+    Passage("b"),
+    Passage("c"),
+    Passage(PARAGRAPH),
+    Passage("- next"),
+]
+
+
+def test_the_whole_passage_is_corrected_and_its_neighbours_are_shown():
+    place = find_place("HTTPX follows redirects\nby default.", GUIDE)
+    assert place == Place(PARAGRAPH, "# Redirects\n\na\n\nb\n\nc", "- next")
+
+
+def test_without_one_clear_place_only_the_quoted_words_are_replaced():
+    assert find_place(OLD, []) == Place(OLD)
+    assert find_place(OLD, [Passage(OLD), Passage(PARAGRAPH)]) == Place(OLD)
+    assert find_place(" ", GUIDE) == Place(" ")
+
+
+def test_a_very_long_passage_is_not_rewritten():
+    long = "x " * MAX_TEXT_CHARS
+    place = find_place(OLD, [Passage(f"{long}{OLD} {long}")])
+    assert place.text == OLD
+    assert place.before.startswith("...") and place.after.endswith("...")
+    assert max(len(place.before), len(place.after)) == AROUND_CHARS + 3
+
+
+def test_the_model_sees_the_place_and_the_checked_words():
+    asked = []
+
+    async def model(messages):
+        asked.append(messages[1]["content"])
+        return reply("New.") if len(asked) == 1 else '{"answers": []}'
+
+    place = Place(PARAGRAPH, "# Redirects", "- next")
+    asyncio.run(write_fix(model, place, OLD, "c", FOUND, "Off now."))
+    for part in (PARAGRAPH, "# Redirects", "- next", f"CHECKED:\n{OLD}", "Off now."):
+        assert part in asked[0]
+
+
+def test_code_with_empty_lines_may_keep_them():
+    code = "```\na = 1\n\nb = 2\n```"
+    assert parse_fix(reply(code.replace("2", "3")), code).count("\n\n") == 1
 
 
 def test_only_the_one_sentence_changes_even_over_line_breaks():
@@ -98,6 +150,8 @@ def test_only_the_one_sentence_changes_even_over_line_breaks():
 @pytest.fixture
 def job(monkeypatch):
     fixes, checks, releases = MagicMock(), MagicMock(), MagicMock()
+    store = MagicMock()
+    store.load_passages.return_value = {3: GUIDE}
     fixes.get.return_value = {
         "id": FIX,
         "check_id": CHECK,
@@ -105,7 +159,7 @@ def job(monkeypatch):
         "user_id": USER,
         "old_text": OLD,
     }
-    checks.get_check.return_value = {"change_text": "Off now."}
+    checks.get_check.return_value = {"change_text": "Off now.", "version": 3}
     claim = {"content": "Follows redirects.", "cited": OLD}
     checks.list_results.return_value = [
         {
@@ -125,6 +179,7 @@ def job(monkeypatch):
         }
     ]
     monkeypatch.setattr(module, "fix_store", fixes)
+    monkeypatch.setattr(module, "store", store)
     monkeypatch.setattr(module, "check_store", checks)
     monkeypatch.setattr(module, "release_store", releases)
     monkeypatch.setattr(module, "available", lambda: True)
@@ -157,6 +212,13 @@ def test_the_new_sentence_is_run_on_both_releases(job, monkeypatch, outcome, exp
     fixes.update.assert_called_with(
         FIX, status="ready", test_outcome=expected, note=None
     )
+
+
+def test_the_old_and_new_passage_are_saved_together(job):
+    fixes, releases = job
+    releases.get_run.return_value = None
+    asyncio.run(module.run_fix(FIX, DOC, USER, None))
+    fixes.update.assert_any_call(FIX, old_text=PARAGRAPH, new_text=NEW)
 
 
 def test_without_a_confirmed_alarm_or_after_a_failed_test_it_is_marked_untested(
@@ -415,5 +477,7 @@ def test_only_an_unproven_alarm_may_be_called_still_right():
 
     for verdict in ("wrong", "unsure"):
         with pytest.raises(FixError, match="still right"):
-            asyncio.run(write_fix(ask, OLD, "c", FOUND | {"verdict": verdict}, "x"))
+            asyncio.run(
+                write_fix(ask, Place(OLD), OLD, "c", FOUND | {"verdict": verdict}, "x")
+            )
     assert "null" not in asked[0] and "null" in asked[1]

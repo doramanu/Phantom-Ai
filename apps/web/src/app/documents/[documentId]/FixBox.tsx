@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { Words, type Word } from "./Words";
 
 export type Fix = {
   id: string;
   statement_id: string;
   old_text: string;
   new_text: string | null;
+  words: Word[] | null;
   status: "writing" | "ready" | "rejected" | "opening" | "opened" | "failed";
   note: string | null;
   test_outcome: "passed" | "failed" | "none" | null;
@@ -75,13 +77,14 @@ export function FixBox({
   const opening = fix.status === "opening";
   return (
     <div className="space-y-1 rounded border p-2 text-xs">
-      <p className="text-gray-500 line-through">{fix.old_text}</p>
-      <p className="font-medium">{fix.new_text}</p>
+      <p className="break-words whitespace-pre-wrap">
+        {fix.words ? <Words words={fix.words} /> : fix.new_text}
+      </p>
       <p className={color}>{tested}</p>
       {fix.note && <p className="text-red-600">{fix.note}.</p>}
       {repos.length === 0 ? (
         <p className="text-amber-700">
-          Pull requests are not set up. Copy the sentence, or add a GitHub token in the
+          Pull requests are not set up. Copy the text, or add a GitHub token in the
           API settings.
         </p>
       ) : (
@@ -89,7 +92,7 @@ export function FixBox({
           className="flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            const question = `Open a draft pull request in ${target} that changes this sentence in ${path.trim()}?`;
+            const question = `Open a draft pull request in ${target} that changes this text in ${path.trim()}?`;
             if (window.confirm(question)) approve(fix, target, path.trim());
           }}
         >

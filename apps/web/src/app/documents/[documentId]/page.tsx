@@ -8,6 +8,7 @@ import Sidebar from "@/components/Sidebar";
 import { call } from "./api";
 import Checks, { type Check } from "./Checks";
 import Watch from "./Watch";
+import { Words, type Word } from "./Words";
 
 type Doc = {
   filename: string;
@@ -49,7 +50,7 @@ type Change = {
   before: string | null;
   after: string | null;
   page: number | null;
-  words?: { op: "same" | "removed" | "added"; text: string }[];
+  words?: Word[];
 };
 
 type Changes = {
@@ -75,21 +76,7 @@ function ChangeCard({ change }: { change: Change }) {
         {change.page !== null && `, page ${change.page}`}
       </p>
       <p className="text-sm break-words whitespace-pre-wrap">
-        {change.words
-          ? change.words.map((w, i) =>
-              w.op === "same" ? (
-                <span key={i}>{w.text}</span>
-              ) : w.op === "added" ? (
-                <ins key={i} className="bg-green-100 no-underline">
-                  {w.text}
-                </ins>
-              ) : (
-                <del key={i} className="bg-red-100">
-                  {w.text}
-                </del>
-              )
-            )
-          : (change.after ?? change.before)}
+        {change.words ? <Words words={change.words} /> : (change.after ?? change.before)}
       </p>
     </li>
   );
