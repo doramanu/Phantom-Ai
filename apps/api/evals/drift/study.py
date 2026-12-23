@@ -35,7 +35,12 @@ SAVED = HERE / "study"
 FROZEN = SAVED / "frozen.json"
 # Everything that can change what a method answers.
 FROZEN_FILES = (
+    "app/services/guides/compare.py",
     "app/services/guides/judge.py",
+    "app/services/llm/gemini_provider.py",
+    "app/services/llm/json_reply.py",
+    "evals/drift/__main__.py",
+    "evals/drift/cases.py",
     "evals/drift/evidence.py",
     "evals/drift/methods.py",
     "evals/drift/names.py",

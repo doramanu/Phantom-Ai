@@ -88,6 +88,19 @@ Decided now, so the goal cannot move later:
 
 If one fails, the report says so.
 
+## The version that takes the exam
+
+Improving stopped on 23 December 2026, after three rounds on the practice group
+([results](PRACTICE_RESULTS.md)). `evals/drift/study/frozen.json` holds the exact version of
+every file that can change an answer, and of the exam itself. If one of them changes, the
+exam refuses to run.
+
+`gemini-flash-lite-latest` is a moving name. On that day it stood for `gemini-3.5-flash-lite`.
+If it stands for another model on the day of the exam, the report has to say so.
+
+If the free daily limit stops the exam, it goes on the next day with the questions that have
+no reply yet. No question that has a reply is asked again.
+
 ## Known weak points
 
 - The same people, with a language model's help, build Phantom, choose the statements and
