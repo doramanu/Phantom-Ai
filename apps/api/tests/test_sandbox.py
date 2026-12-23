@@ -332,12 +332,10 @@ async function old_behaviour() {
 function new_behaviour() { return false; }
 """,
     "server": """
-import http from "node:http";
-const go = () => serve((path) => [200, { "X-Path": path }, "hi"], (url) =>
-  new Promise((done) => http.get(`${url}/page`, (reply) => {
-    reply.resume();
-    done(reply.headers["x-path"] === "/page");
-  })));
+const go = () => serve((path) => [201, { "X-Path": path }, "hi"], async (url) => {
+  const { status, headers, text } = await request(`${url}/page`, { method: "POST" });
+  return status === 201 && headers["x-path"] === "/page" && text === "hi";
+});
 async function old_behaviour() { return go(); }
 async function new_behaviour() {
   console.log("PHANTOM-RESULT {");
