@@ -32,7 +32,7 @@ works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md
    hidden mistakes are. An alarm needs a quote that code finds in the change, and a second,
    sceptical question must agree. The rest is *Needs a look* or *No problem found*. A check
    that stops at a free-tier limit keeps its results and can be continued.
-6. **Find the release** (Python packages on PyPI): a model writes a small test for each alarm,
+6. **Find the release** (packages on PyPI and npm): a model writes a small test for each alarm,
    with one function for the old behaviour and one for the new. An alarm is *confirmed* only
    if the old release shows the first and the new release the second; a crash proves nothing.
    Then the releases in between are halved until two neighbours differ: "true in 0.19.0,
@@ -43,7 +43,7 @@ works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md
    runs on real releases. That test mostly shows that the old sentence is out of date, so you
    still have to read the new one. You see both sentences and what was not proven.
    Only after you approve does Phantom open **one draft pull request** with that one change.
-8. **Run by itself**: link a guide to a package once. When PyPI has a new release, Phantom
+8. **Run by itself**: link a guide to a package once. When PyPI or npm has a new release, Phantom
    reads its notes on GitHub, does steps 5 to 7 (without approving anything) and lists the
    outcome on the *Report* page.
 9. **Ask by voice**: on *Ask Phantom* you say "What changed?", "Read the first problem",
@@ -104,6 +104,14 @@ tested. What it does not understand, it answers with the list of questions. It c
 approve anything: a misheard word must never publish something. Listening and speaking are
 done by the browser. Chrome and Edge can listen, and Chrome sends the recording to Google for
 that; everywhere else you can type.
+
+**JavaScript packages** are saved with `npm:` in front, such as `npm:express`. Everything else
+is the same: notes come from the project's GitHub releases, and the test is written in
+JavaScript and runs in Node ([inside.mjs](../apps/api/sandbox/inside.mjs)). npm needs the
+network to install a package, so that happens in a container of its own, without the install
+scripts of the packages. The test then runs in a second one that has no network. There is no
+browser in it, so a claim about what a page looks like cannot be tested. The study measured
+Python packages only: its numbers say nothing about JavaScript.
 
 **Other AI tools** can ask Phantom over MCP
 ([mcp_server.py](../apps/api/app/mcp_server.py)). They get three tools: list the guides, list

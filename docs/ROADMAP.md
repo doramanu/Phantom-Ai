@@ -41,8 +41,8 @@ cited text, while checking fewer statements than rechecking everything?
 **Where we are:** step 1 is done ([results](PILOT_RESULTS.md)), and so is step 2: versions,
 changes and statements. Step 3 is built: every statement is judged against a release note
 and shown with the old and new evidence, but it still misses some hidden cases. Step 4 is
-built for Python packages: each alarm gets a small test that runs on old and new releases,
-which confirms it and names the release. It finds releases, not commits. Step 5 is built:
+built for Python and JavaScript packages: each alarm gets a small test that runs on old and
+new releases, which confirms it and names the release. It finds releases, not commits. Step 5 is built:
 Phantom suggests a corrected sentence and opens one draft pull request after approval.
 Step 6 is built: Phantom looks for new releases, works through a saved list by itself, and
 writes a report. It runs while the app is running, or twice a day on GitHub's

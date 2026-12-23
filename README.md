@@ -20,7 +20,7 @@ small test on 12 real software changes, it missed 9 of 29 wrong statements.
 
 ```mermaid
 flowchart LR
-    A[New release<br>on PyPI] --> B[Judge every<br>statement]
+    A[New release<br>on PyPI or npm] --> B[Judge every<br>statement]
     B --> C[Test the alarms on<br>real old and new releases]
     C --> D[Suggest a<br>corrected sentence]
     D --> E{You<br>approve?}
@@ -28,7 +28,7 @@ flowchart LR
 ```
 
 1. **Remembers** what a guide claims, with a quote from the guide for each claim.
-2. **Watches** a Python package and reads the notes of each new release.
+2. **Watches** a Python or JavaScript package and reads the notes of each new release.
 3. **Judges** every claim against the change. An alarm needs a quote that code can find in
    the release note, and a second, sceptical question must agree.
 4. **Tests** each alarm: a model writes a small program, and it runs on real releases. The
@@ -180,7 +180,7 @@ their own [quality checks](apps/api/evals/RESULTS.md) with real models.
 | Small test on 12 real changes | done |
 | Remember versions and statements | done, by upload or from a GitHub project |
 | Find statements a change made wrong | works, still misses some hidden ones |
-| Name the release that did it | works for Python packages on PyPI |
+| Name the release that did it | works for Python (PyPI) and JavaScript (npm) packages |
 | Suggest a fix, open a draft pull request | works, sentences need a careful read |
 | Run by itself | works while the app is running, or on GitHub's machines twice a day |
 | Full study on 50 changes | practice done, exam not run yet |
