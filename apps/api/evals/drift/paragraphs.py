@@ -82,9 +82,10 @@ async def write(group: str) -> list[str]:
                         "reason": alarm.reason,
                     }
                     change = around(change_text(case), alarm.quote)
-                    row["new"], row["sure"] = await write_fix(
+                    row["new"], warning = await write_fix(
                         model, place, fact.cited, fact.text, found, change
                     )
+                    row["sure"], row["warning"] = warning is None, warning
                 except FixError as exc:
                     row["refused"] = str(exc)
                 except Exception as exc:
