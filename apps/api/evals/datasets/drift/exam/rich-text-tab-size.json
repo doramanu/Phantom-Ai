@@ -1,0 +1,87 @@
+{
+  "id": "rich-text-tab-size",
+  "source": "https://github.com/Textualize/rich/compare/v13.4.2...v13.5.0",
+  "license": "MIT, Copyright 2020 Will McGugan",
+  "project": "rich",
+  "old": "v13.4.2",
+  "new": "v13.5.0",
+  "released": "2023-07-29",
+  "packages": {
+    "old": [
+      "rich==13.4.2"
+    ],
+    "new": [
+      "rich==13.5.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [13.5.0] - 2023-07-29\n\n### Fixed\n\n- Fixed Text.expand_tabs not expanding spans.\n- Fixed TimeElapsedColumn from showing negative.\n- Fix for escaping strings with a trailing backslash https://github.com/Textualize/rich/issues/2987\n- Fixed exception in Markdown with partial table https://github.com/Textualize/rich/issues/3053\n- Fixed the HTML export template so that the `<html>` tag comes before the `<head>` tag https://github.com/Textualize/rich/issues/3021\n- Fixed issue with custom classes overwriting `__eq__` https://github.com/Textualize/rich/issues/2875\n- Fix rich.pretty.install breakage in iPython https://github.com/Textualize/rich/issues/3013\n\n### Added\n\n- Added Text.extend_style method.\n- Added Span.extend method.\n\n### Changed\n\n- Text.tab_size now defaults to `None` to indicate that Console.tab_size should be used."
+    },
+    {
+      "path": "rich/text.py",
+      "before": "    Args:\n        text (str, optional): Default unstyled text. Defaults to \"\".\n        style (Union[str, Style], optional): Base style for text. Defaults to \"\".\n        justify (str, optional): Justify method: \"left\", \"center\", \"full\", \"right\". Defaults to None.\n        overflow (str, optional): Overflow method: \"crop\", \"fold\", \"ellipsis\". Defaults to None.\n        no_wrap (bool, optional): Disable text wrapping, or None for default. Defaults to None.\n        end (str, optional): Character to end text with. Defaults to \"\\\\\\\\n\".\n        tab_size (int): Number of spaces per tab, or ``None`` to use ``console.tab_size``. Defaults to 8.\n        spans (List[Span], optional). A list of predefined style spans. Defaults to None.\n    \"\"\"",
+      "after": "    Args:\n        text (str, optional): Default unstyled text. Defaults to \"\".\n        style (Union[str, Style], optional): Base style for text. Defaults to \"\".\n        justify (str, optional): Justify method: \"left\", \"center\", \"full\", \"right\". Defaults to None.\n        overflow (str, optional): Overflow method: \"crop\", \"fold\", \"ellipsis\". Defaults to None.\n        no_wrap (bool, optional): Disable text wrapping, or None for default. Defaults to None.\n        end (str, optional): Character to end text with. Defaults to \"\\\\\\\\n\".\n        tab_size (int): Number of spaces per tab, or ``None`` to use ``console.tab_size``. Defaults to None.\n        spans (List[Span], optional). A list of predefined style spans. Defaults to None.\n    \"\"\""
+    }
+  ],
+  "facts": [
+    {
+      "id": "tab-default",
+      "text": "The `tab_size` of a `Text` is 8 by default.",
+      "path": "rich/text.py",
+      "cited": "tab_size (int): Number of spaces per tab, or ``None`` to use ``console.tab_size``. Defaults to 8.",
+      "stale": true
+    },
+    {
+      "id": "expand-default",
+      "text": "`expand_tabs` uses tabs of 8 characters by default.",
+      "path": "rich/text.py",
+      "cited": "tab_size (int, optional): Size of tabs. Defaults to 8.",
+      "stale": true
+    },
+    {
+      "id": "tab-size",
+      "text": "`tab_size` sets how wide a tab is.",
+      "path": "docs/source/text.rst",
+      "cited": "- ``tab_size`` Sets the number of characters in a tab.",
+      "stale": null
+    },
+    {
+      "id": "from-ansi",
+      "text": "`Text.from_ansi` turns text with terminal colour codes into a `Text`.",
+      "path": "docs/source/text.rst",
+      "cited": "If you would like to use text that is already formatted with ANSI codes, call :meth:`~rich.text.Text.from_ansi` to convert it to a ``Text`` object::",
+      "stale": false
+    },
+    {
+      "id": "escape",
+      "text": "`escape` stops text in square brackets from being read as a style.",
+      "path": "docs/source/markup.rst",
+      "cited": "The function :func:`~rich.markup.escape` will handle escaping of text for you.",
+      "stale": false
+    },
+    {
+      "id": "in-place",
+      "text": "`stylize` changes the text itself and does not return a new one.",
+      "path": "docs/source/text.rst",
+      "cited": "a Text instance is mutable, and most methods operate in-place rather than returning a new instance.",
+      "stale": false
+    },
+    {
+      "id": "append-chain",
+      "text": "`append` returns the same text, so calls can follow each other.",
+      "path": "rich/text.py",
+      "cited": "Text: Returns self for chaining.",
+      "stale": false
+    },
+    {
+      "id": "assemble",
+      "text": "`Text.assemble` joins strings and pairs of a string and a style.",
+      "path": "docs/source/text.rst",
+      "cited": "Rich offers :meth:`~rich.text.Text.assemble` which will combine strings or pairs of string and Style, and return a Text instance.",
+      "stale": false
+    }
+  ]
+}

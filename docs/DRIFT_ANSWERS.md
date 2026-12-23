@@ -41,6 +41,11 @@ answers: [`results.json`](../apps/api/evals/drift/oracle/results.json).
   `development` when nothing is set. The release note does not mention it.
 - **Click 8.2.0 keeps an old class only in appearance.** `issubclass(Group, MultiCommand)`
   still says yes, but `Group` is no longer built on it.
+- **Rich 13.5.0 broke a call that its guide still described.** `Text.expand_tabs()` without a
+  size stopped with an error; the text next to it still said "Defaults to 8".
+- **The websockets 12.0 guide was wrong before the next release.** It promised room for 256
+  headers of 4,096 bytes. The software allowed 128 headers of 8,192 bytes. Such sentences are
+  left out, because no release in the study made them wrong.
 
 ## Limits
 

@@ -1,0 +1,75 @@
+{
+  "id": "jsonschema-error-tree-assignment",
+  "source": "https://github.com/python-jsonschema/jsonschema/compare/v4.19.2...v4.20.0",
+  "license": "MIT, Copyright 2013 Julian Berman",
+  "project": "jsonschema",
+  "old": "v4.19.2",
+  "new": "v4.20.0",
+  "released": "2023-11-16",
+  "packages": {
+    "old": [
+      "jsonschema==4.19.2"
+    ],
+    "new": [
+      "jsonschema==4.20.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "v4.20.0\n=======\n\n* Properly consider items (and properties) to be evaluated by ``unevaluatedItems`` (resp. ``unevaluatedProperties``) when behind a ``$dynamicRef`` as specified by the 2020 and 2019 specifications.\n* ``jsonschema.exceptions.ErrorTree.__setitem__`` is now deprecated.\n  More broadly, in general users of ``jsonschema`` should never be mutating objects owned by the library."
+    }
+  ],
+  "facts": [
+    {
+      "id": "set-item",
+      "text": "An error can be added to an `ErrorTree` by assigning to an index.",
+      "path": "jsonschema/exceptions.py",
+      "cited": "Add an error to the tree at the given ``index``.",
+      "stale": false
+    },
+    {
+      "id": "in-tree",
+      "text": "`0 in tree` tells you whether the first element failed.",
+      "path": "docs/errors.rst",
+      "cited": "We do so using the :keyword:`in` operator:",
+      "stale": false
+    },
+    {
+      "id": "from-iterator",
+      "text": "An `ErrorTree` can be built directly from the result of `iter_errors`.",
+      "path": "docs/errors.rst",
+      "cited": "As you can see, `jsonschema.exceptions.ErrorTree` takes an iterable of `ValidationError`\\s when constructing a tree",
+      "stale": false
+    },
+    {
+      "id": "errors-dict",
+      "text": "`errors` is a dictionary from the failed keyword to its error.",
+      "path": "docs/errors.rst",
+      "cited": "Each tree and child has a `ErrorTree.errors` attribute, a dict, that maps the failed validation keyword to the corresponding validation error.",
+      "stale": false
+    },
+    {
+      "id": "root",
+      "text": "An error about the whole instance is in the root of the tree.",
+      "path": "docs/errors.rst",
+      "cited": "This is because :kw:`minItems` is an error that applies globally to the instance itself. So it appears in the root node of the tree.",
+      "stale": false
+    },
+    {
+      "id": "missing-index",
+      "text": "Asking the tree for an index that the instance does not have raises a `LookupError`.",
+      "path": "jsonschema/exceptions.py",
+      "cited": "whatever error would be raised by ``instance.__getitem__`` will be propagated",
+      "stale": false
+    },
+    {
+      "id": "best-match-none",
+      "text": "`best_match` returns `None` when there are no errors.",
+      "path": "jsonschema/exceptions.py",
+      "cited": "the best matching error, or ``None`` if the iterable was empty",
+      "stale": false
+    }
+  ]
+}

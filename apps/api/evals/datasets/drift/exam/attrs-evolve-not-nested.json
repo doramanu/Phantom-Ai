@@ -1,0 +1,80 @@
+{
+  "id": "attrs-evolve-not-nested",
+  "source": "https://github.com/python-attrs/attrs/compare/21.1.0...21.2.0",
+  "license": "MIT, Copyright 2015 Hynek Schlawack and the attrs contributors",
+  "project": "attrs",
+  "old": "21.1.0",
+  "new": "21.2.0",
+  "released": "2021-05-07",
+  "packages": {
+    "old": [
+      "attrs==21.1.0"
+    ],
+    "new": [
+      "attrs==21.2.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [21.2.0](https://github.com/python-attrs/attrs/tree/21.2.0) - 2021-05-07\n\n### Backward-incompatible Changes\n\n- We had to revert the recursive feature for `attr.evolve()` because it broke some use-cases -- sorry!\n  [#806](https://github.com/python-attrs/attrs/issues/806)\n- Python 3.4 is now blocked using packaging metadata because `attrs` can't be imported on it anymore.\n  To ensure that 3.4 users can keep installing  `attrs` easily, we will [yank](https://pypi.org/help/#yanked) 21.1.0 from PyPI.\n  This has **no** consequences if you pin `attrs` to 21.1.0.\n  [#807](https://github.com/python-attrs/attrs/issues/807)"
+    },
+    {
+      "path": "docs/examples.rst",
+      "before": "This functions also works for nested ``attrs`` classes.\nPass a (possibly nested) dictionary with changes for an attribute:",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "evolve-nested",
+      "text": "`attr.evolve` also changes attributes of nested classes when you pass a dictionary.",
+      "path": "docs/examples.rst",
+      "cited": "This functions also works for nested ``attrs`` classes. Pass a (possibly nested) dictionary with changes for an attribute:",
+      "stale": true
+    },
+    {
+      "id": "evolve-new",
+      "text": "`attr.evolve` makes a new object and leaves the old one as it was.",
+      "path": "docs/api.rst",
+      "cited": "``evolve`` creates a new instance using ``__init__``.",
+      "stale": false
+    },
+    {
+      "id": "evolve-private",
+      "text": "For `evolve`, a private attribute is written without its underscore.",
+      "path": "docs/api.rst",
+      "cited": "* private attributes should be specified without the leading underscore, just like in ``__init__``.",
+      "stale": false
+    },
+    {
+      "id": "evolve-no-init",
+      "text": "`evolve` cannot set an attribute with `init=False`.",
+      "path": "docs/api.rst",
+      "cited": "* attributes with ``init=False`` can't be set with ``evolve``.",
+      "stale": false
+    },
+    {
+      "id": "evolve-validate",
+      "text": "`evolve` checks new values with the validators.",
+      "path": "docs/api.rst",
+      "cited": "* the usual ``__init__`` validators will validate the new values.",
+      "stale": false
+    },
+    {
+      "id": "asdict-nested",
+      "text": "`asdict` also turns nested attrs classes into dictionaries.",
+      "path": "src/attr/_funcs.py",
+      "cited": "Optionally recurse into other ``attrs``-decorated classes.",
+      "stale": false
+    },
+    {
+      "id": "asdict-filter",
+      "text": "`asdict` can leave out attributes with a `filter` function.",
+      "path": "src/attr/_funcs.py",
+      "cited": ":param callable filter: A callable whose return code determines whether an attribute or element is included (``True``) or dropped (``False``).",
+      "stale": false
+    }
+  ]
+}

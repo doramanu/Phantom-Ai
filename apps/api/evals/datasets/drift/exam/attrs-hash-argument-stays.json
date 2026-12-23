@@ -1,0 +1,82 @@
+{
+  "id": "attrs-hash-argument-stays",
+  "source": "https://github.com/python-attrs/attrs/compare/24.1.0...24.2.0",
+  "license": "MIT, Copyright 2015 Hynek Schlawack and the attrs contributors",
+  "project": "attrs",
+  "old": "24.1.0",
+  "new": "24.2.0",
+  "released": "2024-08-06",
+  "packages": {
+    "old": [
+      "attrs==24.1.0"
+    ],
+    "new": [
+      "attrs==24.2.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [24.2.0](https://github.com/python-attrs/attrs/tree/24.2.0) - 2024-08-06\n\n### Deprecations\n\n- Given the amount of warnings raised in the broader ecosystem, we've decided to only soft-deprecate the *hash* argument to `@define` / `@attr.s`.\n  Please don't use it in new code, but we don't intend to remove it anymore.\n  [#1330](https://github.com/python-attrs/attrs/issues/1330)\n\n\n### Changes\n\n- `attrs.converters.pipe()` (and its syntactic sugar of passing a list for `attrs.field()`'s / `attr.ib()`'s *converter* argument) works again when passing `attrs.setters.convert` to *on_setattr* (which is default for `attrs.define`).\n  [#1328](https://github.com/python-attrs/attrs/issues/1328)\n- Restored support for PEP [649](https://peps.python.org/pep-0649/) / [749](https://peps.python.org/pep-0749/)-implementing Pythons -- currently 3.14-dev.\n  [#1329](https://github.com/python-attrs/attrs/issues/1329)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "hash-alias",
+      "text": "`hash` is a deprecated second name for `unsafe_hash` in `define`.",
+      "path": "src/attr/_next_gen.py",
+      "cited": "hash (bool | None): Deprecated alias for *unsafe_hash*. *unsafe_hash* takes precedence.",
+      "stale": false
+    },
+    {
+      "id": "hash-warning",
+      "text": "Using the `hash` argument of `attr.s` gives a deprecation warning.",
+      "path": "src/attr/_next_gen.py",
+      "cited": "hash (bool | None): Deprecated alias for *unsafe_hash*. *unsafe_hash* takes precedence.",
+      "stale": true
+    },
+    {
+      "id": "pipe",
+      "text": "`pipe` runs several converters after each other and returns the last value.",
+      "path": "src/attr/_make.py",
+      "cited": "When called on a value, it runs all wrapped converters, returning the *last* value.",
+      "stale": false
+    },
+    {
+      "id": "converter-list",
+      "text": "A list of converters does the same as `pipe`.",
+      "path": "docs/api.rst",
+      "cited": "For convenience, it's also possible to pass a list to `attrs.field` / `attr.ib`'s converter arguments.",
+      "stale": false
+    },
+    {
+      "id": "set-convert",
+      "text": "By default, converters also run when an attribute is set later.",
+      "path": "src/attr/_next_gen.py",
+      "cited": "If left None, the default behavior is to run converters and validators whenever an attribute is set.",
+      "stale": false
+    },
+    {
+      "id": "unhashable",
+      "text": "A class with `eq` but without `frozen` cannot be hashed by default.",
+      "path": "src/attr/_next_gen.py",
+      "cited": "If *eq* is True and *frozen* is False, ``__hash__`` will be set to None, marking it unhashable (which it is).",
+      "stale": false
+    },
+    {
+      "id": "frozen",
+      "text": "Changing an attribute of a frozen object raises an error.",
+      "path": "src/attr/_next_gen.py",
+      "cited": "If someone attempts to modify a frozen instance, `attrs.exceptions.FrozenInstanceError` is raised.",
+      "stale": false
+    },
+    {
+      "id": "kw-only",
+      "text": "With `kw_only=True`, all attributes must be given by name.",
+      "path": "src/attr/_next_gen.py",
+      "cited": "Make all attributes keyword-only in the generated ``__init__`` (if *init* is False, this parameter is ignored).",
+      "stale": false
+    }
+  ]
+}

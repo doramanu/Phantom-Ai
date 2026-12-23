@@ -1,0 +1,95 @@
+{
+  "id": "pluggy-public-type-names",
+  "source": "https://github.com/pytest-dev/pluggy/compare/1.2.0...1.3.0",
+  "license": "MIT, Copyright 2015 holger krekel",
+  "project": "pluggy",
+  "old": "1.2.0",
+  "new": "1.3.0",
+  "released": "2023-08-26",
+  "packages": {
+    "old": [
+      "pluggy==1.2.0"
+    ],
+    "new": [
+      "pluggy==1.3.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "pluggy 1.3.0 (2023-08-26)\n=========================\n\nDeprecations and Removals\n-------------------------\n\n- `#426 <https://github.com/pytest-dev/pluggy/issues/426>`_: Python 3.7 is no longer supported.\n\n\n\nFeatures\n--------\n\n- `#428 <https://github.com/pytest-dev/pluggy/issues/428>`_: Pluggy now exposes its typings to static type checkers.\n\n  As part of this, the following changes are made:\n\n  - Renamed ``_Result`` to ``Result``, and exported as :class:`pluggy.Result`.\n  - Renamed ``_HookRelay`` to ``HookRelay``, and exported as :class:`pluggy.HookRelay`.\n  - Renamed ``_HookCaller`` to ``HookCaller``, and exported as :class:`pluggy.HookCaller`.\n  - Exported ``HookImpl`` as :class:`pluggy.HookImpl`.\n  - Renamed ``_HookImplOpts`` to ``HookimplOpts``, and exported as :class:`pluggy.HookimplOpts`.\n  - Renamed ``_HookSpecOpts`` to ``HookspecOpts``, and exported as :class:`pluggy.HookspecOpts`.\n  - Some fields and classes are marked ``Final`` and ``@final``.\n  - The :ref:`api-reference` is updated to clearly delineate pluggy's public API.\n\n  Compatibility aliases are put in place for the renamed types.\n  We do not plan to remove the aliases, but we strongly recommend to only import from ``pluggy.*`` to ensure future compatibility.\n\n  Please note that pluggy is currently unable to provide strong typing for hook calls, e.g. ``pm.hook.my_hook(...)``,\n  nor to statically check that a hook implementation matches the hook specification's type."
+    },
+    {
+      "path": "docs/index.rst",
+      "before": "The generator is :py:meth:`sent <python:generator.send>` a :py:class:`pluggy._callers._Result` object which can\nbe assigned in the ``yield`` expression and used to inspect\nthe final result(s) or exceptions returned back to the caller using the\n:py:meth:`~pluggy._callers._Result.get_result` method, override the result\nusing the :py:meth:`~pluggy._callers._Result.force_result`, or override\nthe exception using the :py:meth:`~pluggy._callers._Result.force_exception`\nmethod.",
+      "after": "The generator is :py:meth:`sent <python:generator.send>` a :py:class:`pluggy.Result` object which can\nbe assigned in the ``yield`` expression and used to inspect\nthe final result(s) or exceptions returned back to the caller using the\n:py:meth:`~pluggy.Result.get_result` method, override the result\nusing the :py:meth:`~pluggy.Result.force_result`, or override\nthe exception using the :py:meth:`~pluggy.Result.force_exception`\nmethod."
+    },
+    {
+      "path": "docs/index.rst",
+      "before": ".. note::\n    Old-style hook wrappers can **not** return results; they can only modify\n    them using the :py:meth:`~pluggy._callers._Result.force_result` API.",
+      "after": ".. note::\n    Old-style hook wrappers can **not** return results; they can only modify\n    them using the :py:meth:`~pluggy.Result.force_result` API."
+    },
+    {
+      "path": "docs/index.rst",
+      "before": "Every :py:class:`~pluggy.PluginManager` has a ``hook`` attribute\nwhich is an instance of this :py:class:`pluggy._hooks._HookRelay`.\nThe :py:class:`~pluggy._hooks._HookRelay` itself contains references\n(by hook name) to each registered *hookimpl*'s :py:class:`~pluggy._hooks._HookCaller` instance.",
+      "after": "Every :py:class:`~pluggy.PluginManager` has a ``hook`` attribute\nwhich is an instance of :py:class:`pluggy.HookRelay`.\nThe :py:class:`~pluggy.HookRelay` itself contains references\n(by hook name) to each registered *hookimpl*'s :py:class:`~pluggy.HookCaller` instance."
+    },
+    {
+      "path": "docs/index.rst",
+      "before": "Historic hooks\n^^^^^^^^^^^^^^\nYou can mark a *hookspec* as being *historic* meaning that the hook\ncan be called with :py:meth:`~pluggy._hooks._HookCaller.call_historic()` **before**\nhaving been registered:",
+      "after": "Historic hooks\n^^^^^^^^^^^^^^\nYou can mark a *hookspec* as being *historic* meaning that the hook\ncan be called with :py:meth:`~pluggy.HookCaller.call_historic()` **before**\nhaving been registered:"
+    }
+  ],
+  "facts": [
+    {
+      "id": "result-class",
+      "text": "The result given to an old-style wrapper is a `pluggy._callers._Result`.",
+      "path": "docs/index.rst",
+      "cited": "The generator is :py:meth:`sent <python:generator.send>` a :py:class:`pluggy._callers._Result` object which can be assigned in the ``yield`` expression",
+      "stale": true
+    },
+    {
+      "id": "force-result",
+      "text": "An old-style wrapper changes the result with `force_result`.",
+      "path": "docs/index.rst",
+      "cited": "Old-style hook wrappers can **not** return results; they can only modify them using the :py:meth:`~pluggy._callers._Result.force_result` API.",
+      "stale": false
+    },
+    {
+      "id": "relay-class",
+      "text": "The `hook` attribute of a manager is an instance of `pluggy._hooks._HookRelay`.",
+      "path": "docs/index.rst",
+      "cited": "Every :py:class:`~pluggy.PluginManager` has a ``hook`` attribute which is an instance of this :py:class:`pluggy._hooks._HookRelay`.",
+      "stale": false
+    },
+    {
+      "id": "historic",
+      "text": "A historic hook can be called before a plugin is registered.",
+      "path": "docs/index.rst",
+      "cited": "You can mark a *hookspec* as being *historic* meaning that the hook can be called with :py:meth:`~pluggy._hooks._HookCaller.call_historic()` **before** having been registered:",
+      "stale": false
+    },
+    {
+      "id": "lifo",
+      "text": "The plugin registered last is called first.",
+      "path": "docs/index.rst",
+      "cited": "Hook implementations are called in LIFO registered order: *the last registered plugin's hooks are called first*.",
+      "stale": false
+    },
+    {
+      "id": "blocked",
+      "text": "A plugin can be blocked from being registered.",
+      "path": "docs/index.rst",
+      "cited": "You can block any plugin from being registered using :py:meth:`~pluggy.PluginManager.set_blocked()`",
+      "stale": false
+    },
+    {
+      "id": "keywords",
+      "text": "Hooks can only be called with keyword arguments.",
+      "path": "docs/index.rst",
+      "cited": "Note that you **must** call hooks using keyword :std:term:`python:argument` syntax!",
+      "stale": false
+    }
+  ]
+}

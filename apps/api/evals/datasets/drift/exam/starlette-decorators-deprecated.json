@@ -1,0 +1,86 @@
+{
+  "id": "starlette-decorators-deprecated",
+  "source": "https://github.com/encode/starlette/compare/0.22.0...0.23.0",
+  "license": "BSD-3-Clause, Copyright 2018 Encode OSS Ltd",
+  "project": "starlette",
+  "old": "0.22.0",
+  "new": "0.23.0",
+  "released": "2022-12-05",
+  "packages": {
+    "old": [
+      "starlette==0.22.0",
+      "httpx==0.23.1",
+      "anyio==3.6.2"
+    ],
+    "new": [
+      "starlette==0.23.0",
+      "httpx==0.23.1",
+      "anyio==3.6.2"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## 0.23.0 (December 5, 2022)\n\n### Added\n* Add `headers` parameter to the `TestClient` [#1966](https://github.com/Kludex/starlette/pull/1966).\n\n### Deprecated\n* Deprecate `Starlette` and `Router` decorators [#1897](https://github.com/Kludex/starlette/pull/1897).\n\n### Fixed\n* Fix bug on `FloatConvertor` regex [#1973](https://github.com/Kludex/starlette/pull/1973)."
+    }
+  ],
+  "facts": [
+    {
+      "id": "route-decorator",
+      "text": "A `Router` can be filled with the decorator `@site.route()`.",
+      "path": "docs/routing.md",
+      "cited": "site = Router() # Use eg. `@site.route()` to configure this.",
+      "stale": false
+    },
+    {
+      "id": "float",
+      "text": "`{number:float}` gives a Python float.",
+      "path": "docs/routing.md",
+      "cited": "* `float` returns a Python float.",
+      "stale": false
+    },
+    {
+      "id": "path",
+      "text": "`path` takes the rest of the address, with its slashes.",
+      "path": "docs/routing.md",
+      "cited": "* `path` returns the rest of the path, including any additional `/` characters.",
+      "stale": false
+    },
+    {
+      "id": "client-headers",
+      "text": "Headers set on `client.headers` are sent with every later request.",
+      "path": "docs/testclient.md",
+      "cited": "# Set headers on the client for future requests client.headers = {\"Authorization\": \"...\"}",
+      "stale": false
+    },
+    {
+      "id": "host-port",
+      "text": "The port does not matter when a route is chosen by `Host`.",
+      "path": "docs/routing.md",
+      "cited": "Note that port is removed from the `Host` header when matching.",
+      "stale": false
+    },
+    {
+      "id": "server-error",
+      "text": "`TestClient` raises the errors of the application by default.",
+      "path": "docs/testclient.md",
+      "cited": "By default the `TestClient` will raise any exceptions that occur in the application.",
+      "stale": false
+    },
+    {
+      "id": "lifespan",
+      "text": "Startup events only run when `TestClient` is used in a `with` block.",
+      "path": "docs/testclient.md",
+      "cited": "If you want the `TestClient` to run `lifespan` events (`on_startup`, `on_shutdown`, or `lifespan`), you will need to use the `TestClient` as a context manager.",
+      "stale": false
+    },
+    {
+      "id": "not-async",
+      "text": "Requests of the test client are normal calls without `await`.",
+      "path": "docs/testclient.md",
+      "cited": "In particular, note that the calls to make a request are just standard function calls, not awaitables.",
+      "stale": false
+    }
+  ]
+}

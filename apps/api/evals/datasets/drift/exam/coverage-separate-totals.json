@@ -1,0 +1,80 @@
+{
+  "id": "coverage-separate-totals",
+  "source": "https://github.com/nedbat/coveragepy/compare/7.11.3...7.12.0",
+  "license": "Apache-2.0, Copyright Ned Batchelder and contributors",
+  "project": "coverage",
+  "old": "7.11.3",
+  "new": "7.12.0",
+  "released": "2025-11-18",
+  "packages": {
+    "old": [
+      "coverage==7.11.3"
+    ],
+    "new": [
+      "coverage==7.12.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "Version 7.12.0 — 2025-11-18\n---------------------------\n\n- The HTML report now shows separate coverage totals for statements and\n  branches, as well as the usual combined coverage percentage. Thanks to Ryuta\n  Otsuka for the `discussion <issue 2081_>`_ and the `implementation\n  <pull 2085_>`_.\n\n- The JSON report now includes separate coverage totals for statements and\n  branches, thanks to `Ryuta Otsuka <pull 2090_>`_.\n\n- Fix: ``except*`` clauses were not handled properly under the \"sysmon\"\n  measurement core, causing KeyError exceptions as described in `issue 2086`_.\n  This is now fixed.\n\n- Fix: we now defend against aggressive mocking of ``open()`` that could cause\n  errors inside coverage.py.  An example of a failure is in `issue 2083`_.\n\n- Fix: in unusual cases where a test suite intentionally exhausts the system's\n  file descriptors to test handling errors in ``open()``, coverage.py would\n  fail when trying to open source files, as described in `issue 2091`_.  This\n  is now fixed.\n\n- A small tweak to the HTML report: file paths now use thin spaces around\n  slashes to make them easier to read.\n\n.. _issue 2081: https://github.com/coveragepy/coveragepy/issues/2081\n.. _issue 2083: https://github.com/coveragepy/coveragepy/issues/2083\n.. _pull 2085: https://github.com/coveragepy/coveragepy/pull/2085\n.. _issue 2086: https://github.com/coveragepy/coveragepy/issues/2086\n.. _pull 2090: https://github.com/coveragepy/coveragepy/pull/2090\n.. _issue 2091: https://github.com/coveragepy/coveragepy/issues/2091\n\n\n.. _changes_7-11-3:"
+    },
+    {
+      "path": "doc/faq.rst",
+      "before": "The :ref:`JSON report <cmd_json>` includes more data that can be used to\nre-calculate the total percentage. Individual files have a ``summary`` key,\nand the report as a whole has a ``totals`` key that include items like these:",
+      "after": "The :ref:`JSON report <cmd_json>` includes more data that can be used to\nre-calculate the total percentage. Individual files have a ``summary`` key,\nand the report as a whole has a ``totals`` key that include items like these.\nThe ``percent_statements_covered`` value is always included, and when branch\ncoverage is measured there are matching branch values:"
+    }
+  ],
+  "facts": [
+    {
+      "id": "totals",
+      "text": "The JSON report has a `totals` part with lines and branches.",
+      "path": "doc/faq.rst",
+      "cited": "and the report as a whole has a ``totals`` key that include items like these:",
+      "stale": false
+    },
+    {
+      "id": "formula",
+      "text": "The total percentage counts lines and branches together.",
+      "path": "doc/faq.rst",
+      "cited": "percent_covered = (covered_lines + covered_branches) / (num_statements + num_branches)",
+      "stale": false
+    },
+    {
+      "id": "json-file",
+      "text": "The JSON report is written to `coverage.json` by default.",
+      "path": "doc/config.rst",
+      "cited": "(string, default \"coverage.json\") Where to write the JSON file.",
+      "stale": false
+    },
+    {
+      "id": "json-small",
+      "text": "The JSON report is not laid out for people by default.",
+      "path": "doc/config.rst",
+      "cited": "(boolean, default false) Controls if the JSON is outputted with white space formatted for human consumption (True) or for minimum file size (False).",
+      "stale": false
+    },
+    {
+      "id": "html-folder",
+      "text": "The HTML report is written to the folder `htmlcov` by default.",
+      "path": "doc/config.rst",
+      "cited": "(string, default \"htmlcov\") Where to write the HTML report files.",
+      "stale": false
+    },
+    {
+      "id": "html-title",
+      "text": "The title of the HTML report is \"Coverage report\" by default.",
+      "path": "doc/config.rst",
+      "cited": "(string, default \"Coverage report\") The title to use for the report.",
+      "stale": false
+    },
+    {
+      "id": "extra-css",
+      "text": "Your own CSS file is copied into the HTML report.",
+      "path": "doc/config.rst",
+      "cited": "The file will be copied into the HTML output directory.",
+      "stale": false
+    }
+  ]
+}

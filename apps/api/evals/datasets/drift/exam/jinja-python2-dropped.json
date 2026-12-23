@@ -1,0 +1,104 @@
+{
+  "id": "jinja-python2-dropped",
+  "source": "https://github.com/pallets/jinja/compare/2.11.3...3.0.0",
+  "license": "BSD-3-Clause, Copyright 2007 Pallets",
+  "project": "jinja",
+  "old": "2.11.3",
+  "new": "3.0.0",
+  "released": "2021-05-11",
+  "packages": {
+    "old": [
+      "jinja2==2.11.3",
+      "markupsafe==2.0.1"
+    ],
+    "new": [
+      "jinja2==3.0.0",
+      "markupsafe==2.0.1"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "Version 3.0.0\n-------------\n\nReleased 2021-05-11\n\n-   Drop support for Python 2.7 and 3.5.\n-   Bump MarkupSafe dependency to >=1.1.\n-   Bump Babel optional dependency to >=2.1.\n-   Remove code that was marked deprecated.\n-   Add type hinting. :pr:`1412`\n-   Use :pep:`451` API to load templates with\n    :class:`~loaders.PackageLoader`. :issue:`1168`\n-   Fix a bug that caused imported macros to not have access to the\n    current template's globals. :issue:`688`\n-   Add ability to ignore ``trim_blocks`` using ``+%}``. :issue:`1036`\n-   Fix a bug that caused custom async-only filters to fail with\n    constant input. :issue:`1279`\n-   Fix UndefinedError incorrectly being thrown on an undefined variable\n    instead of ``Undefined`` being returned on\n    ``NativeEnvironment`` on Python 3.10. :issue:`1335`\n-   Blocks can be marked as ``required``. They must be overridden at\n    some point, but not necessarily by the direct child. :issue:`1147`\n-   Deprecate the ``autoescape`` and ``with`` extensions, they are\n    built-in to the compiler. :issue:`1203`\n-   The ``urlize`` filter recognizes ``mailto:`` links and takes\n    ``extra_schemes`` (or ``env.policies[\"urlize.extra_schemes\"]``) to\n    recognize other schemes. It tries to balance parentheses within a\n    URL instead of ignoring trailing characters. The parsing in general\n    has been updated to be more efficient and match more cases. URLs\n    without a scheme are linked as ``https://`` instead of ``http://``.\n    :issue:`522, 827, 1172`, :pr:`1195`\n-   Filters that get attributes, such as ``map`` and ``groupby``, can\n    use a false or empty value as a default. :issue:`1331`\n-   Fix a bug that prevented variables set in blocks or loops from\n    being accessed in custom context functions. :issue:`768`\n-   Fix a bug that caused scoped blocks from accessing special loop\n    variables. :issue:`1088`\n-   Update the template globals when calling\n    ``Environment.get_template(globals=...)`` even if the template was\n    already loaded. :issue:`295`\n-   Do not raise an error for undefined filters in unexecuted\n    if-statements and conditional expressions. :issue:`842`\n-   Add ``is filter`` and ``is test`` tests to test if a name is a\n    registered filter or test. This allows checking if a filter is\n    available in a template before using it. Test functions can be\n    decorated with ``@pass_environment``, ``@pass_eval_context``,\n    or ``@pass_context``. :issue:`842`, :pr:`1248`\n-   Support ``pgettext`` and ``npgettext`` (message contexts) in i18n\n    extension. :issue:`441`\n-   The ``|indent`` filter's ``width`` argument can be a string to\n    indent by. :pr:`1167`\n-   The parser understands hex, octal, and binary integer literals.\n    :issue:`1170`\n-   ``Undefined.__contains__`` (``in``) raises an ``UndefinedError``\n    instead of a ``TypeError``. :issue:`1198`\n-   ``Undefined`` is iterable in an async environment. :issue:`1294`\n-   ``NativeEnvironment`` supports async mode. :issue:`1362`\n-   Template rendering only treats ``\\n``, ``\\r\\n`` and ``\\r`` as line\n    breaks. Other characters are left unchanged. :issue:`769, 952, 1313`\n-   ``|groupby`` filter takes an optional ``default`` argument.\n    :issue:`1359`\n-   The function and filter decorators have been renamed and unified.\n    The old names are deprecated. :issue:`1381`\n\n    -   ``pass_context`` replaces ``contextfunction`` and\n        ``contextfilter``.\n    -   ``pass_eval_context`` replaces ``evalcontextfunction`` and\n        ``evalcontextfilter``\n    -   ``pass_environment`` replaces ``environmentfunction`` and\n        ``environmentfilter``.\n\n-   Async support no longer requires Jinja to patch itself. It must\n    still be enabled with ``Environment(enable_async=True)``.\n    :issue:`1390`\n-   Overriding ``Context.resolve`` is deprecated, override\n    ``resolve_or_missing`` instead. :issue:`1380`"
+    },
+    {
+      "path": "docs/intro.rst",
+      "before": "Jinja works with Python 2.7.x and >= 3.5.  If you are using Python\n3.2 you can use an older release of Jinja (2.6) as support for Python 3.2\nwas dropped in Jinja version 2.7. The last release which supported Python 2.6\nand 3.3 was Jinja 2.10.",
+      "after": ""
+    },
+    {
+      "path": "docs/api.rst",
+      "before": "Filters can also be passed the current template context or environment.  This\nis useful if a filter wants to return an undefined value or check the current\n:attr:`~Environment.autoescape` setting.  For this purpose three decorators\nexist: :func:`environmentfilter`, :func:`contextfilter` and\n:func:`evalcontextfilter`.",
+      "after": ""
+    },
+    {
+      "path": "src/jinja2/filters.py",
+      "before": "    :param width: Number of spaces to indent by.\n    :param first: Don't skip indenting the first line.\n    :param blank: Don't skip indenting empty lines.",
+      "after": "    :param width: Number of spaces, or a string, to indent by.\n    :param first: Don't skip indenting the first line.\n    :param blank: Don't skip indenting empty lines."
+    },
+    {
+      "path": "src/jinja2/filters.py",
+      "before": "    If you pass the filter an additional integer it will shorten the urls\n    to that number. Also a third argument exists that makes the urls\n    \"nofollow\":",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "python-27",
+      "text": "Jinja works with Python 2.7 and with 3.5 or newer.",
+      "path": "docs/intro.rst",
+      "cited": "Jinja works with Python 2.7.x and >= 3.5.",
+      "stale": true
+    },
+    {
+      "id": "three-decorators",
+      "text": "`environmentfilter`, `contextfilter` and `evalcontextfilter` give a filter more information.",
+      "path": "docs/api.rst",
+      "cited": "For this purpose three decorators exist: :func:`environmentfilter`, :func:`contextfilter` and :func:`evalcontextfilter`.",
+      "stale": false
+    },
+    {
+      "id": "indent-width",
+      "text": "The `width` of the `indent` filter is a number of spaces.",
+      "path": "src/jinja2/filters.py",
+      "cited": ":param width: Number of spaces to indent by.",
+      "stale": false
+    },
+    {
+      "id": "urlize-short",
+      "text": "`urlize` can shorten long links to a number of characters.",
+      "path": "src/jinja2/filters.py",
+      "cited": "If you pass the filter an additional integer it will shorten the urls to that number.",
+      "stale": false
+    },
+    {
+      "id": "autoescape-extension",
+      "text": "Turning on the autoescape extension has no effect, because it is built in.",
+      "path": "docs/extensions.rst",
+      "cited": "This extension was removed and is now built-in. Enabling the extension no longer does anything.",
+      "stale": false
+    },
+    {
+      "id": "indent-blank",
+      "text": "`indent` does not indent the first line or blank lines.",
+      "path": "src/jinja2/filters.py",
+      "cited": "Return a copy of the string with each line indented by 4 spaces. The first line and blank lines are not indented by default.",
+      "stale": false
+    },
+    {
+      "id": "groupby-groups",
+      "text": "`groupby` returns one group for each different value.",
+      "path": "src/jinja2/filters.py",
+      "cited": "Unlike Python's ``groupby``, the values are sorted first so only one group is returned for each unique value.",
+      "stale": false
+    },
+    {
+      "id": "import-context",
+      "text": "Imported templates cannot see the variables of the current template.",
+      "path": "docs/templates.rst",
+      "cited": "It's important to know that imports are cached and imported templates don't have access to the current template variables,",
+      "stale": false
+    }
+  ]
+}

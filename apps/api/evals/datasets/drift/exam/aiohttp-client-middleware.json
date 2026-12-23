@@ -1,0 +1,75 @@
+{
+  "id": "aiohttp-client-middleware",
+  "source": "https://github.com/aio-libs/aiohttp/compare/v3.11.18...v3.12.0",
+  "license": "Apache-2.0, Copyright aio-libs contributors",
+  "project": "aiohttp",
+  "old": "v3.11.18",
+  "new": "v3.12.0",
+  "released": "2025-05-24",
+  "packages": {
+    "old": [
+      "aiohttp==3.11.18"
+    ],
+    "new": [
+      "aiohttp==3.12.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "3.12.0 (2025-05-24)\n===================\n\nBug fixes\n---------\n\n- Fixed :py:attr:`~aiohttp.web.WebSocketResponse.prepared` property to correctly reflect the prepared state, especially during timeout scenarios -- by :user:`bdraco`\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`6009`, :issue:`10988`.\n\n\n\n- Response is now always True, instead of using MutableMapping behaviour (False when map is empty)\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10119`.\n\n\n\n- Fixed connection reuse for file-like data payloads by ensuring buffer\n  truncation respects content-length boundaries and preventing premature\n  connection closure race -- by :user:`bdraco`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10325`, :issue:`10915`, :issue:`10941`, :issue:`10943`.\n\n\n\n- Fixed pytest plugin to not use deprecated :py:mod:`asyncio` policy APIs.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10851`.\n\n\n\n- Fixed :py:class:`~aiohttp.resolver.AsyncResolver` not using the ``loop`` argument in versions 3.x where it should still be supported -- by :user:`bdraco`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10951`.\n\n\n\n\nFeatures\n--------\n\n- Added a comprehensive HTTP Digest Authentication client middleware (DigestAuthMiddleware)\n  that implements RFC 7616. The middleware supports all standard hash algorithms\n  (MD5, SHA, SHA-256, SHA-512) with session variants, handles both 'auth' and\n  'auth-int' quality of protection options, and automatically manages the\n  authentication flow by intercepting 401 responses and retrying with proper\n  credentials -- by :user:`feus4177`, :user:`TimMenninger`, and :user:`bdraco`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`2213`, :issue:`10725`.\n\n\n\n- Added client middleware support -- by :user:`bdraco` and :user:`Dreamsorcerer`.\n\n  This change allows users to add middleware to the client session and requests, enabling features like\n  authentication, logging, and request/response modification without modifying the core\n  request logic. Additionally, the ``session`` attribute was added to ``ClientRequest``,\n  allowing middleware to access the session for making additional requests.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`9732`, :issue:`10902`, :issue:`10945`, :issue:`10952`, :issue:`10959`, :issue:`10968`.\n\n\n\n- Allow user setting zlib compression backend -- by :user:`TimMenninger`\n\n  This change allows the user to call :func:`aiohttp.set_zlib_backend()` with the\n  zlib compression module of their choice. Default behavior continues to use\n  the builtin ``zlib`` library.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`9798`.\n\n\n\n- Added support for overriding the base URL with an absolute one in client sessions\n  -- by :user:`vivodi`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10074`.\n\n\n\n- Added ``host`` parameter to ``aiohttp_server`` fixture -- by :user:`christianwbrock`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10120`.\n\n\n\n- Detect blocking calls in coroutines using BlockBuster -- by :user:`cbornet`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10433`.\n\n\n\n- Added ``socket_factory`` to :py:class:`aiohttp.TCPConnector` to allow specifying custom socket options\n  -- by :user:`TimMenninger`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10474`, :issue:`10520`, :issue:`10961`, :issue:`10962`.\n\n\n\n- Started building armv7l manylinux wheels -- by :user:`bdraco`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10797`.\n\n\n\n- Implemented shared DNS resolver management to fix excessive resolver object creation\n  when using multiple client sessions. The new ``_DNSResolverManager`` singleton ensures\n  only one ``DNSResolver`` object is created for default configurations, significantly\n  reducing resource usage and improving performance for applications using multiple\n  client sessions simultaneously -- by :user:`bdraco`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10847`, :issue:`10923`, :issue:`10946`.\n\n\n\n- Upgraded to LLHTTP 9.3.0 -- by :user:`Dreamsorcerer`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10972`.\n\n\n\n- Optimized small HTTP requests/responses by coalescing headers and body into a single TCP packet -- by :user:`bdraco`.\n\n  This change enhances network efficiency by reducing the number of packets sent for small HTTP payloads, improving latency and reducing overhead. Most importantly, this fixes compatibility with memory-constrained IoT devices that can only perform a single read operation and expect HTTP requests in one packet. The optimization uses zero-copy ``writelines`` when coalescing data and works with both regular and chunked transfer encoding.\n\n  When ``aiohttp`` uses client middleware to communicate with an ``aiohttp`` server, connection reuse is more likely to occur since complete responses arrive in a single packet for small payloads.\n\n  This aligns ``aiohttp`` with other popular HTTP clients that already coalesce small requests.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10991`.\n\n\n\n\nImproved documentation\n----------------------\n\n- Improved documentation for middleware by adding warnings and examples about\n  request body stream consumption. The documentation now clearly explains that\n  request body streams can only be read once and provides best practices for\n  sharing parsed request data between middleware and handlers -- by :user:`bdraco`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`2914`.\n\n\n\n\nPackaging updates and notes for downstreams\n-------------------------------------------\n\n- Removed non SPDX-license description from ``setup.cfg`` -- by :user:`devanshu-ziphq`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10662`.\n\n\n\n- Added support for building against system ``llhttp`` library -- by :user:`mgorny`.\n\n  This change adds support for :envvar:`AIOHTTP_USE_SYSTEM_DEPS` environment variable that\n  can be used to build aiohttp against the system install of the ``llhttp`` library rather\n  than the vendored one.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10759`.\n\n\n\n- ``aiodns`` is now installed on Windows with speedups extra -- by :user:`bdraco`.\n\n  As of ``aiodns`` 3.3.0, ``SelectorEventLoop`` is no longer required when using ``pycares`` 4.7.0 or later.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10823`.\n\n\n\n- Fixed compatibility issue with Cython 3.1.1 -- by :user:`bdraco`\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10877`.\n\n\n\n\nContributor-facing changes\n--------------------------\n\n- Sped up tests by disabling ``blockbuster`` fixture for ``test_static_file_huge`` and ``test_static_file_huge_cancel`` tests -- by :user:`dikos1337`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`9705`, :issue:`10761`.\n\n\n\n- Updated tests to avoid using deprecated :py:mod:`asyncio` policy APIs and\n  make it compatible with Python 3.14.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10851`.\n\n\n\n- Added Winloop to test suite to support in the future -- by :user:`Vizonex`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10922`.\n\n\n\n\nMiscellaneous internal changes\n------------------------------\n\n- Added support for the ``partitioned`` attribute in the ``set_cookie`` method.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`9870`.\n\n\n\n- Setting :attr:`aiohttp.web.StreamResponse.last_modified` to an unsupported type will now raise :exc:`TypeError` instead of silently failing -- by :user:`bdraco`.\n\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`10146`.\n\n\n\n\n----"
+    }
+  ],
+  "facts": [
+    {
+      "id": "base-url",
+      "text": "With `base_url`, you only give the last part of the address in each request.",
+      "path": "docs/client_quickstart.rst",
+      "cited": "To make several requests to the same site more simple, the parameter ``base_url`` of :class:`ClientSession` constructor can be used.",
+      "stale": false
+    },
+    {
+      "id": "leading-slash",
+      "text": "A slash at the start of the request address drops the path of the `base_url`.",
+      "path": "docs/client_reference.rst",
+      "cited": "await session.request(\"GET\", \"/bar\") # request for http://example.com/bar",
+      "stale": false
+    },
+    {
+      "id": "prepared",
+      "text": "`prepared` is `True` after `prepare` has been called.",
+      "path": "docs/web_reference.rst",
+      "cited": "Read-only :class:`bool` property, ``True`` if :meth:`prepare` has been called, ``False`` otherwise.",
+      "stale": false
+    },
+    {
+      "id": "response-dict",
+      "text": "A response can hold extra data like a dictionary.",
+      "path": "docs/web_advanced.rst",
+      "cited": ":class:`StreamResponse` and :class:`Response` objects also support :class:`collections.abc.MutableMapping` interface.",
+      "stale": false
+    },
+    {
+      "id": "last-modified",
+      "text": "`last_modified` accepts text, a date, a number or `None`.",
+      "path": "docs/web_reference.rst",
+      "cited": "This property accepts raw :class:`str` values, :class:`datetime.datetime` objects, Unix timestamps specified as an :class:`int` or a :class:`float` object, and the value ``None`` to unset the header.",
+      "stale": false
+    },
+    {
+      "id": "cookie-max-age",
+      "text": "`set_cookie` can set `max_age` in the same call.",
+      "path": "docs/web_reference.rst",
+      "cited": "Convenient way for setting :attr:`cookies`, allows to specify some additional properties like *max_age* in a single call.",
+      "stale": false
+    },
+    {
+      "id": "skip-headers",
+      "text": "`skip_auto_headers` leaves out headers that are normally added, like `User-Agent`.",
+      "path": "docs/client_reference.rst",
+      "cited": "Using ``skip_auto_headers`` parameter allows to skip that generation.",
+      "stale": false
+    }
+  ]
+}

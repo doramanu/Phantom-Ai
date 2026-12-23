@@ -1,0 +1,77 @@
+{
+  "id": "black-action-version",
+  "source": "https://github.com/psf/black/compare/23.1.0...23.3.0",
+  "license": "MIT, Copyright 2018 Łukasz Langa",
+  "project": "black",
+  "old": "23.1.0",
+  "new": "23.3.0",
+  "released": "2023-03-28",
+  "packages": {
+    "old": [
+      "black==23.1.0",
+      "click==8.1.7"
+    ],
+    "new": [
+      "black==23.3.0",
+      "click==8.1.7"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.md",
+      "before": "",
+      "after": "## Version 23.3.0\n\n### Highlights\n\nThis release fixes a longstanding confusing behavior in Black's GitHub action, where the\nversion of the action did not determine the version of Black being run (issue #3382). In\naddition, there is a small bug fix around imports and a number of improvements to the\npreview style.\n\nPlease try out the\n[preview style](https://black.readthedocs.io/en/stable/the_black_code_style/future_style.html#preview-style)\nwith `black --preview` and tell us your feedback. All changes in the preview style are\nexpected to become part of Black's stable style in January 2024.\n\n### Stable style\n\n- Import lines with `# fmt: skip` and `# fmt: off` no longer have an extra blank line\n  added when they are right after another import line (#3610)\n\n### Preview style\n\n- Add trailing commas to collection literals even if there's a comment after the last\n  entry (#3393)\n- `async def`, `async for`, and `async with` statements are now formatted consistently\n  compared to their non-async version. (#3609)\n- `with` statements that contain two context managers will be consistently wrapped in\n  parentheses (#3589)\n- Let string splitters respect [East Asian Width](https://www.unicode.org/reports/tr11/)\n  (#3445)\n- Now long string literals can be split after East Asian commas and periods (`、` U+3001\n  IDEOGRAPHIC COMMA, `。` U+3002 IDEOGRAPHIC FULL STOP, & `，` U+FF0C FULLWIDTH COMMA)\n  besides before spaces (#3445)\n- For stubs, enforce one blank line after a nested class with a body other than just\n  `...` (#3564)\n- Improve handling of multiline strings by changing line split behavior (#1879)\n\n### Parser\n\n- Added support for formatting files with invalid type comments (#3594)\n\n### Integrations\n\n- Update GitHub Action to use the version of Black equivalent to action's version if\n  version input is not specified (#3543)\n- Fix missing Python binary path in autoload script for vim (#3508)\n\n### Documentation\n\n- Document that only the most recent release is supported for security issues;\n  vulnerabilities should be reported through Tidelift (#3612)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "action-latest",
+      "text": "The GitHub action uses the newest Black release by default.",
+      "path": "docs/integrations/github_actions.md",
+      "cited": "The action defaults to the latest release available on PyPI.",
+      "stale": true
+    },
+    {
+      "id": "action-independent",
+      "text": "The version of the action has no effect on the version of Black.",
+      "path": "docs/integrations/github_actions.md",
+      "cited": "Note that the action's version you select is independent of the version of _Black_ the action will use.",
+      "stale": true
+    },
+    {
+      "id": "action-version",
+      "text": "The setting `version` chooses the version of Black in the action.",
+      "path": "docs/integrations/github_actions.md",
+      "cited": "The version of _Black_ the action will use can be configured via `version`.",
+      "stale": false
+    },
+    {
+      "id": "line-length",
+      "text": "The default line length is 88 characters.",
+      "path": "docs/the_black_code_style/current_style.md",
+      "cited": "_Black_ defaults to 88 characters per line, which happens to be 10% over 80.",
+      "stale": false
+    },
+    {
+      "id": "quotes",
+      "text": "Black changes single quotes to double quotes.",
+      "path": "docs/the_black_code_style/current_style.md",
+      "cited": "_Black_ prefers double quotes (`\"` and `\"\"\"`) over single quotes (`'` and `'''`).",
+      "stale": false
+    },
+    {
+      "id": "numbers",
+      "text": "Black writes `0XAB` as `0xAB` and `1E10` as `1e10`.",
+      "path": "docs/the_black_code_style/current_style.md",
+      "cited": "`0xAB` instead of `0XAB` and `1e10` instead of `1E10`.",
+      "stale": false
+    },
+    {
+      "id": "fmt-skip",
+      "text": "A line that ends with `# fmt: skip` is left as it is.",
+      "path": "docs/the_black_code_style/current_style.md",
+      "cited": "It doesn't reformat lines that end with `# fmt: skip` or blocks that start with `# fmt: off` and end with `# fmt: on`.",
+      "stale": false
+    }
+  ]
+}

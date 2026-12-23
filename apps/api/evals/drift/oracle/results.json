@@ -920,5 +920,822 @@
         "why": "A plan for the future, so it was not true in the old version"
       }
     }
+  },
+  "aiohttp-client-middleware": {
+    "old": [
+      "aiohttp==3.11.18"
+    ],
+    "new": [
+      "aiohttp==3.12.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "base-url": {
+        "verdict": "valid"
+      },
+      "leading-slash": {
+        "verdict": "valid"
+      },
+      "prepared": {
+        "verdict": "valid"
+      },
+      "response-dict": {
+        "verdict": "valid"
+      },
+      "last-modified": {
+        "verdict": "valid"
+      },
+      "cookie-max-age": {
+        "verdict": "valid"
+      },
+      "skip-headers": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "aiohttp-zstd-compression": {
+    "old": [
+      "aiohttp==3.12.15",
+      "brotli==1.1.0"
+    ],
+    "new": [
+      "aiohttp==3.13.0",
+      "brotli==1.1.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "gzip-deflate": {
+        "verdict": "valid"
+      },
+      "brotli": {
+        "verdict": "valid"
+      },
+      "compress-true": {
+        "verdict": "valid"
+      },
+      "no-disposition": {
+        "verdict": "valid"
+      },
+      "disposition-name": {
+        "verdict": "valid"
+      },
+      "cookie-file": {
+        "verdict": "valid"
+      },
+      "server-compression": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "attrs-evolve-not-nested": {
+    "old": [
+      "attrs==21.1.0"
+    ],
+    "new": [
+      "attrs==21.2.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "evolve-nested": {
+        "verdict": "stale"
+      },
+      "evolve-new": {
+        "verdict": "valid"
+      },
+      "evolve-private": {
+        "verdict": "valid"
+      },
+      "evolve-no-init": {
+        "verdict": "valid"
+      },
+      "evolve-validate": {
+        "verdict": "valid"
+      },
+      "asdict-nested": {
+        "verdict": "valid"
+      },
+      "asdict-filter": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "attrs-hash-argument-stays": {
+    "old": [
+      "attrs==24.1.0"
+    ],
+    "new": [
+      "attrs==24.2.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "hash-alias": {
+        "verdict": "valid"
+      },
+      "hash-warning": {
+        "verdict": "stale"
+      },
+      "pipe": {
+        "verdict": "valid"
+      },
+      "converter-list": {
+        "verdict": "valid"
+      },
+      "set-convert": {
+        "verdict": "valid"
+      },
+      "unhashable": {
+        "verdict": "valid"
+      },
+      "frozen": {
+        "verdict": "valid"
+      },
+      "kw-only": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "black-action-version": {
+    "old": [
+      "black==23.1.0",
+      "click==8.1.7"
+    ],
+    "new": [
+      "black==23.3.0",
+      "click==8.1.7"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "action-latest": {
+        "verdict": "stale"
+      },
+      "action-independent": {
+        "verdict": "stale"
+      },
+      "action-version": {
+        "verdict": "valid"
+      },
+      "line-length": {
+        "verdict": "valid"
+      },
+      "quotes": {
+        "verdict": "valid"
+      },
+      "numbers": {
+        "verdict": "valid"
+      },
+      "fmt-skip": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "black-gitignore-rules": {
+    "old": [
+      "black==22.10.0",
+      "click==8.1.7"
+    ],
+    "new": [
+      "black==22.12.0",
+      "click==8.1.7"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "gitignore": {
+        "verdict": "valid"
+      },
+      "extend-exclude": {
+        "verdict": "valid"
+      },
+      "cache-dir": {
+        "verdict": "valid"
+      },
+      "stdin": {
+        "verdict": "valid"
+      },
+      "magic-comma": {
+        "verdict": "valid"
+      },
+      "backslashes": {
+        "verdict": "valid"
+      },
+      "two-lines": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "coverage-html-index-pages": {
+    "old": [
+      "coverage==7.4.4"
+    ],
+    "new": [
+      "coverage==7.5.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "module-links": {
+        "verdict": "valid"
+      },
+      "html-skip": {
+        "verdict": "valid"
+      },
+      "ctracer": {
+        "verdict": "valid"
+      },
+      "config-files": {
+        "verdict": "valid"
+      },
+      "report-skip": {
+        "verdict": "valid"
+      },
+      "format-total": {
+        "verdict": "valid"
+      },
+      "format-markdown": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "coverage-separate-totals": {
+    "old": [
+      "coverage==7.11.3"
+    ],
+    "new": [
+      "coverage==7.12.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "totals": {
+        "verdict": "valid"
+      },
+      "formula": {
+        "verdict": "valid"
+      },
+      "json-file": {
+        "verdict": "valid"
+      },
+      "json-small": {
+        "verdict": "valid"
+      },
+      "html-folder": {
+        "verdict": "valid"
+      },
+      "html-title": {
+        "verdict": "valid"
+      },
+      "extra-css": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "jinja-deprecated-code-removed": {
+    "old": [
+      "jinja2==3.0.3",
+      "markupsafe==2.1.5"
+    ],
+    "new": [
+      "jinja2==3.1.0",
+      "markupsafe==2.1.5"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "contextfilter": {
+        "verdict": "stale"
+      },
+      "with-extension": {
+        "verdict": "stale"
+      },
+      "autoescape-extension": {
+        "verdict": "stale"
+      },
+      "groupby-groups": {
+        "verdict": "stale"
+      },
+      "python-36": {
+        "verdict": "stale"
+      },
+      "pass-context": {
+        "verdict": "valid"
+      },
+      "groupby-default": {
+        "verdict": "valid"
+      },
+      "search-order": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "jinja-python2-dropped": {
+    "old": [
+      "jinja2==2.11.3",
+      "markupsafe==2.0.1"
+    ],
+    "new": [
+      "jinja2==3.0.0",
+      "markupsafe==2.0.1"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "python-27": {
+        "verdict": "stale"
+      },
+      "three-decorators": {
+        "verdict": "valid"
+      },
+      "indent-width": {
+        "verdict": "valid"
+      },
+      "urlize-short": {
+        "verdict": "valid"
+      },
+      "autoescape-extension": {
+        "verdict": "valid"
+      },
+      "indent-blank": {
+        "verdict": "valid"
+      },
+      "groupby-groups": {
+        "verdict": "valid"
+      },
+      "import-context": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "jsonschema-error-tree-assignment": {
+    "old": [
+      "jsonschema==4.19.2"
+    ],
+    "new": [
+      "jsonschema==4.20.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "set-item": {
+        "verdict": "valid"
+      },
+      "in-tree": {
+        "verdict": "valid"
+      },
+      "from-iterator": {
+        "verdict": "valid"
+      },
+      "errors-dict": {
+        "verdict": "valid"
+      },
+      "root": {
+        "verdict": "valid"
+      },
+      "missing-index": {
+        "verdict": "valid"
+      },
+      "best-match-none": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "jsonschema-schema-format-check": {
+    "old": [
+      "jsonschema==4.16.0"
+    ],
+    "new": [
+      "jsonschema==4.17.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "console": {
+        "verdict": "valid"
+      },
+      "format-off": {
+        "verdict": "valid"
+      },
+      "format-checker": {
+        "verdict": "valid"
+      },
+      "number-types": {
+        "verdict": "valid"
+      },
+      "object-is-dict": {
+        "verdict": "valid"
+      },
+      "extend-types": {
+        "verdict": "valid"
+      },
+      "lazy": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "marshmallow-ordered-deprecated": {
+    "old": [
+      "marshmallow==3.25.1"
+    ],
+    "new": [
+      "marshmallow==3.26.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "ordered": {
+        "verdict": "valid"
+      },
+      "ordered-only-way": {
+        "verdict": "valid"
+      },
+      "url-schemes": {
+        "verdict": "valid"
+      },
+      "pass-original": {
+        "verdict": "valid"
+      },
+      "data-key": {
+        "verdict": "valid"
+      },
+      "unknown-raise": {
+        "verdict": "valid"
+      },
+      "unknown-include": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "marshmallow-timedelta-nan": {
+    "old": [
+      "marshmallow==4.3.1"
+    ],
+    "new": [
+      "marshmallow==4.4.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "timedelta-float": {
+        "verdict": "valid"
+      },
+      "timedelta-rounding": {
+        "verdict": "valid"
+      },
+      "timedelta-units": {
+        "verdict": "valid"
+      },
+      "pluck": {
+        "verdict": "valid"
+      },
+      "pluck-many": {
+        "verdict": "valid"
+      },
+      "load-default": {
+        "verdict": "valid"
+      },
+      "strict-integer": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pluggy-public-type-names": {
+    "old": [
+      "pluggy==1.2.0"
+    ],
+    "new": [
+      "pluggy==1.3.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "result-class": {
+        "verdict": "stale"
+      },
+      "force-result": {
+        "verdict": "valid"
+      },
+      "relay-class": {
+        "verdict": "valid"
+      },
+      "historic": {
+        "verdict": "valid"
+      },
+      "lifo": {
+        "verdict": "valid"
+      },
+      "blocked": {
+        "verdict": "valid"
+      },
+      "keywords": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pluggy-teardown-warning": {
+    "old": [
+      "pluggy==1.3.0"
+    ],
+    "new": [
+      "pluggy==1.4.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "wrapper-return": {
+        "verdict": "valid"
+      },
+      "unblock-missing": {
+        "verdict": "valid"
+      },
+      "old-wrapper-raise": {
+        "verdict": "valid"
+      },
+      "error-stops": {
+        "verdict": "valid"
+      },
+      "none-dropped": {
+        "verdict": "valid"
+      },
+      "lifo": {
+        "verdict": "valid"
+      },
+      "register-twice": {
+        "verdict": "valid"
+      },
+      "register-name": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "rich-group-renamed": {
+    "old": [
+      "rich==10.6.0"
+    ],
+    "new": [
+      "rich==10.7.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "render-group": {
+        "verdict": "valid"
+      },
+      "decorator": {
+        "verdict": "valid"
+      },
+      "argument": {
+        "verdict": "valid"
+      },
+      "default-hidden": {
+        "verdict": "valid"
+      },
+      "auto": {
+        "verdict": "valid"
+      },
+      "auto-repr": {
+        "verdict": "valid"
+      },
+      "angular": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "rich-text-tab-size": {
+    "old": [
+      "rich==13.4.2"
+    ],
+    "new": [
+      "rich==13.5.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "tab-default": {
+        "verdict": "stale"
+      },
+      "expand-default": {
+        "verdict": "stale"
+      },
+      "tab-size": {
+        "verdict": "excluded",
+        "why": "did not hold on the old version (None)"
+      },
+      "from-ansi": {
+        "verdict": "valid"
+      },
+      "escape": {
+        "verdict": "valid"
+      },
+      "in-place": {
+        "verdict": "valid"
+      },
+      "append-chain": {
+        "verdict": "valid"
+      },
+      "assemble": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "starlette-decorators-deprecated": {
+    "old": [
+      "starlette==0.22.0",
+      "httpx==0.23.1",
+      "anyio==3.6.2"
+    ],
+    "new": [
+      "starlette==0.23.0",
+      "httpx==0.23.1",
+      "anyio==3.6.2"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "route-decorator": {
+        "verdict": "valid"
+      },
+      "float": {
+        "verdict": "valid"
+      },
+      "path": {
+        "verdict": "valid"
+      },
+      "client-headers": {
+        "verdict": "valid"
+      },
+      "host-port": {
+        "verdict": "valid"
+      },
+      "server-error": {
+        "verdict": "valid"
+      },
+      "lifespan": {
+        "verdict": "valid"
+      },
+      "not-async": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "starlette-gzip-in-thread": {
+    "old": [
+      "starlette==1.3.1",
+      "httpx==0.28.1"
+    ],
+    "new": [
+      "starlette==1.4.0",
+      "httpx==0.28.1"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "only-options": {
+        "verdict": "stale"
+      },
+      "minimum-size": {
+        "verdict": "valid"
+      },
+      "level": {
+        "verdict": "valid"
+      },
+      "needs-header": {
+        "verdict": "valid"
+      },
+      "streaming": {
+        "verdict": "valid"
+      },
+      "encoded-already": {
+        "verdict": "valid"
+      },
+      "event-stream": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "typer-click-82-testing": {
+    "old": [
+      "typer==0.15.4",
+      "click==8.1.8"
+    ],
+    "new": [
+      "typer==0.16.0",
+      "click==8.2.1"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "mix-stderr": {
+        "verdict": "stale"
+      },
+      "needs-setting": {
+        "verdict": "stale"
+      },
+      "invoke-list": {
+        "verdict": "valid"
+      },
+      "exit-zero": {
+        "verdict": "valid"
+      },
+      "input": {
+        "verdict": "valid"
+      },
+      "unmodified": {
+        "verdict": "valid"
+      },
+      "command-names": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "typer-help-in-order": {
+    "old": [
+      "typer==0.12.5",
+      "click==8.1.7"
+    ],
+    "new": [
+      "typer==0.13.0",
+      "click==8.1.7"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "mix-stderr": {
+        "verdict": "valid"
+      },
+      "exit": {
+        "verdict": "valid"
+      },
+      "exit-code": {
+        "verdict": "valid"
+      },
+      "abort": {
+        "verdict": "valid"
+      },
+      "command-names": {
+        "verdict": "valid"
+      },
+      "no-args-help": {
+        "verdict": "valid"
+      },
+      "input": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "websockets-fragment-limit": {
+    "old": [
+      "websockets==17.3"
+    ],
+    "new": [
+      "websockets==17.4"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "whole-message": {
+        "verdict": "valid"
+      },
+      "streaming": {
+        "verdict": "valid"
+      },
+      "send-pieces": {
+        "verdict": "valid"
+      },
+      "send-dict": {
+        "verdict": "valid"
+      },
+      "closed-ok": {
+        "verdict": "valid"
+      },
+      "header-count": {
+        "verdict": "valid"
+      },
+      "agent": {
+        "verdict": "valid"
+      },
+      "agent-none": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "websockets-limits-by-variable": {
+    "old": [
+      "websockets==12.0",
+      "trustme==1.2.0"
+    ],
+    "new": [
+      "websockets==13.0",
+      "trustme==1.2.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "headers-256": {
+        "verdict": "excluded",
+        "why": "did not hold on the old version (None)"
+      },
+      "header-4096": {
+        "verdict": "excluded",
+        "why": "did not hold on the old version (None)"
+      },
+      "patch-constants": {
+        "verdict": "stale"
+      },
+      "ssl-context": {
+        "verdict": "valid"
+      },
+      "server-class": {
+        "verdict": "valid"
+      },
+      "agent": {
+        "verdict": "valid"
+      },
+      "agent-none": {
+        "verdict": "valid"
+      },
+      "path": {
+        "verdict": "valid"
+      }
+    }
   }
 }

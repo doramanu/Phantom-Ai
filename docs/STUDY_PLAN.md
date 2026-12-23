@@ -100,4 +100,12 @@ If one fails, the report says so.
 
 ## Changes to this plan
 
-None yet.
+Both were written down before any method ran on the exam.
+
+- **One check needs the internet.** The rule says that the versions run without it. For
+  Black 23.3.0 the change is in its GitHub action, which is not part of the installed
+  package, so the check downloads Black's own source package from PyPI and runs the action
+  from there with the installing step replaced.
+- **The exam has only 17 statements that became wrong**, in 10 of its 24 releases. This is
+  what the random choice gave, and no release was added or swapped because of it. The
+  ranges will be wide, so a real advantage of Phantom may not be provable with this exam.

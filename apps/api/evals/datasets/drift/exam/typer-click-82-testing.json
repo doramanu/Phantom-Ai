@@ -1,0 +1,82 @@
+{
+  "id": "typer-click-82-testing",
+  "source": "https://github.com/fastapi/typer/compare/0.15.4...0.16.0",
+  "license": "MIT, Copyright 2019 Sebastián Ramírez",
+  "project": "typer",
+  "old": "0.15.4",
+  "new": "0.16.0",
+  "released": "2025-05-26",
+  "packages": {
+    "old": [
+      "typer==0.15.4",
+      "click==8.1.8"
+    ],
+    "new": [
+      "typer==0.16.0",
+      "click==8.2.1"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/release-notes.md",
+      "before": "",
+      "after": "## 0.16.0 (2025-05-26)\n\n### Upgrades\n\n* ⬆️ Add compatibility with Click 8.2. PR [#1222](https://github.com/fastapi/typer/pull/1222) by [@tiangolo](https://github.com/tiangolo).\n\nWhen using the `CliRunner` with Click < 8.2, to be able to access the `stderr` output, you needed to set the `mix_stderr` parameter to `True`. Since Click 8.2 (and Typer 0.160 this release supporting it) this is no longer necessary, so this parameter has been removed.\n\n### Refactors\n\n* ✅ Refactor tests for compatibility with Click 8.2. PR [#1230](https://github.com/fastapi/typer/pull/1230) by [@tiangolo](https://github.com/tiangolo).\n\n### Internal\n\n* 🔧 Remove Google Analytics. PR [#1229](https://github.com/fastapi/typer/pull/1229) by [@tiangolo](https://github.com/tiangolo)."
+    },
+    {
+      "path": "docs/tutorial/testing.md",
+      "before": "You could also check output sent to \"standard error\" (`stderr`) instead of \"standard output\" (`stdout`). To do so, make sure your `CliRunner` instance is created with the `mix_stderr=False` argument. You need this setting to be able to access `result.stderr` in tests.",
+      "after": "You could also check the output sent to \"standard error\" (`stderr`) or \"standard output\" (`stdout`) independently by accessing `result.stdout` and `result.stderr` in your tests."
+    }
+  ],
+  "facts": [
+    {
+      "id": "mix-stderr",
+      "text": "To test error output, create the `CliRunner` with `mix_stderr=False`.",
+      "path": "docs/tutorial/testing.md",
+      "cited": "To do so, make sure your `CliRunner` instance is created with the `mix_stderr=False` argument.",
+      "stale": true
+    },
+    {
+      "id": "needs-setting",
+      "text": "Without this setting, `result.stderr` cannot be read in a test.",
+      "path": "docs/tutorial/testing.md",
+      "cited": "You need this setting to be able to access `result.stderr` in tests.",
+      "stale": true
+    },
+    {
+      "id": "invoke-list",
+      "text": "`invoke` takes the app and a list with the words of the command.",
+      "path": "docs/tutorial/testing.md",
+      "cited": "The second parameter is a `list` of `str`, with all the text you would pass in the command line, right as you would pass it:",
+      "stale": false
+    },
+    {
+      "id": "exit-zero",
+      "text": "A program without errors has the exit code 0.",
+      "path": "docs/tutorial/testing.md",
+      "cited": "Here we are checking that the exit code is 0, as it is for programs that exit without errors.",
+      "stale": false
+    },
+    {
+      "id": "input",
+      "text": "A test can type answers with `input`.",
+      "path": "docs/tutorial/testing.md",
+      "cited": "You can test the input typed in the terminal using `input=\"camila@example.com\\n\"`.",
+      "stale": false
+    },
+    {
+      "id": "unmodified",
+      "text": "`app.command()` gives your function back unchanged.",
+      "path": "docs/tutorial/testing.md",
+      "cited": "It registers it internally and returns it unmodified.",
+      "stale": false
+    },
+    {
+      "id": "command-names",
+      "text": "The name of a command comes from the name of its function.",
+      "path": "docs/tutorial/commands/index.md",
+      "cited": "By default, the names of the commands are generated from the function name.",
+      "stale": false
+    }
+  ]
+}

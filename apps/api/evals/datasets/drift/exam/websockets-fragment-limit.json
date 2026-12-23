@@ -1,0 +1,82 @@
+{
+  "id": "websockets-fragment-limit",
+  "source": "https://github.com/python-websockets/websockets/compare/17.3...17.4",
+  "license": "BSD-3-Clause, Copyright Aymeric Augustin and contributors",
+  "project": "websockets",
+  "old": "17.3",
+  "new": "17.4",
+  "released": "2026-10-30",
+  "packages": {
+    "old": [
+      "websockets==17.3"
+    ],
+    "new": [
+      "websockets==17.4"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/project/changelog.rst",
+      "before": "",
+      "after": "17.4\n----\n\n*October 30, 2026*\n\nSecurity fix\n............\n\n.. admonition:: websockets 17.4 fixes a security issue.\n    :class: danger\n\n    :meth:`~asyncio.connection.Connection.recv` now rejects fragmented messages\n    split into more than 4096 frames. You may adjust the limit with the\n    :envvar:`WEBSOCKETS_MAX_FRAGMENTS` environment variable.\n\n    Earlier versions were vulnerable to denial of service by memory exhaustion\n    because they didn't enforce such a limit (CVE ID pending). All\n    implementations were affected.\n\n    :meth:`~asyncio.connection.Connection.recv_streaming` isn't affected.\n\nImprovements\n............\n\n* Chained consistently to :exc:`~exceptions.ConnectionClosed` exceptions that\n  close the connection.\n\n.. _17.3:"
+    }
+  ],
+  "facts": [
+    {
+      "id": "whole-message",
+      "text": "`recv` puts the pieces of a split message together and returns all of it.",
+      "path": "src/websockets/sync/connection.py",
+      "cited": "When the message is fragmented, :meth:`recv` waits until all fragments are received, reassembles them, and returns the whole message.",
+      "stale": false
+    },
+    {
+      "id": "streaming",
+      "text": "`recv_streaming` gives you each piece as it comes in.",
+      "path": "src/websockets/sync/connection.py",
+      "cited": "It returns an iterator that yields each fragment as it is received.",
+      "stale": false
+    },
+    {
+      "id": "send-pieces",
+      "text": "`send` with a list sends every item as its own piece.",
+      "path": "src/websockets/sync/connection.py",
+      "cited": "Each item is treated as a message fragment and sent in its own frame.",
+      "stale": false
+    },
+    {
+      "id": "send-dict",
+      "text": "`send` refuses a dictionary.",
+      "path": "src/websockets/sync/connection.py",
+      "cited": ":meth:`send` rejects dict-like objects because this is often an error.",
+      "stale": false
+    },
+    {
+      "id": "closed-ok",
+      "text": "After a normal close, `recv` raises `ConnectionClosedOK`.",
+      "path": "src/websockets/sync/connection.py",
+      "cited": "it raises :exc:`~websockets.exceptions.ConnectionClosedOK` after a normal closure",
+      "stale": false
+    },
+    {
+      "id": "header-count",
+      "text": "More than 128 headers are not accepted.",
+      "path": "docs/topics/security.rst",
+      "cited": "No more than 128 HTTP headers are allowed.",
+      "stale": false
+    },
+    {
+      "id": "agent",
+      "text": "By default, the `User-Agent` header names Python and websockets with their versions.",
+      "path": "docs/reference/variables.rst",
+      "cited": "The default value uses the format ``\"Python/x.y.z websockets/X.Y\"``.",
+      "stale": false
+    },
+    {
+      "id": "agent-none",
+      "text": "`user_agent_header=None` removes the header.",
+      "path": "docs/topics/security.rst",
+      "cited": "Setting them to :obj:`None` removes the header.",
+      "stale": false
+    }
+  ]
+}
