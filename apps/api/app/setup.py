@@ -218,9 +218,13 @@ CHECKS = {
 
 
 def main() -> int:
-    values, missing = fill_in(sys.stdin.isatty())
+    # Both, because Windows calls an empty input a terminal, and it would wait forever.
+    can_ask = sys.stdin.isatty() and sys.stdout.isatty()
+    values, missing = fill_in(can_ask)
     for name in missing:
         print(f"[missing] {name}: {QUESTIONS[name]}")
+    if missing and not can_ask:
+        print("Start this in a normal terminal, so that it can ask for them.")
     good = not missing
     for title, (check, needs) in CHECKS.items():
         if needs & set(missing):
