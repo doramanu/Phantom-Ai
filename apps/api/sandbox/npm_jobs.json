@@ -1,0 +1,24 @@
+[
+  {
+    "id": "express-5",
+    "package": "npm:express",
+    "old": "4.18.0",
+    "new": "5.0.0",
+    "tests": {
+      "query": "import http from \"node:http\";\n\nasync function answer(setup, options = {}, body = \"\") {\n  const express = require(\"express\");\n  const app = express();\n  setup(app, express);\n  const server = await new Promise((done) => {\n    const s = app.listen(0, \"127.0.0.1\", () => done(s));\n  });\n  try {\n    return await new Promise((done, fail) => {\n      const port = server.address().port;\n      const request = http.request({ host: \"127.0.0.1\", port, ...options }, (reply) => {\n        let text = \"\";\n        reply.on(\"data\", (part) => (text += part));\n        reply.on(\"end\", () => done(text));\n      });\n      request.on(\"error\", fail);\n      request.end(body);\n    });\n  } finally {\n    server.close();\n  }\n}\n\nconst nested = () =>\n  answer((app) => app.get(\"/\", (req, res) => res.json(req.query)), { path: \"/?a[b]=1\" });\n\nasync function old_behaviour() {\n  return (await nested()) === '{\"a\":{\"b\":\"1\"}}';\n}\n\nasync function new_behaviour() {\n  return (await nested()) === '{\"a[b]\":\"1\"}';\n}\n",
+      "form": "import http from \"node:http\";\n\nasync function answer(setup, options = {}, body = \"\") {\n  const express = require(\"express\");\n  const app = express();\n  setup(app, express);\n  const server = await new Promise((done) => {\n    const s = app.listen(0, \"127.0.0.1\", () => done(s));\n  });\n  try {\n    return await new Promise((done, fail) => {\n      const port = server.address().port;\n      const request = http.request({ host: \"127.0.0.1\", port, ...options }, (reply) => {\n        let text = \"\";\n        reply.on(\"data\", (part) => (text += part));\n        reply.on(\"end\", () => done(text));\n      });\n      request.on(\"error\", fail);\n      request.end(body);\n    });\n  } finally {\n    server.close();\n  }\n}\n\nconst nested = () =>\n  answer(\n    (app, express) => {\n      app.use(express.urlencoded());\n      app.post(\"/\", (req, res) => res.json(req.body));\n    },\n    {\n      path: \"/\",\n      method: \"POST\",\n      headers: { \"Content-Type\": \"application/x-www-form-urlencoded\" },\n    },\n    \"a[b]=1\"\n  );\n\nasync function old_behaviour() {\n  return (await nested()) === '{\"a\":{\"b\":\"1\"}}';\n}\n\nasync function new_behaviour() {\n  return (await nested()) === '{\"a[b]\":\"1\"}';\n}\n",
+      "app-del": "function old_behaviour() {\n  return typeof require(\"express\")().del === \"function\";\n}\n\nfunction new_behaviour() {\n  return typeof require(\"express\")().del === \"undefined\";\n}\n",
+      "still-true": "async function old_behaviour() {\n  const { default: express } = await import(\"express\");\n  return typeof express.json() === \"function\";\n}\n\nfunction new_behaviour() {\n  return false;\n}\n",
+      "broken": "function old_behaviour() {\n  throw new Error(\"broken on purpose\");\n}\n\nfunction new_behaviour() {\n  return \"yes\";\n}\n"
+    }
+  },
+  {
+    "id": "scoped-name",
+    "package": "npm:@sindresorhus/is",
+    "old": "4.6.0",
+    "new": "5.0.0",
+    "tests": {
+      "require-works": "function old_behaviour() {\n  return typeof require(\"@sindresorhus/is\").default === \"function\";\n}\n\nfunction new_behaviour() {\n  try {\n    require(\"@sindresorhus/is\");\n    return false;\n  } catch (error) {\n    if (error.code !== \"ERR_REQUIRE_ESM\") throw error;\n    return true;\n  }\n}\n"
+    }
+  }
+]

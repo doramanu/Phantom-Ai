@@ -3,7 +3,7 @@ run-name: Release tests ${{ inputs.id }}
 
 # Runs small tests, written by a model, on old and new releases of a package.
 # Started by the app (one job), or by a pull request that changes the runner
-# (the recorded pilot tests). The tests are not trusted: see apps/api/sandbox/run.py.
+# (the recorded pilot tests, and some for JavaScript packages). The tests are not trusted: see apps/api/sandbox/run.py.
 on:
   workflow_dispatch:
     inputs:
@@ -40,7 +40,7 @@ jobs:
           JOBS: ${{ inputs.jobs }} # never pasted into a command
         run: |
           if [ -n "$JOBS" ]; then printf '%s' "$JOBS" > jobs.json
-          else cp evals/drift/release_jobs.json jobs.json; fi
+          else jq -s add evals/drift/release_jobs.json sandbox/npm_jobs.json > jobs.json; fi
       - run: uv run --no-project --with packaging python sandbox/run.py jobs.json results.json
       - uses: actions/upload-artifact@v7
         with:
