@@ -78,7 +78,7 @@ def test_a_new_sentence_must_survive_a_second_look():
     bad = scripted(
         reply(NEW),
         json.dumps({"answers": [wrong]}),
-        '{"still_true": false}',
+        '{"answer": "wrong"}',
     )
     with pytest.raises(FixError, match="still wrong"):
         asyncio.run(write_fix(bad, OLD, "c", FOUND, "Redirects are not followed."))

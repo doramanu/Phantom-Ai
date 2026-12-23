@@ -105,7 +105,7 @@ async def test_replies_are_saved_and_read_again_without_asking(tmp_path, monkeyp
         asked.append(messages)
         if len(asked) == 1:
             return json.dumps({"answers": answers})
-        return '{"why": "Really gone.", "still_true": false}'
+        return '{"why": "Really gone.", "answer": "wrong"}'
 
     _, _, failed = await study.phantom([demo()], path)
     assert failed == ["demo: NotAsked"]

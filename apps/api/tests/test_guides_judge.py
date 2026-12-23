@@ -113,18 +113,32 @@ def test_long_changes_are_split_without_losing_text():
 
 
 @pytest.mark.parametrize(
-    ("answer", "verdict"),
+    ("answers", "verdict"),
     [
-        ('{"still_true": false, "why": "x"}', "wrong"),
-        ('{"still_true": true, "why": "It still works."}', "unsure"),
-        ('{"still_true": "false"}', "unsure"),
-        ("no idea", "unsure"),
+        (['{"answer": "wrong", "why": "x"}'], "wrong"),
+        (['{"answer": "true", "why": "It still works."}'], "unsure"),
+        (["It is wrong now.", '{"answer": "wrong", "why": "x"}'], "wrong"),
+        (['{"still_false": true}', "It is wrong now."], "unsure"),
     ],
 )
-def test_an_alarm_stands_only_if_the_sceptic_agrees(answer, verdict):
+def test_an_alarm_stands_only_if_the_sceptic_agrees(answers, verdict):
     claim = Verdict("wrong", QUOTE, "It is 5 now.")
-    result = asyncio.run(doubt(scripted(answer), "Retried 3 times.", CHANGE, claim))
+    ask = scripted(*answers)
+    result = asyncio.run(doubt(ask, "Retried 3 times.", CHANGE, claim))
     assert (result.verdict, result.quote) == (verdict, QUOTE)
+    assert len(ask.asked) == len(answers)
+
+
+def test_an_unreadable_first_look_is_asked_once_more():
+    ask = scripted("Both are fine.", reply(true=[1]))
+    assert names(asyncio.run(judge(ask, ["Retried 3 times."], CHANGE))) == ["true"]
+    system, user, answer, again = ask.asked[1]
+    assert [system, user] == ask.asked[0]
+    assert answer == {"role": "assistant", "content": "Both are fine."}
+    assert again["role"] == "user"
+
+    ask = scripted("Fine.", "Fine!")
+    assert asyncio.run(judge(ask, ["Retried 3 times."], CHANGE)) == [UNREAD]
 
 
 def test_text_from_the_guide_is_sent_as_data_not_as_rules():
@@ -139,7 +153,7 @@ def test_both_looks_over_every_part_of_a_change():
     ask = scripted(
         reply(true=[1], unsure=[2]),
         reply(true=[2], wrong=[(1, QUOTE, "x")]),
-        '{"still_true": true, "why": "Still fine."}',
+        '{"answer": "true", "why": "Still fine."}',
     )
     statements = ["Retried 3 times.", "Uploads are limited."]
     first, final = asyncio.run(judge_and_doubt(ask, statements, ["Other.", CHANGE]))

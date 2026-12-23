@@ -56,13 +56,21 @@ JUDGE_PROMPT = (
     '"answer": "wrong", "quote": "..."}, {"n": 3, "why": "...", "answer": "unsure"}]}'
 )
 
+# The answer is a word, not yes or no to "still_true": models turned that name around
+# ("still_false") and nobody could tell what they meant.
 DOUBT_PROMPT = (
     "Someone claims that a change to a piece of software made a statement wrong. Be "
     "sceptical: look for a reason why the statement still holds after the change. "
     "Compare what the statement promises with what happens now.\n"
     "Rules:\n" + RULES + "First write why, in at most 30 words. Only then decide.\n"
     "Reply with ONE JSON object and nothing else: "
-    '{"why": "...", "still_true": true or false}'
+    '{"why": "...", "answer": "true"} if the statement is still true, or '
+    '{"why": "...", "answer": "wrong"}'
+)
+
+AGAIN = (
+    "That was not the JSON object I asked for. Give the same answer again as ONE JSON "
+    "object in the format described above, and nothing else."
 )
 
 
@@ -168,28 +176,44 @@ def _messages(system: str, user: str) -> list[dict]:
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
+async def _ask_readable(
+    ask: Ask, messages: list[dict], readable: Callable[[str], bool]
+) -> str:
+    """Models sometimes answer in plain sentences. Then they are asked once more, for
+    the format only. Guessing what the sentences mean would not be safe."""
+    raw = await ask(messages)
+    if readable(raw):
+        return raw
+    again = [{"role": "assistant", "content": raw}, {"role": "user", "content": AGAIN}]
+    return await ask(messages + again)
+
+
 async def judge(ask: Ask, statements: list[str], change: str) -> list[Verdict]:
     """First look: one call for a handful of statements and one part of a change."""
     numbered = "\n".join(f"[{n}] {s}" for n, s in enumerate(statements, 1))
-    raw = await ask(
-        _messages(JUDGE_PROMPT, f"STATEMENTS:\n{numbered}\n\nCHANGE:\n{change}")
+    raw = await _ask_readable(
+        ask,
+        _messages(JUDGE_PROMPT, f"STATEMENTS:\n{numbered}\n\nCHANGE:\n{change}"),
+        lambda reply: isinstance(_json_object(reply).get("answers"), list),
     )
     return parse_verdicts(raw, len(statements), change)
 
 
 async def doubt(ask: Ask, statement: str, change: str, claim: Verdict) -> Verdict:
     """Second look at one "wrong": it stands only if a sceptic agrees."""
-    raw = await ask(
+    raw = await _ask_readable(
+        ask,
         _messages(
             DOUBT_PROMPT,
             f"STATEMENT: {statement}\n\nCLAIMED PROOF: {claim.quote}\n"
             f"CLAIMED REASON: {claim.reason}\n\nCHANGE:\n{change}",
-        )
+        ),
+        lambda reply: _json_object(reply).get("answer") in ("true", "wrong"),
     )
     answer = _json_object(raw)
-    if answer.get("still_true") is False:
+    if answer.get("answer") == "wrong":
         return claim
-    if answer.get("still_true") is True:
+    if answer.get("answer") == "true":
         return Verdict("unsure", claim.quote, _reason(answer.get("why")))
     return Verdict("unsure", claim.quote, claim.reason)
 
