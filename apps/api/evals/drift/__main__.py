@@ -149,7 +149,8 @@ async def run(cases: list[Case], method: str, judge) -> dict:
     for case in cases:
         verdicts[case.id], used = await METHODS[method](case, judge)
         calls += used
-    return {"method": method, "model_calls": calls, **score(cases, verdicts)}
+    result = {"method": method, "model_calls": calls, **score(cases, verdicts)}
+    return {**result, "verdicts": verdicts}
 
 
 def main() -> None:
@@ -178,7 +179,8 @@ def main() -> None:
 
     judge = recorded_judge(load_judgements())
     for method in METHODS:
-        print(json.dumps(asyncio.run(run(cases, method, judge))))
+        result = asyncio.run(run(cases, method, judge))
+        print(json.dumps({k: v for k, v in result.items() if k != "verdicts"}))
 
 
 if __name__ == "__main__":

@@ -6,7 +6,8 @@ before it. Running the old and the new version decides whether each one is still
 ```bash
 cd apps/api
 uv run python -m evals.drift.oracle     # find the answers by running the software
-uv run python -m evals.drift            # score the three methods
+uv run python -m evals.drift            # score the three methods on the pilot
+uv run python -m evals.drift.study      # score all five methods on the practice group
 ```
 
 | Field | Meaning |
@@ -30,6 +31,9 @@ A model never decides `stale`. [How the answers are found](../../../../../docs/D
 In most cases the change is the project's own release note, and each statement quotes a
 guide from the version before it. Where a quoted passage was later edited, that edit is
 recorded too. [Rules of the study](../../../../../docs/STUDY_PLAN.md).
+
+The exam group is locked: the study command refuses it until the finished version of the
+checker is written down, and again if the checker changes after that.
 
 ### Pilot
 

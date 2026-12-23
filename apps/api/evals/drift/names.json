@@ -1,0 +1,49 @@
+{
+  "cachetools-deprecated-parts-removed": [],
+  "cachetools-expiry-and-keys": [],
+  "cattrs-abstract-sets": [],
+  "cattrs-renamed-parameter": [],
+  "click-deprecated-classes": [],
+  "click-flag-defaults": [],
+  "flask-env-deprecated": [],
+  "flask-old-settings-removed": [
+    "ENV",
+    "JSONEncoder",
+    "JSON_AS_ASCII",
+    "JSON_SORT_KEYS",
+    "connect"
+  ],
+  "flask-server-name": [],
+  "httpx-default-encoding": [
+    "charset_normalizer"
+  ],
+  "httpx-netrc-and-logging": [
+    "HTTPX_LOG_LEVEL",
+    "NETRC"
+  ],
+  "httpx-redirects": [
+    "allow_redirects"
+  ],
+  "isort-parallel-default": [],
+  "isort-stdlib-list": [
+    "toml"
+  ],
+  "more-itertools-breaking-cleanup": [
+    "zip_equal"
+  ],
+  "more-itertools-stricter-sizes": [],
+  "packaging-legacy-versions-removed": [
+    "LegacyVersion"
+  ],
+  "packaging-prerelease-rules": [],
+  "pydantic-partial-json": [],
+  "pytest-collection-order": [],
+  "pytest-warnings-now-errors": [],
+  "structlog-exception-groups": [],
+  "structlog-proxy-context": [],
+  "urllib3-json-headers-kept": [],
+  "urllib3-secure-extra-removed": [
+    "securetransport"
+  ],
+  "uv-macos-directories": []
+}
