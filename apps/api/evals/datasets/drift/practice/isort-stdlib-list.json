@@ -1,0 +1,80 @@
+{
+  "id": "isort-stdlib-list",
+  "source": "https://github.com/PyCQA/isort/compare/5.9.3...5.10.0",
+  "license": "MIT, Copyright 2013 Timothy Edmund Crosley",
+  "project": "isort",
+  "old": "5.9.3",
+  "new": "5.10.0",
+  "released": "2021-11-03",
+  "packages": {
+    "old": [
+      "isort==5.9.3"
+    ],
+    "new": [
+      "isort==5.10.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "### 5.10.0 November 3 2021\n  - Implemented #1796: Switch to `tomli` for pyproject.toml configuration loader.\n  - Fixed #1801: CLI bug (--exend-skip-glob, overrides instead of extending).\n  - Fixed #1802: respect PATH customization in nested calls to git.\n  - Fixed #1838: Append only with certain code snippets incorrectly adds imports.\n  - Added official support for Python 3.10\n\n#### Potentially breaking changes:\n  - Fixed #1785: `_ast` module incorrectly excluded from stdlib definition."
+    },
+    {
+      "path": "docs/configuration/options.md",
+      "before": "**Type:** Frozenset  \n**Default:** `('_dummy_thread', '_thread', 'abc', 'aifc', 'argparse', 'array', 'ast', 'asynchat', 'asyncio', 'asyncore', 'atexit', 'audioop', 'base64', 'bdb', 'binascii', 'binhex', 'bisect', 'builtins', 'bz2', 'cProfile', 'calendar', 'cgi', 'cgitb', 'chunk', 'cmath', 'cmd', 'code', 'codecs', 'codeop', 'collections', 'colorsys', 'compileall', 'concurrent', 'configparser', 'contextlib', 'contextvars', 'copy', 'copyreg', 'crypt', 'csv', 'ctypes', 'curses', 'dataclasses', 'datetime', 'dbm', 'decimal', 'difflib', 'dis', 'distutils', 'doctest', 'dummy_threading', 'email', 'encodings', 'ensurepip', 'enum', 'errno', 'faulthandler', 'fcntl', 'filecmp', 'fileinput', 'fnmatch', 'formatter', 'fpectl', 'fractions', 'ftplib', 'functools', 'gc', 'getopt', 'getpass', 'gettext', 'glob', 'graphlib', 'grp', 'gzip', 'hashlib', 'heapq', 'hmac', 'html', 'http', 'imaplib', 'imghdr', 'imp', 'importlib', 'inspect', 'io', 'ipaddress', 'itertools', 'json', 'keyword', 'lib2to3', 'linecache', 'locale', 'logging', 'lzma', 'macpath', 'mailbox', 'mailcap', 'marshal', 'math', 'mimetypes', 'mmap', 'modulefinder', 'msilib', 'msvcrt', 'multiprocessing', 'netrc', 'nis', 'nntplib', 'ntpath', 'numbers', 'operator', 'optparse', 'os', 'ossaudiodev', 'parser', 'pathlib', 'pdb', 'pickle', 'pickletools', 'pipes', 'pkgutil', 'platform', 'plistlib', 'poplib', 'posix', 'posixpath', 'pprint', 'profile', 'pstats', 'pty', 'pwd', 'py_compile', 'pyclbr', 'pydoc', 'queue', 'quopri', 'random', 're', 'readline', 'reprlib', 'resource', 'rlcompleter', 'runpy', 'sched', 'secrets', 'select', 'selectors', 'shelve', 'shlex', 'shutil', 'signal', 'site', 'smtpd', 'smtplib', 'sndhdr', 'socket', 'socketserver', 'spwd', 'sqlite3', 'sre', 'sre_compile', 'sre_constants', 'sre_parse', 'ssl', 'stat', 'statistics', 'string', 'stringprep', 'struct', 'subprocess', 'sunau', 'symbol', 'symtable', 'sys', 'sysconfig', 'syslog', 'tabnanny', 'tarfile', 'telnetlib', 'tempfile', 'termios', 'test', 'textwrap', 'threading', 'time', 'timeit', 'tkinter', 'token', 'tokenize', 'trace', 'traceback', 'tracemalloc', 'tty', 'turtle', 'turtledemo', 'types', 'typing', 'unicodedata', 'unittest', 'urllib', 'uu', 'uuid', 'venv', 'warnings', 'wave', 'weakref', 'webbrowser', 'winreg', 'winsound', 'wsgiref', 'xdrlib', 'xml', 'xmlrpc', 'zipapp', 'zipfile', 'zipimport', 'zlib', 'zoneinfo')`  \n**Python & Config File Name:** known_standard_library  \n**CLI Flags:**",
+      "after": "**Type:** Frozenset  \n**Default:** `('_ast', '_dummy_thread', '_thread', 'abc', 'aifc', 'argparse', 'array', 'ast', 'asynchat', 'asyncio', 'asyncore', 'atexit', 'audioop', 'base64', 'bdb', 'binascii', 'binhex', 'bisect', 'builtins', 'bz2', 'cProfile', 'calendar', 'cgi', 'cgitb', 'chunk', 'cmath', 'cmd', 'code', 'codecs', 'codeop', 'collections', 'colorsys', 'compileall', 'concurrent', 'configparser', 'contextlib', 'contextvars', 'copy', 'copyreg', 'crypt', 'csv', 'ctypes', 'curses', 'dataclasses', 'datetime', 'dbm', 'decimal', 'difflib', 'dis', 'distutils', 'doctest', 'dummy_threading', 'email', 'encodings', 'ensurepip', 'enum', 'errno', 'faulthandler', 'fcntl', 'filecmp', 'fileinput', 'fnmatch', 'formatter', 'fpectl', 'fractions', 'ftplib', 'functools', 'gc', 'getopt', 'getpass', 'gettext', 'glob', 'graphlib', 'grp', 'gzip', 'hashlib', 'heapq', 'hmac', 'html', 'http', 'imaplib', 'imghdr', 'imp', 'importlib', 'inspect', 'io', 'ipaddress', 'itertools', 'json', 'keyword', 'lib2to3', 'linecache', 'locale', 'logging', 'lzma', 'macpath', 'mailbox', 'mailcap', 'marshal', 'math', 'mimetypes', 'mmap', 'modulefinder', 'msilib', 'msvcrt', 'multiprocessing', 'netrc', 'nis', 'nntplib', 'ntpath', 'numbers', 'operator', 'optparse', 'os', 'ossaudiodev', 'parser', 'pathlib', 'pdb', 'pickle', 'pickletools', 'pipes', 'pkgutil', 'platform', 'plistlib', 'poplib', 'posix', 'posixpath', 'pprint', 'profile', 'pstats', 'pty', 'pwd', 'py_compile', 'pyclbr', 'pydoc', 'queue', 'quopri', 'random', 're', 'readline', 'reprlib', 'resource', 'rlcompleter', 'runpy', 'sched', 'secrets', 'select', 'selectors', 'shelve', 'shlex', 'shutil', 'signal', 'site', 'smtpd', 'smtplib', 'sndhdr', 'socket', 'socketserver', 'spwd', 'sqlite3', 'sre', 'sre_compile', 'sre_constants', 'sre_parse', 'ssl', 'stat', 'statistics', 'string', 'stringprep', 'struct', 'subprocess', 'sunau', 'symbol', 'symtable', 'sys', 'sysconfig', 'syslog', 'tabnanny', 'tarfile', 'telnetlib', 'tempfile', 'termios', 'test', 'textwrap', 'threading', 'time', 'timeit', 'tkinter', 'token', 'tokenize', 'trace', 'traceback', 'tracemalloc', 'tty', 'turtle', 'turtledemo', 'types', 'typing', 'unicodedata', 'unittest', 'urllib', 'uu', 'uuid', 'venv', 'warnings', 'wave', 'weakref', 'webbrowser', 'winreg', 'winsound', 'wsgiref', 'xdrlib', 'xml', 'xmlrpc', 'zipapp', 'zipfile', 'zipimport', 'zlib', 'zoneinfo')`  \n**Python & Config File Name:** known_standard_library  \n**CLI Flags:**"
+    }
+  ],
+  "facts": [
+    {
+      "id": "stdlib-list",
+      "text": "By default, isort counts exactly the modules listed here, from `_dummy_thread` on, as standard library.",
+      "path": "docs/configuration/options.md",
+      "cited": "**Default:** `('_dummy_thread', '_thread', 'abc', 'aifc', 'argparse',",
+      "stale": true
+    },
+    {
+      "id": "append-only",
+      "text": "With `--append-only`, an import is only added to files that already have imports.",
+      "path": "docs/configuration/options.md",
+      "cited": "Only adds the imports specified in --add-import if the file contains existing imports.",
+      "stale": false
+    },
+    {
+      "id": "add-import",
+      "text": "`--add-import` puts the import line in the right place by itself.",
+      "path": "docs/configuration/options.md",
+      "cited": "Adds the specified import line to all files, automatically determining correct placement.",
+      "stale": false
+    },
+    {
+      "id": "extend-skip",
+      "text": "`--extend-skip` keeps the folders that are skipped by default.",
+      "path": "docs/configuration/options.md",
+      "cited": "Extends --skip to add additional files that isort should skip over.",
+      "stale": false
+    },
+    {
+      "id": "pyproject",
+      "text": "Settings can be kept in `pyproject.toml`.",
+      "path": "docs/configuration/config_files.md",
+      "cited": "The second place isort will look, and an equally excellent choice to place your configuration, is within a pyproject.toml file.",
+      "stale": false
+    },
+    {
+      "id": "single-line",
+      "text": "`--force-single-line-imports` puts every `from` import on a line of its own.",
+      "path": "docs/configuration/options.md",
+      "cited": "Forces all from imports to appear on their own line",
+      "stale": false
+    },
+    {
+      "id": "filter-files",
+      "text": "With `--filter-files`, skipped files stay skipped even when you name them.",
+      "path": "docs/configuration/options.md",
+      "cited": "Tells isort to filter files even when they are explicitly passed in as part of the CLI command.",
+      "stale": false
+    }
+  ]
+}

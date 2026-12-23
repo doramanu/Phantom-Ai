@@ -1,0 +1,107 @@
+{
+  "id": "packaging-legacy-versions-removed",
+  "source": "https://github.com/pypa/packaging/compare/21.3...22.0",
+  "license": "Apache-2.0 or BSD-2-Clause, Copyright Donald Stufft and individual contributors",
+  "project": "packaging",
+  "old": "21.3",
+  "new": "22.0",
+  "released": "2022-12-07",
+  "packages": {
+    "old": [
+      "packaging==21.3"
+    ],
+    "new": [
+      "packaging==22.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "22.0 - 2022-12-07\n~~~~~~~~~~~~~~~~~\n\n* Explicitly declare support for Python 3.11 (:issue:`587`)\n* Remove support for Python 3.6 (:issue:`500`)\n* Remove ``LegacySpecifier`` and ``LegacyVersion`` (:issue:`407`)\n* Add ``__hash__`` and ``__eq__`` to ``Requirement`` (:issue:`499`)\n* Add a ``cpNNN-none-any`` tag (:issue:`541`)\n* Adhere to :pep:`685` when evaluating markers with extras (:issue:`545`)\n* Allow accepting locally installed prereleases with ``SpecifierSet``  (:issue:`515`)\n* Allow pre-release versions in marker evaluation (:issue:`523`)\n* Correctly parse ELF for musllinux on Big Endian (:issue:`538`)\n* Document ``packaging.utils.NormalizedName`` (:issue:`565`)\n* Document exceptions raised by functions in ``packaging.utils`` (:issue:`544`)\n* Fix compatible version specifier incorrectly strip trailing ``0`` (:issue:`493`)\n* Fix macOS platform tags with old macOS SDK (:issue:`513`)\n* Forbid prefix version matching on pre-release/post-release segments (:issue:`563`)\n* Normalize specifier version for prefix matching (:issue:`561`)\n* Improve documentation for ``packaging.specifiers`` and ``packaging.version``. (:issue:`572`)\n* ``Marker.evaluate`` will now assume evaluation environment with empty ``extra``.\n  Evaluating markers like ``\"extra == 'xyz'\"`` without passing any extra in the\n  ``environment`` will no longer raise an exception (:issue:`550`)\n* Remove dependency on ``pyparsing``, by replacing it with a hand-written parser.\n  This package now has no runtime dependencies (:issue:`468`)\n* Update return type hint for ``Specifier.filter`` and ``SpecifierSet.filter``\n  to use ``Iterator`` instead of ``Iterable`` (:issue:`584`)"
+    },
+    {
+      "path": "docs/version.rst",
+      "before": "    This function takes a version string and will parse it as a\n    :class:`Version` if the version is a valid PEP 440 version, otherwise it\n    will parse it as a deprecated :class:`LegacyVersion`.",
+      "after": ""
+    },
+    {
+      "path": "docs/specifiers.rst",
+      "before": "    This class abstracts handling specifying the dependencies of a project. It\n    can be passed a single specifier (``>=3.0``), a comma-separated list of\n    specifiers (``>=3.0,!=3.1``), or no specifier at all. Each individual\n    specifier will be attempted to be parsed as a PEP 440 specifier\n    (:class:`Specifier`) or as a legacy, setuptools style specifier\n    (deprecated :class:`LegacySpecifier`). You may combine\n    :class:`SpecifierSet` instances using the ``&`` operator\n    (``SpecifierSet(\">2\") & SpecifierSet(\"<4\")``).",
+      "after": ""
+    },
+    {
+      "path": "docs/markers.rst",
+      "before": "    >>> from packaging.markers import Marker, UndefinedEnvironmentName\n    >>> marker = Marker(\"python_version>'2'\")\n    >>> marker\n    <Marker('python_version > \"2\"')>\n    >>> # We can evaluate the marker to see if it is satisfied\n    >>> marker.evaluate()\n    True\n    >>> # We can also override the environment\n    >>> env = {'python_version': '1.5.4'}\n    >>> marker.evaluate(environment=env)\n    False\n    >>> # Multiple markers can be ANDed\n    >>> and_marker = Marker(\"os_name=='a' and os_name=='b'\")\n    >>> and_marker\n    <Marker('os_name == \"a\" and os_name == \"b\"')>\n    >>> # Multiple markers can be ORed\n    >>> or_marker = Marker(\"os_name=='a' or os_name=='b'\")\n    >>> or_marker\n    <Marker('os_name == \"a\" or os_name == \"b\"')>\n    >>> # Markers can be also used with extras, to pull in dependencies if\n    >>> # a certain extra is being installed\n    >>> extra = Marker('extra == \"bar\"')\n    >>> # Evaluating an extra marker with no environment is an error\n    >>> try:\n    ...     extra.evaluate()\n    ... except UndefinedEnvironmentName:\n    ...     pass\n    >>> extra_environment = {'extra': ''}\n    >>> extra.evaluate(environment=extra_environment)\n    False\n    >>> extra_environment['extra'] = 'bar'\n    >>> extra.evaluate(environment=extra_environment)\n    True",
+      "after": "    >>> from packaging.markers import Marker, UndefinedEnvironmentName\n    >>> marker = Marker(\"python_version>'2'\")\n    >>> marker\n    <Marker('python_version > \"2\"')>\n    >>> # We can evaluate the marker to see if it is satisfied\n    >>> marker.evaluate()\n    True\n    >>> # We can also override the environment\n    >>> env = {'python_version': '1.5.4'}\n    >>> marker.evaluate(environment=env)\n    False\n    >>> # Multiple markers can be ANDed\n    >>> and_marker = Marker(\"os_name=='a' and os_name=='b'\")\n    >>> and_marker\n    <Marker('os_name == \"a\" and os_name == \"b\"')>\n    >>> # Multiple markers can be ORed\n    >>> or_marker = Marker(\"os_name=='a' or os_name=='b'\")\n    >>> or_marker\n    <Marker('os_name == \"a\" or os_name == \"b\"')>\n    >>> # Markers can be also used with extras, to pull in dependencies if\n    >>> # a certain extra is being installed\n    >>> extra = Marker('extra == \"bar\"')\n    >>> # You can do simple comparisons between marker objects:\n    >>> Marker(\"python_version > '3.6'\") == Marker(\"python_version > '3.6'\")\n    True\n    >>> # You can also perform simple comparisons between sets of markers:\n    >>> markers1 = {Marker(\"python_version > '3.6'\"), Marker('os_name == \"unix\"')}\n    >>> markers2 = {Marker('os_name == \"unix\"'), Marker(\"python_version > '3.6'\")}\n    >>> markers1 == markers2\n    True"
+    },
+    {
+      "path": "docs/version.rst",
+      "before": "        A tuple of integers giving the components of the release segment of\n        this :class:`Version` instance; that is, the ``1.2.3`` part of the\n        version number, including trailing zeroes but not including the epoch\n        or any prerelease/development/postrelease suffixes",
+      "after": ""
+    },
+    {
+      "path": "docs/specifiers.rst",
+      "before": "        This method is smarter than just\n        ``filter(Specifier().contains, [...])`` because it implements the rule\n        from PEP 440 where a prerelease item SHOULD be accepted if no other\n        versions match the given specifier.",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "parse-legacy",
+      "text": "`parse` turns a version that breaks the rules into a `LegacyVersion`.",
+      "path": "docs/version.rst",
+      "cited": "This function takes a version string and will parse it as a :class:`Version` if the version is a valid PEP 440 version, otherwise it will parse it as a deprecated :class:`LegacyVersion`.",
+      "stale": true
+    },
+    {
+      "id": "legacy-specifier",
+      "text": "`SpecifierSet` also accepts old setuptools-style specifiers.",
+      "path": "docs/specifiers.rst",
+      "cited": "Each individual specifier will be attempted to be parsed as a PEP 440 specifier (:class:`Specifier`) or as a legacy, setuptools style specifier (deprecated :class:`LegacySpecifier`).",
+      "stale": true
+    },
+    {
+      "id": "extra-error",
+      "text": "Evaluating an `extra` marker without an environment is an error.",
+      "path": "docs/markers.rst",
+      "cited": ">>> # Evaluating an extra marker with no environment is an error >>> try: ... extra.evaluate() ... except UndefinedEnvironmentName: ... pass",
+      "stale": true
+    },
+    {
+      "id": "invalid-version",
+      "text": "`Version` raises `InvalidVersion` for text such as \"french toast\".",
+      "path": "docs/version.rst",
+      "cited": ">>> Version(\"french toast\") Traceback (most recent call last): ... InvalidVersion: Invalid version: 'french toast'",
+      "stale": false
+    },
+    {
+      "id": "override-env",
+      "text": "The environment used for a marker can be overridden.",
+      "path": "docs/markers.rst",
+      "cited": ">>> # We can also override the environment >>> env = {'python_version': '1.5.4'} >>> marker.evaluate(environment=env) False",
+      "stale": false
+    },
+    {
+      "id": "url-requirement",
+      "text": "A requirement can name a URL instead of a version.",
+      "path": "docs/requirements.rst",
+      "cited": ">>> # Requirements can also be specified with a URL, but may not specify >>> # a version.",
+      "stale": false
+    },
+    {
+      "id": "release-zeros",
+      "text": "`release` keeps the zeros at the end of a version.",
+      "path": "docs/version.rst",
+      "cited": "including trailing zeroes but not including the epoch or any prerelease/development/postrelease suffixes",
+      "stale": false
+    },
+    {
+      "id": "filter-prerelease",
+      "text": "`filter` accepts a prerelease when no other version matches.",
+      "path": "docs/specifiers.rst",
+      "cited": "it implements the rule from PEP 440 where a prerelease item SHOULD be accepted if no other versions match the given specifier.",
+      "stale": null
+    }
+  ]
+}

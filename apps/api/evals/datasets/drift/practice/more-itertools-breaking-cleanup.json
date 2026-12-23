@@ -1,0 +1,97 @@
+{
+  "id": "more-itertools-breaking-cleanup",
+  "source": "https://github.com/more-itertools/more-itertools/compare/v10.8.0...v11.0.0",
+  "license": "MIT, Copyright 2012 Erik Rose",
+  "project": "more-itertools",
+  "old": "v10.8.0",
+  "new": "v11.0.0",
+  "released": "2026-04-02",
+  "packages": {
+    "old": [
+      "more-itertools==10.8.0"
+    ],
+    "new": [
+      "more-itertools==11.0.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/versions.rst",
+      "before": "",
+      "after": "11.0.0\n------\n\n* Potentially breaking changes\n    * Python 3.9 support was dropped, since it went EOL on 2025-10-31\n    * :func:`zip_equal` was removed. Applications should use the standard library\n      function :func:`zip` with ``strict=True`` as a replacement.\n    * :func:`callback_iter` is deprecated. It will be removed in a future major release.\n    * :func:`iequals` no longer returns ``True`` when called with ``([], [ANY])`` (thanks to rhettinger and pochmann3)\n    * The ``pred`` argument for :func:`locate` and :func:`replace` must now be able to\n      handle a variable number of arguments. See their docstrings for details. (thanks to veeceey, james-wasson, and pochmann3)\n    * :func:`unique_everseen` now raises ``TypeError`` when input elements are not hashable.\n      The silent fallback mechanism for unhashable inputs has been removed. (thanks to rhettinger and karlicoss)\n    * :func:`windowed` now raises ``ValueError`` when given a window size of ``0`` (thanks to rhettinger and brevzin)\n    * Parameter names for :func:`flatten`, :func:`iter_except`, :func:`repeatfunc`, :func:`prepend`, :func:`transpose`,\n      and :func:`sum_of_squares` have been changed. Code that uses these functions will need to be updated if it\n      uses keywords for positional arguments. (thanks to rhettinger)\n\n* New functions\n    * :func:`concurrent_tee`: similar to :func:`tee`, but with guaranteed threading\n      semantics (thanks to rhettinger)\n    * :func:`random_derangement`: returns a random derangement of elements from an\n      iterable (thanks to rhettinger)\n    * :func:`running_mean`: yields the mean of values in an iterable, or in a sliding\n      window (thanks to rhettinger)\n    * :func:`running_statistics`: provides statistics for the values in an iterable, or\n      in a sliding window (thanks to rhettinger)\n    * :func:`serialize`: wraps a non-concurrent iterator with a lock to enforce\n      sequential access (thanks to rhettinger)\n    * :func:`synchronized`: wraps an iterator-returning callable to make its iterators\n      thread-safe (thanks to rhettinger)\n    * :func:`sized_iterator`: wraps an iterable with a known length and implements ``__len__`` (thanks to assaf127)\n\n* Changes to existing functions\n    * The type hints for :func:`always_iterable` were improved (thanks to rhettinger and maltevesper)\n    * A potential bug in :func:`callback_iter` was fixed\n    * A bug in :func:`exactly_n`'s handling of negative arguments was fixed (thanks to rhettinger)\n    * :func:`extract` now accepts a `monotonic` argument for improved performance (thanks to rhettinger)\n    * A bug in :func:`numeric_range`'s handling of negative steps was fixed (thanks to bysiber)\n    * :func:`grouper` implementation was updated to match the ``itertools`` docs (thanks to rhettinger)\n    * :func:`gray_product`, :func:`nth_product`, :func:`partial_product`,\n      :func:`product_index`, and :func:`random_product` now accept a ``repeat``\n      keyword argument (thanks to rhettinger)\n    * :func:`powerset_of_sets` can now construct ``frozenset`` instances (thanks to rhettinger)\n    * The type hints for :func:`stagger` were improved (thanks to nathanjmcdougall)\n    * Memory efficiency was improved for :func:`partition` (thanks to rhettinger and yueyinqiu)\n    * Performance was improved for :func:`count_cycle`, :func:`difference`,\n      :func:`nth_combination`, :func:`nth_combination_with_replacement`,\n      :func:`nth_permutation`, :func:`nth_product`, :func:`product_index`,\n      :func:`random_permutation`, :func:`random_product`, :func:`substrings`,\n      and :func:`value_chain` (thanks to rhettinger)\n    * Performance for :func:`ichunked` was improved (thanks to pochmann3 and rhettinger)\n\n* Other changes\n    * The docstrings for several functions were improved (thanks to nathanjmcdougall, olliemath, r266-tech, and rhettinger)"
+    },
+    {
+      "path": "more_itertools/more.py",
+      "before": "def zip_equal(*iterables):\n    \"\"\"``zip`` the input *iterables* together but raise\n    ``UnequalIterablesError`` if they aren't all the same length.",
+      "after": ""
+    },
+    {
+      "path": "more_itertools/recipes.py",
+      "before": "    Sequences with a mix of hashable and unhashable items can be used.\n    The function will be slower (i.e., `O(n^2)`) for unhashable items.",
+      "after": ""
+    },
+    {
+      "path": "more_itertools/recipes.py",
+      "before": "    When *incomplete* is `'strict'`, a subclass of `ValueError` will be raised.",
+      "after": "    When *incomplete* is `'strict'`, a `ValueError` will be raised."
+    }
+  ],
+  "facts": [
+    {
+      "id": "zip-equal",
+      "text": "`zip_equal` joins iterables and raises an error when their lengths differ.",
+      "path": "more_itertools/more.py",
+      "cited": "``zip`` the input *iterables* together but raise ``UnequalIterablesError`` if they aren't all the same length.",
+      "stale": true
+    },
+    {
+      "id": "unhashable",
+      "text": "`unique_everseen` also accepts items that cannot be hashed, such as lists.",
+      "path": "more_itertools/recipes.py",
+      "cited": "Sequences with a mix of hashable and unhashable items can be used.",
+      "stale": true
+    },
+    {
+      "id": "unhashable-slow",
+      "text": "With lists as items, `unique_everseen` works without a `key`, only slower.",
+      "path": "more_itertools/recipes.py",
+      "cited": "The function will be slower (i.e., `O(n^2)`) for unhashable items.",
+      "stale": true
+    },
+    {
+      "id": "locate-pred",
+      "text": "`locate` accepts any function of one item as `pred`.",
+      "path": "more_itertools/more.py",
+      "cited": "Set *pred* to a custom function to, e.g., find the indexes for a particular item.",
+      "stale": false
+    },
+    {
+      "id": "callback",
+      "text": "`callback_iter` turns a function that uses callbacks into an iterator.",
+      "path": "more_itertools/more.py",
+      "cited": "Convert a function that uses callbacks to an iterator.",
+      "stale": false
+    },
+    {
+      "id": "window-larger",
+      "text": "A window larger than the iterable is filled up with `fillvalue`.",
+      "path": "more_itertools/more.py",
+      "cited": "When the window is larger than the iterable, *fillvalue* is used in place of missing values:",
+      "stale": false
+    },
+    {
+      "id": "everseen-order",
+      "text": "`unique_everseen` keeps the order of the items.",
+      "path": "more_itertools/recipes.py",
+      "cited": "Yield unique elements, preserving order.",
+      "stale": false
+    },
+    {
+      "id": "grouper-strict",
+      "text": "`grouper` with `incomplete='strict'` raises an error when the last group is short.",
+      "path": "more_itertools/recipes.py",
+      "cited": "When *incomplete* is `'strict'`, a subclass of `ValueError` will be raised.",
+      "stale": false
+    }
+  ]
+}

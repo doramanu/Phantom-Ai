@@ -1,0 +1,82 @@
+{
+  "id": "structlog-proxy-context",
+  "source": "https://github.com/hynek/structlog/compare/23.3.0...24.1.0",
+  "license": "MIT or Apache-2.0, Copyright 2013 Hynek Schlawack and the structlog contributors",
+  "project": "structlog",
+  "old": "23.3.0",
+  "new": "24.1.0",
+  "released": "2024-01-08",
+  "packages": {
+    "old": [
+      "structlog==23.3.0"
+    ],
+    "new": [
+      "structlog==24.1.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [24.1.0](https://github.com/hynek/structlog/compare/23.3.0...24.1.0) - 2024-01-08\n\n### Fixed\n\n- The lazy logger proxy returned by `structlog.get_logger()` now returns its initial values when asked for context.\n  When asked for context before binding for the first time, it returned an empty dictionary in 23.3.0.\n\n- The displayed level name when using `structlog.stdlib.BoundLogger.exception()` is `\"error\"` instead of `\"exception\"`.\n  Fixes regression in 23.3.0.\n  [#584](https://github.com/hynek/structlog/issues/584)\n\n- Don't ignore the `width` argument of `RichTracebackFormatter`.\n  [#587](https://github.com/hynek/structlog/issues/587)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "inspect-context",
+      "text": "`structlog.get_context()` shows what is bound to a logger.",
+      "path": "docs/bound-loggers.md",
+      "cited": "You can inspect a context of a *bound logger* by calling {func}`structlog.get_context()` on it.",
+      "stale": false
+    },
+    {
+      "id": "get-logger",
+      "text": "`get_logger` returns something you can read the context of with `get_context`.",
+      "path": "docs/bound-loggers.md",
+      "cited": "It's what you get back from {func}`structlog.get_logger()` and it's called a *bound logger* because you can *bind* key-value pairs to it.",
+      "stale": null
+    },
+    {
+      "id": "initial-values",
+      "text": "Values given to `get_logger` appear in every log entry.",
+      "path": "src/structlog/_config.py",
+      "cited": "initial_values: Values that are used to pre-populate your contexts.",
+      "stale": false
+    },
+    {
+      "id": "bind-copy",
+      "text": "`bind` returns a new logger and leaves the old one as it was.",
+      "path": "docs/bound-loggers.md",
+      "cited": "In any case, the original bound logger or its context are never mutated.",
+      "stale": false
+    },
+    {
+      "id": "lazy",
+      "text": "`get_logger` returns a proxy, and `bind()` turns it into a real logger.",
+      "path": "docs/configuration.md",
+      "cited": "Therefore it returns a **lazy proxy** that returns a correctly configured *bound logger* on its first call to one of the context-managing methods like `bind()`.",
+      "stale": false
+    },
+    {
+      "id": "exception-info",
+      "text": "`exception()` sets `exc_info` to true when you did not set it.",
+      "path": "src/structlog/stdlib.py",
+      "cited": "Process event and call `logging.Logger.exception` with the result, after setting ``exc_info`` to `True` if it's not already set.",
+      "stale": false
+    },
+    {
+      "id": "isinstance",
+      "text": "`isinstance` can tell whether an object is a bound logger.",
+      "path": "docs/bound-loggers.md",
+      "cited": "The protocol is marked {func}`typing.runtime_checkable` which means that you can check an object for being a *bound logger* using `isinstance(obj, structlog.typing.BindableLogger)`.",
+      "stale": false
+    },
+    {
+      "id": "reset",
+      "text": "After `reset_defaults`, `is_configured` returns False.",
+      "path": "src/structlog/_config.py",
+      "cited": "`is_configured` starts returning `False` afterwards.",
+      "stale": false
+    }
+  ]
+}

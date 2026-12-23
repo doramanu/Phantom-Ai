@@ -8,6 +8,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DATA_DIR = Path(__file__).parent.parent / "datasets" / "drift"
+# The full study (docs/STUDY_PLAN.md) keeps its own groups apart from the pilot.
+GROUPS = {
+    "pilot": DATA_DIR,
+    "practice": DATA_DIR / "practice",
+    "exam": DATA_DIR / "exam",
+}
 
 
 class CaseError(ValueError):
@@ -58,7 +64,7 @@ def parse_case(data: dict) -> Case:
 
 def set_label(directory: Path, case_id: str, fact_id: str, stale: bool | None) -> bool:
     """Writes one answer into its case file. False if there is no such fact."""
-    for path in directory.glob("*.json"):
+    for path in directory.rglob("*.json"):
         data = json.loads(path.read_text(encoding="utf-8"))
         if data["id"] != case_id:
             continue

@@ -12,7 +12,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from evals.drift.cases import DATA_DIR, set_label
+from evals.drift.cases import DATA_DIR, GROUPS, set_label
 
 HERE = Path(__file__).parent
 RESULTS = HERE / "results.json"
@@ -47,6 +47,10 @@ VERSIONS = {
     "pytest-warnings-now-errors": (["pytest==7.4.4"], ["pytest==8.0.0"]),
     "pytest-collection-order": (["pytest==7.4.4"], ["pytest==8.0.0"]),
 }
+for _group in ("practice", "exam"):  # newer cases name their packages themselves
+    for _path in sorted(GROUPS[_group].glob("*.json")):
+        _case = json.loads(_path.read_text(encoding="utf-8"))
+        VERSIONS[_case["id"]] = (_case["packages"]["old"], _case["packages"]["new"])
 # Behaviour that only exists on one operating system.
 ONLY_ON = {"uv-macos-directories": "darwin"}
 

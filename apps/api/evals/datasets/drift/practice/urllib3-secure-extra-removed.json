@@ -1,0 +1,87 @@
+{
+  "id": "urllib3-secure-extra-removed",
+  "source": "https://github.com/urllib3/urllib3/compare/2.0.7...2.1.0",
+  "license": "MIT, Copyright 2008-2020 Andrey Petrov and contributors",
+  "project": "urllib3",
+  "old": "2.0.7",
+  "new": "2.1.0",
+  "released": "2023-11-13",
+  "packages": {
+    "old": [
+      "urllib3==2.0.7"
+    ],
+    "new": [
+      "urllib3==2.1.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "2.1.0 (2023-11-13)\n==================\n\n- Removed support for the deprecated urllib3[secure] extra. (`#2680 <https://github.com/urllib3/urllib3/issues/2680>`__)\n- Removed support for the deprecated SecureTransport TLS implementation. (`#2681 <https://github.com/urllib3/urllib3/issues/2681>`__)\n- Removed support for the end-of-life Python 3.7. (`#3143 <https://github.com/urllib3/urllib3/issues/3143>`__)\n- Allowed loading CA certificates from memory for proxies. (`#3065 <https://github.com/urllib3/urllib3/issues/3065>`__)\n- Fixed decoding Gzip-encoded responses which specified ``x-gzip`` content-encoding. (`#3174 <https://github.com/urllib3/urllib3/issues/3174>`__)"
+    },
+    {
+      "path": "docs/reference/contrib/securetransport.rst",
+      "before": "To use this module, simply import and inject it:\n\n.. code-block:: python\n\n    import urllib3.contrib.securetransport\n    urllib3.contrib.securetransport.inject_into_urllib3()",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "securetransport",
+      "text": "On a Mac, `urllib3.contrib.securetransport` can be imported to use Apple's own TLS.",
+      "path": "docs/reference/contrib/securetransport.rst",
+      "cited": "To use this module, simply import and inject it: .. code-block:: python import urllib3.contrib.securetransport",
+      "stale": true
+    },
+    {
+      "id": "secure-extra",
+      "text": "The install option `urllib3[secure]` still exists, but is deprecated.",
+      "path": "docs/v2-migration-guide.rst",
+      "cited": "Deprecated the ``urllib3[secure]`` extra, will be removed in v2.1.0.",
+      "stale": true
+    },
+    {
+      "id": "python-37",
+      "text": "urllib3 can be installed on Python 3.7.",
+      "path": "docs/v2-migration-guide.rst",
+      "cited": "Python version must be **3.7 or later** (previously supported Python 2.7, 3.5, and 3.6).",
+      "stale": true
+    },
+    {
+      "id": "getheaders",
+      "text": "The deprecated method `HTTPResponse.getheaders()` is gone from version 2.1.0 on.",
+      "path": "docs/v2-migration-guide.rst",
+      "cited": "Deprecated the ``HTTPResponse.getheaders()`` method in favor of ``HTTPResponse.headers``, will be removed in v2.1.0.",
+      "stale": null
+    },
+    {
+      "id": "pyopenssl",
+      "text": "The module `urllib3.contrib.pyopenssl` is part of urllib3.",
+      "path": "docs/v2-migration-guide.rst",
+      "cited": "Deprecated the ``urllib3.contrib.pyopenssl``, ``urllib3.contrib.securetransport`` modules, will be removed in v2.1.0.",
+      "stale": false
+    },
+    {
+      "id": "tls12",
+      "text": "TLS 1.2 is the oldest TLS version used by default.",
+      "path": "docs/v2-migration-guide.rst",
+      "cited": "Changed the default minimum TLS version to TLS 1.2 (previously was TLS 1.0).",
+      "stale": false
+    },
+    {
+      "id": "brotli-extra",
+      "text": "Brotli support can be installed with `urllib3[brotli]`.",
+      "path": "docs/advanced-usage.rst",
+      "cited": "You may also request the package be installed via the ``urllib3[brotli]`` extra:",
+      "stale": false
+    },
+    {
+      "id": "three-redirects",
+      "text": "By default, urllib3 follows up to 3 redirects.",
+      "path": "docs/user-guide.rst",
+      "cited": "By default, urllib3 will retry requests 3 times and follow up to 3 redirects.",
+      "stale": false
+    }
+  ]
+}

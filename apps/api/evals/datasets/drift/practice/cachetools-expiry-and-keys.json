@@ -1,0 +1,82 @@
+{
+  "id": "cachetools-expiry-and-keys",
+  "source": "https://github.com/tkem/cachetools/compare/v4.2.4...v5.0.0",
+  "license": "MIT, Copyright 2014-2021 Thomas Kemmer",
+  "project": "cachetools",
+  "old": "v4.2.4",
+  "new": "v5.0.0",
+  "released": "2021-12-21",
+  "packages": {
+    "old": [
+      "cachetools==4.2.4"
+    ],
+    "new": [
+      "cachetools==5.0.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "v5.0.0 (2021-12-21)\n===================\n\n- Require Python 3.7 or later (breaking change).\n\n- Remove deprecated submodules (breaking change).\n\n  The ``cache``, ``fifo``, ``lfu``, ``lru``, ``mru``, ``rr`` and\n  ``ttl`` submodules have been deleted.  Therefore, statements like\n\n  ``from cachetools.ttl import TTLCache``\n\n  will no longer work.  Use\n\n  ``from cachetools import TTLCache``\n\n  instead.\n\n- Pass ``self`` to ``@cachedmethod`` key function (breaking change).\n\n  The ``key`` function passed to the ``@cachedmethod`` decorator is\n  now called as ``key(self, *args, **kwargs)``.\n\n  The default key function has been changed to ignore its first\n  argument, so this should only affect applications using custom key\n  functions with the ``@cachedmethod`` decorator.\n\n- Change exact time of expiration in ``TTLCache`` (breaking change).\n\n  ``TTLCache`` items now get expired if their expiration time is less\n  than *or equal to* ``timer()``.  For applications using the default\n  ``timer()``, this should be barely noticeable, but it may affect the\n  use of custom timers with larger tick intervals.  Note that this\n  also implies that a ``TTLCache`` with ``ttl=0`` can no longer hold\n  any items, since they will expire immediately.\n\n- Change ``Cache.__repr__()`` format (breaking change).\n\n  String representations of cache instances now use a more compact and\n  efficient format, e.g.\n\n  ``LRUCache({1: 1, 2: 2}, maxsize=10, currsize=2)``\n\n- Add TLRU cache implementation.\n\n- Documentation improvements."
+    }
+  ],
+  "facts": [
+    {
+      "id": "cachedmethod-key",
+      "text": "In `cachedmethod`, only `cache` and `lock` work differently than in `cached`; `key` still gets just the arguments of the call.",
+      "path": "docs/index.rst",
+      "cited": "The main difference between this and the :func:`cached` function decorator is that `cache` and `lock` are not passed objects, but functions.",
+      "stale": true
+    },
+    {
+      "id": "ttl-boundary",
+      "text": "An item is still there at exactly `timer() + ttl` and gone only after that.",
+      "path": "docs/index.rst",
+      "cited": "Items that expire because they have exceeded their time-to-live will be no longer accessible, and will be removed eventually.",
+      "stale": true
+    },
+    {
+      "id": "hashkey-method",
+      "text": "`hashkey` can be the key of a cached method as long as the arguments can be hashed.",
+      "path": "docs/index.rst",
+      "cited": "This function returns a :class:`tuple` instance suitable as a cache key, provided the positional and keywords arguments are hashable.",
+      "stale": true
+    },
+    {
+      "id": "lru",
+      "text": "`LRUCache` throws out the least recently used item first.",
+      "path": "docs/index.rst",
+      "cited": "This class discards the least recently used items first to make space when necessary.",
+      "stale": false
+    },
+    {
+      "id": "maxsize-default",
+      "text": "`cachetools.func.lru_cache` without arguments keeps 128 results.",
+      "path": "docs/index.rst",
+      "cited": "This allows the decorator to be applied directly to a user function, leaving the `maxsize` at its default value of 128::",
+      "stale": false
+    },
+    {
+      "id": "cached-key",
+      "text": "A `key` function for `cached` gets the same arguments as the function.",
+      "path": "docs/index.rst",
+      "cited": "`key` specifies a function that will be called with the same positional and keyword arguments as the wrapped function itself, and which has to return a suitable cache key.",
+      "stale": false
+    },
+    {
+      "id": "plain-dict",
+      "text": "`cached` also works with a plain dictionary.",
+      "path": "docs/index.rst",
+      "cited": ":func:`cached` will work with any mutable mapping type, including plain :class:`dict` and :class:`weakref.WeakValueDictionary`.",
+      "stale": false
+    },
+    {
+      "id": "expire",
+      "text": "`expire()` removes all items whose time is over.",
+      "path": "docs/index.rst",
+      "cited": "Calling this method removes all items whose time-to-live would have expired by `time`, so garbage collection is free to reuse their memory.",
+      "stale": false
+    }
+  ]
+}
