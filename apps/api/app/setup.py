@@ -38,7 +38,11 @@ QUESTIONS = {
 
 
 class Problem(Exception):
-    """Says what is wrong and what to do."""
+    """Says what is wrong and what to do. `name`: the value that is refused."""
+
+    def __init__(self, text: str, name: str | None = None):
+        super().__init__(text)
+        self.name = name
 
 
 def read(path: Path) -> dict[str, str]:
@@ -97,12 +101,26 @@ def ask(name: str) -> str | None:
     if not re.fullmatch(r"[\w.:/+=-]+", text):
         print("  That does not look right, so it was not saved.")
         return None
+    if text.startswith("sb_") and len(text) < 35:
+        # Supabase shows only the beginning of a key.
+        print("  That is only a part of the key. Use the copy button next to it.")
+        return None
     if name in (SECRET, WEB_KEY):
         wanted = "secret" if name == SECRET else "public"
         if role(text) not in (wanted, "unknown"):
             print("  That is the other Supabase key, so it was not saved.")
             return None
     return text
+
+
+def store(name: str, value: str) -> None:
+    if name != WEB_KEY:
+        save(API_ENV, name, value)
+    web = {URL: WEB_URL, WEB_KEY: WEB_KEY}
+    if name in web:
+        for path in WEB_ENVS:
+            save(path, web[name], value)
+    print("  Saved.")
 
 
 def fill_in(can_ask: bool) -> tuple[dict[str, str], list[str]]:
@@ -113,9 +131,7 @@ def fill_in(can_ask: bool) -> tuple[dict[str, str], list[str]]:
     for name in QUESTIONS:
         if not values.get(name) and can_ask and (text := ask(name)):
             values[name] = text
-            if name != WEB_KEY:
-                save(API_ENV, name, text)
-            print("  Saved.")
+            store(name, text)
     for path in WEB_ENVS:
         there = read(path)
         for name, value in ((WEB_URL, values.get(URL)), (WEB_KEY, values.get(WEB_KEY))):
@@ -157,7 +173,7 @@ def check_login(v: dict) -> str:
         )
     reply = _get(f"{base}/auth/v1/settings", apikey=v[WEB_KEY])
     if reply.is_error:
-        raise Problem("Supabase refuses the publishable key")
+        raise Problem("Supabase refuses the publishable key", WEB_KEY)
     if reply.json().get("mailer_autoconfirm"):
         return ""
     return "new accounts must click the link in an email first"
@@ -177,7 +193,7 @@ def write_sql() -> None:
 
 def check_database(v: dict) -> str:
     if role(v[SECRET]) == "public":
-        raise Problem("This is the publishable key. The API needs the secret one")
+        raise Problem("This is the publishable key, not the secret one", SECRET)
     client = create_client(v[URL], v[SECRET])
     missing = []
     for table in tables():
@@ -186,7 +202,7 @@ def check_database(v: dict) -> str:
         except APIError as exc:
             # not there, or there without access
             if exc.code not in ("PGRST205", "42P01", "42501"):
-                raise Problem("Supabase refuses the secret key") from None
+                raise Problem("Supabase refuses the secret key", SECRET) from None
             missing.append(table)
         except httpx.HTTPError as exc:
             raise Problem("The database does not answer") from exc
@@ -204,13 +220,13 @@ def check_database(v: dict) -> str:
 def check_groq(v: dict) -> None:
     key = f"Bearer {v['GROQ_API_KEY']}"
     if _get("https://api.groq.com/openai/v1/models", Authorization=key).is_error:
-        raise Problem("Groq refuses the key")
+        raise Problem("Groq refuses the key", "GROQ_API_KEY")
 
 
 def check_gemini(v: dict) -> None:
     url = "https://generativelanguage.googleapis.com/v1beta/models"
     if _get(url, **{"x-goog-api-key": v["GEMINI_API_KEY"]}).is_error:
-        raise Problem("Google refuses the Gemini key")
+        raise Problem("Google refuses the Gemini key", "GEMINI_API_KEY")
 
 
 CHECKS = {
@@ -233,12 +249,19 @@ def main() -> int:
     for title, (check, needs) in CHECKS.items():
         if needs & set(missing):
             continue
-        try:
-            note = check(values)
-            print(f"[ok]      {title}" + (f": {note}" if note else ""))
-        except Problem as exc:
-            good = False
-            print(f"[to do]   {title}: {exc}.")
+        while True:
+            try:
+                note = check(values)
+                print(f"[ok]      {title}" + (f": {note}" if note else ""))
+            except Problem as exc:
+                print(f"[to do]   {title}: {exc}.")
+                # Ask for a refused value again. Only Enter leaves it for later.
+                if can_ask and exc.name and (text := ask(exc.name)):
+                    values[exc.name] = text
+                    store(exc.name, text)
+                    continue
+                good = False
+            break
     if good:
         print("\nEverything is ready. Start the API and the web app (see the README).")
     else:
