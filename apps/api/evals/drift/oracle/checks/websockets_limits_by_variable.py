@@ -23,8 +23,19 @@ def served(handler, **options):
         thread.join()
 
 
+def staying(handler):
+    """Keep the connection open until the client leaves, so no message is lost."""
+
+    def run(ws):
+        handler(ws)
+        with contextlib.suppress(websockets.exceptions.ConnectionClosed):
+            ws.recv()
+
+    return run
+
+
 def talk(handler, use, **options):
-    with served(handler) as port:
+    with served(staying(handler)) as port:
         with connect(f"ws://127.0.0.1:{port}", **options) as client:
             return use(client)
 
@@ -121,7 +132,7 @@ def ssl_context():
     authority.issue_cert("localhost").configure_cert(server_side)
     client_side = ssl.create_default_context()
     authority.configure_trust(client_side)
-    with served(lambda ws: ws.send("hello"), ssl_context=server_side) as port:
+    with served(staying(lambda ws: ws.send("hello")), ssl_context=server_side) as port:
         url = f"wss://127.0.0.1:{port}"
         with connect(
             url, ssl_context=client_side, server_hostname="localhost"
