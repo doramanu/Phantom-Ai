@@ -7,14 +7,13 @@
   --color-wrong-soft: var(--wrong-soft);
   --color-unsure: var(--unsure);
   --color-unsure-soft: var(--unsure-soft);
-  --color-ok: var(--ok);
-  --color-ok-soft: var(--ok-soft);
+  --color-fix: var(--fix);
+  --color-fix-soft: var(--fix-soft);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-geist-sans);
-  --font-quote: var(--font-source-serif);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -53,43 +52,43 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Cool paper and petrol ink. Colour is kept for what a guide says: red is wrong,
-   amber is not sure, green is a correction. */
+/* Black, white and quiet greys. The orb is the only colourful thing, because it is
+   Phantom. Red means wrong, amber means not sure, blue is a correction. */
 :root {
   color-scheme: light dark;
-  --radius: 0.5rem;
-  --background: #f3f7f6;
-  --foreground: #10201e;
+  --radius: 0.75rem;
+  --background: #ffffff;
+  --foreground: #17171a;
   --card: #ffffff;
-  --card-foreground: #10201e;
   --popover: #ffffff;
-  --popover-foreground: #10201e;
-  --primary: #0b5f5a;
-  --primary-foreground: #f4fbfa;
-  --secondary: #e4ecea;
-  --secondary-foreground: #10201e;
-  --muted: #e9f0ee;
-  --muted-foreground: #526461;
-  --accent: #e4ecea;
-  --accent-foreground: #10201e;
-  --destructive: #b3261e;
-  --border: #d2dddb;
-  --input: #b9c8c5;
-  --ring: #0b5f5a;
-  --sidebar: #eaf1ef;
-  --sidebar-foreground: #10201e;
-  --sidebar-primary: #0b5f5a;
-  --sidebar-primary-foreground: #f4fbfa;
-  --sidebar-accent: #d7e4e1;
-  --sidebar-accent-foreground: #10201e;
-  --sidebar-border: #d2dddb;
-  --sidebar-ring: #0b5f5a;
-  --wrong: #b3261e;
-  --wrong-soft: #fbe7e4;
-  --unsure: #855000;
-  --unsure-soft: #faeed8;
-  --ok: #1c6b3c;
-  --ok-soft: #ddf1e4;
+  --primary: #17171a;
+  --secondary: #f3f3f5;
+  --muted: #f6f6f8;
+  --accent: #f3f3f5;
+  --destructive: #c8321f;
+  --border: #e7e7ea;
+  --input: #d5d5da;
+  --ring: #3563e9;
+  --sidebar: #f7f7f9;
+  --card-foreground: #17171a;
+  --popover-foreground: #17171a;
+  --primary-foreground: #ffffff;
+  --secondary-foreground: #17171a;
+  --muted-foreground: #66666e;
+  --accent-foreground: #17171a;
+  --sidebar-foreground: #17171a;
+  --sidebar-primary: #17171a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e9e9ed;
+  --sidebar-accent-foreground: #17171a;
+  --sidebar-border: #ececef;
+  --sidebar-ring: #3563e9;
+  --wrong: #c8321f;
+  --wrong-soft: #fdeeeb;
+  --unsure: #8a5300;
+  --unsure-soft: #fbf3e4;
+  --fix: #1c49c2;
+  --fix-soft: #e9effe;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -99,38 +98,38 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0c1514;
-    --foreground: #e2ebe9;
-    --card: #13201e;
-    --card-foreground: #e2ebe9;
-    --popover: #182725;
-    --popover-foreground: #e2ebe9;
-    --primary: #6ad0c4;
-    --primary-foreground: #06201d;
-    --secondary: #1d2d2a;
-    --secondary-foreground: #e2ebe9;
-    --muted: #1a2826;
-    --muted-foreground: #95a8a4;
-    --accent: #1d2d2a;
-    --accent-foreground: #e2ebe9;
-    --destructive: #ff9a8f;
-    --border: #263633;
-    --input: #3a4e4a;
-    --ring: #6ad0c4;
-    --sidebar: #101b19;
-    --sidebar-foreground: #e2ebe9;
-    --sidebar-primary: #6ad0c4;
-    --sidebar-primary-foreground: #06201d;
-    --sidebar-accent: #1f312e;
-    --sidebar-accent-foreground: #e2ebe9;
-    --sidebar-border: #263633;
-    --sidebar-ring: #6ad0c4;
-    --wrong: #ff9a8f;
-    --wrong-soft: #3b1b18;
-    --unsure: #f0bc6a;
-    --unsure-soft: #33270f;
-    --ok: #86d9a3;
-    --ok-soft: #12301d;
+    --background: #131315;
+    --foreground: #ececef;
+    --card: #1b1b1e;
+    --popover: #212125;
+    --primary: #f2f2f4;
+    --secondary: #27272b;
+    --muted: #1f1f23;
+    --accent: #27272b;
+    --destructive: #ff8f7d;
+    --border: #2b2b30;
+    --input: #404047;
+    --ring: #8fabff;
+    --sidebar: #0e0e10;
+    --card-foreground: #ececef;
+    --popover-foreground: #ececef;
+    --primary-foreground: #131315;
+    --secondary-foreground: #ececef;
+    --muted-foreground: #9d9da6;
+    --accent-foreground: #ececef;
+    --sidebar-foreground: #ececef;
+    --sidebar-primary: #f2f2f4;
+    --sidebar-primary-foreground: #131315;
+    --sidebar-accent: #232327;
+    --sidebar-accent-foreground: #ececef;
+    --sidebar-border: #212125;
+    --sidebar-ring: #8fabff;
+    --wrong: #ff8f7d;
+    --wrong-soft: #38201c;
+    --unsure: #eebb70;
+    --unsure-soft: #30281a;
+    --fix: #b3c7ff;
+    --fix-soft: #1f2a49;
   }
 }
 
@@ -151,5 +150,40 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+.orb {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 32% 26%, #fff1e6 0%, #ffb08a 20%, #6f8cff 56%, #1d2f9c 100%);
+}
+.glow {
+  background:
+    radial-gradient(closest-side, #ffb08a, transparent) 22% 50% / 55% 100% no-repeat,
+    radial-gradient(closest-side, #6f8cff, transparent) 78% 50% / 60% 100% no-repeat;
+  filter: blur(48px);
+  opacity: 0.35;
+}
+
+/* The one moving moment, on the welcome page: a true sentence turns wrong and is put right. */
+@media (prefers-reduced-motion: no-preference) {
+  .correcting del {
+    background: linear-gradient(currentColor, currentColor) 0 58% / 0 1.5px no-repeat;
+    text-decoration: none;
+    animation: strike 0.7s 0.7s ease-out forwards;
+  }
+  .correcting ins {
+    animation: rise 0.7s 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes strike {
+  to {
+    background-size: 100% 1.5px;
   }
 }

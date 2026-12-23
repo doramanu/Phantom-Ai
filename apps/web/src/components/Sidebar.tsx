@@ -20,6 +20,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import Orb from "@/components/Orb";
 
 type Conversation = { id: string; title: string };
 
@@ -37,7 +38,7 @@ const GROUPS = [
     { href: "/traces", label: "Traces", icon: Activity },
   ],
 ];
-const row = "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm";
+const row = "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm";
 
 function Conversations({ activeId }: { activeId?: string }) {
   const [list, setList] = useState<Conversation[] | null>(null);
@@ -69,7 +70,7 @@ function Conversations({ activeId }: { activeId?: string }) {
 
   return (
     <div className="flex min-h-0 flex-col gap-1 border-t pt-3">
-      <button onClick={start} className={cn(row, "font-medium text-primary")}>
+      <button onClick={start} className={cn(row, "font-medium")}>
         <Plus className="size-4" aria-hidden /> New chat
       </button>
       {error && <p className="px-3 text-xs text-wrong">{error}</p>}
@@ -97,7 +98,7 @@ function Conversations({ activeId }: { activeId?: string }) {
 export default function Sidebar() {
   const path = usePathname();
   const params = useParams();
-  const { signOut } = useAuth();
+  const { user, signOut } = useAuth();
   // The menu belongs to the page it was opened on, so a new page closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === path;
@@ -105,10 +106,10 @@ export default function Sidebar() {
     href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
 
   return (
-    <aside className="flex shrink-0 flex-col border-b bg-sidebar md:h-dvh md:w-60 md:border-r md:border-b-0">
+    <aside className="flex shrink-0 flex-col border-b bg-sidebar md:h-dvh md:w-64 md:border-r md:border-b-0">
       <div className="flex items-center justify-between px-4 py-3 md:px-5 md:pt-6 md:pb-4">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
-          Phantom
+        <Link href="/" className="flex items-center gap-2.5 text-[17px] font-semibold tracking-tight">
+          <Orb className="size-5" /> Phantom
         </Link>
         <button
           onClick={() => setOpenOn(open ? null : path)}
@@ -141,7 +142,7 @@ export default function Sidebar() {
                       isHere(href) && "bg-sidebar-accent font-medium hover:bg-sidebar-accent"
                     )}
                   >
-                    <Icon className="size-4 text-muted-foreground" aria-hidden />
+                    <Icon className="size-[18px] text-muted-foreground" strokeWidth={1.75} aria-hidden />
                     {label}
                   </Link>
                 </li>
@@ -152,12 +153,19 @@ export default function Sidebar() {
         {isHere("/chat") && (
           <Conversations activeId={params?.conversationId as string | undefined} />
         )}
-        <button
-          onClick={signOut}
-          className={cn(row, "mt-auto text-muted-foreground hover:text-foreground")}
-        >
-          <LogOut className="size-4" aria-hidden /> Sign out
-        </button>
+        <div className="mt-auto flex items-center gap-2 border-t pt-3 pl-3">
+          <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+            {user?.email}
+          </span>
+          <button
+            onClick={signOut}
+            aria-label="Sign out"
+            title="Sign out"
+            className="rounded-lg p-2 text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+          >
+            <LogOut className="size-4" aria-hidden />
+          </button>
+        </div>
       </div>
     </aside>
   );

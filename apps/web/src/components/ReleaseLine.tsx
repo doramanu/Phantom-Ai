@@ -26,9 +26,9 @@ export default function ReleaseLine({ test }: { test: ReleaseTest | null }) {
         <span className={release}>{test.last_true}</span>
       </p>
       <div aria-hidden className="mb-2 flex min-w-16 flex-1 items-center">
-        <span className="size-2 rounded-full bg-primary" />
-        <span className="h-0.5 flex-1 bg-primary" />
-        <span className="h-3 w-0.5 -skew-x-12 bg-primary" />
+        <span className="size-2 rounded-full bg-foreground" />
+        <span className="h-0.5 flex-1 bg-foreground" />
+        <span className="h-3 w-0.5 -skew-x-12 bg-foreground" />
         <span className="w-1.5" />
         <span className="h-3 w-0.5 -skew-x-12 bg-wrong" />
         <span className="flex-1 border-t-2 border-dashed border-wrong" />

@@ -208,6 +208,17 @@ export function Talk() {
     listenRef.current = listen;
   }, [listen]);
 
+  useEffect(() => {
+    // A question that was typed on the home page.
+    const question = new URLSearchParams(window.location.search).get("q")?.trim();
+    if (!question) return;
+    const timer = setTimeout(() => {
+      window.history.replaceState(null, "", window.location.pathname);
+      ask(question.slice(0, 300), false);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [ask]);
+
   const busy = state !== "idle";
   // Several questions about one problem share one card, under the newest answer.
   const about = (line: Line) => line.answer?.shown && line.answer.item?.statement_id;

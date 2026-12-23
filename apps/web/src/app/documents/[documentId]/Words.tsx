@@ -6,11 +6,11 @@ export function Words({ words }: { words: Word[] }) {
     w.op === "same" ? (
       <span key={i}>{w.text}</span>
     ) : w.op === "added" ? (
-      <ins key={i} className="rounded-xs bg-ok-soft text-ok no-underline">
+      <ins key={i} className="rounded-sm bg-fix-soft box-decoration-clone px-0.5 text-fix no-underline">
         {w.text}
       </ins>
     ) : (
-      <del key={i} className="text-wrong decoration-wrong decoration-2">
+      <del key={i} className="text-muted-foreground decoration-[1.5px]">
         {w.text}
       </del>
     )
