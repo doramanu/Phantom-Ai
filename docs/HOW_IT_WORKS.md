@@ -36,7 +36,8 @@ works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md
    if the old release shows the first and the new release the second; a crash proves nothing.
    Then the releases in between are halved until two neighbours differ: "true in 0.19.0,
    wrong in 0.20.0". Dependencies are installed as they were when each release came out.
-7. **Suggest a fix**: a model rewrites the wrong sentence, changing as little as possible. A
+7. **Suggest a fix**: a model corrects the paragraph with the wrong sentence, changing as
+   little as possible. A
    second question checks it against the change, and if step 6 confirmed the alarm, a new test
    runs on real releases. That test mostly shows that the old sentence is out of date, so you
    still have to read the new one. You see both sentences and what was not proven.

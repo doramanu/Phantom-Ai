@@ -61,31 +61,28 @@ def scripted(*replies):
     return ask
 
 
-def test_a_new_sentence_must_survive_a_second_look():
-    true = json.dumps({"answers": [{"n": 1, "answer": "true"}]})
-    assert asyncio.run(
-        write_fix(scripted(reply(NEW), true), Place(OLD), OLD, "c", FOUND, "Off now.")
-    ) == (
-        NEW,
-        True,
-    )
-    unsure = json.dumps({"answers": [{"n": 1, "answer": "unsure"}]})
-    assert asyncio.run(
-        write_fix(scripted(reply(NEW), unsure), Place(OLD), OLD, "c", FOUND, "x")
-    ) == (
-        NEW,
-        False,
-    )
-    wrong = {"n": 1, "quote": "not followed", "why": "x", "answer": "wrong"}
-    bad = scripted(
-        reply(NEW),
-        json.dumps({"answers": [wrong]}),
-        '{"answer": "wrong"}',
-    )
+@pytest.mark.parametrize(
+    ("second", "sure"),
+    [
+        ('{"why": "Fits.", "answer": "right"}', True),
+        ('{"why": "Not mentioned.", "answer": "unsure"}', False),
+        ("It looks fine.", False),
+    ],
+)
+def test_a_new_text_gets_a_second_look(second, sure):
+    ask = scripted(reply(NEW), second)
+    found = asyncio.run(write_fix(ask, Place(OLD), OLD, "c", FOUND, "Off now."))
+    assert found == (NEW, sure)
+
+
+def test_a_new_text_that_is_still_wrong_is_never_shown():
+    ask = scripted(reply(NEW), '{"why": "x", "answer": "wrong"}')
     with pytest.raises(FixError, match="still wrong"):
-        asyncio.run(
-            write_fix(bad, Place(OLD), OLD, "c", FOUND, "Redirects are not followed.")
-        )
+        asyncio.run(write_fix(ask, Place(OLD), OLD, "c", FOUND, "Off now."))
+
+
+def test_line_breaks_inside_the_answer_are_fine():
+    assert parse_fix('{"new_text": "one\ntwo"}', OLD) == "one\ntwo"
 
 
 PARAGRAPH = f"{OLD}\n(Up to 20 times.)"
@@ -123,7 +120,7 @@ def test_the_model_sees_the_place_and_the_checked_words():
 
     async def model(messages):
         asked.append(messages[1]["content"])
-        return reply("New.") if len(asked) == 1 else '{"answers": []}'
+        return reply("New.") if len(asked) == 1 else "ok"
 
     place = Place(PARAGRAPH, "# Redirects", "- next")
     asyncio.run(write_fix(model, place, OLD, "c", FOUND, "Off now."))

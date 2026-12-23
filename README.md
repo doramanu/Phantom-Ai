@@ -55,7 +55,8 @@ not by asking a model. Of 81 settled statements, 29 became wrong.
   Of the 12 that a test confirmed, 10 were right (83%).
 - **It finds the right release.** 10 of 11 searches named the correct one.
 - **Fixing is the weakest part.** Of 24 wrong statements with an alarm, 8 got a good new
-  sentence. That is why a person has to approve each one.
+  sentence. Correcting the whole paragraph works better: on 21 others from the larger study,
+  12 got a good text and 2 a bad one. That is why a person has to approve each one.
 
 This is a pilot, not proof: it is small, picked by hand, and the checker was improved on
 these same 12 changes. In a [larger study](docs/STUDY_PLAN.md), on 14 more releases used for
