@@ -1,13 +1,16 @@
-"""What is known to be outdated in the guides, over all checks, for other programs.
+"""What is known to be outdated in the guides, for the home page and other programs.
 
 Only saved rows are read and no model is asked. A sentence that was changed since the
 check is left out, because the check says nothing about the new one."""
 
 from app.core.config import settings
+from app.services.guides import night_store
+from app.services.guides.compare import word_changes
 from app.services.guides.store import _table
 from app.services.rag import store as documents
 
 MAX_ROWS = 1000
+MAX_CARDS = 20  # on the home page
 
 
 def _own(table: str, fields: str, user_id: str) -> list[dict]:
@@ -66,7 +69,8 @@ def open_problems(user_id: str) -> list[dict]:
         (f["check_id"], f["statement_id"]): f
         for f in _own(
             "guide_fixes",
-            "check_id, statement_id, status, new_text, note, test_outcome, pr_url",
+            "check_id, statement_id, status, old_text, new_text, note, test_outcome, "
+            "pr_url",
             user_id,
         )
     }
@@ -121,10 +125,11 @@ def explain(problem: dict) -> dict:
     }
 
 
-def list_guides(user_id: str) -> list[dict]:
-    """Every guide, what it was checked against, and how many problems are open."""
+def list_guides(user_id: str, found: list[dict] | None = None) -> list[dict]:
+    """Every guide, what it was checked against, and how many problems are open.
+    `found`: the open problems, if they were already read."""
     counts: dict[str, int] = {}
-    for problem in open_problems(user_id):
+    for problem in open_problems(user_id) if found is None else found:
         document_id = problem["guide_checks"]["document_id"]
         counts[document_id] = counts.get(document_id, 0) + 1
     checks: dict[str, dict] = {}
@@ -165,4 +170,59 @@ def warnings_for(document_id: str, text: str, problems: list[dict]) -> dict:
     return {
         "outdated": [explain(p) for p in inside],
         "problems_elsewhere_in_this_guide": len(own) - len(inside),
+    }
+
+
+# ---------- the home page ----------
+
+
+def _card(problem: dict) -> dict:
+    check, fix = problem["guide_checks"], problem["fix"]
+    has_text = fix and fix["new_text"] and fix["status"] in ("ready", "opening")
+    words = word_changes(fix["old_text"], fix["new_text"]) if has_text else None
+    return {
+        "id": problem["statement_id"],
+        "document_id": check["document_id"],
+        "guide": check["documents"]["filename"],
+        "sentence": problem["statements"]["cited"],
+        "verdict": problem["verdict"],
+        "against": check["title"],
+        "quote": problem["quote"],
+        "reason": problem["reason"],
+        "test": problem["test"]
+        and {k: problem["test"][k] for k in ("outcome", "last_true", "first_wrong")},
+        "words": words,
+    }
+
+
+def overview(user_id: str) -> dict:
+    """What needs the user now. Reports that were marked as read are left out, as on the
+    report page, and so is what already waits in a pull request."""
+    found, jobs = open_problems(user_id), night_store.list_jobs(user_id)
+    read = {j["check_id"] for j in jobs if j["read_at"]}
+    unread = [p for p in found if p["check_id"] not in read]
+    in_review = [p for p in unread if (p["fix"] or {}).get("status") == "opened"]
+    needs_you = [p for p in unread if p not in in_review]
+    looks = _own("guide_watches", "looked_at", user_id)
+    return {
+        "problems": [_card(p) for p in needs_you[:MAX_CARDS]],
+        "count": len(needs_you),
+        "wrong": sum(p["verdict"] == "wrong" for p in needs_you),
+        "in_review": [
+            {"guide": p["guide_checks"]["documents"]["filename"], "url": url}
+            for p in in_review
+            if (url := p["fix"]["pr_url"])
+        ],
+        "guides": list_guides(user_id, found),
+        "working": sum(j["status"] in ("waiting", "working") for j in jobs),
+        "stopped": [
+            {"id": j["id"], "guide": (j["documents"] or {}).get("filename")}
+            | {k: j[k] for k in ("document_id", "package", "new_release", "note")}
+            for j in jobs
+            if j["status"] == "failed" and not j["read_at"]
+        ],
+        "looked_at": max(
+            (w["looked_at"] for w in looks if w["looked_at"]), default=None
+        ),
+        "by_itself": settings.NIGHT_WORK,
     }

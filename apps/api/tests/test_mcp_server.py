@@ -59,6 +59,7 @@ def fixed(**more) -> dict:
         "check_id": "c1",
         "statement_id": "s1",
         "status": "ready",
+        "old_text": OLD,
         "new_text": "It does not follow redirects.",
         "note": None,
         "test_outcome": "passed",
@@ -183,6 +184,60 @@ def test_only_a_usable_correction_is_given(rows, status):
     rows["guide_fixes"] = [fixed(status=status)]
     (one,) = problems.open_problems(ME)
     assert problems.explain(one)["corrected_text"] is None
+
+
+# ---------- the home page ----------
+
+
+@pytest.fixture
+def jobs(monkeypatch):
+    listed = []
+    monkeypatch.setattr(problems.night_store, "list_jobs", lambda user: listed)
+    return listed
+
+
+def job(**more) -> dict:
+    return {
+        "id": "j",
+        "document_id": "d1",
+        "check_id": "c1",
+        "package": "httpx",
+        "new_release": "0.20.0",
+        "note": None,
+        "status": "done",
+        "read_at": None,
+        "documents": {"filename": "docs/guide.md"},
+    } | more
+
+
+def test_the_home_page_shows_what_needs_you(rows, jobs):
+    jobs += [job(), job(status="working"), job(status="failed", note="Stopped")]
+    rows["guide_watches"][0]["looked_at"] = "2026-12-24T01:00:00+00:00"
+    home = problems.overview(ME)
+
+    (card,) = home["problems"]
+    assert (home["count"], home["wrong"], home["working"]) == (1, 1, 1)
+    assert card["sentence"] == OLD and card["test"]["first_wrong"] == "0.20.0"
+    assert {"op": "removed", "text": "follows "} in card["words"]
+    assert home["stopped"][0]["note"] == "Stopped"
+    assert home["looked_at"].startswith("2026-12-24") and len(home["guides"]) == 2
+
+
+def test_what_was_read_or_waits_for_review_is_not_asked_again(rows, jobs):
+    rows["guide_watches"][0]["looked_at"] = None
+    jobs.append(job(read_at="2026-12-24"))
+    assert problems.overview(ME)["count"] == 0
+    jobs.clear()
+    rows["guide_fixes"] = [fixed(status="opened", pr_url="https://github.com/a/b/1")]
+    home = problems.overview(ME)
+    assert home["count"] == 0 and home["looked_at"] is None
+    assert home["in_review"] == [
+        {"guide": "docs/guide.md", "url": "https://github.com/a/b/1"}
+    ]
+
+
+def test_the_home_page_needs_a_login(anon_client):
+    assert anon_client.get("/api/home").status_code in (401, 403)
 
 
 # ---------- what another tool can ask ----------

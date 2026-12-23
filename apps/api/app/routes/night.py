@@ -9,7 +9,7 @@ from app.core.config import settings
 from app.core.security import get_current_user
 from app.routes.checks import RELEASE, must_exist
 from app.routes.documents import own_document
-from app.services.guides import night_store
+from app.services.guides import night_store, problems
 from app.services.guides.night import run_once
 from app.services.guides.packages import MAX_CHARS, PATTERN
 from app.services.llm.factory import get_router
@@ -61,6 +61,11 @@ def look_now(
         raise HTTPException(status_code=404, detail="Nothing is watched here")
     background_tasks.add_task(run_once, llm, str(document_id))
     return {"status": "working"}
+
+
+@router.get("/api/home")
+def home(user: dict = Depends(get_current_user)):
+    return problems.overview(user["sub"])
 
 
 @router.get("/api/report")
