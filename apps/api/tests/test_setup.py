@@ -68,8 +68,7 @@ def world(monkeypatch, tmp_path):
     monkeypatch.setattr(setup.getpass, "getpass", getpass)
     monkeypatch.setattr(setup.httpx, "get", get)
     monkeypatch.setattr(setup, "create_client", lambda *_: Client())
-    monkeypatch.setattr(setup.sys, "stdin", type("T", (), {"isatty": lambda _: True})())
-    monkeypatch.setattr(setup.sys.stdout, "isatty", lambda: True)
+    monkeypatch.setattr(setup, "somebody_there", lambda: True)
     return w
 
 
@@ -116,7 +115,7 @@ def test_a_wrong_or_swapped_value_is_not_saved(world, capsys, name, text):
 
 
 def test_without_a_terminal_it_does_not_wait(world, capsys, monkeypatch):
-    monkeypatch.setattr(setup.sys.stdout, "isatty", lambda: False)
+    monkeypatch.setattr(setup, "somebody_there", lambda: False)
     monkeypatch.setattr(setup.getpass, "getpass", None)
     assert setup.main() == 1
     out = capsys.readouterr().out

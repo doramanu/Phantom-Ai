@@ -80,6 +80,11 @@ def role(key: str) -> str:
         return "unknown"
 
 
+def somebody_there() -> bool:
+    # Both, because Windows calls an empty input a terminal, and it would wait forever.
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
 def ask(name: str) -> str | None:
     text = getpass.getpass(
         f"{QUESTIONS[name]}\n  paste it (stays hidden), then Enter: "
@@ -218,8 +223,7 @@ CHECKS = {
 
 
 def main() -> int:
-    # Both, because Windows calls an empty input a terminal, and it would wait forever.
-    can_ask = sys.stdin.isatty() and sys.stdout.isatty()
+    can_ask = somebody_there()
     values, missing = fill_in(can_ask)
     for name in missing:
         print(f"[missing] {name}: {QUESTIONS[name]}")
