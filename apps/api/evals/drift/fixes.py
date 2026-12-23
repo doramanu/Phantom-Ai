@@ -1,4 +1,5 @@
-"""Tries the fix writer (roadmap step 5) on every alarm of the pilot:
+"""Tries the fix writer (roadmap step 5) on every alarm of the pilot, with the quoted
+words only. Correcting whole paragraphs is measured in evals.drift.paragraphs.
 
     uv run python -m evals.drift.fixes --write   # a model writes sentences and tests
     uv run python -m evals.drift.fixes --run     # GitHub runs the tests
@@ -14,6 +15,7 @@ from pathlib import Path
 
 from app.services.guides.fix import FixError, new_claim, write_fix
 from app.services.guides.judge import around
+from app.services.guides.place import Place
 from app.services.guides.release_test import write_test
 from evals.drift.cases import load_cases
 from evals.drift.evidence import change_text, load_recorded
@@ -57,6 +59,7 @@ async def write() -> None:
             try:
                 row["new"], row["sure"] = await write_fix(
                     model("fix"),
+                    Place(fact.cited),
                     fact.cited,
                     fact.text,
                     {**found, "verdict": found["final"]},

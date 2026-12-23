@@ -46,6 +46,33 @@ What changed, all of it general:
 
 Two more rules were tried on practice cases and removed again, because they did not help.
 
+## Correcting the text
+
+In the [pilot](PILOT_RESULTS.md) most bad corrections were true but did not fit the lines
+around them, because the model saw only the quoted words. Now it gets the whole paragraph to
+correct, plus the lines before and after it. Both ways were tried on the same alarms of the
+practice releases, with the same model and the guides as they were in the old release:
+
+| 21 wrong statements | Text written | Good | Not good |
+|---|---|---|---|
+| Quoted words only | 19 | 9 | 10 |
+| Whole paragraph | 14 | **12** | **2** |
+
+*Good* means right after the change and fitting its place. One person's reading (the author's
+tool, not an independent reader) decided it, and knew which text came from which way.
+
+- **A written text can be trusted much more often**, 12 of 14 instead of 9 of 19. It still
+  needs a person: one of the two bad ones says something false about `key`, the other loses a
+  line of code.
+- **For 7 statements nothing was written.** In 4 of them the model would remove the paragraph.
+  The app says so and leaves it to the user, because the paragraph can be code.
+- **The old second look refused good texts.** It asked whether a statement that *was true
+  before* still is, but a corrected text was not true before. It now has its own question.
+  This was found and changed after reading these cases, so the 12 are progress, not proof.
+  Before that change 9 texts were written, and all 9 were good.
+
+Count them again with `uv run python -m evals.drift.paragraphs`.
+
 ## Limits
 
 - **These numbers are too kind.** The checker was improved while looking at these releases.
