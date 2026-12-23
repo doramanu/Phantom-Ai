@@ -1,0 +1,104 @@
+{
+  "id": "websockets-limits-by-variable",
+  "source": "https://github.com/python-websockets/websockets/compare/12.0...13.0",
+  "license": "BSD-3-Clause, Copyright Aymeric Augustin and contributors",
+  "project": "websockets",
+  "old": "12.0",
+  "new": "13.0",
+  "released": "2024-08-20",
+  "packages": {
+    "old": [
+      "websockets==12.0",
+      "trustme==1.2.0"
+    ],
+    "new": [
+      "websockets==13.0",
+      "trustme==1.2.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/project/changelog.rst",
+      "before": "",
+      "after": "13.0\n----\n\n*August 20, 2024*\n\nBackwards-incompatible changes\n..............................\n\n.. admonition:: Receiving the request path in the second parameter of connection\n    handlers is deprecated.\n    :class: note\n\n    If you implemented the connection handler of a server as::\n\n        async def handler(request, path):\n          ...\n\n    You should switch to the pattern recommended since version 10.1::\n\n        async def handler(request):\n            path = request.path  # only if handler() uses the path argument\n            ...\n\n.. admonition:: The ``ssl_context`` argument of :func:`~sync.client.connect`\n    and :func:`~sync.server.serve` in the :mod:`threading` implementation is\n    renamed to ``ssl``.\n    :class: note\n\n    This aligns the API of the :mod:`threading` implementation with the\n    :mod:`asyncio` implementation.\n\n    For backwards compatibility, ``ssl_context`` is still supported.\n\n.. admonition:: The ``WebSocketServer`` class in the :mod:`threading`\n    implementation is renamed to :class:`~sync.server.Server`.\n    :class: note\n\n    This change should be transparent because this class shouldn't be\n    instantiated directly; :func:`~sync.server.serve` returns an instance.\n\n    Regardless, an alias provides backwards compatibility.\n\nNew features\n............\n\n.. admonition:: websockets 13.0 introduces a new :mod:`asyncio` implementation.\n    :class: important\n\n    This new implementation is intended to be a drop-in replacement for the\n    current implementation. It will become the default in a future release.\n\n    Please try it and report any issue that you encounter! The :doc:`upgrade\n    guide <../howto/upgrade>` explains everything you need to know about the\n    upgrade process.\n\n* Validated compatibility with Python 3.12 and 3.13.\n\n* Added an option to receive text frames as :class:`bytes`, without decoding,\n  in the :mod:`asyncio` implementation; also binary frames as :class:`str`.\n\n* Added :doc:`environment variables <../reference/variables>` to configure debug\n  logs, the ``Server`` and ``User-Agent`` headers, as well as security limits.\n\n  If you were monkey-patching constants, be aware that they were renamed, which\n  will break your configuration. You must switch to the environment variables.\n\nImprovements\n............\n\n* The error message in server logs when a header is too long is more explicit.\n\nBug fixes\n.........\n\n* Fixed a bug in the :mod:`threading` implementation that could prevent the\n  program from exiting when a connection wasn't closed properly.\n\n* Redirecting from a ``ws://`` URI to a ``wss://`` URI now works.\n\n* ``broadcast(raise_exceptions=True)`` no longer crashes when there isn't any\n  exception.\n\n.. _12.0:"
+    },
+    {
+      "path": "docs/topics/security.rst",
+      "before": "In the opening handshake, websockets limits the number of HTTP headers to 256\nand the size of an individual header to 4096 bytes. These limits are 10 to 20\ntimes larger than what's expected in standard use cases. They're hard-coded.",
+      "after": ""
+    },
+    {
+      "path": "docs/topics/security.rst",
+      "before": "If you need to change these limits, you can monkey-patch the constants in\n``websockets.http11``.",
+      "after": ""
+    },
+    {
+      "path": "src/websockets/sync/client.py",
+      "before": "    Args:\n        uri: URI of the WebSocket server.\n        sock: Preexisting TCP socket. ``sock`` overrides the host and port\n            from ``uri``. You may call :func:`socket.create_connection` to\n            create a suitable TCP socket.\n        ssl_context: Configuration for enabling TLS on the connection.\n        server_hostname: Host name for the TLS handshake. ``server_hostname``\n            overrides the host name from ``uri``.\n        origin: Value of the ``Origin`` header, for servers that require it.\n        extensions: List of supported extensions, in order in which they\n            should be negotiated and run.\n        subprotocols: List of supported subprotocols, in order of decreasing\n            preference.\n        additional_headers (HeadersLike | None): Arbitrary HTTP headers to add\n            to the handshake request.\n        user_agent_header: Value of  the ``User-Agent`` request header.\n            It defaults to ``\"Python/x.y.z websockets/X.Y\"``.\n            Setting it to :obj:`None` removes the header.\n        compression: The \"permessage-deflate\" extension is enabled by default.\n            Set ``compression`` to :obj:`None` to disable it. See the\n            :doc:`compression guide <../../topics/compression>` for details.\n        open_timeout: Timeout for opening the connection in seconds.\n            :obj:`None` disables the timeout.\n        close_timeout: Timeout for closing the connection in seconds.\n            :obj:`None` disables the timeout.\n        max_size: Maximum size of incoming messages in bytes.\n            :obj:`None` disables the limit.\n        logger: Logger for this client.\n            It defaults to ``logging.getLogger(\"websockets.client\")``.\n            See the :doc:`logging guide <../../topics/logging>` for details.\n        create_connection: Factory for the :class:`ClientConnection` managing\n            the connection. Set it to a wrapper or a subclass to customize\n            connection handling.",
+      "after": "    Args:\n        uri: URI of the WebSocket server.\n        sock: Preexisting TCP socket. ``sock`` overrides the host and port\n            from ``uri``. You may call :func:`socket.create_connection` to\n            create a suitable TCP socket.\n        ssl: Configuration for enabling TLS on the connection.\n        server_hostname: Host name for the TLS handshake. ``server_hostname``\n            overrides the host name from ``uri``.\n        origin: Value of the ``Origin`` header, for servers that require it.\n        extensions: List of supported extensions, in order in which they\n            should be negotiated and run.\n        subprotocols: List of supported subprotocols, in order of decreasing\n            preference.\n        additional_headers (HeadersLike | None): Arbitrary HTTP headers to add\n            to the handshake request.\n        user_agent_header: Value of  the ``User-Agent`` request header.\n            It defaults to ``\"Python/x.y.z websockets/X.Y\"``.\n            Setting it to :obj:`None` removes the header.\n        compression: The \"permessage-deflate\" extension is enabled by default.\n            Set ``compression`` to :obj:`None` to disable it. See the\n            :doc:`compression guide <../../topics/compression>` for details.\n        open_timeout: Timeout for opening the connection in seconds.\n            :obj:`None` disables the timeout.\n        close_timeout: Timeout for closing the connection in seconds.\n            :obj:`None` disables the timeout.\n        max_size: Maximum size of incoming messages in bytes.\n            :obj:`None` disables the limit.\n        logger: Logger for this client.\n            It defaults to ``logging.getLogger(\"websockets.client\")``.\n            See the :doc:`logging guide <../../topics/logging>` for details.\n        create_connection: Factory for the :class:`ClientConnection` managing\n            the connection. Set it to a wrapper or a subclass to customize\n            connection handling."
+    },
+    {
+      "path": "docs/faq/server.rst",
+      "before": "It is available in the :attr:`~server.WebSocketServerProtocol.path` attribute.",
+      "after": "It is available in the :attr:`~ServerConnection.request` object."
+    }
+  ],
+  "facts": [
+    {
+      "id": "headers-256",
+      "text": "Up to 256 headers are accepted when a connection is opened.",
+      "path": "docs/topics/security.rst",
+      "cited": "In the opening handshake, websockets limits the number of HTTP headers to 256 and the size of an individual header to 4096 bytes.",
+      "stale": null
+    },
+    {
+      "id": "header-4096",
+      "text": "One header can be at most 4096 bytes long.",
+      "path": "docs/topics/security.rst",
+      "cited": "In the opening handshake, websockets limits the number of HTTP headers to 256 and the size of an individual header to 4096 bytes.",
+      "stale": null
+    },
+    {
+      "id": "patch-constants",
+      "text": "These limits can be changed by replacing the constants in `websockets.http11`.",
+      "path": "docs/topics/security.rst",
+      "cited": "If you need to change these limits, you can monkey-patch the constants in ``websockets.http11``.",
+      "stale": true
+    },
+    {
+      "id": "ssl-context",
+      "text": "`connect` in the threading version takes `ssl_context` for encrypted connections.",
+      "path": "src/websockets/sync/client.py",
+      "cited": "ssl_context: Configuration for enabling TLS on the connection.",
+      "stale": false
+    },
+    {
+      "id": "server-class",
+      "text": "`serve` in the threading version returns a `WebSocketServer`.",
+      "path": "src/websockets/sync/server.py",
+      "cited": "WebSocket server returned by :func:`serve`.",
+      "stale": false
+    },
+    {
+      "id": "agent",
+      "text": "By default, the `User-Agent` header names Python and websockets with their versions.",
+      "path": "src/websockets/sync/client.py",
+      "cited": "It defaults to ``\"Python/x.y.z websockets/X.Y\"``.",
+      "stale": false
+    },
+    {
+      "id": "agent-none",
+      "text": "`user_agent_header=None` removes the header.",
+      "path": "src/websockets/sync/client.py",
+      "cited": "Setting it to :obj:`None` removes the header.",
+      "stale": false
+    },
+    {
+      "id": "path",
+      "text": "The address of the request is in `websocket.path`.",
+      "path": "docs/faq/server.rst",
+      "cited": "It is available in the :attr:`~server.WebSocketServerProtocol.path` attribute.",
+      "stale": false
+    }
+  ]
+}

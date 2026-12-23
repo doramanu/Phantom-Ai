@@ -1,0 +1,85 @@
+{
+  "id": "rich-group-renamed",
+  "source": "https://github.com/Textualize/rich/compare/v10.6.0...v10.7.0",
+  "license": "MIT, Copyright 2020 Will McGugan",
+  "project": "rich",
+  "old": "v10.6.0",
+  "new": "v10.7.0",
+  "released": "2021-08-05",
+  "packages": {
+    "old": [
+      "rich==10.6.0"
+    ],
+    "new": [
+      "rich==10.7.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [10.7.0] - 2021-08-05\n\n### Added\n\n- Added Text.apply_meta\n- Added meta argument to Text.assemble\n- Added Style.from_meta\n- Added Style.on\n- Added Text.on\n\n### Changed\n\n- Changed `RenderGroup` to `Group` and `render_group` to `group` (old names remain for compatibility but will be deprecated in the future)\n- Changed `rich.repr.RichReprResult` to `rich.repr.Result` (old names remain for compatibility but will be deprecated in the future)\n- Changed meta serialization to use pickle rather than marshal to permit callables"
+    },
+    {
+      "path": "docs/source/group.rst",
+      "before": "The :class:`~rich.console.RenderGroup` class allows you to group several renderables together so they may be rendered in a context where only a single renderable may be supplied. For instance, you might want to display several renderables within a :class:`~rich.panel.Panel`.",
+      "after": "The :class:`~rich.console.Group` class allows you to group several renderables together so they may be rendered in a context where only a single renderable may be supplied. For instance, you might want to display several renderables within a :class:`~rich.panel.Panel`."
+    },
+    {
+      "path": "docs/source/group.rst",
+      "before": "This pattern is nice when you know in advance what renderables will be in a group, but can get awkward if you have a larger number of renderables, especially if they are dynamic. Rich provides a :func:`~rich.console.render_group` decorator to help with these situations. The decorator builds a render group from an iterator of renderables. The following is the equivalent of the previous example using the decorator::",
+      "after": "This pattern is nice when you know in advance what renderables will be in a group, but can get awkward if you have a larger number of renderables, especially if they are dynamic. Rich provides a :func:`~rich.console.group` decorator to help with these situations. The decorator builds a group from an iterator of renderables. The following is the equivalent of the previous example using the decorator::"
+    }
+  ],
+  "facts": [
+    {
+      "id": "render-group",
+      "text": "`RenderGroup` puts several items together where only one is allowed.",
+      "path": "docs/source/group.rst",
+      "cited": "The :class:`~rich.console.RenderGroup` class allows you to group several renderables together so they may be rendered in a context where only a single renderable may be supplied.",
+      "stale": false
+    },
+    {
+      "id": "decorator",
+      "text": "The `render_group` decorator makes a group from a generator.",
+      "path": "docs/source/group.rst",
+      "cited": "The decorator builds a render group from an iterator of renderables.",
+      "stale": false
+    },
+    {
+      "id": "argument",
+      "text": "In `__rich_repr__`, `yield value` makes a positional argument.",
+      "path": "docs/source/pretty.rst",
+      "cited": "- ``yield value`` will generate a positional argument.",
+      "stale": false
+    },
+    {
+      "id": "default-hidden",
+      "text": "In `__rich_repr__`, a value equal to its default is not shown.",
+      "path": "docs/source/pretty.rst",
+      "cited": "- ``yield name, value, default`` will generate a keyword argument *if* ``value`` is not equal to ``default``.",
+      "stale": false
+    },
+    {
+      "id": "auto",
+      "text": "`rich.repr.auto` makes the repr from the parameters of `__init__`.",
+      "path": "docs/source/pretty.rst",
+      "cited": "Rich can generate a rich repr automatically if the parameters are named the same as your attributes.",
+      "stale": false
+    },
+    {
+      "id": "auto-repr",
+      "text": "A class with `rich.repr.auto` also gets a normal `__repr__`.",
+      "path": "docs/source/pretty.rst",
+      "cited": "Note that the decorator will also create a `__repr__`, so you you will get an auto-generated repr even if you don't print with Rich.",
+      "stale": false
+    },
+    {
+      "id": "angular",
+      "text": "`angular=True` gives the style with angular brackets.",
+      "path": "docs/source/pretty.rst",
+      "cited": "If you want to auto-generate the angular type of repr, then set ``angular=True`` on the decorator::",
+      "stale": false
+    }
+  ]
+}

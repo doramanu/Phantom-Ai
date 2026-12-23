@@ -1,0 +1,80 @@
+{
+  "id": "jsonschema-schema-format-check",
+  "source": "https://github.com/python-jsonschema/jsonschema/compare/v4.16.0...v4.17.0",
+  "license": "MIT, Copyright 2013 Julian Berman",
+  "project": "jsonschema",
+  "old": "v4.16.0",
+  "new": "v4.17.0",
+  "released": "2022-11-01",
+  "packages": {
+    "old": [
+      "jsonschema==4.16.0"
+    ],
+    "new": [
+      "jsonschema==4.17.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "v4.17.0\n=======\n\n* The ``check_schema`` method on ``jsonschema.protocols.Validator`` instances\n  now *enables* format validation by default when run. This can catch some\n  additional invalid schemas (e.g. containing invalid regular expressions)\n  where the issue is indeed uncovered by validating against the metaschema\n  with format validation enabled as an assertion.\n* The ``jsonschema`` CLI (along with ``jsonschema.cli`` the module) are now\n  deprecated. Use ``check-jsonschema`` instead, which can be installed via\n  ``pip install check-jsonschema`` and found\n  `here <https://github.com/python-jsonschema/check-jsonschema>`_."
+    },
+    {
+      "path": "docs/validate.rst",
+      "before": "JSON Schema defines the :kw:`format` keyword which can be used to check if primitive types (``string``\\s, ``number``\\s, ``boolean``\\s) conform to well-defined formats.\nBy default, no validation is enforced, but optionally, validation can be enabled by hooking in a format-checking object into a `Validator`.",
+      "after": "JSON Schema defines the :kw:`format` keyword which can be used to check if primitive types (``string``\\s, ``number``\\s, ``boolean``\\s) conform to well-defined formats.\nBy default, as per the specification, no validation is enforced.\nOptionally however, validation can be enabled by hooking a `format-checking object <jsonschema.FormatChecker>` into a `Validator`."
+    }
+  ],
+  "facts": [
+    {
+      "id": "console",
+      "text": "The command `jsonschema --instance` checks a file.",
+      "path": "README.rst",
+      "cited": "It can also be used from console:",
+      "stale": false
+    },
+    {
+      "id": "format-off",
+      "text": "The `format` keyword is not checked by default.",
+      "path": "docs/faq.rst",
+      "cited": "This library made the choice to leave it off by default, for two reasons:",
+      "stale": false
+    },
+    {
+      "id": "format-checker",
+      "text": "`format` is checked when you give a `format_checker`.",
+      "path": "docs/validate.rst",
+      "cited": "By default, no validation is enforced, but optionally, validation can be enabled by hooking in a format-checking object into a `Validator`.",
+      "stale": false
+    },
+    {
+      "id": "number-types",
+      "text": "`number` also accepts `Decimal` and complex numbers.",
+      "path": "docs/validate.rst",
+      "cited": "This includes in particular `int`\\s and `float`\\s, along with `decimal.Decimal` objects, `complex` numbers etc.",
+      "stale": false
+    },
+    {
+      "id": "object-is-dict",
+      "text": "For `object`, only a real `dict` is accepted, not every mapping.",
+      "path": "docs/validate.rst",
+      "cited": "`jsonschema` simply checks for `int` and `dict`, since the more general instance checks can introduce significant slowdown,",
+      "stale": false
+    },
+    {
+      "id": "extend-types",
+      "text": "You can allow more Python types with a changed type checker and `validators.extend`.",
+      "path": "docs/validate.rst",
+      "cited": "You may then create a new `Validator` via `jsonschema.validators.extend`.",
+      "stale": false
+    },
+    {
+      "id": "lazy",
+      "text": "`iter_errors` can report all errors, not only the first.",
+      "path": "README.rst",
+      "cited": "that can iteratively report *all* validation errors.",
+      "stale": false
+    }
+  ]
+}

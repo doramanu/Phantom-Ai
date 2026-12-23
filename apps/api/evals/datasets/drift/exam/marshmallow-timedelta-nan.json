@@ -1,0 +1,75 @@
+{
+  "id": "marshmallow-timedelta-nan",
+  "source": "https://github.com/marshmallow-code/marshmallow/compare/4.3.1...4.4.0",
+  "license": "MIT, Copyright Steven Loria and contributors",
+  "project": "marshmallow",
+  "old": "4.3.1",
+  "new": "4.4.0",
+  "released": "2026-11-03",
+  "packages": {
+    "old": [
+      "marshmallow==4.3.1"
+    ],
+    "new": [
+      "marshmallow==4.4.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "4.4.0 (2026-11-03)\n------------------\n\nFeatures:\n\n- Simplify `get_value` to match actual usage (:pr:`3024`).\n\nBug fixes:\n\n- Raise `ValidationError <marshmallow.exceptions.ValidationError>`\n  (not `ValueError`) for NaN in `TimeDelta <marshmallow.fields.TimeDelta>`\n  (:pr:`3004`).\n  Thanks :user:`vidigoat` for the PR.\n- Fix `Pluck` handling of empty data_key (:pr:`3082`).\n\nOther changes:\n\n- Drop support for Python 3.10.\n- Test against Python 3.15."
+    }
+  ],
+  "facts": [
+    {
+      "id": "timedelta-float",
+      "text": "A `TimeDelta` field gives a decimal number.",
+      "path": "src/marshmallow/fields.py",
+      "cited": "A field that (de)serializes a :class:`datetime.timedelta` object to a `float`.",
+      "stale": false
+    },
+    {
+      "id": "timedelta-rounding",
+      "text": "Loading a `TimeDelta` rounds to whole microseconds.",
+      "path": "src/marshmallow/fields.py",
+      "cited": "When necessary, the :class:`datetime.timedelta` constructor rounds `float` inputs to whole microseconds during initialization of the object.",
+      "stale": false
+    },
+    {
+      "id": "timedelta-units",
+      "text": "`TimeDelta` can count in days, hours, milliseconds and other units.",
+      "path": "src/marshmallow/fields.py",
+      "cited": ":param precision: The time unit used for (de)serialization. Must be one of 'weeks', 'days', 'hours', 'minutes', 'seconds', 'milliseconds' or 'microseconds'.",
+      "stale": false
+    },
+    {
+      "id": "pluck",
+      "text": "`Pluck` puts one value in the place of a nested object.",
+      "path": "src/marshmallow/fields.py",
+      "cited": "Allows you to replace nested data with one of the data's fields.",
+      "stale": false
+    },
+    {
+      "id": "pluck-many",
+      "text": "`Pluck` with `many=True` gives a flat list of values.",
+      "path": "docs/nesting.rst",
+      "cited": "You can replace nested data with a single value (or flat list of values if ``many=True``) using the :class:`Pluck <marshmallow.fields.Pluck>` field.",
+      "stale": false
+    },
+    {
+      "id": "load-default",
+      "text": "`load_default` is used when a value is missing while loading.",
+      "path": "docs/quickstart.rst",
+      "cited": "`load_default` specifies the default deserialization value for a field.",
+      "stale": false
+    },
+    {
+      "id": "strict-integer",
+      "text": "With `strict=True`, an `Integer` field only accepts whole numbers.",
+      "path": "src/marshmallow/fields.py",
+      "cited": ":param strict: If `True`, only integer types are valid. Otherwise, any value castable to `int` is valid.",
+      "stale": false
+    }
+  ]
+}

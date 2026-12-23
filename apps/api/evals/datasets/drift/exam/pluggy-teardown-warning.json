@@ -1,0 +1,82 @@
+{
+  "id": "pluggy-teardown-warning",
+  "source": "https://github.com/pytest-dev/pluggy/compare/1.3.0...1.4.0",
+  "license": "MIT, Copyright 2015 holger krekel",
+  "project": "pluggy",
+  "old": "1.3.0",
+  "new": "1.4.0",
+  "released": "2024-01-24",
+  "packages": {
+    "old": [
+      "pluggy==1.3.0"
+    ],
+    "new": [
+      "pluggy==1.4.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "pluggy 1.4.0 (2024-01-24)\n=========================\n\nFeatures\n--------\n\n- `#463 <https://github.com/pytest-dev/pluggy/issues/463>`_: A warning :class:`~pluggy.PluggyTeardownRaisedWarning` is now issued when an old-style hookwrapper raises an exception during teardown.\n  See the warning documentation for more details.\n\n- `#471 <https://github.com/pytest-dev/pluggy/issues/471>`_: Add :func:`PluginManager.unblock <pluggy.PluginManager.unblock>` method to unblock a plugin by plugin name.\n\nBug Fixes\n---------\n\n- `#441 <https://github.com/pytest-dev/pluggy/issues/441>`_: Fix :func:`~pluggy.HookCaller.call_extra()` extra methods getting ordered before everything else in some circumstances. Regressed in pluggy 1.1.0.\n\n- `#438 <https://github.com/pytest-dev/pluggy/issues/438>`_: Fix plugins registering other plugins in a hook when the other plugins implement the same hook itself. Regressed in pluggy 1.1.0."
+    }
+  ],
+  "facts": [
+    {
+      "id": "wrapper-return",
+      "text": "A new-style wrapper can return another value than it received.",
+      "path": "docs/index.rst",
+      "cited": "- Return a value, which can be the same value as received from the ``yield``, or something else entirely.",
+      "stale": false
+    },
+    {
+      "id": "unblock-missing",
+      "text": "After `set_blocked`, a plugin with that name is not registered.",
+      "path": "src/pluggy/_manager.py",
+      "cited": "Block registrations of the given name, unregister if already registered.",
+      "stale": false
+    },
+    {
+      "id": "old-wrapper-raise",
+      "text": "An exception in an old-style wrapper makes pluggy skip the wrappers that are left.",
+      "path": "docs/index.rst",
+      "cited": "Old-style Hook wrappers should **not** raise exceptions; this will cause further hookwrappers to be skipped.",
+      "stale": false
+    },
+    {
+      "id": "error-stops",
+      "text": "After an error in one plugin, no further plugins are called.",
+      "path": "docs/index.rst",
+      "cited": "If any *hookimpl* errors with an exception no further callbacks are invoked and the exception is delivered to any :ref:`wrappers <hookwrappers>` before being re-raised at the hook invocation point:",
+      "stale": false
+    },
+    {
+      "id": "none-dropped",
+      "text": "A plugin that returns `None` is left out of the list of results.",
+      "path": "docs/index.rst",
+      "cited": "Any function which returns a value other than a ``None`` result will have that result appended to a :py:class:`list` which is returned by the call.",
+      "stale": false
+    },
+    {
+      "id": "lifo",
+      "text": "The plugin registered last is called first.",
+      "path": "docs/index.rst",
+      "cited": "Hook implementations are called in LIFO registered order: *the last registered plugin's hooks are called first*.",
+      "stale": false
+    },
+    {
+      "id": "register-twice",
+      "text": "Registering the same plugin twice raises a `ValueError`.",
+      "path": "src/pluggy/_manager.py",
+      "cited": "If the plugin is already registered, raises a :exc:`ValueError`.",
+      "stale": false
+    },
+    {
+      "id": "register-name",
+      "text": "`register` returns the name of the plugin.",
+      "path": "src/pluggy/_manager.py",
+      "cited": "Register a plugin and return its name.",
+      "stale": false
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "id": "marshmallow-ordered-deprecated",
+  "source": "https://github.com/marshmallow-code/marshmallow/compare/3.25.1...3.26.0",
+  "license": "MIT, Copyright Steven Loria and contributors",
+  "project": "marshmallow",
+  "old": "3.25.1",
+  "new": "3.26.0",
+  "released": "2025-01-22",
+  "packages": {
+    "old": [
+      "marshmallow==3.25.1"
+    ],
+    "new": [
+      "marshmallow==3.26.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "3.26.0 (2025-01-22)\n-------------------\n\nFeatures:\n\n- Typing: Add type annotations and improved documentation for `class Meta <marshmallow.Schema.Meta>` options (:pr:`2760`).\n- Typing: Improve type coverage of `marshmallow.Schema.SchemaMeta` (:pr:`2761`).\n- Typing: `marshmallow.Schema.loads` parameter allows `bytes` and `bytesarray` (:pr:`2769`).\n\nBug fixes:\n\n- Respect ``data_key`` when schema validators raise a `ValidationError <marshmallow.exceptions.ValidationError>`\n  with a ``field_name`` argument (:issue:`2170`). Thanks :user:`matejsp` for reporting.\n- Correctly handle multiple `@post_load <marshmallow.post_load>` methods where one method appends to\n  the data and another passes ``pass_original=True`` (:issue:`1755`).\n  Thanks :user:`ghostwheel42` for reporting.\n- ``URL`` fields now properly validate ``file`` paths (:issue:`2249`).\n  Thanks :user:`0xDEC0DE` for reporting and fixing.\n\nDocumentation:\n\n- Add :doc:`upgrading guides <upgrading>` for 3.24 and 3.26 (:pr:`2780`).\n- Various documentation improvements (:pr:`2757`, :pr:`2759`, :pr:`2765`, :pr:`2774`, :pr:`2778`, :pr:`2783`, :pr:`2796`).\n\nDeprecations:\n\n- The ``ordered`` `class Meta <marshmallow.Schema.Meta>` option is deprecated (:issue:`2146`, :pr:`2762`).\n  Field order is already preserved by default. Set `marshmallow.Schema.dict_class` to `collections.OrderedDict`\n  to maintain the previous behavior."
+    },
+    {
+      "path": "src/marshmallow/schema.py",
+      "before": "        - ``fields``: Tuple or list of fields to include in the serialized result.\n        - ``additional``: Tuple or list of fields to include *in addition* to the\n            explicitly declared fields. ``additional`` and ``fields`` are\n            mutually-exclusive options.\n        - ``include``: Dictionary of additional fields to include in the schema. It is\n            usually better to define fields as class variables, but you may need to\n            use this option, e.g., if your fields are Python keywords. May be an\n            `OrderedDict`.\n        - ``exclude``: Tuple or list of fields to exclude in the serialized result.\n            Nested fields can be represented with dot delimiters.\n        - ``many``: Whether the data is a collection by default.\n        - ``dateformat``: Default format for `Date <fields.Date>` fields.\n        - ``datetimeformat``: Default format for `DateTime <fields.DateTime>` fields.\n        - ``timeformat``: Default format for `Time <fields.Time>` fields.\n        - ``render_module``: Module to use for `loads <Schema.loads>` and `dumps <Schema.dumps>`.\n            Defaults to `json` from the standard library.\n        - ``ordered``: If `True`, output of `Schema.dump <marshmallow.Schema.dump>` will be a `collections.OrderedDict`.\n        - ``index_errors``: If `True`, errors dictionaries will include the index\n            of invalid items in a collection.\n        - ``load_only``: Tuple or list of fields to exclude from serialized results.\n        - ``dump_only``: Tuple or list of fields to exclude from deserialization\n        - ``unknown``: Whether to exclude, include, or raise an error for unknown\n            fields in the data. Use `EXCLUDE`, `INCLUDE` or `RAISE`.\n        - ``register``: Whether to register the `Schema <marshmallow.Schema>` with marshmallow's internal\n            class registry. Must be `True` if you intend to refer to this `Schema <marshmallow.Schema>`\n            by class name in `Nested` fields. Only set this to `False` when memory\n            usage is critical. Defaults to `True`.\n        \"\"\"",
+      "after": "        fields: typing.ClassVar[tuple[Field] | list[Field]]\n        \"\"\"Fields to include in the (de)serialized result\"\"\"\n        additional: typing.ClassVar[tuple[Field] | list[Field]]\n        \"\"\"Fields to include in addition to the explicitly declared fields.\n        `additional <marshmallow.Schema.Meta.additional>` and `fields <marshmallow.Schema.Meta.fields>`\n        are mutually-exclusive options.\n        \"\"\"\n        include: typing.ClassVar[dict[str, Field]]\n        \"\"\"Dictionary of additional fields to include in the schema. It is\n        usually better to define fields as class variables, but you may need to\n        use this option, e.g., if your fields are Python keywords.\n        \"\"\"\n        exclude: typing.ClassVar[tuple[Field] | list[Field]]\n        \"\"\"Fields to exclude in the serialized result.\n        Nested fields can be represented with dot delimiters.\n        \"\"\"\n        many: typing.ClassVar[bool]\n        \"\"\"Whether data should be (de)serialized as a collection by default.\"\"\"\n        dateformat: typing.ClassVar[str]\n        \"\"\"Default format for `Date <marshmallow.fields.Date>` fields.\"\"\"\n        datetimeformat: typing.ClassVar[str]\n        \"\"\"Default format for `DateTime <marshmallow.fields.DateTime>` fields.\"\"\"\n        timeformat: typing.ClassVar[str]\n        \"\"\"Default format for `Time <marshmallow.fields.Time>` fields.\"\"\"\n        render_module: typing.ClassVar[types.RenderModule]\n        \"\"\" Module to use for `loads <marshmallow.Schema.loads>` and `dumps <marshmallow.Schema.dumps>`.\n        Defaults to `json` from the standard library.\n        \"\"\"\n        ordered: typing.ClassVar[bool]\n        \"\"\"If `True`, `Schema.dump <marshmallow.Schema.dump>` is a `collections.OrderedDict`.\"\"\"\n        index_errors: typing.ClassVar[bool]\n        \"\"\"If `True`, errors dictionaries will include the index of invalid items in a collection.\"\"\"\n        load_only: typing.ClassVar[tuple[Field] | list[Field]]\n        \"\"\"Fields to exclude from serialized results\"\"\"\n        dump_only: typing.ClassVar[tuple[Field] | list[Field]]\n        \"\"\"Fields to exclude from serialized results\"\"\"\n        unknown: typing.ClassVar[str]\n        \"\"\"Whether to exclude, include, or raise an error for unknown fields in the data.\n        Use `EXCLUDE`, `INCLUDE` or `RAISE`.\n        \"\"\"\n        register: typing.ClassVar[bool]\n        \"\"\"Whether to register the `Schema <marshmallow.Schema>` with marshmallow's internal\n        class registry. Must be `True` if you intend to refer to this `Schema <marshmallow.Schema>`\n        by class name in `Nested` fields. Only set this to `False` when memory\n        usage is critical. Defaults to `True`.\n        \"\"\""
+    },
+    {
+      "path": "docs/upgrading.rst",
+      "before": "- Serialized output is no longer an ``OrderedDict`` by default. You must explicitly set the `ordered` class Meta option to `True` .\n- ``Serializer`` has been renamed to `Schema <marshmallow.schema.Schema>`, but you can still import ``marshmallow.Serializer`` (which is aliased to `Schema <marshmallow.Schema>`).\n- ``datetime`` objects serialize to ISO8601-formatted strings by default (instead of RFC821 format).\n- The ``fields.validated`` decorator was removed, as it is no longer necessary given the new Fields interface.\n- ``Schema.factory`` class method was removed.",
+      "after": "- Serialized output is no longer an ``OrderedDict`` by default. You must explicitly set the `ordered` `class Meta <marshmallow.Schema.Meta>` option to `True` .\n- ``Serializer`` has been renamed to `Schema <marshmallow.schema.Schema>`, but you can still import ``marshmallow.Serializer`` (which is aliased to `Schema <marshmallow.Schema>`).\n- ``datetime`` objects serialize to ISO8601-formatted strings by default (instead of RFC821 format).\n- The ``fields.validated`` decorator was removed, as it is no longer necessary given the new Fields interface.\n- ``Schema.factory`` class method was removed."
+    },
+    {
+      "path": "docs/extending.rst",
+      "before": "If you want to use the original, unprocessed input, you can add ``pass_original=True`` to\n`post_load <marshmallow.decorators.post_load>` or `validates_schema <marshmallow.decorators.validates_schema>`.",
+      "after": ""
+    },
+    {
+      "path": "docs/quickstart.rst",
+      "before": "- `RAISE <marshmallow.utils.RAISE>` (default): raise a :exc:`ValidationError <marshmallow.exceptions.ValidationError>`\n  if there are any unknown fields\n- `EXCLUDE <marshmallow.utils.EXCLUDE>`: exclude unknown fields\n- `INCLUDE <marshmallow.utils.INCLUDE>`: accept and include the unknown fields",
+      "after": "- `RAISE <marshmallow.RAISE>` (default): raise a :exc:`ValidationError <marshmallow.exceptions.ValidationError>`\n  if there are any unknown fields\n- `EXCLUDE <marshmallow.EXCLUDE>`: exclude unknown fields\n- `INCLUDE <marshmallow.INCLUDE>`: accept and include the unknown fields"
+    }
+  ],
+  "facts": [
+    {
+      "id": "ordered",
+      "text": "With `ordered = True`, `dump` returns an `OrderedDict`.",
+      "path": "src/marshmallow/schema.py",
+      "cited": "- ``ordered``: If `True`, output of `Schema.dump <marshmallow.Schema.dump>` will be a `collections.OrderedDict`.",
+      "stale": false
+    },
+    {
+      "id": "ordered-only-way",
+      "text": "Output is a normal dictionary unless you set the option `ordered`.",
+      "path": "docs/upgrading.rst",
+      "cited": "Serialized output is no longer an ``OrderedDict`` by default. You must explicitly set the `ordered` class Meta option to `True` .",
+      "stale": false
+    },
+    {
+      "id": "url-schemes",
+      "text": "A `Url` field accepts `http`, `https`, `ftp` and `ftps` addresses by default.",
+      "path": "src/marshmallow/fields.py",
+      "cited": ":param schemes: Valid schemes. By default, ``http``, ``https``, ``ftp``, and ``ftps`` are allowed.",
+      "stale": false
+    },
+    {
+      "id": "pass-original",
+      "text": "`post_load(pass_original=True)` also gives you the input as it was before loading.",
+      "path": "docs/extending.rst",
+      "cited": "If you want to use the original, unprocessed input, you can add ``pass_original=True`` to `post_load <marshmallow.decorators.post_load>` or `validates_schema <marshmallow.decorators.validates_schema>`.",
+      "stale": false
+    },
+    {
+      "id": "data-key",
+      "text": "`data_key` sets another name for a field in the input and output.",
+      "path": "docs/quickstart.rst",
+      "cited": "If you are consuming and producing data that does not match your schema, you can specify the output keys via the `data_key` argument.",
+      "stale": false
+    },
+    {
+      "id": "unknown-raise",
+      "text": "`load` raises an error for a key that the schema does not know.",
+      "path": "docs/quickstart.rst",
+      "cited": "By default, :meth:`load <Schema.load>` will raise a :exc:`ValidationError <marshmallow.exceptions.ValidationError>` if it encounters a key with no matching ``Field`` in the schema.",
+      "stale": false
+    },
+    {
+      "id": "unknown-include",
+      "text": "With `unknown = INCLUDE`, unknown keys are kept.",
+      "path": "docs/quickstart.rst",
+      "cited": "- `INCLUDE <marshmallow.utils.INCLUDE>`: accept and include the unknown fields",
+      "stale": false
+    }
+  ]
+}

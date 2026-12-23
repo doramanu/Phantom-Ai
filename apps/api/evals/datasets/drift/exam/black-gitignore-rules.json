@@ -1,0 +1,77 @@
+{
+  "id": "black-gitignore-rules",
+  "source": "https://github.com/psf/black/compare/22.10.0...22.12.0",
+  "license": "MIT, Copyright 2018 Łukasz Langa",
+  "project": "black",
+  "old": "22.10.0",
+  "new": "22.12.0",
+  "released": "2022-12-09",
+  "packages": {
+    "old": [
+      "black==22.10.0",
+      "click==8.1.7"
+    ],
+    "new": [
+      "black==22.12.0",
+      "click==8.1.7"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.md",
+      "before": "",
+      "after": "## Version 22.12.0\n\n### Preview style\n\n- Enforce empty lines before classes and functions with sticky leading comments (#3302)\n- Reformat empty and whitespace-only files as either an empty file (if no newline is\n  present) or as a single newline character (if a newline is present) (#3348)\n- Implicitly concatenated strings used as function args are now wrapped inside\n  parentheses (#3307)\n- For assignment statements, prefer splitting the right hand side if the left hand side\n  fits on a single line (#3368)\n- Correctly handle trailing commas that are inside a line's leading non-nested parens\n  (#3370)\n\n### Configuration\n\n- Fix incorrectly applied `.gitignore` rules by considering the `.gitignore` location\n  and the relative path to the target file (#3338)\n- Fix incorrectly ignoring `.gitignore` presence when more than one source directory is\n  specified (#3336)\n\n### Parser\n\n- Parsing support has been added for walruses inside generator expression that are\n  passed as function args (for example,\n  `any(match := my_re.match(text) for text in texts)`) (#3327).\n\n### Integrations\n\n- Vim plugin: Optionally allow using the system installation of Black via\n  `let g:black_use_virtualenv = 0`(#3309)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "gitignore",
+      "text": "Files named in `.gitignore` are skipped.",
+      "path": "docs/usage_and_configuration/file_collection_and_discovery.md",
+      "cited": "If `--exclude` is not set, _Black_ will automatically ignore files and directories in `.gitignore` file(s), if present.",
+      "stale": false
+    },
+    {
+      "id": "extend-exclude",
+      "text": "With `--extend-exclude`, `.gitignore` is still used.",
+      "path": "docs/usage_and_configuration/file_collection_and_discovery.md",
+      "cited": "If you want _Black_ to continue using `.gitignore` while also configuring the exclusion rules, please use `--extend-exclude`.",
+      "stale": false
+    },
+    {
+      "id": "cache-dir",
+      "text": "`BLACK_CACHE_DIR` sets where Black remembers finished files.",
+      "path": "docs/usage_and_configuration/file_collection_and_discovery.md",
+      "cited": "To override the location of these files on all systems, set the environment variable `BLACK_CACHE_DIR` to the preferred location.",
+      "stale": false
+    },
+    {
+      "id": "stdin",
+      "text": "Black can read code from standard input and print the result.",
+      "path": "docs/usage_and_configuration/the_basics.md",
+      "cited": "_Black_ supports formatting code via stdin, with the result being printed to stdout.",
+      "stale": false
+    },
+    {
+      "id": "magic-comma",
+      "text": "A comma after the last item keeps one item per line.",
+      "path": "docs/the_black_code_style/current_style.md",
+      "cited": "A pre-existing trailing comma informs _Black_ to always explode contents of the current bracket pair into one item per line.",
+      "stale": false
+    },
+    {
+      "id": "backslashes",
+      "text": "Black replaces backslashes at line ends with parentheses.",
+      "path": "docs/the_black_code_style/current_style.md",
+      "cited": "_Black_ prefers parentheses over backslashes, and will remove backslashes if found.",
+      "stale": false
+    },
+    {
+      "id": "two-lines",
+      "text": "Black puts two empty lines around functions of a module.",
+      "path": "docs/the_black_code_style/current_style.md",
+      "cited": "It's one line before and after inner functions and two lines before and after module-level functions and classes.",
+      "stale": false
+    }
+  ]
+}
