@@ -158,6 +158,6 @@ their own [quality checks](apps/api/evals/RESULTS.md) with real models.
 | Suggest a fix, open a draft pull request | works, sentences need a careful read |
 | Run by itself | works while the app is running, not yet on a server |
 | Full study on 50 changes | practice done, exam not run yet |
-| Ask by voice "What changed?" | later |
+| Ask by voice "What changed?" | built |
 
 The full plan is in the [roadmap](docs/ROADMAP.md).

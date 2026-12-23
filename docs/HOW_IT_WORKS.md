@@ -45,6 +45,9 @@ works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md
 8. **Run by itself**: link a guide to a package once. When PyPI has a new release, Phantom
    reads its notes on GitHub, does steps 5 to 7 (without approving anything) and lists the
    outcome on the *Report* page.
+9. **Ask by voice**: on *Ask Phantom* you say "What changed?", "Read the first problem",
+   "Why?", "Since which release?", "What is the fix?" or "Next", and hear the answer. The
+   evidence is shown next to it.
 
 The tests are written by a model, so they are not trusted. They never run in the app: GitHub
 runs them on a throwaway machine, in a container without network, secrets or write access
@@ -65,6 +68,14 @@ app, `uv run python -m app.worker` does the waiting work once. Each release is o
   the check exists, so a crash in between creates nothing twice.
 
 Only release notes on GitHub are read. The report says how many releases had none.
+
+The voice asks no model. Plain rules find out which of a few questions was meant
+([spoken.py](../apps/api/app/services/guides/spoken.py)), and the answer is put together from
+saved rows. So it can not invent anything, needs no free limit, and also says what was *not*
+tested. What it does not understand, it answers with the list of questions. It can not
+approve anything: a misheard word must never publish something. Listening and speaking are
+done by the browser. Chrome and Edge can listen, and Chrome sends the recording to Google for
+that; everywhere else you can type.
 
 Pull requests need a **second** token, so that the one for tests can never change code: only
 the repositories that hold your guides, with *Contents* and *Pull requests: read and write*,
