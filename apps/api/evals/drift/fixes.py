@@ -57,7 +57,7 @@ async def write() -> None:
         row = {"stale": fact.stale, "old": fact.cited}
         async with gate:
             try:
-                row["new"], row["sure"] = await write_fix(
+                row["new"], warning = await write_fix(
                     model("fix"),
                     Place(fact.cited),
                     fact.cited,
@@ -65,6 +65,7 @@ async def write() -> None:
                     {**found, "verdict": found["final"]},
                     change,
                 )
+                row["sure"] = warning is None
                 if case.id not in ONLY_ON:
                     row["test"] = await write_test(
                         model("release_test"),

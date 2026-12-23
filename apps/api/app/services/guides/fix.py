@@ -63,6 +63,8 @@ MAYBE_RIGHT = (
     '{"new_text": null}.'
 )
 UNSURE = "A second look at the release note could not settle this sentence"
+LOST_END = "The end of the text may be missing"
+WARNINGS = (UNSURE, LOST_END)
 
 
 class FixError(Exception):
@@ -99,10 +101,25 @@ def parse_fix(raw: str, old: str) -> str:
     return new
 
 
+def lost_end(old: str, new: str) -> bool:
+    """True if only the last line is gone, or a bracket was opened and not closed.
+    Models sometimes stop a little too early, and that is easy to overlook."""
+    before = [line.strip() for line in old.splitlines() if line.strip()]
+    after = [line.strip() for line in new.splitlines() if line.strip()]
+    if len(before) > 1 and after and after[-1] == before[-2] != before[-1]:
+        return True
+
+    def closed(text: str) -> bool:
+        pairs = all(text.count(a) == text.count(b) for a, b in ("()", "[]", "{}"))
+        return pairs and text.count("```") % 2 == 0
+
+    return closed(old) and not closed(new)
+
+
 async def write_fix(
     ask_model: Ask, place: Place, cited: str, claim: str, found: dict, change: str
-) -> tuple[str, bool]:
-    """A new text that a second look does not find wrong, and if it was sure."""
+) -> tuple[str, str | None]:
+    """A new text that a second look does not find wrong, and a warning if needed."""
     raw = await ask_model(
         [
             {
@@ -124,7 +141,9 @@ async def write_fix(
     answer = await second_look(ask_model, place.text, new, change)
     if answer == "wrong":
         raise FixError("A second look found the new sentence still wrong")
-    return new, answer == "right"
+    if lost_end(place.text, new):
+        return new, LOST_END
+    return new, None if answer == "right" else UNSURE
 
 
 async def second_look(ask_model: Ask, old: str, new: str, change: str) -> str:
@@ -216,7 +235,7 @@ async def run_fix(
         async def ask_model(messages):
             return await ask(router, messages, user_id, "fix")
 
-        new, sure = await write_fix(
+        new, warning = await write_fix(
             ask_model, place, claim["cited"], claim["content"], result, change
         )
         # Together: the user must never see a new text next to the wrong old one.
@@ -255,7 +274,7 @@ async def run_fix(
         fields = {
             "status": "ready",
             "test_outcome": outcome,
-            "note": None if sure else UNSURE,
+            "note": warning,
         }
     except FixError as exc:
         fields = {"status": "failed", "note": str(exc)}

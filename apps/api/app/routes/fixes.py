@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, field_validator
 from app.core.security import get_current_user
 from app.routes.checks import _own_check
 from app.services.guides import check_store, fix_store, github_pr
-from app.services.guides.fix import UNSURE, run_fix
+from app.services.guides.fix import WARNINGS, run_fix
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter
 
@@ -138,8 +138,8 @@ async def approve_fix(
         )
     except github_pr.PullError as exc:
         # The warning about the sentence itself must not disappear.
-        unsure = UNSURE in (fix["note"] or "")
-        note = f"{exc}. {UNSURE}" if unsure else str(exc)
+        kept = [w for w in WARNINGS if w in (fix["note"] or "")]
+        note = ". ".join([str(exc), *kept])
         fix_store.move(str(fix_id), user_id, "opening", status="ready", note=note)
         raise HTTPException(status_code=502, detail=str(exc)) from None
     fix_store.move(

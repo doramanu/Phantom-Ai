@@ -63,7 +63,7 @@ tool, not an independent reader) decided it, and knew which text came from which
 
 - **A written text can be trusted much more often**, 12 of 14 instead of 9 of 19. It still
   needs a person: one of the two bad ones says something false about `key`, the other loses a
-  line of code.
+  line of code. The app now warns when the end of a text seems to be missing.
 - **For 7 statements nothing was written.** In 4 of them the model would remove the paragraph.
   The app says so and leaves it to the user, because the paragraph can be code.
 - **The old second look refused good texts.** It asked whether a statement that *was true

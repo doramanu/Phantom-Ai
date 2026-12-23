@@ -62,17 +62,39 @@ def scripted(*replies):
 
 
 @pytest.mark.parametrize(
-    ("second", "sure"),
+    ("second", "warning"),
     [
-        ('{"why": "Fits.", "answer": "right"}', True),
-        ('{"why": "Not mentioned.", "answer": "unsure"}', False),
-        ("It looks fine.", False),
+        ('{"why": "Fits.", "answer": "right"}', None),
+        ('{"why": "Not mentioned.", "answer": "unsure"}', module.UNSURE),
+        ("It looks fine.", module.UNSURE),
     ],
 )
-def test_a_new_text_gets_a_second_look(second, sure):
+def test_a_new_text_gets_a_second_look(second, warning):
     ask = scripted(reply(NEW), second)
     found = asyncio.run(write_fix(ask, Place(OLD), OLD, "c", FOUND, "Off now."))
-    assert found == (NEW, sure)
+    assert found == (NEW, warning)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "lost"),
+    [
+        ("a\nb\n~~~~", "A\nb", True),  # the last line is gone, the one above is not
+        (">>> x\n[1, [2]]", ">>> y\n[1, [2]", True),
+        ("```\na\n```", "```\nb", True),
+        ("Reads files.\n(`a`, `b`)", "Files need `Auth()` now.", False),
+        ("One. Two.", "One.", False),
+        ("a :)\nb", "c :)\nd", False),  # never closed, so nothing was lost
+    ],
+)
+def test_a_lost_end_is_noticed(old, new, lost):
+    assert module.lost_end(old, new) is lost
+
+
+def test_a_lost_end_is_shown_as_a_warning():
+    ask = scripted(reply("Call it."), '{"why": "Fits.", "answer": "right"}')
+    place = Place("Call it.\nDone.")
+    found = asyncio.run(write_fix(ask, place, "Call it.", "c", FOUND, "Off now."))
+    assert found == ("Call it.", module.LOST_END)
 
 
 def test_a_new_text_that_is_still_wrong_is_never_shown():
@@ -187,7 +209,7 @@ def job(monkeypatch):
     monkeypatch.setattr(module, "available", lambda: True)
 
     async def write(*_):
-        return NEW, True
+        return NEW, None
 
     async def test_code(*_):
         return "code"
