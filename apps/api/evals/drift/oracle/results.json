@@ -437,5 +437,488 @@
         "verdict": "valid"
       }
     }
+  },
+  "cachetools-deprecated-parts-removed": {
+    "old": [
+      "cachetools==7.3.0"
+    ],
+    "new": [
+      "cachetools==8.0.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "cache-none": {
+        "verdict": "stale"
+      },
+      "slots": {
+        "verdict": "stale"
+      },
+      "classmethod": {
+        "verdict": "stale"
+      },
+      "info": {
+        "verdict": "valid"
+      },
+      "cache-clear": {
+        "verdict": "valid"
+      },
+      "attributes": {
+        "verdict": "valid"
+      },
+      "method-lock": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "cachetools-expiry-and-keys": {
+    "old": [
+      "cachetools==4.2.4"
+    ],
+    "new": [
+      "cachetools==5.0.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "cachedmethod-key": {
+        "verdict": "stale"
+      },
+      "ttl-boundary": {
+        "verdict": "stale"
+      },
+      "hashkey-method": {
+        "verdict": "stale"
+      },
+      "lru": {
+        "verdict": "valid"
+      },
+      "maxsize-default": {
+        "verdict": "valid"
+      },
+      "cached-key": {
+        "verdict": "valid"
+      },
+      "plain-dict": {
+        "verdict": "valid"
+      },
+      "expire": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "cattrs-abstract-sets": {
+    "old": [
+      "cattrs==25.2.0",
+      "attrs==25.4.0"
+    ],
+    "new": [
+      "cattrs==25.3.0",
+      "attrs==25.4.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "abstract-set": {
+        "verdict": "stale"
+      },
+      "mutable-set": {
+        "verdict": "valid"
+      },
+      "typing-set": {
+        "verdict": "valid"
+      },
+      "frozenset": {
+        "verdict": "valid"
+      },
+      "only-frozenset": {
+        "verdict": "stale"
+      },
+      "sets-to-lists": {
+        "verdict": "valid"
+      },
+      "any-iterable": {
+        "verdict": "valid"
+      },
+      "sequence-list": {
+        "verdict": "excluded",
+        "why": "did not hold on the old version (None)"
+      }
+    }
+  },
+  "cattrs-renamed-parameter": {
+    "old": [
+      "cattrs==1.9.0",
+      "attrs==21.4.0"
+    ],
+    "new": [
+      "cattrs==1.10.0",
+      "attrs==21.4.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "omit-class": {
+        "verdict": "stale"
+      },
+      "omit-attribute": {
+        "verdict": "valid"
+      },
+      "import-name": {
+        "verdict": "valid"
+      },
+      "gen-module": {
+        "verdict": "valid"
+      },
+      "extra-keys": {
+        "verdict": "valid"
+      },
+      "rename": {
+        "verdict": "valid"
+      },
+      "omit": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "isort-parallel-default": {
+    "old": [
+      "isort==5.7.0"
+    ],
+    "new": [
+      "isort==5.8.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "skip-twice": {
+        "verdict": "valid"
+      },
+      "skip-default": {
+        "verdict": "valid"
+      },
+      "jobs": {
+        "verdict": "valid"
+      },
+      "combine-star": {
+        "verdict": "valid"
+      },
+      "reverse-relative": {
+        "verdict": "valid"
+      },
+      "skip-file": {
+        "verdict": "valid"
+      },
+      "skip-line": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "isort-stdlib-list": {
+    "old": [
+      "isort==5.9.3"
+    ],
+    "new": [
+      "isort==5.10.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "stdlib-list": {
+        "verdict": "stale"
+      },
+      "append-only": {
+        "verdict": "valid"
+      },
+      "add-import": {
+        "verdict": "valid"
+      },
+      "extend-skip": {
+        "verdict": "valid"
+      },
+      "pyproject": {
+        "verdict": "valid"
+      },
+      "single-line": {
+        "verdict": "valid"
+      },
+      "filter-files": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "more-itertools-breaking-cleanup": {
+    "old": [
+      "more-itertools==10.8.0"
+    ],
+    "new": [
+      "more-itertools==11.0.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "zip-equal": {
+        "verdict": "stale"
+      },
+      "unhashable": {
+        "verdict": "stale"
+      },
+      "unhashable-slow": {
+        "verdict": "stale"
+      },
+      "locate-pred": {
+        "verdict": "valid"
+      },
+      "callback": {
+        "verdict": "valid"
+      },
+      "window-larger": {
+        "verdict": "valid"
+      },
+      "everseen-order": {
+        "verdict": "valid"
+      },
+      "grouper-strict": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "more-itertools-stricter-sizes": {
+    "old": [
+      "more-itertools==11.1.0"
+    ],
+    "new": [
+      "more-itertools==11.2.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "bucket-missing": {
+        "verdict": "valid"
+      },
+      "max-count": {
+        "verdict": "valid"
+      },
+      "one-too-short": {
+        "verdict": "valid"
+      },
+      "split-unlimited": {
+        "verdict": "valid"
+      },
+      "chain-strings": {
+        "verdict": "valid"
+      },
+      "seekable-maxlen": {
+        "verdict": "valid"
+      },
+      "range-negative": {
+        "verdict": "valid"
+      },
+      "chunked-short": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "packaging-legacy-versions-removed": {
+    "old": [
+      "packaging==21.3"
+    ],
+    "new": [
+      "packaging==22.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "parse-legacy": {
+        "verdict": "stale"
+      },
+      "legacy-specifier": {
+        "verdict": "stale"
+      },
+      "extra-error": {
+        "verdict": "stale"
+      },
+      "invalid-version": {
+        "verdict": "valid"
+      },
+      "override-env": {
+        "verdict": "valid"
+      },
+      "url-requirement": {
+        "verdict": "valid"
+      },
+      "release-zeros": {
+        "verdict": "valid"
+      },
+      "filter-prerelease": {
+        "verdict": "excluded",
+        "why": "did not hold on the old version (None)"
+      }
+    }
+  },
+  "packaging-prerelease-rules": {
+    "old": [
+      "packaging==25.0"
+    ],
+    "new": [
+      "packaging==26.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "contains-default": {
+        "verdict": "stale"
+      },
+      "in-operator": {
+        "verdict": "stale"
+      },
+      "set-filter-only-pre": {
+        "verdict": "stale"
+      },
+      "specifier-filter-only-pre": {
+        "verdict": "valid"
+      },
+      "filter-smarter": {
+        "verdict": "stale"
+      },
+      "prereleases-true": {
+        "verdict": "valid"
+      },
+      "combine": {
+        "verdict": "valid"
+      },
+      "empty-set": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "structlog-exception-groups": {
+    "old": [
+      "structlog==25.3.0"
+    ],
+    "new": [
+      "structlog==25.4.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "filter-level": {
+        "verdict": "valid"
+      },
+      "pretty-removes": {
+        "verdict": "valid"
+      },
+      "pretty-both-keys": {
+        "verdict": "valid"
+      },
+      "pretty-like-default": {
+        "verdict": "valid"
+      },
+      "dict-json": {
+        "verdict": "valid"
+      },
+      "dunder": {
+        "verdict": "valid"
+      },
+      "no-exc-info": {
+        "verdict": "valid"
+      },
+      "stack-info": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "structlog-proxy-context": {
+    "old": [
+      "structlog==23.3.0"
+    ],
+    "new": [
+      "structlog==24.1.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "inspect-context": {
+        "verdict": "valid"
+      },
+      "get-logger": {
+        "verdict": "excluded",
+        "why": "did not hold on the old version (None)"
+      },
+      "initial-values": {
+        "verdict": "valid"
+      },
+      "bind-copy": {
+        "verdict": "valid"
+      },
+      "lazy": {
+        "verdict": "valid"
+      },
+      "exception-info": {
+        "verdict": "valid"
+      },
+      "isinstance": {
+        "verdict": "valid"
+      },
+      "reset": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "urllib3-json-headers-kept": {
+    "old": [
+      "urllib3==2.1.0"
+    ],
+    "new": [
+      "urllib3==2.2.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "json-type": {
+        "verdict": "valid"
+      },
+      "json-own-type": {
+        "verdict": "valid"
+      },
+      "fields-query": {
+        "verdict": "valid"
+      },
+      "header-dict": {
+        "verdict": "valid"
+      },
+      "no-retries": {
+        "verdict": "valid"
+      },
+      "too-many": {
+        "verdict": "valid"
+      },
+      "reader": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "urllib3-secure-extra-removed": {
+    "old": [
+      "urllib3==2.0.7"
+    ],
+    "new": [
+      "urllib3==2.1.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "securetransport": {
+        "verdict": "stale"
+      },
+      "secure-extra": {
+        "verdict": "stale"
+      },
+      "python-37": {
+        "verdict": "stale"
+      },
+      "pyopenssl": {
+        "verdict": "valid"
+      },
+      "tls12": {
+        "verdict": "valid"
+      },
+      "brotli-extra": {
+        "verdict": "valid"
+      },
+      "three-redirects": {
+        "verdict": "valid"
+      },
+      "getheaders": {
+        "verdict": "excluded",
+        "why": "A plan for the future, so it was not true in the old version"
+      }
+    }
   }
 }

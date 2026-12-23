@@ -1,0 +1,82 @@
+{
+  "id": "cattrs-renamed-parameter",
+  "source": "https://github.com/python-attrs/cattrs/compare/v1.9.0...v1.10.0",
+  "license": "MIT, Copyright 2016 Tin Tvrtković",
+  "project": "cattrs",
+  "old": "v1.9.0",
+  "new": "v1.10.0",
+  "released": "2022-01-04",
+  "packages": {
+    "old": [
+      "cattrs==1.9.0",
+      "attrs==21.4.0"
+    ],
+    "new": [
+      "cattrs==1.10.0",
+      "attrs==21.4.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "HISTORY.md",
+      "before": "",
+      "after": "## 1.10.0 (2022-01-04)\n\n```{note}\nIn this release, _cattrs_ introduces the {mod}`cattrs` package as the main entry point into the library, replacing the `cattr` package.\n\nThe `cattr` package is never going away, nor is it technically deprecated.\nNew functionality will be added only to the `cattrs` package, but there is no need to replace your current imports.\n\nThis change mirrors [a similar change in _attrs_](https://www.attrs.org/en/stable/names.html).\n```\n\n- Add [PEP 563 (string annotations)](https://peps.python.org/pep-0563/) support for dataclasses.\n  ([#195](https://github.com/python-attrs/cattrs/issues/195))\n- Fix handling of dictionaries with string Enum keys for bson, orjson, and tomlkit.\n- Rename the {func}`cattrs.gen.make_dict_unstructure_fn` `omit_if_default` parameter to `_cattrs_omit_if_default`, for consistency. The `omit_if_default` parameters to {class}`GenConverter` and {func}`override` are unchanged.\n- Following the changes in _attrs_ 21.3.0, add a {mod}`cattrs` package mirroring the existing `cattr` package. Both package names may be used as desired, and the `cattr` package isn't going away."
+    },
+    {
+      "path": "docs/customizing.rst",
+      "before": "``cattrs`` includes a module, ``cattr.gen``, which allows for generating and\ncompiling specialized functions for unstructuring ``attrs`` classes.",
+      "after": "`cattrs` includes a module, :mod:`cattr.gen`, which allows for generating and\ncompiling specialized functions for unstructuring ``attrs`` classes."
+    }
+  ],
+  "facts": [
+    {
+      "id": "omit-class",
+      "text": "`omit_if_default` can be set for a whole class with `make_dict_unstructure_fn`.",
+      "path": "docs/customizing.rst",
+      "cited": "So we apply the `omit_if_default` rule to the class, but not to the `DateTime` field.",
+      "stale": true
+    },
+    {
+      "id": "omit-attribute",
+      "text": "`omit_if_default` can be set for a single attribute with `override`.",
+      "path": "docs/customizing.rst",
+      "cited": "This override can be applied on a per-class or per-attribute basis.",
+      "stale": false
+    },
+    {
+      "id": "import-name",
+      "text": "The library is imported as `cattr`.",
+      "path": "README.rst",
+      "cited": ">>> import cattr",
+      "stale": false
+    },
+    {
+      "id": "gen-module",
+      "text": "The hook generators live in the module `cattr.gen`.",
+      "path": "docs/customizing.rst",
+      "cited": "``cattrs`` includes a module, ``cattr.gen``, which allows for generating and compiling specialized functions for unstructuring ``attrs`` classes.",
+      "stale": false
+    },
+    {
+      "id": "extra-keys",
+      "text": "Unknown keys in a dictionary are ignored by default when creating an object.",
+      "path": "docs/customizing.rst",
+      "cited": "If extra keys are present in a dictionary, they will be ignored when generating a structured object.",
+      "stale": false
+    },
+    {
+      "id": "rename",
+      "text": "The `rename` override uses another name for an attribute, such as a reserved keyword.",
+      "path": "docs/customizing.rst",
+      "cited": "Using the rename override makes ``cattrs`` simply use the provided name instead of the real attribute name.",
+      "stale": false
+    },
+    {
+      "id": "omit",
+      "text": "The `omit` override leaves an attribute out of the result.",
+      "path": "docs/customizing.rst",
+      "cited": "Using the ``omit`` override will simply skip the attribute completely when generating a structuring or unstructuring function.",
+      "stale": false
+    }
+  ]
+}

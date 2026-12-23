@@ -1,0 +1,95 @@
+{
+  "id": "cachetools-deprecated-parts-removed",
+  "source": "https://github.com/tkem/cachetools/compare/v7.3.0...v8.0.0",
+  "license": "MIT, Copyright 2014-2026 Thomas Kemmer",
+  "project": "cachetools",
+  "old": "v7.3.0",
+  "new": "v8.0.0",
+  "released": "2026-11-06",
+  "packages": {
+    "old": [
+      "cachetools==7.3.0"
+    ],
+    "new": [
+      "cachetools==8.0.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "v8.0.0 (2026-11-06)\n===================\n\n- Drop Python 3.10 support (breaking change).\n\n- Drop support for deprecated ``@cachedmethod`` features (breaking\n  change).\n\n- Drop support for ``@cached(cache=None)`` (breaking change).\n\n- Require custom cache classes to support ``__len__`` when used with\n  ``info=True`` (breaking change).\n\n- Refactor ``_CacheInfo`` and make it public as ``CacheInfo``\n  (potentially breaking change).\n\n- Return callable objects instead of functions from ``@cached`` and\n  the ``cachetools.func`` decorators (potentially breaking change).\n\n- Do not set ``cache_info`` to ``None`` on ``@cached`` wrappers if\n  ``info`` is not set (potentially breaking change).\n\n- Raise ``TypeError`` for ``@cachedmethod`` descriptors assigned\n  after class creation, i.e. without ``__set_name__`` being called\n  (potentially breaking change).\n\n- Various performance improvements.\n\n- Various documentation improvements.\n\n- Various test improvements."
+    },
+    {
+      "path": "docs/index.rst",
+      "before": "      Passing :const:`None` as `cache` parameter is deprecated, and\n      support will be removed in the next major version.  This is\n      mainly for consistency with :func:`cachedmethod`, which no\n      longer supports returning :const:`None` from `cache(self)`.",
+      "after": ""
+    },
+    {
+      "path": "docs/index.rst",
+      "before": "      Using :func:`cachedmethod` with an instance that does not\n      provide a mutable :attr:`__dict__` attribute is deprecated, and\n      may inflict a noticeable performance penalty.  When using\n      :func:`cache_info()`, :attr:`__dict__` already has to be a\n      mutable mapping.",
+      "after": "      Using :func:`cachedmethod` with an instance that does not\n      provide a mutable :attr:`__dict__` attribute is no longer\n      supported, and now raises a :exc:`TypeError`."
+    },
+    {
+      "path": "docs/index.rst",
+      "before": "      Using :func:`cachedmethod` with :func:`classmethod` is\n      deprecated, and support will be removed in the next major\n      version.  This is mostly due to the fact that chaining\n      descriptors, i.e. using descriptors with :func:`classmethod`,\n      was deprecated in Python 3.11 and removed in Python 3.13.  When\n      using :func:`cache_info()`, an instance method is already\n      required.",
+      "after": "      Using :func:`cachedmethod` with :func:`classmethod` is no longer\n      supported, and now raises a :exc:`TypeError`.  This is mostly\n      due to the fact that chaining descriptors, i.e. using\n      descriptors with :func:`classmethod`, was deprecated in Python\n      3.11 and removed in Python 3.13."
+    },
+    {
+      "path": "docs/index.rst",
+      "before": "   If `info` is set to :const:`True`, the wrapped function is\n   instrumented with a :func:`cache_info()` function that returns a\n   named tuple showing `hits`, `misses`, `maxsize` and `currsize`, to\n   help measure the effectiveness of the cache.",
+      "after": "   If `info` is set to :const:`True`, the wrapped function is\n   instrumented with a :meth:`cache_info()` function that returns a\n   :class:`CacheInfo` instance, a named tuple with fields `hits`,\n   `misses`, `maxsize` and `currsize`, to help measure the\n   effectiveness of the cache."
+    }
+  ],
+  "facts": [
+    {
+      "id": "cache-none",
+      "text": "`cached(cache=None)` still works, but is deprecated.",
+      "path": "docs/index.rst",
+      "cited": "Passing :const:`None` as `cache` parameter is deprecated, and support will be removed in the next major version.",
+      "stale": true
+    },
+    {
+      "id": "slots",
+      "text": "`cachedmethod` works for objects without a `__dict__`, only slower.",
+      "path": "docs/index.rst",
+      "cited": "Using :func:`cachedmethod` with an instance that does not provide a mutable :attr:`__dict__` attribute is deprecated, and may inflict a noticeable performance penalty.",
+      "stale": true
+    },
+    {
+      "id": "classmethod",
+      "text": "`cachedmethod` can still be combined with `classmethod`, but that is deprecated.",
+      "path": "docs/index.rst",
+      "cited": "Using :func:`cachedmethod` with :func:`classmethod` is deprecated, and support will be removed in the next major version.",
+      "stale": true
+    },
+    {
+      "id": "info",
+      "text": "With `info=True`, `cache_info()` returns hits, misses, maxsize and currsize.",
+      "path": "docs/index.rst",
+      "cited": "If `info` is set to :const:`True`, the wrapped function is instrumented with a :func:`cache_info()` function that returns a named tuple showing `hits`, `misses`, `maxsize` and `currsize`, to help measure the effectiveness of the cache.",
+      "stale": false
+    },
+    {
+      "id": "cache-clear",
+      "text": "`cache_clear()` empties the cache of a decorated function.",
+      "path": "docs/index.rst",
+      "cited": "For the common use case of clearing or invalidating the cache, the decorator also provides a :meth:`cache_clear()` function which takes care of locking automatically, if needed:",
+      "stale": false
+    },
+    {
+      "id": "attributes",
+      "text": "The cache and its key function can be reached through the decorated function.",
+      "path": "docs/index.rst",
+      "cited": "The decorator's `cache`, `key`, `lock` and `condition` parameters are also available as :attr:`cache`, :attr:`cache_key`, :attr:`cache_lock` and :attr:`cache_condition` attributes of the memoizing wrapper function.",
+      "stale": false
+    },
+    {
+      "id": "method-lock",
+      "text": "In `cachedmethod`, `cache` and `lock` are functions that get `self`.",
+      "path": "docs/index.rst",
+      "cited": "These will be called with `self` as their sole argument to retrieve the cache, lock and condition objects for the respective instance.",
+      "stale": false
+    }
+  ]
+}

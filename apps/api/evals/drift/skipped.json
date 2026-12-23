@@ -1,0 +1,6 @@
+[
+ {"project": "urllib3", "release": "2.4.0", "why": "The guides do not mention what changed, and with Python 3.12 nothing visible changes"},
+ {"project": "urllib3", "release": "2.3.0", "why": "The guides do not mention what changed"},
+ {"project": "packaging", "release": "21.0", "why": "The old version (20.9) does not run with Python 3.12"},
+ {"project": "packaging", "release": "24.1", "why": "The note names nothing that behaves differently; the search word only matched a function's name"}
+]

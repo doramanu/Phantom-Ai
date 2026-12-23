@@ -1,0 +1,94 @@
+{
+  "id": "cattrs-abstract-sets",
+  "source": "https://github.com/python-attrs/cattrs/compare/v25.2.0...v25.3.0",
+  "license": "MIT, Copyright 2016 Tin Tvrtković",
+  "project": "cattrs",
+  "old": "v25.2.0",
+  "new": "v25.3.0",
+  "released": "2025-10-07",
+  "packages": {
+    "old": [
+      "cattrs==25.2.0",
+      "attrs==25.4.0"
+    ],
+    "new": [
+      "cattrs==25.3.0",
+      "attrs==25.4.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "HISTORY.md",
+      "before": "",
+      "after": "## 25.3.0 (2025-10-07)\n\n- **Potentially breaking**: [Abstract sets](https://docs.python.org/3/library/collections.abc.html#collections.abc.Set) are now structured into frozensets.\n  This allows hashability, better immutability and is more consistent with the [`collections.abc.Set`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Set) type.\n  See [Migrations](https://catt.rs/en/latest/migrations.html#abstract-sets-structuring-into-frozensets) for steps to restore legacy behavior.\n  ([#686](https://github.com/python-attrs/cattrs/pull/686))\n- Python 3.14 is now supported and part of the test matrix.\n  ([#653](https://github.com/python-attrs/cattrs/pull/653))\n- Fix unstructuring NewTypes with the {class}`BaseConverter`.\n  ([#684](https://github.com/python-attrs/cattrs/pull/684))\n- Make some Hypothesis tests more robust.\n  ([#684](https://github.com/python-attrs/cattrs/pull/684))\n- {func}`cattrs.strategies.include_subclasses` now works with generic parent classes and the tagged union strategy.\n  ([#683](https://github.com/python-attrs/cattrs/pull/683))"
+    },
+    {
+      "path": "docs/defaulthooks.md",
+      "before": "Sets and frozensets can be structured from any iterable object.\nTypes converting to sets are:\n\n- `collections.abc.Set[T]`\n- `collections.abc.MutableSet[T]`\n- `set[T]`",
+      "after": "### Sets and Frozensets\n\nSets and frozensets can be structured from any iterable object.\nTypes converting to sets are:"
+    },
+    {
+      "path": "docs/defaulthooks.md",
+      "before": "Types converting to frozensets are:\n\n- `frozenset[T]`",
+      "after": "Types converting to frozensets are:\n\n- `collections.abc.Set[T]`\n- `frozenset[T]`\n- `typing.FrozenSet[T]` (deprecated since Python 3.9, use `frozenset[T]` instead)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "abstract-set",
+      "text": "A field typed `collections.abc.Set[int]` becomes a normal `set`.",
+      "path": "docs/defaulthooks.md",
+      "cited": "Types converting to sets are: - `collections.abc.Set[T]` - `collections.abc.MutableSet[T]` - `set[T]`",
+      "stale": true
+    },
+    {
+      "id": "mutable-set",
+      "text": "A field typed `collections.abc.MutableSet[int]` becomes a `set`.",
+      "path": "docs/defaulthooks.md",
+      "cited": "Types converting to sets are: - `collections.abc.Set[T]` - `collections.abc.MutableSet[T]` - `set[T]`",
+      "stale": false
+    },
+    {
+      "id": "typing-set",
+      "text": "`typing.Set[int]` is turned into a `set`.",
+      "path": "README.md",
+      "cited": "`set[T]`, `typing.MutableSet[T]`, and `typing.Set[T]` convert to sets.",
+      "stale": false
+    },
+    {
+      "id": "frozenset",
+      "text": "`frozenset[int]` is turned into a `frozenset`.",
+      "path": "docs/defaulthooks.md",
+      "cited": "Types converting to frozensets are: - `frozenset[T]`",
+      "stale": false
+    },
+    {
+      "id": "only-frozenset",
+      "text": "`frozenset[T]` is the only type that turns into a `frozenset`.",
+      "path": "docs/defaulthooks.md",
+      "cited": "Types converting to frozensets are: - `frozenset[T]`",
+      "stale": true
+    },
+    {
+      "id": "sets-to-lists",
+      "text": "With an override for `Set`, all sets are turned into lists when unstructuring.",
+      "path": "docs/indepth.md",
+      "cited": "For example, to unstructure all sets into lists, use the following:",
+      "stale": false
+    },
+    {
+      "id": "any-iterable",
+      "text": "Sets can be made from any iterable, for example a list.",
+      "path": "docs/defaulthooks.md",
+      "cited": "Sets and frozensets can be structured from any iterable object.",
+      "stale": false
+    },
+    {
+      "id": "sequence-list",
+      "text": "`typing.Sequence[T]` is turned into a list.",
+      "path": "README.md",
+      "cited": "`list[T]`, `typing.List[T]`, `typing.MutableSequence[T]`, `typing.Sequence[T]` convert to lists.",
+      "stale": null
+    }
+  ]
+}

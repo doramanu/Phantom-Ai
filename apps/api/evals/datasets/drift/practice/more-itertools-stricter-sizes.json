@@ -1,0 +1,87 @@
+{
+  "id": "more-itertools-stricter-sizes",
+  "source": "https://github.com/more-itertools/more-itertools/compare/v11.1.0...v11.2.0",
+  "license": "MIT, Copyright 2012 Erik Rose",
+  "project": "more-itertools",
+  "old": "v11.1.0",
+  "new": "v11.2.0",
+  "released": "2026-10-13",
+  "packages": {
+    "old": [
+      "more-itertools==11.1.0"
+    ],
+    "new": [
+      "more-itertools==11.2.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/versions.rst",
+      "before": "",
+      "after": "11.2.0\n----------\n\n* New functions:\n    * :func:`random_ordered_range` returns values from range(n) in randomly shuffled order (thanks to rhettinger)\n    * :func:`subfactorial` computes the number of permutations of *n* elements with no fixed points (thanks to rhettinger)\n\n* Updated functions:\n    * :func:`bucket` no longer adds keys when looking them. It now also allows ``validator``s that evaluate to ``False``. (thanks to onk3sh, DawnofGenX, and rhettinger)\n    * :func:`chunked` and :func:`ichunked` now raise ``ValueError`` for negative chunk sizes (thanks to uttam12331 and 00200200)\n    * :func:`combination_with_replacement_index` now handles inputs with ``None`` properly (thanks to pochmann and JamesParrott)\n    * :func:`constrained_batches` now raises ``ValueError`` for a nonpositive *max_count* (thanks to gheshm-jpg).\n    * :func:`interleave_evenly` returns immediately for empty input (thanks to nyxst4ck)\n    * :func:`numeric_range` now more closely mirrors the behavior of the built-in ``range`` (thanks to emme1t, onk3sh, chuenchen309, feiiiiii5, and JamesParrott)\n    * :func:`one` and :func:`only` now accept user-supplied exceptions that evaluate to ``False`` (thanks to andjf, itzzdev09, rhettinger)\n    * :func:`running_min` and :func:`running_max` are now more numerically stable (thanks to rhettinger)\n    * :func:`running_min`, :func:`running_max`, :func:`running_mean`, and :func:`running_statistics` now validate *maxlen* as an integer and support the index protocol (thanks to jackwalkerlabs and rhettinger)\n    * :func:`seekable` now handles ``maxlen=0`` more robustly (thanks to otiscuilei, pochmann , upayon123)\n    * :func:`sliced` now raises ``ValueError`` for negative slice sizes (thanks to Sanjays2402)\n    * :func:`split_before`, :func:`split_after`, and :func:`split_when` no longer yield an empty list for an empty *iterable* when *maxsplit* is ``0`` (thanks to dylanpulver)\n    * :func:`value_chain` no longer swallows ``TypeError`` exceptions (thanks to onk3sh)\n    * :func:`zip_broadcast` no longer opens input iterables twice (thanks to dylanpulver)\n\n* Functions with performance improvements\n    * :func:`count_cycle` (thanks to jonathandung)\n    * :func:`last` (thanks to rhettinger)\n    * :func:`minmax` (thanks to rhettinger)\n    * :func:`nth_permutation` (thanks to pochmann)\n    * :func:`partition` (thanks to rhettinger)\n    * :func:`serialize` (thanks to JamesParrott, rhettinger, and jonathandung)\n\n* Functions with documentation improvements:\n    * :func:`bucket` (thanks to jonathandung, JamesParrot, and rhettinger)\n    * :func:`convolve` (thanks to deepakganesh78, pochmann, and jonathandung)\n    * :func:`consecutive_groups` (thanks to Labib-Bin-Salam)\n    * :func:`countable` (thanks to jonathandung, JamesParrot, and rhettinger)\n    * :func:`distinct_permutations` (thanks to areiche2)\n    * :func:`duplicates_everseen` (thanks to jonathandung, JamesParrot, and rhettinger)\n    * :func:`iter_except` (thanks to rhettinger)\n    * :func:`iter_index` (thanks to chuenchen309, JamesParrott, pochmann, rhettinger)\n    * :func:`numeric_range` (thanks to jonathandung, JamesParrot, areiche2, and rhettinger)\n    * :func:`quantify` (thanks to rhettinger)\n    * :func:`random_combination` (thanks to areiche2)\n    * :func:`random_combination_with_replacement` (thanks to areiche2)\n    * :func:`random_permutation` (thanks to areiche2)\n    * :func:`random_product` (thanks to areiche2)\n    * :func:`time_limited` (thanks to jonathandung, JamesParrot, and rhettinger)\n    * :func:`lstrip` (thanks to Labib-Bin-Salam)\n\n* Other changes:\n    * Python 3.15 is officially supported. Python 3.10 is no longer officially supported.\n    * Several functions now have more accurate type annotations (thanks to jonathandung, jorenham, rhettinger and pochmann)\n    * :func:`powerset_of_sets` tests fixed an incorrect assumption (thanks to rhettinger and pochmann)\n    * Remove redundant u-prefix strings were removed from the docstring for :func:`side_effect` (thanks to jonathandung)\n    * Test coverage was improved (thanks to darrenhuai)\n    * Coverage testing is now much faster in GitHub Actions (thanks to JamesParrott and pochmann)\n    * The build process was updated to support recent versions of ``flit`` (thanks to jonathandung)"
+    },
+    {
+      "path": "more_itertools/more.py",
+      "before": "    If a *max_count* is supplied, the number of items per batch is also\n    limited:",
+      "after": "    If a *max_count* is supplied, the number of items per batch is also\n    limited. It must be greater than zero:"
+    }
+  ],
+  "facts": [
+    {
+      "id": "bucket-missing",
+      "text": "Looking for a key that the validator rejects gives an empty bucket.",
+      "path": "more_itertools/more.py",
+      "cited": "If you specify a *validator* function, selected buckets will instead be checked against it.",
+      "stale": false
+    },
+    {
+      "id": "max-count",
+      "text": "`max_count` limits how many items go into each batch.",
+      "path": "more_itertools/more.py",
+      "cited": "If a *max_count* is supplied, the number of items per batch is also limited:",
+      "stale": false
+    },
+    {
+      "id": "one-too-short",
+      "text": "`one` raises your own exception for an empty iterable if you pass `too_short`.",
+      "path": "more_itertools/more.py",
+      "cited": "If *iterable* is empty, ``ValueError`` will be raised. You may specify a different exception with the *too_short* keyword:",
+      "stale": false
+    },
+    {
+      "id": "split-unlimited",
+      "text": "Without `maxsplit`, `split_before` splits as often as needed.",
+      "path": "more_itertools/more.py",
+      "cited": "At most *maxsplit* splits are done. If *maxsplit* is not specified or -1, then there is no limit on the number of splits:",
+      "stale": false
+    },
+    {
+      "id": "chain-strings",
+      "text": "`value_chain` passes text strings on whole instead of splitting them into letters.",
+      "path": "more_itertools/more.py",
+      "cited": "Binary and text strings are not considered iterable and are emitted as-is:",
+      "stale": false
+    },
+    {
+      "id": "seekable-maxlen",
+      "text": "`maxlen` limits how far back a `seekable` can go.",
+      "path": "more_itertools/more.py",
+      "cited": "Supply *maxlen* to limit the size of the cache (this of course limits how far back you can seek).",
+      "stale": false
+    },
+    {
+      "id": "range-negative",
+      "text": "`numeric_range` can count down with a negative step.",
+      "path": "more_itertools/more.py",
+      "cited": "If *step* is zero, ``ValueError`` is raised. Negative steps are supported:",
+      "stale": false
+    },
+    {
+      "id": "chunked-short",
+      "text": "The last list from `chunked` is shorter when the items do not divide evenly.",
+      "path": "more_itertools/more.py",
+      "cited": "By the default, the last yielded list will have fewer than *n* elements if the length of *iterable* is not divisible by *n*:",
+      "stale": false
+    }
+  ]
+}

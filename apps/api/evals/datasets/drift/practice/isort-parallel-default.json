@@ -1,0 +1,75 @@
+{
+  "id": "isort-parallel-default",
+  "source": "https://github.com/PyCQA/isort/compare/5.7.0...5.8.0",
+  "license": "MIT, Copyright 2013 Timothy Edmund Crosley",
+  "project": "isort",
+  "old": "5.7.0",
+  "new": "5.8.0",
+  "released": "2021-03-20",
+  "packages": {
+    "old": [
+      "isort==5.7.0"
+    ],
+    "new": [
+      "isort==5.8.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "### 5.8.0 March 20th 2021\n  - Fixed #1631: as import comments can in some cases be duplicated.\n  - Fixed #1667: extra newline added with float-to-top, after skip, in some cases.\n  - Fixed #1594: incorrect placement of noqa comments with multiple from imports.\n  - Fixed #1566: in some cases different length limits for dos based line endings.\n  - Implemented #1648: Export MyPY type hints.\n  - Implemented #1641: Identified import statements now return runnable code.\n  - Implemented #1661: Added \"wemake\" profile.\n  - Implemented #1669: Parallel (`-j`) now defaults to number of CPU cores if no value is provided.\n  - Implemented #1668: Added a safeguard against accidental usage against /.\n  - Implemented #1638 / #1644: Provide a flag `--overwrite-in-place` to ensure same file handle is used after sorting.\n  - Implemented #1684: Added support for extending skips with `--extend-skip` and `--extend-skip-glob`.\n  - Implemented #1688: Auto identification and skipping of some invalid import statements.\n  - Implemented #1645: Ability to reverse the import sorting order.\n  - Implemented #1504: Added ability to push star imports to the top to avoid overriding explicitly defined imports.\n  - Documented #1685: Skip doesn't support plain directory names, but skip_glob does."
+    }
+  ],
+  "facts": [
+    {
+      "id": "skip-twice",
+      "text": "To skip several files, `--skip` is given once for each file.",
+      "path": "docs/configuration/options.md",
+      "cited": "If you want to skip multiple files you should specify twice: --skip file1 --skip file2.",
+      "stale": false
+    },
+    {
+      "id": "skip-default",
+      "text": "Folders such as `build` and `node_modules` are skipped by default.",
+      "path": "docs/configuration/options.md",
+      "cited": "**Default:** `('.bzr', '.direnv', '.eggs', '.git', '.hg', '.mypy_cache', '.nox', '.pants.d', '.svn', '.tox', '.venv', '_build', 'buck-out', 'build', 'dist', 'node_modules', 'venv')`",
+      "stale": false
+    },
+    {
+      "id": "jobs",
+      "text": "`--jobs` sets how many files are processed at the same time.",
+      "path": "docs/configuration/options.md",
+      "cited": "Number of files to process in parallel.",
+      "stale": false
+    },
+    {
+      "id": "combine-star",
+      "text": "With `--combine-star`, nothing else is imported from a module next to a star import.",
+      "path": "docs/configuration/options.md",
+      "cited": "Ensures that if a star import is present, nothing else is imported from that namespace.",
+      "stale": false
+    },
+    {
+      "id": "reverse-relative",
+      "text": "`--reverse-relative` turns the order of relative imports around.",
+      "path": "docs/configuration/options.md",
+      "cited": "Reverse order of relative imports.",
+      "stale": false
+    },
+    {
+      "id": "skip-file",
+      "text": "The comment `isort: skip_file` makes isort leave the whole file alone.",
+      "path": "docs/configuration/action_comments.md",
+      "cited": "Tells isort to skip the entire file.",
+      "stale": false
+    },
+    {
+      "id": "skip-line",
+      "text": "An import with the comment `isort: skip` is not sorted.",
+      "path": "docs/configuration/action_comments.md",
+      "cited": "If placed on the same line as (or within the continuation of a) an import statement, isort will not sort this import.",
+      "stale": false
+    }
+  ]
+}

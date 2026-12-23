@@ -4,7 +4,7 @@ import re
 import pytest
 
 from evals.drift.__main__ import load_judgements, recorded_judge, run
-from evals.drift.cases import load_cases
+from evals.drift.cases import GROUPS, load_cases
 from evals.drift.oracle.__main__ import RESULTS, check_file, differences, verdict
 
 
@@ -34,8 +34,11 @@ def test_only_clear_evidence_gives_an_answer(old, new, answer):
     assert verdict(old, new)[0] == answer
 
 
+ALL_CASES = [case for folder in GROUPS.values() for case in load_cases(folder)]
+
+
 def test_every_statement_has_a_check_or_a_reason_to_leave_it_out():
-    for case in load_cases():
+    for case in ALL_CASES:
         code = check_file(case.id).read_text(encoding="utf-8")
         found = re.findall(r'\b(?:check|skip)\(\s*"([a-z0-9-]+)"', code)
         assert sorted(found) == sorted(f.id for f in case.facts), case.id
@@ -44,7 +47,8 @@ def test_every_statement_has_a_check_or_a_reason_to_leave_it_out():
 def test_labels_are_exactly_the_recorded_answers():
     results = json.loads(RESULTS.read_text(encoding="utf-8"))
     labels = {"valid": False, "stale": True, "excluded": None}
-    for case in load_cases():
+    assert set(results) == {case.id for case in ALL_CASES}
+    for case in ALL_CASES:
         answers = results[case.id]["facts"]
         assert {f.id: f.stale for f in case.facts} == {
             k: labels[v["verdict"]] for k, v in answers.items()
