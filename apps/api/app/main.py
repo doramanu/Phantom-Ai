@@ -19,6 +19,7 @@ from app.routes.fixes import router as fixes_router
 from app.routes.memory import router as memory_router
 from app.routes.night import router as night_router
 from app.routes.traces import router as traces_router
+from app.routes.voice import router as voice_router
 from app.services import trace_store, tracing
 from app.services.agent.loop import run_agent
 from app.services.agent.team import run_research
@@ -77,6 +78,7 @@ app.include_router(documents_router)
 app.include_router(checks_router)
 app.include_router(fixes_router)
 app.include_router(night_router)
+app.include_router(voice_router)
 app.include_router(memory_router)
 app.include_router(traces_router)
 

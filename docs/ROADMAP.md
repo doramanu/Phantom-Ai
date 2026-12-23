@@ -35,7 +35,7 @@ cited text, while checking fewer statements than rechecking everything?
 | 5. One checked patch | Fix, test, approve, open one draft pull request | The whole path works once |
 | 6. Run by itself | Saved progress, restart after a crash, morning report | No repeated or lost work |
 | 7. Full study | About 50 changes; some projects kept unseen until the end | Honest results with ranges |
-| 8. Voice | "What changed?" spoken and answered | Only after 1 to 7 |
+| 8. Voice | "What changed?" spoken and answered | Built while the exam waits; it changes no result |
 | 9. Publish | Demo, report, dataset, fixes sent to real projects | Someone else reproduces a result |
 
 **Where we are:** step 1 is done ([results](PILOT_RESULTS.md)), and so is step 2: versions,
@@ -48,7 +48,8 @@ Step 6 is built: Phantom looks for new releases, works through a saved list by i
 writes a report. It runs while the app is running, not yet on a server. Step 7 has started:
 the [rules](STUDY_PLAN.md) and the answers for 38 more changes are ready, and the checker was
 improved on 14 of them ([practice results](PRACTICE_RESULTS.md)). The exam on the other 24 has
-not run yet.
+not run yet. Step 8 is built: Phantom answers spoken questions about its report, and only
+reads.
 
 ## Step 1: the small test
 

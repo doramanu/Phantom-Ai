@@ -96,6 +96,12 @@ export default function Sidebar() {
           Report
         </button>
         <button
+          onClick={() => router.push("/voice")}
+          className="block text-sm underline"
+        >
+          Ask Phantom
+        </button>
+        <button
           onClick={() => router.push("/memory")}
           className="block text-sm underline"
         >
