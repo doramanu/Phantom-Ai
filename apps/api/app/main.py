@@ -62,8 +62,8 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     lifespan=lifespan,
-    title="Phantom AI API",
-    description="Backend API for Phantom AI",
+    title="Phantom API",
+    description="Finds the sentences in guides that a software update made wrong.",
     version="0.1.0",
 )
 

@@ -1,7 +1,7 @@
 [project]
 name = "api"
 version = "0.1.0"
-description = "Add your description here"
+description = "Finds the sentences in your guides that a software update made wrong, shows since which release, and prepares the fix for your approval."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
