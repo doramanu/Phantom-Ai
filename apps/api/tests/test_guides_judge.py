@@ -9,6 +9,7 @@ from app.services.guides.judge import (
     Verdict,
     combine,
     doubt,
+    find_quote,
     judge,
     judge_and_doubt,
     parse_verdicts,
@@ -20,9 +21,10 @@ QUOTE = "now retried 5 times"
 
 
 def reply(true=(), unsure=(), wrong=()):
-    keys = ("n", "quote", "why")
-    items = [dict(zip(keys, w, strict=True)) for w in wrong]
-    return json.dumps({"true": list(true), "unsure": list(unsure), "wrong": items})
+    items = [{"n": n, "why": "x", "answer": "true"} for n in true]
+    items += [{"n": n, "why": "x", "answer": "unsure"} for n in unsure]
+    items += [{"n": n, "why": w, "answer": "wrong", "quote": q} for n, q, w in wrong]
+    return json.dumps({"answers": items})
 
 
 def scripted(*replies):
@@ -56,13 +58,39 @@ def test_wrong_needs_a_real_quote_from_the_change():
     assert all(v.quote is None for v in verdicts[1:])
 
 
+@pytest.mark.parametrize(
+    ("quote", "change", "original"),
+    [
+        (
+            "Abstract sets are now structured into frozensets.",
+            "- **Breaking**: [Abstract sets](https://x.test/a#b) are now\n"
+            "  structured into frozensets. More.",
+            "Abstract sets](https://x.test/a#b) are now structured into frozensets.",
+        ),
+        (
+            "Removed the parse function.",
+            "Removed the :py:func:`parse` function.",
+            "Removed the :py:func:`parse` function.",
+        ),
+        ("`load` was removed", "- **load** was removed", "load** was removed"),
+        # Other words, another order or left out words are no proof.
+        ("Abstract sets are structured", "Abstract sets are now structured", None),
+        ("removed was load", "`load` was removed", None),
+        ("`` ` ``", "a `` ` `` b", None),
+    ],
+)
+def test_a_quote_counts_as_a_reader_sees_it(quote, change, original):
+    assert find_quote(quote, change) == original
+
+
 def test_missing_or_repeated_answers_are_never_counted_as_true():
     raw = reply(true=[1, 2, 9, True, "3"], wrong=[(2, QUOTE, "x")])
     assert parse_verdicts(raw, 3, CHANGE) == [Verdict("true"), UNREAD, UNREAD]
 
 
 @pytest.mark.parametrize(
-    "raw", ["", "no json", "[]", '{"true": 5, "wrong": "x"}', '{"wrong": [7, null]}']
+    "raw",
+    ["", "no json", "[]", '{"answers": "x"}', '{"answers": [7, null, {"n": []}]}'],
 )
 def test_unreadable_reply_is_unsure(raw):
     assert parse_verdicts(raw, 2, CHANGE) == [UNREAD, UNREAD]

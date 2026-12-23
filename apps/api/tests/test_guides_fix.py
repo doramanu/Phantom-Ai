@@ -60,24 +60,24 @@ def scripted(*replies):
 
 
 def test_a_new_sentence_must_survive_a_second_look():
-    true = json.dumps({"true": [1], "unsure": [], "wrong": []})
+    true = json.dumps({"answers": [{"n": 1, "answer": "true"}]})
     assert asyncio.run(
         write_fix(scripted(reply(NEW), true), OLD, "c", FOUND, "Off now.")
     ) == (
         NEW,
         True,
     )
-    unsure = json.dumps({"true": [], "unsure": [1], "wrong": []})
+    unsure = json.dumps({"answers": [{"n": 1, "answer": "unsure"}]})
     assert asyncio.run(
         write_fix(scripted(reply(NEW), unsure), OLD, "c", FOUND, "x")
     ) == (
         NEW,
         False,
     )
-    wrong = {"n": 1, "quote": "not followed", "why": "x"}
+    wrong = {"n": 1, "quote": "not followed", "why": "x", "answer": "wrong"}
     bad = scripted(
         reply(NEW),
-        json.dumps({"true": [], "unsure": [], "wrong": [wrong]}),
+        json.dumps({"answers": [wrong]}),
         '{"still_true": false}',
     )
     with pytest.raises(FixError, match="still wrong"):

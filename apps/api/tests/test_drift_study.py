@@ -34,6 +34,17 @@ def demo(case_id="demo", stale=True):
     )
 
 
+OTHER = {
+    "id": "other",
+    "source": "https://example.test",
+    "license": "made up",
+    "changes": [{"path": "a.md", "before": "", "after": "Something else changed."}],
+    "facts": [
+        {"id": "a", "text": "A.", "path": "a.md", "cited": "A.", "stale": False},
+    ],
+}
+
+
 def test_names_come_from_code_not_from_talk_about_it():
     found = names_in(
         'class Reader:\n    """Was called OldReader."""\n'
@@ -83,10 +94,45 @@ def test_freezing_twice_is_refused(tmp_path):
         study.freeze(path)
 
 
-def test_new_questions_make_old_answers_invalid(monkeypatch):
-    before = study.phantom_version(demo())
+async def test_replies_are_saved_and_read_again_without_asking(tmp_path, monkeypatch):
+    path, asked = tmp_path / "phantom.json", []
+    answers = [
+        {"n": 1, "why": "It is new.", "answer": "wrong", "quote": "New text."},
+        {"n": 2, "why": "Not about it.", "answer": "true"},
+    ]
+
+    async def live(messages):
+        asked.append(messages)
+        if len(asked) == 1:
+            return json.dumps({"answers": answers})
+        return '{"why": "Really gone.", "still_true": false}'
+
+    _, _, failed = await study.phantom([demo()], path)
+    assert failed == ["demo: NotAsked"]
+    await study.phantom([demo()], path, live)
+    looks, questions, failed = await study.phantom([demo()], path)
+    final = {k: both.verdict for k, (_, both) in looks["demo"].items()}
+    assert final == {"named": "wrong", "hidden": "true"}
+    assert (questions, failed, len(asked)) == (2, [], 2)
+
+    # Another question has no saved reply, so an old answer is never used for it.
     monkeypatch.setattr(study.checker, "DOUBT_PROMPT", "another question")
-    assert study.phantom_version(demo()) != before
+    assert (await study.phantom([demo()], path))[2] == ["demo: NotAsked"]
+
+
+async def test_a_limit_keeps_the_replies_that_came_before_it(tmp_path):
+    path = tmp_path / "phantom.json"
+
+    async def live(messages):
+        if study.load_replies(path):
+            raise RuntimeError("limit")
+        return '{"answers": [{"n": 1, "answer": "true"}, {"n": 2, "answer": "true"}]}'
+
+    done, _, failed = await study.phantom([demo("a", True)], path, live)
+    assert set(done) == {"a"} and not failed
+    other = parse_case(OTHER)
+    done, _, failed = await study.phantom([demo("a", True), other], path, live)
+    assert set(done) == {"a"} and failed == ["other: RuntimeError"]
 
 
 async def test_methods_without_all_answers_are_not_reported(tmp_path):
