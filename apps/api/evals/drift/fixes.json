@@ -152,6 +152,11 @@
     "old": "The files are only loaded by the ``flask`` command or calling\n:meth:`~Flask.run`.",
     "refused": "The model thinks this sentence is still right"
   },
+  "flask-server-name/max-content": {
+    "stale": false,
+    "old": "Don't read more than this many bytes from the incoming request data.",
+    "refused": "The model thinks this sentence is still right"
+  },
   "flask-server-name/python-version": {
     "stale": true,
     "old": "Flask supports Python 3.8 and newer.",
@@ -183,10 +188,24 @@
     "old": "Environment variables are used by default.",
     "refused": "The model thinks this sentence is still right"
   },
+  "httpx-netrc-and-logging/iter-lines": {
+    "stale": false,
+    "old": "for line in r.iter_lines():",
+    "refused": "The model thinks this sentence is still right"
+  },
   "httpx-netrc-and-logging/log-level-debug": {
     "stale": true,
     "old": "If set to `debug`, then HTTP requests will be logged to `stderr`.",
     "refused": "The model thinks this sentence is still right"
+  },
+  "httpx-netrc-and-logging/log-level-values": {
+    "stale": true,
+    "old": "Valid values: `debug`, `trace` (case-insensitive)",
+    "new": "Valid values: a filename",
+    "sure": true,
+    "test": "import os\nimport subprocess\nimport sys\n\n\ndef old_behaviour():\n    try:\n        os.environ[\"HTTPX_LOG_LEVEL\"] = \"trace\"\n        result = subprocess.run(\n            [sys.executable, \"-c\", \"import httpx\"],\n            capture_output=True,\n            text=True,\n            env=os.environ,\n        )\n        return result.returncode == 0\n    except Exception:\n        return False\n\n\ndef new_behaviour():\n    try:\n        os.environ[\"HTTPX_LOG_LEVEL\"] = \"some_filename.log\"\n        result = subprocess.run(\n            [sys.executable, \"-c\", \"import httpx\"],\n            capture_output=True,\n            text=True,\n            env=os.environ,\n        )\n        return result.returncode == 0\n    except Exception:\n        return False\n",
+    "outcome": "still_true",
+    "why": null
   },
   "httpx-netrc-and-logging/netrc-auto": {
     "stale": true,
@@ -196,5 +215,109 @@
     "test": "import os\nimport tempfile\nimport httpx\nfrom phantom import serve\n\n\ndef old_behaviour():\n    with tempfile.NamedTemporaryFile(\"w\", delete=False) as f:\n        f.write(\"machine 127.0.0.1 login user password pass\\n\")\n        netrc_path = f.name\n    \n    os.environ[\"NETRC\"] = netrc_path\n    \n    try:\n        def handler(path):\n            auth = path.headers.get(\"Authorization\")\n            if auth:\n                return 200, {}, b\"authorized\"\n            return 401, {}, b\"unauthorized\"\n\n        with serve(handler) as url:\n            # In old versions, trust_env=True automatically picks up .netrc without auth parameter\n            try:\n                with httpx.Client(trust_env=True) as client:\n                    response = client.get(url)\n                    return response.text == \"authorized\"\n            except TypeError:\n                return False\n    finally:\n        if os.path.exists(netrc_path):\n            os.unlink(netrc_path)\n        os.environ.pop(\"NETRC\", None)\n\n\ndef new_behaviour():\n    with tempfile.NamedTemporaryFile(\"w\", delete=False) as f:\n        f.write(\"machine 127.0.0.1 login user password pass\\n\")\n        netrc_path = f.name\n    \n    os.environ[\"NETRC\"] = netrc_path\n    \n    try:\n        def handler(path):\n            # phantom passes the request or path depending on setup, but let's check headers\n            # Actually, standard serve passes the request path string or object? \n            # Wait, the prompt says: with serve(lambda path: (200, {'X-Name': 'value'}, b'body')) as url: ...\n            # Let's inspect headers if possible, or just check authorization\n            pass\n\n        # We need to test that NetRCAuth exists and works, and that it's no longer automatic.\n        # 1. Check that httpx.NetRCAuth exists\n        netrc_auth_cls = getattr(httpx, \"NetRCAuth\", None)\n        if netrc_auth_cls is None:\n            return False\n\n        def handler(path):\n            return 200, {}, b\"ok\"\n\n        with serve(lambda p: (200, {}, b\"ok\")) as url:\n            # Without explicit auth, it should not send credentials automatically\n            client = httpx.Client(trust_env=True)\n            # We can check if NetRCAuth can be instantiated\n            auth = netrc_auth_cls(netrc_path)\n            res = client.get(url, auth=auth)\n            return res.status_code == 200\n    except (AttributeError, TypeError):\n        return False\n    finally:\n        if os.path.exists(netrc_path):\n            os.unlink(netrc_path)\n        os.environ.pop(\"NETRC\", None)\n",
     "outcome": "inconclusive",
     "why": "in 0.23.3: old_behaviour RemoteProtocolError: Server disconnected without sending a response.; new_behaviour False | in 0.24.0: old_behaviour RemoteProtocolError: Server disconnected without sending a response.; new_behaviour True"
+  },
+  "httpx-netrc-and-logging/netrc-default-files": {
+    "stale": true,
+    "old": "If `NETRC` environment is empty, HTTPX tries to use default files.",
+    "new": "NetRC support is no longer automatically handled, but is instead supported by an explicit `httpx.NetRCAuth()` authentication class.",
+    "sure": true,
+    "test": "import os\nimport tempfile\nimport httpx\nfrom phantom import serve\n\n\ndef old_behaviour():\n    # Create a temporary netrc file in a temp home directory\n    with tempfile.TemporaryDirectory() as tmpdir:\n        netrc_path = os.path.join(tmpdir, \".netrc\")\n        with open(netrc_path, \"w\") as f:\n            f.write(\"machine 127.0.0.1 login testuser password testpass\\n\")\n\n        os.environ[\"HOME\"] = tmpdir\n        os.environ.pop(\"NETRC\", None)\n\n        def handler(path):\n            auth = path.headers.get(\"Authorization\", \"\")\n            if \"Basic \" in auth:\n                return (200, {}, b\"authorized\")\n            return (401, {\"WWW-Authenticate\": 'Basic realm=\"test\"'}, b\"unauthorized\")\n\n        with serve(handler) as url:\n            try:\n                # With trust_env=True (default), it should automatically read .netrc\n                response = httpx.get(url)\n                return response.text == \"authorized\"\n            except Exception:\n                return False\n\n\ndef new_behaviour():\n    with tempfile.TemporaryDirectory() as tmpdir:\n        netrc_path = os.path.join(tmpdir, \".netrc\")\n        with open(netrc_path, \"w\") as f:\n            f.write(\"machine 127.0.0.1 login testuser password testpass\\n\")\n\n        os.environ[\"HOME\"] = tmpdir\n        os.environ.pop(\"NETRC\", None)\n\n        def handler(path):\n            auth = path.headers.get(\"Authorization\", \"\")\n            if \"Basic \" in auth:\n                return (200, {}, b\"authorized\")\n            return (401, {\"WWW-Authenticate\": 'Basic realm=\"test\"'}, b\"unauthorized\")\n\n        with serve(handler) as url:\n            try:\n                # Without NetRCAuth, it should NOT automatically read .netrc\n                response = httpx.get(url)\n                if response.text == \"authorized\":\n                    return False\n\n                # With explicit NetRCAuth, it should work\n                auth = httpx.NetRCAuth(netrc_path)\n                response = httpx.get(url, auth=auth)\n                return response.text == \"authorized\"\n            except (AttributeError, TypeError):\n                return False\n",
+    "outcome": "inconclusive",
+    "why": "in 0.23.3: old_behaviour False; new_behaviour RemoteProtocolError: Server disconnected without sending a response. | in 0.24.0: old_behaviour False; new_behaviour RemoteProtocolError: Server disconnected without sending a response."
+  },
+  "httpx-redirects/allow-redirects": {
+    "stale": true,
+    "old": "You can modify the default redirection handling with the allow_redirects parameter:",
+    "new": "You can modify the default redirection handling with the `follow_redirects` parameter:",
+    "sure": true,
+    "test": "import httpx\nfrom phantom import serve\n\ndef old_behaviour():\n    with serve(lambda path: (302, {'Location': '/target'}, b'') if path == '/redir' else (200, {}, b'ok')) as url:\n        try:\n            r1 = httpx.get(url + '/redir', allow_redirects=True)\n            r2 = httpx.get(url + '/redir', allow_redirects=False)\n            return r1.status_code == 200 and r2.status_code == 302\n        except TypeError:\n            return False\n\ndef new_behaviour():\n    with serve(lambda path: (302, {'Location': '/target'}, b'') if path == '/redir' else (200, {}, b'ok')) as url:\n        try:\n            r1 = httpx.get(url + '/redir', follow_redirects=True)\n            r2 = httpx.get(url + '/redir', follow_redirects=False)\n            return r1.status_code == 200 and r2.status_code == 302\n        except TypeError:\n            return False\n",
+    "outcome": "changed",
+    "why": null
+  },
+  "httpx-redirects/cookies": {
+    "stale": true,
+    "old": "r = httpx.get('http://httpbin.org/cookies/set?chocolate=chip', allow_redirects=False)",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "httpx-redirects/follows-default": {
+    "stale": true,
+    "old": "By default, HTTPX will follow redirects for all HTTP methods.",
+    "new": "By default, HTTPX will **not** follow redirects for all HTTP methods, although\nthis can be explicitly enabled.",
+    "sure": true,
+    "test": "import httpx\nfrom phantom import serve\n\ndef old_behaviour():\n    with serve(lambda path: (302, {'Location': '/target'}, b'') if path == '/redirect' else (200, {}, b'ok')) as url:\n        r = httpx.post(f\"{url}/redirect\")\n        return r.status_code == 200\n\ndef new_behaviour():\n    with serve(lambda path: (302, {'Location': '/target'}, b'') if path == '/redirect' else (200, {}, b'ok')) as url:\n        r = httpx.post(f\"{url}/redirect\")\n        return r.status_code == 302\n",
+    "outcome": "changed",
+    "why": null
+  },
+  "httpx-redirects/head": {
+    "stale": true,
+    "old": "we make `HEAD` follow redirects by default in HTTPX.",
+    "new": "we no longer make `HEAD` follow redirects by default in HTTPX.",
+    "sure": true,
+    "test": "import httpx\nfrom phantom import serve\n\ndef old_behaviour():\n    with serve(lambda path: (301, {'Location': '/target'}, b'') if path == '/redirect' else (200, {}, b'ok')) as url:\n        try:\n            r = httpx.head(f\"{url}/redirect\")\n            return len(r.history) > 0\n        except TypeError:\n            return False\n\ndef new_behaviour():\n    with serve(lambda path: (301, {'Location': '/target'}, b'') if path == '/redirect' else (200, {}, b'ok')) as url:\n        try:\n            r = httpx.head(f\"{url}/redirect\")\n            return len(r.history) == 0\n        except TypeError:\n            return False\n",
+    "outcome": "changed",
+    "why": null
+  },
+  "httpx-redirects/https-example": {
+    "stale": true,
+    "old": ">>> r = httpx.get('http://github.com/')\n>>> r.url\nURL('https://github.com/')",
+    "refused": "A second look found the new sentence still wrong"
+  },
+  "pydantic-partial-json/basemodel": {
+    "stale": false,
+    "old": "In future versions of Pydantic, we expect to expand support for this feature through either Pydantic's other JSON validation functions\n([`pydantic.main.BaseModel.model_validate_json`][pydantic.main.BaseModel.model_validate_json] and\n[`pydantic.type_adapter.TypeAdapter.validate_json`][pydantic.type_adapter.TypeAdapter.validate_json]) or model configuration. Stay tuned 🚀!",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "pydantic-partial-json/typeadapter": {
+    "stale": true,
+    "old": "In future versions of Pydantic, we expect to expand support for this feature through either Pydantic's other JSON validation functions\n([`pydantic.main.BaseModel.model_validate_json`][pydantic.main.BaseModel.model_validate_json] and\n[`pydantic.type_adapter.TypeAdapter.validate_json`][pydantic.type_adapter.TypeAdapter.validate_json]) or model configuration. Stay tuned 🚀!",
+    "new": "Support for partial validation is available in [`pydantic.type_adapter.TypeAdapter.validate_json`][pydantic.type_adapter.TypeAdapter.validate_json] using the `experimental_allow_partial` flag.",
+    "sure": true,
+    "test": "import sys\nimport subprocess\n\n\ndef old_behaviour():\n    from pydantic import TypeAdapter\n    from typing import List\n\n    ta = TypeAdapter(List[int])\n    try:\n        # In old versions, partial JSON like '[1' fails to validate.\n        ta.validate_json('[1')\n        return False\n    except Exception:\n        # If it raises an exception, the claim that it cannot yet read partial JSON is true.\n        return True\n\n\ndef new_behaviour():\n    from pydantic import TypeAdapter\n    from typing import List\n\n    ta = TypeAdapter(List[int])\n    try:\n        # In new versions, experimental_allow_partial=True allows reading partial JSON.\n        res = ta.validate_json('[1', experimental_allow_partial=True)\n        return res == [1]\n    except TypeError:\n        return False\n",
+    "outcome": "still_true",
+    "why": null
+  },
+  "pydantic-partial-json/workaround": {
+    "stale": false,
+    "old": "For now, you can use [`pydantic_core.from_json`][pydantic_core.from_json] in combination with [`pydantic.main.BaseModel.model_validate`][pydantic.main.BaseModel.model_validate] to achieve the same result. Here's an example:",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "pytest-collection-order/tree-module-top": {
+    "stale": true,
+    "old": "<Module CWD/pythoncollection.py>",
+    "new": "<Dir pythoncollection.rst-194>\n      <Dir CWD>\n        <Module pythoncollection.py>",
+    "sure": true,
+    "test": "import subprocess\nimport sys\nfrom pathlib import Path\n\n\ndef old_behaviour():\n    Path(\"pythoncollection.py\").write_text(\"def test_function(): pass\\n\")\n    res = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"--collect-only\", \"pythoncollection.py\"],\n        capture_output=True,\n        text=True,\n    )\n    lines = [line.strip() for line in res.stdout.splitlines()]\n    return any(line == \"<Module pythoncollection.py>\" for line in lines)\n\n\ndef new_behaviour():\n    Path(\"pythoncollection.py\").write_text(\"def test_function(): pass\\n\")\n    res = subprocess.run(\n        [sys.executable, \"-m\", \"pytest\", \"--collect-only\", \"pythoncollection.py\"],\n        capture_output=True,\n        text=True,\n    )\n    lines = [line.strip() for line in res.stdout.splitlines()]\n    has_dir = any(line.startswith(\"<Dir \") for line in lines)\n    has_module_at_top = lines[0].startswith(\"<Module \") if lines else False\n    return has_dir and not has_module_at_top\n",
+    "outcome": "still_true",
+    "why": null
+  },
+  "pytest-warnings-now-errors/private-constructors": {
+    "stale": false,
+    "old": "now issue a deprecation warning, which may become a hard error in pytest 8.",
+    "new": "raise an error by default.",
+    "sure": true,
+    "test": "import warnings\nfrom _pytest.config import Config\nfrom _pytest.config import PytestRemovedIn8Warning\n\ndef old_behaviour():\n    try:\n        with warnings.catch_warnings(record=True) as w:\n            warnings.simplefilter(\"always\")\n            Config.fromdictargs({}, [])\n            # Constructing a private/deprecated class or triggering a PytestRemovedIn8Warning\n            # Let's test PytestRemovedIn8Warning directly as mentioned in the claim.\n            warnings.warn(\"test\", PytestRemovedIn8Warning)\n        return len(w) > 0\n    except PytestRemovedIn8Warning:\n        return False\n\ndef new_behaviour():\n    try:\n        with warnings.catch_warnings(record=True):\n            warnings.simplefilter(\"always\")\n            warnings.warn(\"test\", PytestRemovedIn8Warning)\n        return False\n    except PytestRemovedIn8Warning:\n        return True\n",
+    "outcome": "inconclusive",
+    "why": "in 7.4.4: old_behaviour ImportError: cannot import name 'PytestRemovedIn8Warning' from '_pytest.config' (/packages/_pytest/config/__init__.py); new_behaviour ImportError: cannot import name 'PytestRemovedIn8Warning' from '_pytest.config' (/packages/_pytest/config/__init__.py) | in 8.0.0: old_behaviour ImportError: cannot import name 'PytestRemovedIn8Warning' from '_pytest.config' (/packages/_pytest/config/__init__.py); new_behaviour ImportError: cannot import name 'PytestRemovedIn8Warning' from '_pytest.config' (/packages/_pytest/config/__init__.py)"
+  },
+  "uv-macos-directories/cache-help": {
+    "stale": true,
+    "old": "Defaults to `$HOME/Library/Caches/uv` on macOS",
+    "refused": "A second look found the new sentence still wrong"
+  },
+  "uv-macos-directories/cache-settings": {
+    "stale": true,
+    "old": "Defaults to `$HOME/Library/Caches/uv` on macOS",
+    "refused": "A second look found the new sentence still wrong"
+  },
+  "uv-macos-directories/tools-bin": {
+    "stale": false,
+    "old": "the XDG standard is used on _all platforms_ notably including Windows and macOS",
+    "refused": "The model thinks this sentence is still right"
+  },
+  "uv-macos-directories/user-config": {
+    "stale": false,
+    "old": "uv will also discover user-level configuration at `~/.config/uv/uv.toml` (or `$XDG_CONFIG_HOME/uv/uv.toml`) on macOS and Linux",
+    "new": "uv will also discover user-level configuration at `~/.config/uv/uv.toml` (or `$XDG_CONFIG_HOME/uv/uv.toml`) on Linux",
+    "sure": true
   }
 }
