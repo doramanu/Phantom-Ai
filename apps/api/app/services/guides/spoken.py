@@ -10,6 +10,7 @@ from collections.abc import Iterator
 
 from app.services.guides import check_store, fix_store, night_store, release_store
 from app.services.guides.compare import word_changes
+from app.services.guides.packages import plain
 
 MAX_SPOKEN = 300  # longer texts are shown, not read out
 MAX_JOBS = 3  # in one summary
@@ -127,11 +128,11 @@ def _named(jobs: list[dict], question: str) -> list[dict]:
     def said(name: str) -> bool:
         return bool(re.search(rf"(?<![\w-]){re.escape(name.lower())}(?![\w-])", text))
 
-    return [j for j in jobs if said(j["package"]) or said(_guide(j))]
+    return [j for j in jobs if said(plain(j["package"])) or said(_guide(j))]
 
 
 def _job_line(job: dict) -> str:
-    where = f"In {_guide(job)}, up to {job['package']} {job['new_release']}"
+    where = f"In {_guide(job)}, up to {plain(job['package'])} {job['new_release']}"
     if job["status"] == "failed":
         note = speakable(job["note"]) or "It stopped early."
         return f"{where}, the work stopped. {note}"
@@ -305,7 +306,7 @@ def _say_why(problem: dict) -> str:
     if not problem["quote"]:
         before = "I have no line of the release notes for this. My reason is"
         return _said(before, problem["reason"], "My reason")
-    note = f"The release notes up to {job['package']} {job['new_release']} say"
+    note = f"The release notes up to {plain(job['package'])} {job['new_release']} say"
     said = _said(note, problem["quote"], "The line of the release notes")
     return f"{said} {_tested(problem)}"
 
@@ -316,7 +317,8 @@ def _say_since(problem: dict) -> str:
     job = problem["job"]
     return (
         f"I can not name the release. {_tested(problem)} It is about the releases "
-        f"after {job['package']} {job['old_release']}, up to {job['new_release']}."
+        f"after {plain(job['package'])} {job['old_release']}, "
+        f"up to {job['new_release']}."
     )
 
 

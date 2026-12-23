@@ -6,6 +6,7 @@ import httpx
 import pytest
 
 from app.core.config import settings
+from app.routes import checks
 from app.routes import projects as routes
 from app.services.guides import github_files, projects
 from app.services.guides.github_files import (
@@ -396,7 +397,7 @@ def api(monkeypatch, github):
     state.documents.create_document.side_effect = lambda _u, path, *_: {"id": path}
     monkeypatch.setattr(routes, "project_store", state.store)
     monkeypatch.setattr(routes, "documents", state.documents)
-    monkeypatch.setattr(routes.new_releases, "exists", AsyncMock(return_value=True))
+    monkeypatch.setattr(checks.new_releases, "exists", AsyncMock(return_value=True))
 
     async def sync_one(project_id, user_id, *_):
         state.synced.append((project_id, user_id))

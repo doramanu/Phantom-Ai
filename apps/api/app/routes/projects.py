@@ -8,8 +8,9 @@ from pydantic import BaseModel, Field
 
 from app.core.config import settings
 from app.core.security import get_current_user
-from app.routes.checks import PACKAGE, RELEASE
-from app.services.guides import github_files, new_releases, project_store
+from app.routes.checks import RELEASE, must_exist
+from app.services.guides import github_files, project_store
+from app.services.guides.packages import MAX_CHARS, PATTERN
 from app.services.guides.projects import sync_one
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter
@@ -23,7 +24,7 @@ class NewProject(BaseModel):
     repo: str = Field(max_length=300)
     paths: list[str] = Field(min_length=1, max_length=50)
     # Together: the package these guides describe, and the release they are right for.
-    package: str | None = Field(None, pattern=PACKAGE)
+    package: str | None = Field(None, pattern=PATTERN, max_length=MAX_CHARS)
     release: str | None = Field(None, pattern=RELEASE)
 
 
@@ -106,14 +107,7 @@ async def follow(
         )
     fields = {"private": project.private}
     if body.package:
-        try:
-            known = await new_releases.exists(body.package, body.release)
-        except new_releases.LookError as exc:
-            raise HTTPException(status_code=502, detail=str(exc)) from None
-        if not known:
-            raise HTTPException(
-                status_code=404, detail="PyPI does not know this package and release"
-            )
+        await must_exist(body.package, body.release)
         fields |= {"package": body.package, "release": body.release}
 
     row = await asyncio.to_thread(

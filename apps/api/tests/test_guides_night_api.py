@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from app.routes import documents
+from app.routes import checks, documents
 from app.routes import night as routes
 from app.services.guides.new_releases import LookError
 from app.services.llm.factory import get_router
@@ -35,7 +35,7 @@ def api(monkeypatch):
     state.documents = guides
     monkeypatch.setattr(documents, "guides", guides)
     monkeypatch.setattr(routes, "night_store", state.store)
-    monkeypatch.setattr(routes.new_releases, "exists", exists)
+    monkeypatch.setattr(checks.new_releases, "exists", exists)
     monkeypatch.setattr(routes, "run_once", run_once)
     app.dependency_overrides[get_router] = lambda: "router"
     yield state

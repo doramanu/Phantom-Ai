@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import PackageName from "@/components/PackageName";
+import { fullName, plainName, registryOf } from "@/lib/packages";
 
 export type ReleaseRun = {
   package: string;
@@ -73,7 +75,8 @@ export function ReleaseForm({
   start: (body: object) => void;
   resume: () => void;
 }) {
-  const [name, setName] = useState(run?.package ?? "");
+  const [registry, setRegistry] = useState(registryOf(run?.package ?? ""));
+  const [name, setName] = useState(plainName(run?.package ?? ""));
   const [before, setBefore] = useState(run?.old_release ?? "");
   const [after, setAfter] = useState(run?.new_release ?? "");
   const working = run?.status === "working";
@@ -85,8 +88,8 @@ export function ReleaseForm({
     <div className="space-y-2 rounded border p-3">
       <h3 className="text-sm font-medium">Since which release?</h3>
       <p className="text-xs text-gray-500">
-        For Python packages on PyPI. Phantom writes a small test for each alarm, runs it
-        on old and new releases, and finds the first one where the claim is wrong. Takes
+        For Python and JavaScript packages. Phantom writes a small test for each alarm,
+        runs it on old and new releases, and finds the first one where the claim is wrong. Takes
         a few minutes.
       </p>
       {!available && (
@@ -99,20 +102,18 @@ export function ReleaseForm({
         onSubmit={(e) => {
           e.preventDefault();
           start({
-            package: name.trim(),
+            package: fullName(registry, name),
             old_release: before.trim(),
             new_release: after.trim(),
           });
         }}
       >
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Package, e.g. httpx"
-          aria-label="Package"
-          maxLength={62}
-          required
-          className={`w-44 ${input}`}
+        <PackageName
+          registry={registry}
+          setRegistry={setRegistry}
+          name={name}
+          setName={setName}
+          label="Package"
         />
         <input
           value={before}
@@ -145,7 +146,7 @@ export function ReleaseForm({
       )}
       {run?.status === "ready" && (
         <p className="text-xs text-gray-500">
-          {run.package} {run.old_release} to {run.new_release}: {confirmed} of{" "}
+          {plainName(run.package)} {run.old_release} to {run.new_release}: {confirmed} of{" "}
           {tests.length} confirmed by a test.
         </p>
       )}

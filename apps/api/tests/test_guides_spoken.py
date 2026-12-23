@@ -248,3 +248,9 @@ def test_the_route(client, report):
     assert client.post("/api/voice", json=body).json()["item"] == body["item"]
     for bad in ({"question": ""}, {"question": "x" * 301}, {"item": {"job_id": "x"}}):
         assert client.post("/api/voice", json=body | bad).status_code == 422
+
+
+def test_a_javascript_package_is_said_by_its_plain_name(report):
+    report.jobs = [job(package="npm:express")]
+    said = spoken.answer("What changed in express?", None, USER)["say"]
+    assert "up to express 0.20.0" in said and "npm" not in said

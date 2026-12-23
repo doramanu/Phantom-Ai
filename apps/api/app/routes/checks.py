@@ -13,12 +13,14 @@ from app.services.guides import (
     fix_store,
     github_pr,
     github_runner,
+    new_releases,
     project_store,
     release_store,
     store,
 )
 from app.services.guides.check import describe_changes, run_check, statements_to_check
 from app.services.guides.compare import compare, word_changes
+from app.services.guides.packages import MAX_CHARS, PATTERN, registry
 from app.services.guides.releases import alarms, run_release_tests
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter
@@ -26,8 +28,19 @@ from app.services.llm.router import LLMRouter
 router = APIRouter(prefix="/api/documents/{document_id}/checks", tags=["checks"])
 
 MAX_CHANGE_CHARS = 20_000
-PACKAGE = r"^[A-Za-z0-9]([A-Za-z0-9._-]{0,60}[A-Za-z0-9])?$"
 RELEASE = r"^[A-Za-z0-9][A-Za-z0-9.!+_-]{0,39}$"
+
+
+async def must_exist(package: str, release: str) -> None:
+    try:
+        known = await new_releases.exists(package, release)
+    except new_releases.LookError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from None
+    if not known:
+        detail = f"{registry(package)} does not know this package and release"
+        raise HTTPException(status_code=404, detail=detail)
+
+
 RUNNING = "A check of this document is still running"
 
 
@@ -161,7 +174,7 @@ def delete_check(
 
 
 class NewReleaseRun(BaseModel):
-    package: str = Field(pattern=PACKAGE)
+    package: str = Field(pattern=PATTERN, max_length=MAX_CHARS)
     old_release: str = Field(pattern=RELEASE)
     new_release: str = Field(pattern=RELEASE)
 
