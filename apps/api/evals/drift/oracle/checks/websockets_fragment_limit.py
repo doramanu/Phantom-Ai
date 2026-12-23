@@ -21,8 +21,19 @@ def served(handler, **options):
         thread.join()
 
 
-def talk(handler, use, **options):
-    with served(handler) as port:
+def staying(handler):
+    """Keep the connection open until the client leaves, so no message is lost."""
+
+    def run(ws):
+        handler(ws)
+        with contextlib.suppress(websockets.exceptions.ConnectionClosed):
+            ws.recv()
+
+    return run
+
+
+def talk(handler, use, stay=True, **options):
+    with served(staying(handler) if stay else handler) as port:
         with connect(f"ws://127.0.0.1:{port}", **options) as client:
             return use(client)
 
@@ -106,7 +117,7 @@ def closed_ok():
             return True
         return False
 
-    return talk(lambda ws: None, use)
+    return talk(lambda ws: None, use, stay=False)
 
 
 @check("header-count")
