@@ -89,28 +89,34 @@ def somebody_there() -> bool:
     return sys.stdin.isatty() and sys.stdout.isatty()
 
 
-def ask(name: str) -> str | None:
-    text = getpass.getpass(
-        f"{QUESTIONS[name]}\n  paste it (stays hidden), then Enter: "
-    )
-    text = text.strip().strip("\"'")
-    if name == URL:
-        text = project_url(text)
-    if not text:
-        return None
+def wrong(name: str, text: str) -> str | None:
+    """Why this cannot be the value."""
+    if "\u2022" in text or (text.startswith("sb_") and len(text) < 35):
+        return (
+            "That is only the part that the page shows. Use the copy button, or click "
+            "the eye first and then copy the whole key"
+        )
     if not re.fullmatch(r"[\w.:/+=-]+", text):
-        print("  That does not look right, so it was not saved.")
-        return None
-    if text.startswith("sb_") and len(text) < 35:
-        # Supabase shows only the beginning of a key.
-        print("  That is only a part of the key. Use the copy button next to it.")
-        return None
-    if name in (SECRET, WEB_KEY):
-        wanted = "secret" if name == SECRET else "public"
-        if role(text) not in (wanted, "unknown"):
-            print("  That is the other Supabase key, so it was not saved.")
+        return "That does not look right"
+    wanted = {SECRET: "secret", WEB_KEY: "public"}.get(name)
+    if wanted and role(text) not in (wanted, "unknown"):
+        return "That is the other Supabase key"
+    return None
+
+
+def ask(name: str) -> str | None:
+    """Asks until the answer can be right. Only Enter leaves it for later."""
+    print(QUESTIONS[name])
+    while True:
+        text = getpass.getpass("  paste it (stays hidden), then Enter: ")
+        text = text.strip().strip("\"'")
+        if not text:
             return None
-    return text
+        if name == URL:
+            text = project_url(text)
+        if not (reason := wrong(name, text)):
+            return text
+        print(f"  {reason}. Not saved, please try again.")
 
 
 def store(name: str, value: str) -> None:
