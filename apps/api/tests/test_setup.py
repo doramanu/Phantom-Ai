@@ -49,9 +49,18 @@ def world(monkeypatch, tmp_path):
     w.api, w.web, w.docker, w.sql = api, web, docker / ".env", tmp_path / "setup.sql"
     w.seen, w.codes, w.typed = [], {}, dict(World.typed)
 
-    def getpass(prompt):
-        name = next(n for n, q in setup.QUESTIONS.items() if prompt.startswith(q))
+    def getpass(_prompt):
+        shown = w.shown[-1]
+        name = next(n for n, q in setup.QUESTIONS.items() if q == shown)
         return w.typed.pop(name, "")  # asked again: only Enter
+
+    def show(*parts):
+        if parts[0] in setup.QUESTIONS.values():
+            w.shown.append(parts[0])
+        print(*parts)
+
+    w.shown = []
+    monkeypatch.setattr(setup, "print", show, raising=False)
 
     def get(url, headers, timeout):
         w.seen.append((url, headers))
@@ -106,6 +115,7 @@ def test_the_second_run_asks_nothing_and_changes_nothing(world, monkeypatch):
         ("NEXT_PUBLIC_SUPABASE_ANON_KEY", SECRET_KEY),
         ("NEXT_PUBLIC_SUPABASE_ANON_KEY", old_key("service_role")),
         ("SUPABASE_SERVICE_ROLE_KEY", "sb_secret_k-abc"),  # what the page shows
+        ("SUPABASE_SERVICE_ROLE_KEY", "sb_secret_k-abc" + "\u2022" * 16),
         ("GROQ_API_KEY", "two words"),
         ("GROQ_API_KEY", ""),
     ],
@@ -163,8 +173,8 @@ def test_a_refused_value_is_asked_for_again(world, capsys, monkeypatch):
     world.codes["groq"] = 401
     answers = iter(["gsk_wrong", "gsk_right"])
 
-    def getpass(prompt):
-        assert prompt.startswith(setup.QUESTIONS["GROQ_API_KEY"])
+    def getpass(_prompt):
+        assert world.shown[-1] == setup.QUESTIONS["GROQ_API_KEY"]
         answer = next(answers)
         if answer == "gsk_right":
             world.codes.clear()
