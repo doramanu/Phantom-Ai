@@ -147,6 +147,21 @@ Something does not work? Run the setup again: it checks every part.
 Testing alarms, opening pull requests and working by itself are off at first.
 [How to switch them on](docs/HOW_IT_WORKS.md#guides-from-a-new-release-to-a-fix)
 
+## Ask Phantom from another AI tool
+
+An AI assistant that reads an outdated guide gives an outdated answer. Phantom can warn it:
+tools that support [MCP](https://modelcontextprotocol.io) can search your guides, and every
+sentence that is known to be wrong comes with the proof and, if there is one, a correction.
+
+```bash
+cd apps/api
+uv run python -m app.mcp_server --user you@example.com --config
+```
+
+This prints what to paste into the settings of the other tool, which then starts Phantom's
+part by itself. It works on your own computer and **only reads**: the other tool cannot
+approve, change or publish anything. What it reads goes to the AI model that the tool uses.
+
 ## Check it
 
 ```bash
@@ -170,5 +185,6 @@ their own [quality checks](apps/api/evals/RESULTS.md) with real models.
 | Run by itself | works while the app is running, or on GitHub's machines twice a day |
 | Full study on 50 changes | practice done, exam not run yet |
 | Ask by voice "What changed?" | built |
+| Warn other AI tools about outdated guides | built, only reads |
 
 The full plan is in the [roadmap](docs/ROADMAP.md).

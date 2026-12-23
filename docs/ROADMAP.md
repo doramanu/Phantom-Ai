@@ -50,7 +50,7 @@ machines. Step 7 has started:
 the [rules](STUDY_PLAN.md) and the answers for 38 more changes are ready, and the checker was
 improved on 14 of them ([practice results](PRACTICE_RESULTS.md)). The exam on the other 24 has
 not run yet. Step 8 is built: Phantom answers spoken questions about its report, and only
-reads.
+reads. Other AI tools can ask it too, over MCP, and are warned about outdated sentences.
 
 ## Step 1: the small test
 

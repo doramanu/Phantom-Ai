@@ -105,6 +105,17 @@ approve anything: a misheard word must never publish something. Listening and sp
 done by the browser. Chrome and Edge can listen, and Chrome sends the recording to Google for
 that; everywhere else you can type.
 
+**Other AI tools** can ask Phantom over MCP
+([mcp_server.py](../apps/api/app/mcp_server.py)). They get three tools: list the guides, list
+the known problems, and search the guides, where each passage is marked if a sentence in it is
+known to be outdated. `uv run python -m app.mcp_server --user you@example.com --config` prints
+the settings to paste. The other tool then starts this program on your computer, for that one
+account. There is no tool that changes anything, no chat model is asked (a search uses one
+embedding), and the settings hold no key. Whoever can start it can also read the `.env` file
+next to it, so it protects the account from the other tool's *model*, not from the computer's
+owner. A sentence that was changed since the check is left out, and a guide that was never
+checked says so.
+
 Pull requests need a **second** token, so that the one for tests can never change code: only
 the repositories that hold your guides, with *Contents* and *Pull requests: read and write*,
 as `GITHUB_PR_TOKEN`, and the same repositories in `GITHUB_PR_REPOS=owner/name,owner/other`.
