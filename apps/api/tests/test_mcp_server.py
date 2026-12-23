@@ -1,0 +1,314 @@
+import asyncio
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from unittest.mock import MagicMock
+
+import pytest
+from mcp import Client
+
+from app import mcp_server
+from app.services.guides import problems
+from app.services.rag.embeddings import EmbeddingError
+from app.services.rag.retrieval import Hit
+
+ME = "11111111-1111-1111-1111-111111111111"
+CHECK = "httpx 0.19.0 to 0.20.0"
+OLD = "It follows redirects."
+
+
+def result(statement="s1", verdict="wrong", cited=OLD, document="d1", **more) -> dict:
+    return {
+        "check_id": "c1",
+        "statement_id": statement,
+        "verdict": verdict,
+        "quote": "Redirects are off by default.",
+        "reason": "The default changed.",
+        "statements": {
+            "content": f"HTTPX: {cited}",
+            "cited": cited,
+            "page": None,
+            "last_version": 1,
+        },
+        "guide_checks": {
+            "document_id": document,
+            "title": CHECK,
+            "documents": {
+                "filename": "docs/guide.md",
+                "current_version": 1,
+                "statements_followed": 1,
+            },
+        },
+    } | more
+
+
+def proof(statement: str, outcome: str, check="c1") -> dict:
+    return {
+        "statement_id": statement,
+        "outcome": outcome,
+        "last_true": "0.19.0",
+        "first_wrong": "0.20.0",
+        "guide_release_runs": {"check_id": check},
+    }
+
+
+def fixed(**more) -> dict:
+    return {
+        "check_id": "c1",
+        "statement_id": "s1",
+        "status": "ready",
+        "new_text": "It does not follow redirects.",
+        "note": None,
+        "test_outcome": "passed",
+        "pr_url": None,
+    } | more
+
+
+@pytest.fixture
+def rows(monkeypatch):
+    """The saved rows of this user. Asking for another user fails."""
+    saved = {
+        "guide_check_results": [result(), result("s2", "true", "It is fast.")],
+        "guide_release_tests": [proof("s1", "changed")],
+        "guide_fixes": [fixed()],
+        "guide_checks": [
+            {
+                "document_id": "d1",
+                "title": CHECK,
+                "status": "ready",
+                "created_at": "2026-12-23T10:00:00+00:00",
+            }
+        ],
+        "guide_watches": [{"document_id": "d1", "package": "httpx"}],
+        "documents": [
+            {"id": "d1", "filename": "docs/guide.md"},
+            {"id": "d2", "filename": "docs/other.md"},
+        ],
+    }
+
+    def own(table, _fields, user_id):
+        assert user_id == ME
+        return saved[table]
+
+    def documents(user_id):
+        assert user_id == ME
+        return saved["documents"]
+
+    monkeypatch.setattr(problems, "_own", own)
+    monkeypatch.setattr(problems.documents, "list_documents", documents)
+    return saved
+
+
+@pytest.fixture
+def search(monkeypatch):
+    found = MagicMock()
+    found.hits = [
+        Hit("h1", "d1", "docs/guide.md", 0, None, "Hello.\nIt follows\nredirects."),
+        Hit("h2", "d2", "docs/other.md", 0, 3, "Something else."),
+    ]
+
+    async def retrieve(user_id, query, embedder, top_k, document_ids):
+        found(user_id, query, document_ids)
+        if isinstance(found.hits, Exception):
+            raise found.hits
+        return found.hits
+
+    monkeypatch.setattr(mcp_server, "retrieve", retrieve)
+    return found
+
+
+def with_client(use):
+    async def go():
+        async with Client(mcp_server.build_server(ME, None)) as client:
+            return await use(client)
+
+    return asyncio.run(go())
+
+
+def ask(name: str, **args):
+    answer = with_client(lambda client: client.call_tool(name, args))
+    text = answer.content[0].text
+    return text if answer.is_error else json.loads(text)
+
+
+# ---------- the known problems ----------
+
+
+def test_an_outdated_sentence_comes_with_its_proof(rows):
+    (one,) = [problems.explain(p) for p in problems.open_problems(ME)]
+
+    assert one["sentence"] == OLD and one["judgement"] == "wrong"
+    assert one["checked_against"] == CHECK
+    assert one["test"].endswith("right in 0.19.0, wrong since 0.20.0.")
+    assert one["corrected_text"]["text"] == "It does not follow redirects."
+    assert "not approved" in one["corrected_text"]["state"]
+    assert one["link"].endswith("/documents/d1")
+
+
+def test_a_sentence_that_was_changed_since_is_left_out(rows):
+    document = rows["guide_check_results"][0]["guide_checks"]["documents"]
+    document |= {"current_version": 2, "statements_followed": 2}
+    assert problems.open_problems(ME) == []
+
+
+def test_a_version_that_was_not_compared_yet_hides_nothing(rows):
+    document = rows["guide_check_results"][0]["guide_checks"]["documents"]
+    document |= {"current_version": 2, "statements_followed": 1}
+    assert len(problems.open_problems(ME)) == 1
+
+
+def test_the_surest_is_first_and_a_sentence_is_listed_once(rows):
+    rows["guide_check_results"] = [
+        result("maybe", "unsure"),
+        result("false", "wrong"),
+        result("wrong", "wrong"),
+        result("sure", "unsure", check_id="c2"),
+        result("sure", "unsure"),
+    ]
+    rows["guide_release_tests"] = [
+        proof("false", "still_true"),
+        proof("sure", "changed"),
+    ]
+    found = problems.open_problems(ME)
+
+    assert [p["statement_id"] for p in found] == ["sure", "wrong", "maybe", "false"]
+    assert found[0]["check_id"] == "c1"  # the check whose test proved it
+    assert "false alarm" in problems.explain(found[-1])["test"]
+
+
+@pytest.mark.parametrize("status", ["writing", "failed", "rejected"])
+def test_only_a_usable_correction_is_given(rows, status):
+    rows["guide_fixes"] = [fixed(status=status)]
+    (one,) = problems.open_problems(ME)
+    assert problems.explain(one)["corrected_text"] is None
+
+
+# ---------- what another tool can ask ----------
+
+
+def test_the_other_tool_can_only_read(rows):
+    listed = with_client(lambda client: client.list_tools()).tools
+
+    assert {t.name for t in listed} == {"list_guides", "list_problems", "search_guides"}
+    assert all(t.annotations.read_only_hint for t in listed)
+
+
+def test_guides_say_whether_they_were_checked(rows):
+    first, second = ask("list_guides")["guides"]
+
+    assert first["open_problems"] == 1 and first["watched_package"] == "httpx"
+    assert first["last_check"] == {"against": CHECK, "on": "2026-12-23"}
+    assert second["open_problems"] == 0 and second["last_check"] is None
+
+
+def test_problems_of_one_guide(rows):
+    assert ask("list_problems")["count"] == 1
+    assert ask("list_problems", guide="guide.md")["count"] == 1
+    assert ask("list_problems", guide="d2") == {"count": 0, "problems": []}
+
+
+def test_a_name_must_fit_exactly_one_guide(rows):
+    assert "docs/guide.md, docs/other.md" in ask("list_problems", guide="missing.md")
+    both = ask("list_problems", guide="docs")
+    assert "More than one" in both and "d1" in both and "d2" in both
+
+
+def test_a_search_marks_outdated_sentences(rows, search):
+    rows["guide_check_results"].append(result("s3", "wrong", "Somewhere else."))
+    first, second = ask("search_guides", query=" redirects ")["passages"]
+
+    search.assert_called_once_with(ME, "redirects", None)
+    assert [p["sentence"] for p in first["outdated"]] == [OLD]  # over a line break
+    assert first["problems_elsewhere_in_this_guide"] == 1
+    assert second["outdated"] == [] and second["last_check"] is None
+    assert second["page"] == 3
+
+
+def test_a_search_in_one_guide(rows, search):
+    ask("search_guides", query="x", guide="other.md")
+    search.assert_called_once_with(ME, "x", ["d2"])
+
+
+@pytest.mark.parametrize("query", ["", "  ", "x" * 501])
+def test_a_bad_query_is_refused(rows, search, query):
+    assert "characters" in ask("search_guides", query=query)
+    search.assert_not_called()
+
+
+@pytest.mark.parametrize("error", [EmbeddingError("key abc"), ValueError("key abc")])
+def test_a_failed_search_gives_no_details(rows, search, error):
+    search.hits = error
+    text = ask("search_guides", query="x")
+    assert "Try again" in text and "abc" not in text
+
+
+def test_a_database_error_gives_no_details(rows, monkeypatch):
+    monkeypatch.setattr(problems, "list_guides", MagicMock(side_effect=OSError("abc")))
+    text = ask("list_guides")
+    assert "Try again" in text and "abc" not in text
+
+
+# ---------- starting it ----------
+
+
+def accounts(monkeypatch, rows: list[dict]) -> MagicMock:
+    database = MagicMock()
+    query = database.table.return_value.select.return_value.eq
+    query.return_value.execute.return_value.data = rows
+    monkeypatch.setattr(mcp_server, "supabase_admin", database)
+    return query
+
+
+def test_the_settings_for_the_other_tool_hold_no_key(monkeypatch, capsys):
+    query = accounts(monkeypatch, [{"id": ME}])
+    mcp_server.main(["--user", " Me@Example.com ", "--config"])
+
+    query.assert_called_once_with("email", "me@example.com")
+    text = capsys.readouterr().out
+    server = json.loads(text)["mcpServers"]["phantom"]
+    assert server["args"][-2:] == ["--user", "me@example.com"]
+    folder = Path(server["args"][server["args"].index("--directory") + 1])
+    assert (folder / "app" / "mcp_server.py").exists()
+    assert mcp_server.settings.SUPABASE_SERVICE_ROLE_KEY not in text
+
+
+@pytest.mark.parametrize(
+    ("email", "message"), [("", "--user"), ("a@b.c", "no account")]
+)
+def test_without_a_known_account_it_does_not_start(monkeypatch, email, message):
+    accounts(monkeypatch, [])
+    with pytest.raises(SystemExit, match=message):
+        mcp_server.main(["--user", email])
+
+
+def test_nothing_but_the_protocol_is_printed():
+    """A stray print would break the connection, so a real process is started."""
+    code = (
+        "from app import mcp_server as m; m.find_user = lambda e: 'x';"
+        "m.get_embedder = lambda: None; m.main(['--user', 'a@b.c'])"
+    )
+    hello = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+            "protocolVersion": "2025-06-18",
+            "capabilities": {},
+            "clientInfo": {"name": "test", "version": "1"},
+        },
+    }
+    done = subprocess.run(
+        [sys.executable, "-c", code],
+        input=json.dumps(hello) + "\n",
+        capture_output=True,
+        text=True,
+        timeout=60,
+        cwd=Path(mcp_server.__file__).parents[1],
+        env=os.environ,
+    )
+    lines = done.stdout.splitlines()
+    assert lines, done.stderr
+    assert all(json.loads(line)["jsonrpc"] == "2.0" for line in lines)
+    assert "Phantom" in json.loads(lines[0])["result"]["instructions"]
