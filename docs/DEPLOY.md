@@ -1,21 +1,21 @@
 # Deploying Phantom AI (free tiers)
 
-Three free pieces: **Supabase** (database + login, already set up), **Render** (the
+Three free pieces: **Supabase** (database + login), **Render** (the
 API, from its Dockerfile) and **Vercel** (the web app).
 
 ## 0. Try it locally in containers first
 
-```powershell
-copy apps\api\.env.example apps\api\.env      # fill in your keys
-copy .env.example .env                        # the 3 public values
-docker compose up --build
+```bash
+cd apps/api && uv run python -m app.setup     # asks for the keys and checks them
+cd ../.. && docker compose up --build
 ```
 
 Web: http://localhost:3000 - API docs: http://localhost:8000/docs
 
 ## 1. Supabase
 
-Run every file in `supabase/migrations` (in order) in the SQL editor, once.
+The setup in step 0 prepares the database. After an update of Phantom, run it again: it says
+if new tables are needed.
 Then, after you know your web address (step 3), go to
 **Authentication -> URL Configuration** and set *Site URL* to it
 (for example `https://phantom-ai.vercel.app`).
@@ -25,8 +25,7 @@ Then, after you know your web address (step 3), go to
 1. Push this repo to GitHub, then on https://render.com choose
    **New -> Blueprint** and pick the repo. It reads `render.yaml`.
 2. Render asks for the secret values. Use the same ones as `apps/api/.env`:
-   `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
-   `SUPABASE_JWT_SECRET`, `DATABASE_URL`, `GROQ_API_KEY`, `GEMINI_API_KEY`.
+   `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, `GEMINI_API_KEY`.
 3. `CORS_ORIGINS` must be a JSON list holding your web address, e.g.
    `["https://phantom-ai.vercel.app"]`. (Add it after step 3 if you do not know it yet.)
 4. Wait for the deploy; `https://<your-service>.onrender.com/health` should answer.
@@ -47,10 +46,9 @@ slow request you can ping `/health` every 10 minutes from a free uptime monitor.
 
 ## Safety checklist before sharing the link
 
-- Never put `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`, `DATABASE_URL` or
-  the LLM keys anywhere except Render's secret settings.
-- Reset the Supabase database password if it was ever committed, and update
-  `DATABASE_URL`.
+- Never put `SUPABASE_SERVICE_ROLE_KEY` or the LLM keys anywhere except Render's secret
+  settings.
+- Reset the Supabase database password if it was ever committed. Phantom does not use it.
 - The free LLM tiers have daily limits; anyone with an account can use them up.
   Keep sign-ups limited (Supabase -> Authentication -> disable sign-ups) if you
   share the link publicly, and create demo accounts yourself.

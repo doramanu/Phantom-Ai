@@ -23,10 +23,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       # Required by the app config; the evals never touch the database.
       SUPABASE_URL: http://localhost:54321
-      SUPABASE_ANON_KEY: unused
       SUPABASE_SERVICE_ROLE_KEY: unused
-      SUPABASE_JWT_SECRET: unused
-      DATABASE_URL: postgresql://unused
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
