@@ -73,6 +73,14 @@ def test_wrong_needs_a_real_quote_from_the_change():
             "Removed the :py:func:`parse` function.",
         ),
         ("`load` was removed", "- **load** was removed", "load** was removed"),
+        (
+            "Abstract sets... are now frozensets",
+            "Abstract sets (of any kind) are now frozensets.",
+            "Abstract sets (of any kind) are now frozensets",
+        ),
+        ("Abstract sets ... is gone", "Abstract sets stay. It is gone", None),
+        ("now frozensets ... Abstract sets", "Abstract sets are now frozensets", None),
+        ("Abstract sets ... are gone", f"Abstract sets {'x' * 300} are gone", None),
         # Other words, another order or left out words are no proof.
         ("Abstract sets are structured", "Abstract sets are now structured", None),
         ("removed was load", "`load` was removed", None),

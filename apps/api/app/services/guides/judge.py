@@ -18,6 +18,7 @@ Ask = Callable[[list[dict]], Awaitable[str]]
 STATEMENTS_PER_CALL = 8
 PART_CHARS = 6000
 MIN_QUOTE_CHARS = 8
+MAX_LEFT_OUT_CHARS = 200
 MAX_REASON_CHARS = 300
 
 RULES = (
@@ -105,6 +106,8 @@ _UNSEEN = re.compile(
     r"\]\([^()\s]*\)|\]\[[^\]\s]*\]|:[a-z]+(?::[a-z]+)?:(?=`)|\{[a-z:]+\}(?=`)|[`*\[\]]"
 )
 
+_SHORTENED = re.compile(r"\s*(?:\.{3,}|\u2026)\s*")
+
 
 def _seen(text: str) -> tuple[str, list[int]]:
     """The words as a reader sees them, and where each character stood."""
@@ -124,16 +127,20 @@ def _seen(text: str) -> tuple[str, list[int]]:
 
 def find_quote(quote, change: str) -> str | None:
     """The passage of the change that a model quoted, as it is really written there.
-    Models often copy what a reader sees, without link targets and code marks. The
-    words must be the same, in the same order."""
+    Models often copy what a reader sees, without link targets and code marks, and
+    shorten with "...". The words must be the same, in the same order, and the pieces
+    of a shortened quote close together."""
     if not isinstance(quote, str):
         return None
-    wanted = _seen(quote)[0].strip()
-    text, places = _seen(change)
-    start = text.find(wanted)
-    if len(wanted) < MIN_QUOTE_CHARS or start < 0:
+    pieces = [p.strip() for p in _SHORTENED.split(_seen(quote)[0]) if p.strip()]
+    if not pieces or min(map(len, pieces)) < MIN_QUOTE_CHARS:
         return None
-    return flat(change[places[start] : places[start + len(wanted) - 1] + 1])
+    text, places = _seen(change)
+    pattern = f".{{0,{MAX_LEFT_OUT_CHARS}}}?".join(map(re.escape, pieces))
+    found = re.search(pattern, text)
+    if not found:
+        return None
+    return flat(change[places[found.start()] : places[found.end() - 1] + 1])
 
 
 def parse_verdicts(raw: str, count: int, change: str) -> list[Verdict]:
