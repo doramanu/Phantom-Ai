@@ -4,10 +4,7 @@ import os
 
 for key, value in {
     "SUPABASE_URL": "http://localhost:54321",
-    "SUPABASE_ANON_KEY": "anon-test-key",
     "SUPABASE_SERVICE_ROLE_KEY": "service-test-key",
-    "SUPABASE_JWT_SECRET": "jwt-test-secret",
-    "DATABASE_URL": "postgresql://test:test@localhost:5432/test",
     "GROQ_API_KEY": "groq-test-key",
     "GEMINI_API_KEY": "gemini-test-key",
 }.items():

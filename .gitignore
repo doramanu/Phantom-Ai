@@ -11,5 +11,8 @@ node_modules/
 # eval run output (RESULTS.md and baseline.json are tracked)
 apps/api/evals/reports/
 
+# written by `python -m app.setup`: all migrations in one file
+supabase/setup.sql
+
 # docker compose substitutions (public values only, but still personal)
 /.env

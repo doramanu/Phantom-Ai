@@ -5,14 +5,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
 
-    SUPABASE_URL: str
-    SUPABASE_ANON_KEY: str
-    SUPABASE_SERVICE_ROLE_KEY: str
-    SUPABASE_JWT_SECRET: str
-    DATABASE_URL: str
-
-    GROQ_API_KEY: str
-    GEMINI_API_KEY: str
+    # `python -m app.setup` asks for these four and checks them.
+    SUPABASE_URL: str = Field(min_length=1)
+    SUPABASE_SERVICE_ROLE_KEY: str = Field(min_length=1)
+    GROQ_API_KEY: str = Field(min_length=1)
+    GEMINI_API_KEY: str = Field(min_length=1)
 
     # Model choices (all free-tier). Override in .env when models change.
     GROQ_FAST_MODEL: str = "qwen/qwen3.8-27b"
@@ -82,7 +79,11 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        extra="ignore",
+        hide_input_in_errors=True,  # an error about one value would print the others
+    )
 
 
 settings = Settings()

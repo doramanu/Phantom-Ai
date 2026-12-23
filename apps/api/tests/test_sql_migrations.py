@@ -786,3 +786,36 @@ def test_deleting_a_project_keeps_its_documents(conn):
 def test_bad_projects_are_refused(conn, bad):
     with pytest.raises(psycopg.errors.CheckViolation):
         add_project(conn, USER_A, **bad)
+
+
+# ---------- projects made after May 2026: new tables are closed for all ----------
+
+
+def test_a_new_supabase_project_lets_only_the_api_in(db_uri):
+    with psycopg.connect(db_uri, autocommit=True) as conn:
+        conn.execute("create database fresh")
+    stubs = SUPABASE_STUBS.split("alter default privileges")[0]
+    stubs = "\n".join(s for s in stubs.splitlines() if not s.startswith("create role"))
+    with psycopg.connect(db_uri, dbname="fresh", autocommit=True) as conn:
+        conn.execute(stubs)
+        conn.execute("alter database fresh set search_path = public, extensions")
+        conn.execute("alter default privileges revoke execute on functions from public")
+    with psycopg.connect(db_uri, dbname="fresh", autocommit=True) as conn:
+        for migration in MIGRATIONS:
+            conn.execute(migration.read_text(encoding="utf-8"))
+        conn.execute("create table public.added_later (id int)")
+        may = """select c.relname from pg_class c, unnest(array[
+            'select', 'insert', 'update', 'delete']) as p
+            where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
+            and has_table_privilege(%s, c.oid, p) group by 1 having count(*) = %s"""
+        tables = conn.execute(
+            "select tablename from pg_tables where schemaname = 'public'"
+        ).fetchall()
+        assert len(tables) > 15
+        assert set(conn.execute(may, ("service_role", 4))) == set(tables)
+        for role in ("anon", "authenticated"):
+            for how_many in (1, 2, 3, 4):
+                assert conn.execute(may, (role, how_many)).fetchall() == []
+        search = """select has_function_privilege('service_role', oid, 'execute')
+            from pg_proc where proname like 'match\\_%'"""
+        assert set(conn.execute(search)) == {(True,)}

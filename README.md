@@ -110,28 +110,39 @@ Phantom began as an AI workspace, and the guide checker is built on it:
 You need Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22 with
 [pnpm](https://pnpm.io/), and free accounts at Supabase, Groq and Google AI Studio.
 
-1. In the Supabase SQL editor, run every file in `supabase/migrations/`, in order.
-2. Start the API:
+1. Create an empty project at [supabase.com](https://supabase.com/dashboard/new).
+2. Let the setup ask for your keys. It says where to find each one, checks it and saves it on
+   your computer:
 
    ```bash
    cd apps/api
-   cp .env.example .env        # then fill in the values
    uv sync
+   uv run python -m app.setup
+   ```
+
+   It also writes the script that makes the database tables, and says where to paste it. Run
+   the setup again after that, until it says "Everything is ready".
+3. Start the API:
+
+   ```bash
    uv run uvicorn app.main:app --reload
    ```
 
-3. Start the web app in a second terminal, then open <http://localhost:3000>:
+4. Start the web app in a second terminal, then open <http://localhost:3000/register>:
 
    ```bash
    cd apps/web
-   cp .env.example .env.local  # then fill in the values
    pnpm install
    pnpm dev
    ```
 
-**With Docker:** copy `apps/api/.env.example` to `apps/api/.env` and `.env.example` to `.env`,
-fill both in, then run `docker compose up --build`. **Online for free:** see
-[docs/DEPLOY.md](docs/DEPLOY.md).
+   Supabase sends an email with a link to confirm the new account. To skip that on your own
+   computer, switch off *Confirm email* in Supabase under Authentication > Sign In / Providers.
+
+**With Docker:** do steps 1 and 2, then run `docker compose up --build`. **Online for free:**
+see [docs/DEPLOY.md](docs/DEPLOY.md).
+
+Something does not work? Run the setup again: it checks every part.
 
 Testing alarms, opening pull requests and working by itself are off at first.
 [How to switch them on](docs/HOW_IT_WORKS.md#guides-from-a-new-release-to-a-fix)
@@ -139,8 +150,8 @@ Testing alarms, opening pull requests and working by itself are off at first.
 ## Check it
 
 ```bash
-cd apps/api && uv run pytest && uv run ruff check .     # 600 tests, no keys needed
-cd apps/web && pnpm lint && pnpm exec tsc --noEmit && pnpm build
+cd apps/api && uv run pytest && uv run ruff check .     # 700 tests, no keys needed
+cd apps/web && pnpm lint && pnpm exec tsc --noEmit && pnpm build    # after the setup
 cd apps/api && uv run python -m evals.drift             # the results table, no keys needed
 ```
 
