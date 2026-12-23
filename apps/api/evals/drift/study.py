@@ -3,8 +3,9 @@
     uv run python -m evals.drift.study                 # practice, from saved answers
     uv run python -m evals.drift.study --run           # ask the model what is missing
 
-One model answers for every method. Saved answers belong to the exact questions, so
-changing Phantom's questions or the cases asks again and never mixes old and new.
+One model answers for every method. Its replies are saved word for word under the exact
+question. A new question is asked again, so old and new never mix, and a change in how
+Phantom reads replies is scored without asking.
 
 The exam is locked. It runs once, after `--freeze` wrote down the finished version."""
 
@@ -26,7 +27,7 @@ from evals.drift.__main__ import (
     run,
 )
 from evals.drift.cases import GROUPS, Case, load_cases
-from evals.drift.evidence import change_text, load_recorded, run_missing
+from evals.drift.evidence import change_text
 from evals.drift.methods import cited_text_changed
 
 HERE = Path(__file__).parent
@@ -85,12 +86,59 @@ def freeze(path: Path = FROZEN) -> None:
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
-def phantom_version(case: Case) -> str:
-    """Changes when Phantom's questions or the case do."""
-    parts = [checker.JUDGE_PROMPT, checker.DOUBT_PROMPT, change_text(case)]
-    parts += [str(checker.STATEMENTS_PER_CALL), str(checker.PART_CHARS)]
-    parts += [f.text for f in case.facts]
-    return hashlib.sha256("\n".join(parts).encode()).hexdigest()[:16]
+def question_key(messages: list[dict]) -> str:
+    return hashlib.sha256(json.dumps(messages).encode()).hexdigest()[:16]
+
+
+class NotAsked(Exception):
+    """This question has no saved reply yet."""
+
+
+async def check_case(case: Case, ask) -> dict[str, tuple]:
+    """Phantom's (first look, final verdict) per statement, as the app does it."""
+    parts = checker.split_change(change_text(case))
+    size, looks = checker.STATEMENTS_PER_CALL, {}
+    for start in range(0, len(case.facts), size):
+        facts = case.facts[start : start + size]
+        first, final = await checker.judge_and_doubt(
+            ask, [f.text for f in facts], parts
+        )
+        for fact, one, both in zip(facts, first, final, strict=True):
+            looks[fact.id] = (one, both)
+    return looks
+
+
+def load_replies(path: Path) -> dict[str, str]:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+async def phantom(cases: list[Case], path: Path, live=None, at_once: int = 4):
+    """(case -> looks, number of questions, failures), from saved replies. With `live`,
+    questions without one are asked and saved at once, so a limit loses nothing."""
+    saved, used, failed = load_replies(path), set(), []
+    gate = asyncio.Semaphore(at_once)
+
+    async def ask(messages: list[dict]) -> str:
+        key = question_key(messages)
+        if key not in saved:
+            if live is None:
+                raise NotAsked(key)
+            saved[key] = await live(messages)
+            text = json.dumps(dict(sorted(saved.items())), indent=1, ensure_ascii=False)
+            path.write_text(text + "\n", encoding="utf-8", newline="\n")
+        used.add(key)
+        return saved[key]
+
+    async def one(case: Case):
+        async with gate:
+            try:
+                return case.id, await check_case(case, ask)
+            except Exception as exc:
+                failed.append(f"{case.id}: {type(exc).__name__}")
+                return case.id, None
+
+    looks = dict(await asyncio.gather(*(one(c) for c in cases)))
+    return {k: v for k, v in looks.items() if v is not None}, len(used), failed
 
 
 def one_model_router(recorder):
@@ -116,10 +164,11 @@ async def ask_missing(cases: list[Case], folder: Path) -> list[str]:
         reply = await ask(one_model_router(Silent()), messages, "eval", "check")
         return reply, settings.GEMINI_FALLBACK_MODEL
 
+    async def live(messages: list[dict]) -> str:
+        return await ask(one_model_router(Silent()), messages, "eval", "check")
+
     # Phantom first: it is what is being improved, and the free limit is per day.
-    missing = await run_missing(
-        cases, folder / "phantom.json", one_model_router, phantom_version
-    )
+    _, _, missing = await phantom(cases, folder / "phantom.json", live)
     if not missing and (
         left := await fill_judgements(cases, complete, folder / "single.json")
     ):
@@ -129,7 +178,7 @@ async def ask_missing(cases: list[Case], folder: Path) -> list[str]:
 
 async def verdicts_of(cases: list[Case], folder: Path) -> dict[str, dict]:
     """method: {"verdicts": case -> fact -> verdict, "calls": number}"""
-    saved, gone = load_recorded(folder / "phantom.json"), names.load_recorded()
+    gone = names.load_recorded()
     single = recorded_judge(load_judgements(folder / "single.json"))
     found = {}
     for title, method in (("A", "rescan"), ("B", "cited"), ("C", "search")):
@@ -141,14 +190,15 @@ async def verdicts_of(cases: list[Case], folder: Path) -> dict[str, dict]:
             "verdicts": result["verdicts"],
             "calls": result["model_calls"],
         }
-    if all(saved.get(c.id, {}).get("version") == phantom_version(c) for c in cases):
+    looks, questions, missing = await phantom(cases, folder / "phantom.json")
+    if not missing:
         shown = {"wrong": "stale", "true": "valid", "unsure": "unsure"}
         found["Phantom"] = {
             "verdicts": {
-                c.id: {k: shown[f["final"]] for k, f in saved[c.id]["facts"].items()}
-                for c in cases
+                case_id: {k: shown[both.verdict] for k, (_, both) in facts.items()}
+                for case_id, facts in looks.items()
             },
-            "calls": sum(sum(saved[c.id]["models"].values()) for c in cases),
+            "calls": questions,
         }
     if all(c.id in gone for c in cases):
         found["Names"] = {
