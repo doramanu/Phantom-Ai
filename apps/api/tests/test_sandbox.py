@@ -1,4 +1,7 @@
+import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 import time
@@ -6,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from app.services.guides.release_test import parse_js_test
 from sandbox import inside, run
 from sandbox.run import JobError, python_for, releases_between, run_job, search
 
@@ -239,3 +243,148 @@ def new_behaviour():
     return False
 """
     assert run_inside(tmp_path, a=code)["a"] == OLD
+
+
+# ---------- JavaScript packages ----------
+
+
+def npm_answer(monkeypatch, versions, asked=None):
+    def urlopen(url, timeout):
+        if asked is not None:
+            asked.append(url)
+        times = {v: "2024-09-10T04:40:34.100Z" for v in versions}
+        data = {"versions": dict.fromkeys(versions, {}), "time": times}
+        return io.BytesIO(json.dumps(data).encode())
+
+    monkeypatch.setattr(run.urllib.request, "urlopen", urlopen)
+
+
+def test_javascript_releases_without_test_releases(monkeypatch):
+    asked = []
+    npm_answer(monkeypatch, ["1.9.0", "1.10.0", "2.0.0-beta.1", "2.0.0"], asked)
+    files = run.fetch_releases("npm:@scope/kit")
+    assert names(releases_between(files, "1.9.0", "2.0.0")) == [
+        "1.9.0",
+        "1.10.0",
+        "2.0.0",
+    ]
+    assert asked == ["https://registry.npmjs.org/@scope%2Fkit"]
+
+
+def test_node_is_one_from_the_time_of_the_release():
+    assert run.node_for("2019-01-01T10:00:00.000Z") == "16"
+    assert run.node_for("2024-09-10T04:40:34.100Z") == "20"
+    assert run.node_for("2026-12-01T10:00:00.000Z") == "24"
+
+
+@pytest.mark.parametrize("name", ["npm:-g", "npm:a b", "npm:../x", "npm:a@1", "npm:"])
+def test_a_strange_javascript_name_is_never_used(monkeypatch, name):
+    monkeypatch.setattr(run, "fetch_releases", lambda _: pytest.fail("asked npm"))
+    job = {"id": "x", "package": name, "old": "1.0.0", "new": "2.0.0", "tests": {}}
+    assert run_job(job) == {"id": "x", "error": "Not a package name"}
+
+
+def test_a_javascript_job_uses_node(monkeypatch):
+    npm_answer(monkeypatch, ["1.0.0", "2.0.0"])
+    seen = {}
+
+    def in_container(package, language, folder):
+        seen.update(package=package, language=language)
+        return lambda release, tests: {
+            i: OLD if release[0] < "2" else NEW for i in tests
+        }
+
+    monkeypatch.setattr(run, "in_container", in_container)
+    job = {"id": "x", "package": "npm:kit", "old": "1.0.0", "new": "2.0.0"}
+    done = run_job(job | {"tests": {"a": "code"}})
+    assert seen == {"package": "npm:kit", "language": "node:20"}
+    assert done["node"] == "20" and done["tests"]["a"]["first_wrong"] == "2.0.0"
+
+
+def test_install_scripts_of_strangers_do_not_run(tmp_path):
+    release = ("2.0.0", "2024-09-10T04:40:34.100Z")
+    command = run.npm_install_command("@scope/kit", release, "20", tmp_path)
+    assert "--ignore-scripts" in command and "--read-only" in command
+    assert command[command.index("--cap-drop") + 1] == "ALL"
+    assert command[command.index("--before") + 1].startswith("2024-09-11")
+    assert command[-1] == "@scope/kit@2.0.0"
+
+
+@pytest.mark.parametrize(
+    ("language", "script"),
+    [("python:3.12", "/work/inside.py"), ("node:20", "/work/inside.mjs")],
+)
+def test_tests_run_without_network_and_rights(tmp_path, language, script):
+    command = run.container_command(language, tmp_path, tmp_path)
+    assert command[command.index("--network") + 1] == "none"
+    assert "--read-only" in command and script in command
+    assert f"{language}-slim" in command
+    mounts = [command[i + 1] for i, part in enumerate(command) if part == "-v"]
+    assert all(mount.endswith(":ro") for mount in mounts)
+
+
+JS_TESTS = {
+    "good": """
+async function old_behaviour() {
+  const { word } = await import("kit");
+  return word === "hello" && require("kit").word === "hello";
+}
+function new_behaviour() { return false; }
+""",
+    "server": """
+import http from "node:http";
+const go = () => serve((path) => [200, { "X-Path": path }, "hi"], (url) =>
+  new Promise((done) => http.get(`${url}/page`, (reply) => {
+    reply.resume();
+    done(reply.headers["x-path"] === "/page");
+  })));
+async function old_behaviour() { return go(); }
+async function new_behaviour() {
+  console.log("PHANTOM-RESULT {");
+  return !(await go());
+}
+""",
+    "broken": """
+function old_behaviour() { throw new TypeError("no"); }
+function new_behaviour() { return "yes"; }
+""",
+    "never": """
+async function old_behaviour() { await new Promise(() => {}); }
+function new_behaviour() { process.exit(0); }
+""",
+    "syntax": "function old_behaviour( {",
+}
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node")
+def test_javascript_tests_give_an_answer_only_when_they_work(tmp_path):
+    kit = tmp_path / "node_modules" / "kit"
+    kit.mkdir(parents=True)
+    (kit / "package.json").write_text('{"name": "kit", "main": "index.js"}')
+    (kit / "index.js").write_text('exports.word = "hello";')
+    (tmp_path / "tests.json").write_text(json.dumps(JS_TESTS))
+    done = subprocess.run(
+        ["node", str(run.HERE / "inside.mjs"), str(tmp_path / "tests.json")],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        env=os.environ | {"PACKAGES": str(tmp_path)},
+    )
+    line = done.stdout.splitlines()[-1]
+    found = json.loads(line.removeprefix(inside.MARK))
+    yes, no = {"value": True}, {"value": False}
+    silent = {"error": "stopped without an answer"}
+    assert found["good"] == {"old_behaviour": yes, "new_behaviour": no}
+    assert found["server"] == {"old_behaviour": yes, "new_behaviour": no}
+    assert found["broken"] == {
+        "old_behaviour": {"error": "TypeError: no"},
+        "new_behaviour": {"error": "no answer"},
+    }
+    assert found["never"] == {"old_behaviour": silent, "new_behaviour": silent}
+    assert all("SyntaxError" in a["error"] for a in found["syntax"].values())
+
+
+def test_the_recorded_javascript_jobs_have_the_right_shape():
+    for job in json.loads((run.HERE / "npm_jobs.json").read_text(encoding="utf-8")):
+        for code in job["tests"].values():
+            assert parse_js_test(f"```js\n{code}```") == code

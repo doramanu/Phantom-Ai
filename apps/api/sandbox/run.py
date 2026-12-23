@@ -4,20 +4,24 @@
 
 Meant for a throwaway machine (.github/workflows/release-tests.yml). The tests are
 written by a model, so they are not trusted: they run in a container without network,
-secrets or a writable disk. Packages are installed from wheels only, which means that
-nothing of theirs runs outside the container either.
+secrets or a writable disk. Python packages are installed from wheels only, and
+JavaScript packages in a container of their own without their install scripts, so
+nothing of theirs runs outside a container either.
 
-A job: {"id", "package", "old", "new", "tests": {test id: code}}. A result per test:
+A job: {"id", "package", "old", "new", "tests": {test id: code}}. The package is a
+Python one, or a JavaScript one such as "npm:express". A result per test:
   changed       old behaviour in `old`, new behaviour in `new`; last_true, first_wrong
   still_true    the old behaviour is there in both releases, new or not
   inconclusive  anything else: a test that crashes proves nothing"""
 
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -36,8 +40,20 @@ MAX_RELEASES = 200
 AT_ONCE = 3
 CONTAINER_TIMEOUT_S = 420
 PACKAGE_NAME = re.compile(r"[A-Za-z0-9]([A-Za-z0-9._-]{0,60}[A-Za-z0-9])?")
+NPM = "npm:"
+_PART = r"[A-Za-z0-9][A-Za-z0-9._~-]*"
+NPM_NAME = re.compile(rf"(@{_PART}/)?{_PART}")
+NPM_RELEASE = re.compile(r"\d+\.\d+\.\d+")  # anything after that is a test release
 # The newest Python that already existed when the oldest release came out.
 PYTHONS = [("2023-10-02", "3.12"), ("2022-10-24", "3.11"), ("2000-01-01", "3.10")]
+# The newest Node with long support at that time.
+NODES = [
+    ("2025-10-28", "24"),
+    ("2024-10-29", "22"),
+    ("2023-10-24", "20"),
+    ("2022-10-25", "18"),
+    ("2000-01-01", "16"),
+]
 
 Release = tuple[str, str]  # (version, upload time)
 # (release, {test id: code}) -> {test id: {function: {"value"} or {"error"}}}
@@ -49,12 +65,26 @@ class JobError(Exception):
 
 
 def fetch_releases(package: str) -> dict:
-    url = f"https://pypi.org/pypi/{package}/json"
+    """{release: uploads}, in the form that PyPI uses."""
+    npm = package.startswith(NPM)
+    name = urllib.parse.quote(package.removeprefix(NPM), safe="@")
+    url = f"https://pypi.org/pypi/{name}/json"
+    if npm:
+        url = f"https://registry.npmjs.org/{name}"
     try:
-        with urllib.request.urlopen(url, timeout=30) as reply:
-            return json.load(reply)["releases"]
+        with urllib.request.urlopen(url, timeout=60) as reply:
+            data = json.load(reply)
     except OSError as exc:
-        raise JobError(f"Could not find {package} on PyPI") from exc
+        where = "npm" if npm else "PyPI"
+        raise JobError(f"Could not find {name} on {where}") from exc
+    if not npm:
+        return data["releases"]
+    kind = {"packagetype": "bdist_wheel", "yanked": False}
+    return {
+        version: [kind | {"upload_time_iso_8601": data["time"][version]}]
+        for version in data.get("versions") or {}
+        if NPM_RELEASE.fullmatch(version)
+    }
 
 
 def releases_between(files: dict, old: str, new: str) -> list[Release]:
@@ -165,32 +195,72 @@ def python_for(uploaded: str) -> str:
     return next(python for since, python in PYTHONS if uploaded >= since)
 
 
+def node_for(uploaded: str) -> str:
+    return next(node for since, node in NODES if uploaded >= since)
+
+
+def _day_after(uploaded: str) -> str:
+    return (datetime.fromisoformat(uploaded) + timedelta(days=1)).isoformat()
+
+
 def install(package: str, release: Release, python: str, target: Path) -> str | None:
     """Downloads a release and the dependencies of its time. Returns an error."""
     version, uploaded = release
-    when = datetime.fromisoformat(uploaded) + timedelta(days=1)
     command = ["uv", "pip", "install", "--quiet", "--target", str(target)]
     command += ["--only-binary", ":all:", "--python-version", python]
     command += ["--python-platform", "x86_64-manylinux_2_28"]
-    command += ["--exclude-newer", when.isoformat(), f"{package}=={version}"]
+    command += ["--exclude-newer", _day_after(uploaded), f"{package}=={version}"]
     done = subprocess.run(command, capture_output=True, text=True, timeout=300)
     return done.stderr[-300:] or "failed" if done.returncode else None
 
 
-def container_command(python: str, packages: Path, work: Path) -> list[str]:
+def npm_install_command(
+    package: str, release: Release, node: str, target: Path
+) -> list[str]:
+    """npm needs the network, so it gets a container of its own. That one has no secrets
+    either, and can only write to the folder for the packages."""
+    version, uploaded = release
+    user = f"{os.getuid()}:{os.getgid()}" if hasattr(os, "getuid") else "1000:1000"
+    return [
+        *("docker", "run", "--rm", "--read-only", "--tmpfs", "/tmp:rw,size=512m"),
+        *("--memory", "2g", "--cpus", "2", "--pids-limit", "256"),
+        *("--cap-drop", "ALL", "--security-opt", "no-new-privileges"),
+        *("--user", user, "-e", "HOME=/tmp", "-w", "/packages"),
+        *("-v", f"{target}:/packages", f"node:{node}-slim"),
+        *("npm", "install", "--ignore-scripts", "--no-audit", "--no-fund"),
+        *("--no-package-lock", "--no-update-notifier", "--loglevel", "error"),
+        *("--before", _day_after(uploaded), f"{package}@{version}"),
+    ]
+
+
+def npm_install(package: str, release: Release, node: str, target: Path) -> str | None:
+    command = npm_install_command(package, release, node, target)
+    done = subprocess.run(command, capture_output=True, text=True, timeout=300)
+    return done.stderr[-300:] or "failed" if done.returncode else None
+
+
+def container_command(language: str, packages: Path, work: Path) -> list[str]:
+    """`language` is such as "python:3.12" or "node:22"."""
+    python = language.startswith("python")
+    script = "/work/inside.py" if python else "/work/inside.mjs"
+    # Every Node process has about ten threads.
+    limit = "128" if python else "512"
     return [
         *("docker", "run", "--rm", "--network", "none", "--read-only"),
         *("--tmpfs", "/tmp:rw,size=128m", "--memory", "2g", "--cpus", "2"),
-        *("--pids-limit", "128", "--cap-drop", "ALL", "--user", "65534:65534"),
+        *("--pids-limit", limit, "--cap-drop", "ALL", "--user", "65534:65534"),
         *("--security-opt", "no-new-privileges"),
         *("-v", f"{packages}:/packages:ro", "-v", f"{work}:/work:ro"),
         *("-e", "PYTHONPATH=/packages", "-e", "HOME=/tmp", "-w", "/tmp"),
         *("-e", "PYTHONDONTWRITEBYTECODE=1"),
-        *(f"python:{python}-slim", "python", "/work/inside.py", "/work/tests.json"),
+        *(f"{language}-slim", language.split(":")[0], script, "/work/tests.json"),
     ]
 
 
-def in_container(package: str, python: str, folder: Path) -> RunTests:
+def in_container(package: str, language: str, folder: Path) -> RunTests:
+    npm = package.startswith(NPM)
+    name, version = package.removeprefix(NPM), language.split(":")[1]
+
     def run_tests(release: Release, tests: dict[str, str]) -> dict[str, dict]:
         def all_failed(reason: str) -> dict:
             error = {"error": reason[:300]}
@@ -199,18 +269,19 @@ def in_container(package: str, python: str, folder: Path) -> RunTests:
         packages = folder / release[0]
         if not packages.exists():
             packages.mkdir()
-            if problem := install(package, release, python, packages):
+            get = npm_install if npm else install
+            if problem := get(name, release, version, packages):
                 shutil.rmtree(packages)
                 return all_failed(f"could not install: {problem}")
         work = Path(tempfile.mkdtemp(dir=folder))
-        shutil.copy(HERE / "inside.py", work)
+        shutil.copy(HERE / ("inside.mjs" if npm else "inside.py"), work)
         text = json.dumps(tests)
         (work / "tests.json").write_text(text, encoding="utf-8")
         work.chmod(0o755)
         packages.chmod(0o755)
         try:
             done = subprocess.run(
-                container_command(python, packages, work),
+                container_command(language, packages, work),
                 capture_output=True,
                 timeout=CONTAINER_TIMEOUT_S,
             )
@@ -227,15 +298,19 @@ def in_container(package: str, python: str, folder: Path) -> RunTests:
 def run_job(job: dict) -> dict:
     result = {"id": job["id"]}
     try:
-        if not PACKAGE_NAME.fullmatch(job["package"]):
+        package = job["package"]
+        npm = package.startswith(NPM)
+        name = NPM_NAME if npm else PACKAGE_NAME
+        if not name.fullmatch(package.removeprefix(NPM)):
             raise JobError("Not a package name")
-        files = fetch_releases(job["package"])
+        files = fetch_releases(package)
         releases = releases_between(files, job["old"], job["new"])
-        python = python_for(releases[0][1])
+        language = "node" if npm else "python"
+        version = (node_for if npm else python_for)(releases[0][1])
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-            run_tests = in_container(job["package"], python, Path(folder))
+            run_tests = in_container(package, f"{language}:{version}", Path(folder))
             tests = search(releases, job["tests"], run_tests)
-        return result | {"python": python, "releases": len(releases), "tests": tests}
+        return result | {language: version, "releases": len(releases), "tests": tests}
     except JobError as exc:
         return result | {"error": str(exc)}
     except Exception as exc:
