@@ -1,0 +1,644 @@
+{
+  "0816901248e4e608": {
+    "case": "cachetools-deprecated-parts-removed",
+    "fact": "method-lock",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "3124e1d328eb1a95": {
+    "case": "cachetools-deprecated-parts-removed",
+    "fact": "classmethod",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "6c40df3abd87f3fe": {
+    "case": "cachetools-deprecated-parts-removed",
+    "fact": "attributes",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "7640f878edb112db": {
+    "case": "cachetools-deprecated-parts-removed",
+    "fact": "cache-clear",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "8ceabf74c754da37": {
+    "case": "cachetools-deprecated-parts-removed",
+    "fact": "info",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "911760386acf5d40": {
+    "case": "cachetools-deprecated-parts-removed",
+    "fact": "slots",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "d83840f90f01ba60": {
+    "case": "cachetools-deprecated-parts-removed",
+    "fact": "cache-none",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "025860a9496df981": {
+    "case": "cachetools-expiry-and-keys",
+    "fact": "hashkey-method",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "053f5c00978f7902": {
+    "case": "cachetools-expiry-and-keys",
+    "fact": "cachedmethod-key",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "093a15c881f366d6": {
+    "case": "cachetools-expiry-and-keys",
+    "fact": "cached-key",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "0f29c8f96eb18c61": {
+    "case": "cachetools-expiry-and-keys",
+    "fact": "lru",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "684364c9dd9d1bec": {
+    "case": "cachetools-expiry-and-keys",
+    "fact": "plain-dict",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "c3833df4abaf5d99": {
+    "case": "cachetools-expiry-and-keys",
+    "fact": "ttl-boundary",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "e8366fa56d5ed1bc": {
+    "case": "cachetools-expiry-and-keys",
+    "fact": "maxsize-default",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "fa09d02ab5bf4cd1": {
+    "case": "cachetools-expiry-and-keys",
+    "fact": "expire",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "247ef5213562367e": {
+    "case": "cattrs-abstract-sets",
+    "fact": "only-frozenset",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "3170210dcda7d7d1": {
+    "case": "cattrs-abstract-sets",
+    "fact": "sets-to-lists",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "6a3c2350187a0d41": {
+    "case": "cattrs-abstract-sets",
+    "fact": "sequence-list",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "932f86d77373a1c8": {
+    "case": "cattrs-abstract-sets",
+    "fact": "mutable-set",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "9d60f6803ca82f52": {
+    "case": "cattrs-abstract-sets",
+    "fact": "frozenset",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "b7b297a205471d17": {
+    "case": "cattrs-abstract-sets",
+    "fact": "abstract-set",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "c0320f3a18a11d33": {
+    "case": "cattrs-abstract-sets",
+    "fact": "any-iterable",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ef0816d70ab54f7d": {
+    "case": "cattrs-abstract-sets",
+    "fact": "typing-set",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "23c806a20b392b73": {
+    "case": "cattrs-renamed-parameter",
+    "fact": "rename",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "429e1cc5f57ccf45": {
+    "case": "cattrs-renamed-parameter",
+    "fact": "omit",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "47293ad8a692b54d": {
+    "case": "cattrs-renamed-parameter",
+    "fact": "extra-keys",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "7d9e454c217fe75a": {
+    "case": "cattrs-renamed-parameter",
+    "fact": "gen-module",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "8c4f486b5ef55805": {
+    "case": "cattrs-renamed-parameter",
+    "fact": "import-name",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "a9f9739adc7181eb": {
+    "case": "cattrs-renamed-parameter",
+    "fact": "omit-class",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "ac7275d755ce6e9c": {
+    "case": "cattrs-renamed-parameter",
+    "fact": "omit-attribute",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "13fb1545d700aefd": {
+    "case": "isort-parallel-default",
+    "fact": "jobs",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "2355cc43b138af29": {
+    "case": "isort-parallel-default",
+    "fact": "skip-default",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "294806dda1ddc194": {
+    "case": "isort-parallel-default",
+    "fact": "skip-file",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "8cf6893d4d41823c": {
+    "case": "isort-parallel-default",
+    "fact": "skip-twice",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "9459be6926456c1b": {
+    "case": "isort-parallel-default",
+    "fact": "skip-line",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "dce99fc79d7ef3b5": {
+    "case": "isort-parallel-default",
+    "fact": "combine-star",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "e6c17892397def2f": {
+    "case": "isort-parallel-default",
+    "fact": "reverse-relative",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "30cb9155efab3648": {
+    "case": "isort-stdlib-list",
+    "fact": "single-line",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "32a1934de4012f79": {
+    "case": "isort-stdlib-list",
+    "fact": "filter-files",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "3b497fc57069c9d4": {
+    "case": "isort-stdlib-list",
+    "fact": "add-import",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "bbdfca0efc3ae55b": {
+    "case": "isort-stdlib-list",
+    "fact": "append-only",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "d25aab48a65ac9fd": {
+    "case": "isort-stdlib-list",
+    "fact": "extend-skip",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "e25ca1e40ae8d19f": {
+    "case": "isort-stdlib-list",
+    "fact": "stdlib-list",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "f0a930fdc01b4b44": {
+    "case": "isort-stdlib-list",
+    "fact": "pyproject",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "08531e378e5f0f2b": {
+    "case": "more-itertools-breaking-cleanup",
+    "fact": "zip-equal",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "479762a763d16fb3": {
+    "case": "more-itertools-breaking-cleanup",
+    "fact": "everseen-order",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "4ef95fb4f1f0f6c9": {
+    "case": "more-itertools-breaking-cleanup",
+    "fact": "window-larger",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "669bc9705f0471a6": {
+    "case": "more-itertools-breaking-cleanup",
+    "fact": "grouper-strict",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "7d844399d71170b6": {
+    "case": "more-itertools-breaking-cleanup",
+    "fact": "locate-pred",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "9e68ca64d703fdf7": {
+    "case": "more-itertools-breaking-cleanup",
+    "fact": "callback",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "beaaa6908acf3e55": {
+    "case": "more-itertools-breaking-cleanup",
+    "fact": "unhashable",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "f38b898851796927": {
+    "case": "more-itertools-breaking-cleanup",
+    "fact": "unhashable-slow",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "1a957d380596ddcd": {
+    "case": "more-itertools-stricter-sizes",
+    "fact": "range-negative",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "49a8cc8cad3f8b39": {
+    "case": "more-itertools-stricter-sizes",
+    "fact": "one-too-short",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "8323481c2094eab8": {
+    "case": "more-itertools-stricter-sizes",
+    "fact": "chunked-short",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "b43ef33e8049dae7": {
+    "case": "more-itertools-stricter-sizes",
+    "fact": "split-unlimited",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "b5d06d1c2e0c7418": {
+    "case": "more-itertools-stricter-sizes",
+    "fact": "chain-strings",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ea4d0c657e154bed": {
+    "case": "more-itertools-stricter-sizes",
+    "fact": "bucket-missing",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "ebf99d6bffe55926": {
+    "case": "more-itertools-stricter-sizes",
+    "fact": "max-count",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ec53a9a905a3cd9a": {
+    "case": "more-itertools-stricter-sizes",
+    "fact": "seekable-maxlen",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "287b1587dffd68e6": {
+    "case": "packaging-legacy-versions-removed",
+    "fact": "extra-error",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "4e25873b191a78f0": {
+    "case": "packaging-legacy-versions-removed",
+    "fact": "override-env",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "8ed6bcc52f874ffd": {
+    "case": "packaging-legacy-versions-removed",
+    "fact": "url-requirement",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "8fd45fb0d6ef97f5": {
+    "case": "packaging-legacy-versions-removed",
+    "fact": "release-zeros",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "cc06ab76a3148396": {
+    "case": "packaging-legacy-versions-removed",
+    "fact": "filter-prerelease",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "d8b43b57f80a0939": {
+    "case": "packaging-legacy-versions-removed",
+    "fact": "invalid-version",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "f76f3c1869ae63fc": {
+    "case": "packaging-legacy-versions-removed",
+    "fact": "parse-legacy",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "f8db4562e69694e0": {
+    "case": "packaging-legacy-versions-removed",
+    "fact": "legacy-specifier",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "26bc02e23cb73ac0": {
+    "case": "packaging-prerelease-rules",
+    "fact": "prereleases-true",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "4aa167c3d04ee0a7": {
+    "case": "packaging-prerelease-rules",
+    "fact": "empty-set",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "55d0690749738039": {
+    "case": "packaging-prerelease-rules",
+    "fact": "specifier-filter-only-pre",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "58f87a86bc328570": {
+    "case": "packaging-prerelease-rules",
+    "fact": "in-operator",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "595e1c8def4fadef": {
+    "case": "packaging-prerelease-rules",
+    "fact": "contains-default",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "7f57fd64f49cccc4": {
+    "case": "packaging-prerelease-rules",
+    "fact": "filter-smarter",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "93e0f9c2613d6687": {
+    "case": "packaging-prerelease-rules",
+    "fact": "set-filter-only-pre",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "eebeb27c17e302fd": {
+    "case": "packaging-prerelease-rules",
+    "fact": "combine",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "16ec856f8952e6bf": {
+    "case": "structlog-exception-groups",
+    "fact": "dunder",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "2b7b1e9ab77d4ca9": {
+    "case": "structlog-exception-groups",
+    "fact": "stack-info",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "2df3cb01ded720f5": {
+    "case": "structlog-exception-groups",
+    "fact": "filter-level",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "30526ad4ad329cbf": {
+    "case": "structlog-exception-groups",
+    "fact": "pretty-both-keys",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "6f0240ac71138558": {
+    "case": "structlog-exception-groups",
+    "fact": "dict-json",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "d686402db905d3e4": {
+    "case": "structlog-exception-groups",
+    "fact": "pretty-like-default",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "e4a7ddb05937dcba": {
+    "case": "structlog-exception-groups",
+    "fact": "pretty-removes",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "efe893ec944dc654": {
+    "case": "structlog-exception-groups",
+    "fact": "no-exc-info",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "2e5697abfdccbfa0": {
+    "case": "structlog-proxy-context",
+    "fact": "bind-copy",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "5d85ca3be7050016": {
+    "case": "structlog-proxy-context",
+    "fact": "exception-info",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "8d9dc64751ab1038": {
+    "case": "structlog-proxy-context",
+    "fact": "reset",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "b7e286e2c39291bb": {
+    "case": "structlog-proxy-context",
+    "fact": "isinstance",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ca9ba52aa5aeb720": {
+    "case": "structlog-proxy-context",
+    "fact": "lazy",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "dbc9500b02f5321e": {
+    "case": "structlog-proxy-context",
+    "fact": "inspect-context",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "e2514cda9d791691": {
+    "case": "structlog-proxy-context",
+    "fact": "initial-values",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ee8492ba49843caf": {
+    "case": "structlog-proxy-context",
+    "fact": "get-logger",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "44a9efe205a86b4c": {
+    "case": "urllib3-json-headers-kept",
+    "fact": "json-type",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "573cca8d7e59a7dc": {
+    "case": "urllib3-json-headers-kept",
+    "fact": "fields-query",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "61cf30220947b0fa": {
+    "case": "urllib3-json-headers-kept",
+    "fact": "json-own-type",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "8043288f5b1d7fcf": {
+    "case": "urllib3-json-headers-kept",
+    "fact": "reader",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "863ce09fbc3388fb": {
+    "case": "urllib3-json-headers-kept",
+    "fact": "too-many",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "8a5398805019edbf": {
+    "case": "urllib3-json-headers-kept",
+    "fact": "no-retries",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "da0a13d8b1d9d8d6": {
+    "case": "urllib3-json-headers-kept",
+    "fact": "header-dict",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "0aef8f3f04cbc9c1": {
+    "case": "urllib3-secure-extra-removed",
+    "fact": "pyopenssl",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "25bf786281366fef": {
+    "case": "urllib3-secure-extra-removed",
+    "fact": "securetransport",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "2f3029712eaf0f6b": {
+    "case": "urllib3-secure-extra-removed",
+    "fact": "tls12",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "47128ef8a6440fde": {
+    "case": "urllib3-secure-extra-removed",
+    "fact": "brotli-extra",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "51c5a9af1df3d3fe": {
+    "case": "urllib3-secure-extra-removed",
+    "fact": "secure-extra",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "a89fa8ddfc1bf0bb": {
+    "case": "urllib3-secure-extra-removed",
+    "fact": "python-37",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "dcddeefe7440bd4a": {
+    "case": "urllib3-secure-extra-removed",
+    "fact": "getheaders",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "def58cbdbe541a40": {
+    "case": "urllib3-secure-extra-removed",
+    "fact": "three-redirects",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  }
+}
