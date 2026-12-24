@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 
 /* Phantom's mark: a guide is a line, and it breaks where the guide stopped being true. */
@@ -45,8 +47,16 @@ export function Releases({ from, to }: { from: string; to: string }) {
 export type Mark = { id: string; verdict: "wrong" | "unsure" | "true"; label: string };
 
 /** The whole guide at a glance: a line with one part for each statement, broken where one is
- *  wrong. The marks lead to the statements. */
-export function GuideLine({ marks }: { marks: Mark[] }) {
+ *  wrong. The marks lead to the statements, or call `choose`. */
+export function GuideLine({
+  marks,
+  chosen,
+  choose,
+}: {
+  marks: Mark[];
+  chosen?: string;
+  choose?: (id: string) => void;
+}) {
   return (
     <div className="flex h-10 items-center">
       {marks.map((m) =>
@@ -56,6 +66,12 @@ export function GuideLine({ marks }: { marks: Mark[] }) {
           <a
             key={m.id}
             href={`#s-${m.id}`}
+            onClick={(e) => {
+              if (!choose) return;
+              e.preventDefault();
+              choose(m.id);
+            }}
+            aria-current={m.id === chosen || undefined}
             title={m.label}
             aria-label={`${m.verdict === "wrong" ? "Wrong" : "Needs a look"}: ${m.label}`}
             className="group flex h-full min-w-2.5 flex-1 items-center justify-center rounded-md"
@@ -63,7 +79,9 @@ export function GuideLine({ marks }: { marks: Mark[] }) {
             <span
               className={cn(
                 "w-1 -skew-x-12 rounded-[1px] transition-[height] group-hover:h-10",
-                m.verdict === "wrong" ? "h-8 bg-wrong" : "h-5 bg-unsure"
+                m.verdict === "wrong" ? "h-8 bg-wrong" : "h-5 bg-unsure",
+                m.id === chosen && "h-10 w-1.5 shadow-[0_0_18px_2px_currentColor]",
+                m.verdict === "wrong" ? "text-wrong/60" : "text-unsure/60"
               )}
             />
           </a>

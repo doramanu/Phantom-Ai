@@ -1,0 +1,385 @@
+{
+ "guide": "docs/quickstart.md",
+ "source": "https://github.com/encode/httpx/blob/0.19.0/docs/quickstart.md",
+ "package": "httpx",
+ "old": "0.19.0",
+ "new": "0.20.0",
+ "last": "0.24.0",
+ "model": "gemini-flash-lite-latest",
+ "statements": [
+  {
+   "id": "1",
+   "content": "HTTPX supports making a GET request using httpx.get.",
+   "cited": "r = httpx.get('https://httpbin.org/get')",
+   "verdict": "true"
+  },
+  {
+   "id": "2",
+   "content": "HTTPX supports making an HTTP POST request using httpx.post.",
+   "cited": "r = httpx.post('https://httpbin.org/post', data={'key': 'value'})",
+   "verdict": "true"
+  },
+  {
+   "id": "3",
+   "content": "HTTPX supports making PUT requests using httpx.put.",
+   "cited": "r = httpx.put('https://httpbin.org/put', data={'key': 'value'})",
+   "verdict": "true"
+  },
+  {
+   "id": "4",
+   "content": "HTTPX supports making DELETE requests using httpx.delete.",
+   "cited": "r = httpx.delete('https://httpbin.org/delete')",
+   "verdict": "true"
+  },
+  {
+   "id": "5",
+   "content": "HTTPX supports making HEAD requests using httpx.head.",
+   "cited": "r = httpx.head('https://httpbin.org/get')",
+   "verdict": "true"
+  },
+  {
+   "id": "6",
+   "content": "HTTPX supports making OPTIONS requests using httpx.options.",
+   "cited": "r = httpx.options('https://httpbin.org/get')",
+   "verdict": "true"
+  },
+  {
+   "id": "7",
+   "content": "URL query parameters can be included in the request using the params keyword.",
+   "cited": "use the `params` keyword",
+   "verdict": "true"
+  },
+  {
+   "id": "8",
+   "content": "You can pass a list of items as a value.",
+   "cited": "You can also pass a list of items as a value",
+   "verdict": "true"
+  },
+  {
+   "id": "9",
+   "content": "HTTPX automatically handles decoding response content into Unicode text.",
+   "cited": "HTTPX will automatically handle decoding the response content into Unicode text.",
+   "verdict": "true"
+  },
+  {
+   "id": "10",
+   "content": "When the response lacks an explicit encoding, HTTPX attempts to automatically determine an encoding to use.",
+   "cited": "In some cases the response may not contain an explicit encoding, in which case HTTPX will attempt to automatically determine an encoding to use.",
+   "verdict": "true"
+  },
+  {
+   "id": "11",
+   "content": "The automatically determined encoding defaults to UTF-8.",
+   "cited": "This defaults to UTF-8",
+   "verdict": "true"
+  },
+  {
+   "id": "12",
+   "content": "The encoding can be explicitly set by assigning a value to r.encoding.",
+   "cited": "r.encoding = 'ISO-8859-1'",
+   "verdict": "true"
+  },
+  {
+   "id": "13",
+   "content": "The response content can be accessed as bytes for non-text responses.",
+   "cited": "The response content can also be accessed as bytes, for non-text responses:",
+   "verdict": "true"
+  },
+  {
+   "id": "14",
+   "content": "gzip and deflate HTTP response encodings are automatically decoded.",
+   "cited": "Any `gzip` and `deflate` HTTP response encodings will automatically be decoded for you.",
+   "verdict": "true"
+  },
+  {
+   "id": "15",
+   "content": "The brotli response encoding is supported if brotlipy is installed.",
+   "cited": "If `brotlipy` is installed, then the `brotli` response encoding will also be supported.",
+   "verdict": "true"
+  },
+  {
+   "id": "16",
+   "content": "To include additional headers in the outgoing request, use the headers keyword argument",
+   "cited": "To include additional headers in the outgoing request, use the `headers` keyword argument",
+   "verdict": "true"
+  },
+  {
+   "id": "17",
+   "content": "Form encoded data can also include multiple values from a given key.",
+   "cited": "Form encoded data can also include multiple values from a given key.",
+   "verdict": "true"
+  },
+  {
+   "id": "18",
+   "content": "You can explicitly set the filename and content type by using a tuple of items for the file value.",
+   "cited": "You can also explicitly set the filename and content type, by using a tuple of items for the file value:",
+   "verdict": "true"
+  },
+  {
+   "id": "19",
+   "content": "To include non-file data fields in the multipart form, use the data parameter.",
+   "cited": "If you need to include non-file data fields in the multipart form, use the `data=...` parameter:",
+   "verdict": "true"
+  },
+  {
+   "id": "20",
+   "content": "For other encodings, the content=... parameter accepts either a bytes type or a generator that yields bytes.",
+   "cited": "For other encodings, you should use the `content=...` parameter, passing either a `bytes` type or a generator that yields `bytes`.",
+   "verdict": "true"
+  },
+  {
+   "id": "21",
+   "content": "Status codes can be accessed by their text phrase using httpx.codes.OK.",
+   "cited": "r.status_code == httpx.codes.OK",
+   "verdict": "true"
+  },
+  {
+   "id": "22",
+   "content": "An exception can be raised for Client or Server error responses (4xx or 5xx status codes).",
+   "cited": "We can raise an exception for any Client or Server error responses (4xx or 5xx status codes):",
+   "verdict": "unsure",
+   "quote": "Previously only 4xx and 5xx status codes would result in an exception.",
+   "reason": "The statement says 4xx or 5xx status codes raise exceptions. The change notes it now raises for any response except 2xx, which still includes 4xx and 5xx.",
+   "test": {
+    "code": "import httpx\nfrom phantom import serve\n\ndef old_behaviour():\n    try:\n        with serve(lambda path: (400, {}, b'error')) as url:\n            with httpx.Client() as client:\n                res = client.get(url)\n                res.raise_for_status()\n        return False\n    except httpx.HTTPStatusError:\n        try:\n            with serve(lambda path: (200, {}, b'ok')) as url:\n                with httpx.Client() as client:\n                    res = client.get(url)\n                    res.raise_for_status()\n            return True\n        except httpx.HTTPStatusError:\n            return False\n    except Exception:\n        return False\n\ndef new_behaviour():\n    try:\n        with serve(lambda path: (400, {}, b'error')) as url:\n            with httpx.Client() as client:\n                res = client.get(url)\n                res.raise_for_status()\n        return False\n    except httpx.HTTPStatusError:\n        try:\n            with serve(lambda path: (200, {}, b'ok')) as url:\n                with httpx.Client() as client:\n                    res = client.get(url)\n                    res.raise_for_status()\n            return False\n        except httpx.HTTPStatusError:\n            return True\n    except Exception:\n        return False\n",
+    "outcome": "still_true",
+    "why": null
+   },
+   "fix": {
+    "old": "We can raise an exception for any Client or Server error responses (4xx or 5xx status codes):",
+    "new": "We can raise an exception for any responses except those with 2xx status codes:",
+    "warning": null,
+    "words": [
+     {
+      "op": "same",
+      "text": "We can raise an exception for any "
+     },
+     {
+      "op": "removed",
+      "text": "Client or Server error "
+     },
+     {
+      "op": "same",
+      "text": "responses "
+     },
+     {
+      "op": "removed",
+      "text": "(4xx or 5xx "
+     },
+     {
+      "op": "added",
+      "text": "except those with 2xx "
+     },
+     {
+      "op": "same",
+      "text": "status "
+     },
+     {
+      "op": "removed",
+      "text": "codes): "
+     },
+     {
+      "op": "added",
+      "text": "codes:"
+     }
+    ]
+   },
+   "review": {
+    "theirs": "We can raise an exception for any responses which are not a 2xx success code:",
+    "comment": "The old sentence was still true, but no longer complete. HTTPX changed it too, and Phantom's correction says the same."
+   }
+  },
+  {
+   "id": "23",
+   "content": "Any successful response codes return None rather than raising an exception.",
+   "cited": "Any successful response codes will simply return `None` rather than raising an exception.",
+   "verdict": "wrong",
+   "quote": "The `raise_for_status()` method will now raise an exception for any responses except those with 2xx status codes.",
+   "reason": "Only 2xx response codes return None; other codes now raise exceptions.",
+   "test": {
+    "code": "import sys\nfrom phantom import serve\nimport httpx\n\ndef old_behaviour():\n    with serve(lambda path: (301, {'Location': '/target'}, b'')) as url:\n        client = httpx.Client()\n        try:\n            response = client.get(url + '/')\n            # In old versions (e.g. < 0.20.0), a redirect response might return None\n            # or raise_for_status() behavior was different.\n            # Wait, the claim specifically talks about \"Any successful response codes return None rather than raising an exception.\"\n            # Let's check response.raise_for_status() for a 3xx or 2xx.\n            # Actually, raise_for_status() returns self in new versions, but in very old versions?\n            # Let's test response.raise_for_status() on a 301 or 400 or 200.\n            # In old versions, raise_for_status() only raised for 4xx/5xx. For 3xx it did nothing (returned None).\n            res = client.get(url + '/target')\n            # Let's test raise_for_status() on a 301 response if we can get one without following.\n            # Or let's test raise_for_status() return value or exception.\n        except Exception:\n            return False\n            \n    # Let's use a more direct test for raise_for_status() on 3xx or similar, \n    # or the claim: \"Any successful response codes return None rather than raising an exception.\"\n    # Wait, raise_for_status() on 2xx returns None in both? \n    # Wait! In new httpx, raise_for_status() returns the response itself (not None).\n    # Let's check what raise_for_status() returns on a 200 response:\n    with serve(lambda path: (200, {}, b'ok')) as url:\n        r = httpx.get(url + '/')\n        val = r.raise_for_status()\n        # In old httpx, raise_for_status() returns None.\n        # In new httpx (>= 0.20.0), raise_for_status() returns the response instance `self`.\n        return val is None\n\ndef new_behaviour():\n    with serve(lambda path: (200, {}, b'ok')) as url:\n        r = httpx.get(url + '/')\n        val = r.raise_for_status()\n        # In new httpx, raise_for_status() returns the response (not None, it returns self).\n        return val is not None\n",
+    "outcome": "inconclusive",
+    "why": "in 0.19.0: old_behaviour False; new_behaviour False | in 0.24.0: old_behaviour True; new_behaviour False"
+   },
+   "fix": {
+    "old": "Any successful response codes will simply return `None` rather than raising an exception.",
+    "new": "2xx response codes will simply return `None` rather than raising an exception.",
+    "warning": null,
+    "words": [
+     {
+      "op": "removed",
+      "text": "Any successful "
+     },
+     {
+      "op": "added",
+      "text": "2xx "
+     },
+     {
+      "op": "same",
+      "text": "response codes will simply return `None` rather than raising an exception."
+     }
+    ]
+   },
+   "review": {
+    "theirs": "Any successful response codes will simply return `None` rather than raising an exception.",
+    "comment": "A false alarm. HTTPX kept this sentence, and it was still right."
+   }
+  },
+  {
+   "id": "24",
+   "content": "The response headers are available as a dictionary-like interface.",
+   "cited": "The response headers are available as a dictionary-like interface.",
+   "verdict": "true"
+  },
+  {
+   "id": "25",
+   "content": "The Headers data type is case-insensitive.",
+   "cited": "The `Headers` data type is case-insensitive",
+   "verdict": "true"
+  },
+  {
+   "id": "26",
+   "content": "Multiple values for a single response header are represented as a single comma-separated value.",
+   "cited": "Multiple values for a single response header are represented as a single comma-separated value",
+   "verdict": "true"
+  },
+  {
+   "id": "27",
+   "content": "Cookies are returned in a Cookies instance, which is a dict-like data structure with additional API for accessing cookies by their domain or path.",
+   "cited": "Cookies are returned in a `Cookies` instance, which is a dict-like data structure with additional API for accessing cookies by their domain or path.",
+   "verdict": "true"
+  },
+  {
+   "id": "28",
+   "content": "By default, HTTPX will follow redirects for all HTTP methods.",
+   "cited": "HTTPX will follow redirects for all HTTP methods.",
+   "verdict": "unsure",
+   "quote": null,
+   "reason": "Redirects are no longer automatically followed by default.",
+   "test": {
+    "code": "from phantom import serve\nimport httpx\n\ndef old_behaviour():\n    with serve(lambda path: (302, {'Location': '/target'}, b'') if path == '/source' else (200, {}, b'ok')) as url:\n        try:\n            r = httpx.post(f\"{url}/source\")\n            return r.status_code == 200\n        except TypeError:\n            return False\n\ndef new_behaviour():\n    with serve(lambda path: (302, {'Location': '/target'}, b'') if path == '/source' else (200, {}, b'ok')) as url:\n        try:\n            r = httpx.post(f\"{url}/source\")\n            return r.status_code == 302\n        except TypeError:\n            return False\n",
+    "outcome": "changed",
+    "last_true": "0.19.0",
+    "first_wrong": "0.20.0",
+    "unclear_between": 0
+   },
+   "fix": {
+    "old": "By default, HTTPX will follow redirects for all HTTP methods.",
+    "new": "By default, HTTPX will not follow redirects.",
+    "warning": null,
+    "words": [
+     {
+      "op": "same",
+      "text": "By default, HTTPX will "
+     },
+     {
+      "op": "added",
+      "text": "not "
+     },
+     {
+      "op": "same",
+      "text": "follow "
+     },
+     {
+      "op": "removed",
+      "text": "redirects for all HTTP methods. "
+     },
+     {
+      "op": "added",
+      "text": "redirects."
+     }
+    ],
+    "confirmed": true
+   },
+   "review": {
+    "theirs": "By default, HTTPX will **not** follow redirects for all HTTP methods, although this can be explicitly enabled.",
+    "comment": "Phantom was right, and its correction says the same."
+   }
+  },
+  {
+   "id": "29",
+   "content": "The history property of the response contains a list of any redirect responses that were followed.",
+   "cited": "The `history` property of the response can be used to inspect any followed redirects. It contains a list of any redirect responses that were followed, in the order in which they were made.",
+   "verdict": "true"
+  },
+  {
+   "id": "30",
+   "content": "The default redirection handling can be modified with the allow_redirects parameter.",
+   "cited": "modify the default redirection handling with the allow_redirects parameter",
+   "verdict": "unsure",
+   "quote": null,
+   "reason": "The parameter was renamed from allow_redirects to follow_redirects.",
+   "test": {
+    "code": "import sys\nfrom phantom import serve\nimport httpx\n\ndef old_behaviour():\n    with serve(lambda path: (302, {'Location': '/target'}, b'') if path == '/start' else (200, {}, b'ok')) as url:\n        try:\n            r1 = httpx.get(url + '/start', allow_redirects=True)\n            r2 = httpx.get(url + '/start', allow_redirects=False)\n            return r1.status_code == 200 and r2.status_code == 302\n        except TypeError:\n            return False\n\ndef new_behaviour():\n    with serve(lambda path: (302, {'Location': '/target'}, b'') if path == '/start' else (200, {}, b'ok')) as url:\n        try:\n            r1 = httpx.get(url + '/start', follow_redirects=True)\n            r2 = httpx.get(url + '/start', follow_redirects=False)\n            return r1.status_code == 200 and r2.status_code == 302\n        except TypeError:\n            return False\n",
+    "outcome": "changed",
+    "last_true": "0.19.0",
+    "first_wrong": "0.20.0",
+    "unclear_between": 0
+   },
+   "fix": {
+    "old": "You can modify the default redirection handling with the allow_redirects parameter:",
+    "new": "You can modify the default redirection handling with the follow_redirects parameter:",
+    "warning": null,
+    "words": [
+     {
+      "op": "same",
+      "text": "You can modify the default redirection handling with the "
+     },
+     {
+      "op": "removed",
+      "text": "allow_redirects "
+     },
+     {
+      "op": "added",
+      "text": "follow_redirects "
+     },
+     {
+      "op": "same",
+      "text": "parameter:"
+     }
+    ],
+    "confirmed": true
+   },
+   "review": {
+    "theirs": "You can modify the default redirection handling with the `follow_redirects` parameter:",
+    "comment": "Phantom was right, and its correction says the same."
+   }
+  },
+  {
+   "id": "31",
+   "content": "HTTPX defaults to including reasonable timeouts for all network operations.",
+   "cited": "HTTPX defaults to including reasonable timeouts for all network operations",
+   "verdict": "true"
+  },
+  {
+   "id": "32",
+   "content": "If a connection is not properly established, HTTPX raises an error rather than hanging indefinitely.",
+   "cited": "if a connection is not properly established then it should always raise an error rather than hanging indefinitely.",
+   "verdict": "true"
+  },
+  {
+   "id": "33",
+   "content": "The default timeout for network inactivity is five seconds.",
+   "cited": "The default timeout for network inactivity is five seconds.",
+   "verdict": "true"
+  },
+  {
+   "id": "34",
+   "content": "HTTPX supports Basic and Digest HTTP authentication.",
+   "cited": "HTTPX supports Basic and Digest HTTP authentication.",
+   "verdict": "true"
+  },
+  {
+   "id": "35",
+   "content": "Basic authentication credentials are provided by passing a 2-tuple of plaintext str or bytes objects as the auth argument to the request functions.",
+   "cited": "pass a 2-tuple of plaintext `str` or `bytes` objects as the `auth` argument to the request functions:",
+   "verdict": "true"
+  },
+  {
+   "id": "36",
+   "content": "Credentials for Digest authentication require instantiating a DigestAuth object with the plaintext username and password as arguments.",
+   "cited": "To provide credentials for Digest authentication you'll need to instantiate a `DigestAuth` object with the plaintext username and password as arguments.",
+   "verdict": "true"
+  }
+ ]
+}

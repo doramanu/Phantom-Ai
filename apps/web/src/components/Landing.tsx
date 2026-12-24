@@ -42,9 +42,17 @@ export default function Landing() {
             Phantom reads every new release, finds the sentences it made wrong, and writes
             the correction. You decide what gets published.
           </p>
-          <Link href="/register" className={button}>
-            Create an account
-          </Link>
+          <p className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+            <Link href="/demo" className={button}>
+              See a real example
+            </Link>
+            <Link
+              href="/register"
+              className="rounded-full px-5 py-3.5 font-medium hover:bg-secondary"
+            >
+              Create an account
+            </Link>
+          </p>
         </div>
       </section>
 

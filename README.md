@@ -44,6 +44,10 @@ flowchart LR
 It can do this by itself while the app is running, continues after a crash or a daily limit,
 and lists the outcome on a report page. **It never publishes anything without your approval.**
 
+The page `/demo` shows one real, recorded result, without an account: the quickstart of HTTPX
+0.19.0 against the release note of 0.20.0, with what Phantom got right, wrong and missed. It is
+made by [`demo.py`](apps/api/evals/drift/demo.py) from saved answers.
+
 ## Results so far
 
 Whether each statement is really wrong was settled by running the old and the new software,
