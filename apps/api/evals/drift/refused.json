@@ -1,0 +1,107 @@
+{
+ "7dcb3d02ea626aae": "```python\nimport httpx\n\ndef answer(address):\n    if address == 'http://httpbin.org/cookies/set?chocolate=chip':\n        return (\n            302,\n            {'Location': 'http://httpbin.org/cookies', 'Set-Cookie': 'chocolate=chip; Path=/'},\n            b''\n        )\n    return (404, {}, b'Not Found')\n```",
+ "85f4af0ef48ded18": "```python\nimport httpx\n\ndef answer(address):\n    if address == 'http://github.com/':\n        return 301, {'Location': 'https://github.com/'}, b''\n    return 404, {}, b'Not Found'\n\n# Monkeypatch httpx transport to use answer() without internet\nimport httpx._transports.default\nclass MockTransport(httpx.BaseTransport):\n    def handle_request(self, request):\n        url = str(request.url)\n        status, headers, body = answer(url)\n        return httpx.Response(status, headers=headers, content=body, request=request)\n\nhttpx._client.Client._transport = MockTransport()\n```",
+ "96c802daa0464846": "```python\nimport httpx\n\ndef answer(address):\n    if address == 'http://github.com/':\n        return (301, {'Location': 'https://github.com/'}, b'')\n    elif address == 'https://github.com/':\n        return (200, {}, b'Hello World')\n    return (404, {}, b'Not Found')\n\noriginal_request = httpx.Client.request\ndef mock_request(self, method, url, *args, **kwargs):\n    status, headers, content = answer(str(url))\n    if 300 <= status < 400 and 'Location' in headers:\n        # Simulate redirect history\n        response1 = original_request(self, method, url, *args, **kwargs)\n        # Manually construct history chain for the test\n        response2 = original_request(self, method, headers['Location'], *args, **kwargs)\n        response2.history = [response1]\n        return response2\n    return original_request(self, method, url, *args, **kwargs)\n\n# Hook into httpx to use our offline answers\nimport types\nhttpx.Client.request = mock_request\n```",
+ "a00de6b0c7bebbd7": "```python\nimport httpx\n\ndef answer(address):\n    if address == 'http://github.com/':\n        return (301, {'Location': 'https://github.com/'}, b'')\n    return (404, {}, b'')\n```",
+ "cc5d627e40965ec0": "```python\nfrom packaging.specifiers import SpecifierSet\n```",
+ "e2de9fc93b1f5978": "```python\nfrom packaging.markers import Marker\n```",
+ "e5768dcd75a95498": "```python\nfrom packaging.specifiers import SpecifierSet\n```",
+ "edba58ba856d131a": "```python\nimport httpx\n\ndef answer(address):\n    if address == 'http://github.com/':\n        return (301, {'Location': 'https://github.com/'}, b'')\n    elif address == 'https://github.com/':\n        return (200, {}, b'body')\n    return (404, {}, b'')\n```",
+ "run-15f3d530a768fd96": {
+  "id": "8295dbcd-acaf-42d9-8c52-aa886ee61b32",
+  "python": "3.12",
+  "releases": 2,
+  "tests": {
+   "filter 0": {
+    "first_wrong": "26.0",
+    "last_true": "25.0",
+    "outcome": "changed",
+    "unclear_between": 0
+   },
+   "filter 1": {
+    "outcome": "inconclusive",
+    "why": "in 25.0: old_behaviour True; new_behaviour AssertionError: list(SpecifierSet(\">=1.2.3\").filter([\"1.2\", \"1.5a1\"])) Expected: ['1.2', '1.5a1'] Got: [] | in 26.0: old_behaviour AssertionError: list(SpecifierSet(\">=1.2.3\").filter([\"1.2\", \"1.5a1\"])) Expected: [] Got: ['1.5a1']; new_behaviour AssertionError: list(SpecifierSet(\">=1.2.3\").filter([\"1.2\", \"1.5a1\"])) Expected: ['1.2', '1.5a1'] Got: ['1.5a1']"
+   },
+   "filter 2": {
+    "outcome": "inconclusive",
+    "why": "in 25.0: old_behaviour True; new_behaviour AssertionError: list(SpecifierSet(\">=1.2.3\").filter([\"1.2\", \"1.5a1\"], prereleases=False)) Expected: ['1.5a1'] Got: [] | in 26.0: old_behaviour AssertionError: list(SpecifierSet(\">=1.2.3\").filter([\"1.2\", \"1.5a1\"])) Expected: [] Got: ['1.5a1']; new_behaviour AssertionError: list(SpecifierSet(\">=1.2.3\").filter([\"1.2\", \"1.5a1\"], prereleases=False)) Expected: ['1.5a1'] Got: []"
+   },
+   "in 0": {
+    "first_wrong": "26.0",
+    "last_true": "25.0",
+    "outcome": "changed",
+    "unclear_between": 0
+   },
+   "in 1": {
+    "outcome": "inconclusive",
+    "why": "in 25.0: old_behaviour True; new_behaviour AssertionError: \"1.3.0a1\" in SpecifierSet(\">=1.0.0,!=1.0.1\", prereleases=False) Expected: True Got: False | in 26.0: old_behaviour AssertionError: \"1.3.0a1\" in SpecifierSet(\">=1.0.0,!=1.0.1\") Expected: False Got: True; new_behaviour AssertionError: \"1.3.0a1\" in SpecifierSet(\">=1.0.0,!=1.0.1\", prereleases=False) Expected: True Got: False"
+   }
+  }
+ },
+ "run-9ef7b69e7e895d2d": {
+  "id": "fdecf743-bda9-41c5-a466-2d1c0e3947bd",
+  "python": "3.10",
+  "releases": 2,
+  "tests": {
+   "cookie 0": {
+    "first_wrong": "0.20.0",
+    "last_true": "0.19.0",
+    "outcome": "changed",
+    "unclear_between": 0
+   },
+   "cookie 1": {
+    "outcome": "inconclusive",
+    "why": "in 0.19.0: old_behaviour True; new_behaviour AssertionError: r = httpx.get('http://127.0.0.1:33487/http/httpbin.org/cookies/set?chocolate=chip', follow_redirects=True) Raised: TypeError: get() got an unexpected keyword argument 'follow_redirects' | in 0.20.0: old_behaviour AssertionError: r = httpx.get('http://127.0.0.1:35821/http/httpbin.org/cookies/set?chocolate=chip', allow_redirects=False) Raised: TypeError: get() got an unexpected keyword argument 'allow_redirects'; new_behaviour AssertionError: r.cookies['chocolate'] Raised: KeyError: 'chocolate'"
+   },
+   "cookie 2": {
+    "outcome": "inconclusive",
+    "why": "in 0.19.0: old_behaviour True; new_behaviour AssertionError: r = httpx.get('http://127.0.0.1:36071/http/httpbin.org/cookies/set?chocolate=chip', redirects=False) Raised: TypeError: get() got an unexpected keyword argument 'redirects' | in 0.20.0: old_behaviour AssertionError: r = httpx.get('http://127.0.0.1:34577/http/httpbin.org/cookies/set?chocolate=chip', allow_redirects=False) Raised: TypeError: get() got an unexpected keyword argument 'allow_redirects'; new_behaviour AssertionError: r = httpx.get('http://127.0.0.1:38665/http/httpbin.org/cookies/set?chocolate=chip', redirects=False) Raised: TypeError: get() got an unexpected keyword argument 'redirects'"
+   },
+   "followed 0": {
+    "first_wrong": "0.20.0",
+    "last_true": "0.19.0",
+    "outcome": "changed",
+    "unclear_between": 0
+   },
+   "followed 1": {
+    "outcome": "inconclusive",
+    "why": "in 0.19.0: old_behaviour True; new_behaviour AssertionError: r.url Expected: URL('http://github.com/') Got: URL('http://127.0.0.1:43483/https/github.com/') | in 0.20.0: old_behaviour AssertionError: r.url Expected: URL('https://github.com/') Got: URL('http://127.0.0.1:33517/http/github.com/'); new_behaviour AssertionError: r.history Expected: [<Response [301 Moved Permanently]>] Got: []"
+   },
+   "followed 2": {
+    "outcome": "inconclusive",
+    "why": "in 0.19.0: old_behaviour True; new_behaviour AssertionError: r = httpx.get('http://127.0.0.1:41925/http/github.com/', follow_redirects=True) Raised: TypeError: get() got an unexpected keyword argument 'follow_redirects' | in 0.20.0: old_behaviour AssertionError: r.url Expected: URL('https://github.com/') Got: URL('http://127.0.0.1:43773/http/github.com/'); new_behaviour AssertionError: r.history Expected: [] Got: [<Response [301 Moved Permanently]>]"
+   },
+   "not followed 0": {
+    "first_wrong": "0.20.0",
+    "last_true": "0.19.0",
+    "outcome": "changed",
+    "unclear_between": 0
+   },
+   "not followed 1": {
+    "outcome": "inconclusive",
+    "why": "in 0.19.0: old_behaviour True; new_behaviour AssertionError: r = httpx.get('http://127.0.0.1:46683/http/github.com/', follow_redirects=True) Raised: TypeError: get() got an unexpected keyword argument 'follow_redirects' | in 0.20.0: old_behaviour AssertionError: r = httpx.get('http://127.0.0.1:36561/http/github.com/', allow_redirects=False) Raised: TypeError: get() got an unexpected keyword argument 'allow_redirects'; new_behaviour AssertionError: r.status_code Expected: 301 Got: 404"
+   },
+   "not followed 2": {
+    "outcome": "inconclusive",
+    "why": "in 0.19.0: old_behaviour True; new_behaviour AssertionError: r.status_code Expected: 200 Got: 404 | in 0.20.0: old_behaviour AssertionError: r = httpx.get('http://127.0.0.1:40625/http/github.com/', allow_redirects=False) Raised: TypeError: get() got an unexpected keyword argument 'allow_redirects'; new_behaviour AssertionError: r.status_code Expected: 200 Got: 301"
+   }
+  }
+ },
+ "run-c3e42e70347745dc": {
+  "id": "be9b1ab7-702c-4a1c-b53e-6a7168170253",
+  "python": "3.10",
+  "releases": 2,
+  "tests": {
+   "extra 0": {
+    "first_wrong": "22.0",
+    "last_true": "21.3",
+    "outcome": "changed",
+    "unclear_between": 0
+   },
+   "extra 1": {
+    "outcome": "inconclusive",
+    "why": "in 21.3: old_behaviour True; new_behaviour AssertionError: extra.evaluate() Raised: packaging.markers.UndefinedEnvironmentName: 'extra' does not exist in evaluation environment. | in 22.0: old_behaviour AssertionError: extra.evaluate() Expected: Traceback (most recent call last): ... packaging.markers.UndefinedEnvironmentName: 'extra' does not exist in evaluation environment. Got: False; new_behaviour AssertionError: extra.evaluate() Expected: True Got: False"
+   }
+  }
+ }
+}

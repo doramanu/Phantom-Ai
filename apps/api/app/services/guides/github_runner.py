@@ -18,6 +18,7 @@ API = "https://api.github.com"
 WORKFLOW = "release-tests.yml"
 POLL_S = 8
 MAX_WAIT_S = 25 * 60  # the workflow itself stops after 20 minutes
+TRIES = 3
 MAX_JOB_CHARS = 60_000  # GitHub's limit for inputs is 65,535
 MAX_RESULT_BYTES = 2_000_000
 
@@ -43,10 +44,16 @@ def _client() -> httpx.AsyncClient:
 
 
 async def _call(client: httpx.AsyncClient, method: str, path: str, **kwargs):
-    try:
-        reply = await client.request(method, path, **kwargs)
-    except httpx.HTTPError as exc:
-        raise RunnerError("GitHub could not be reached") from exc
+    # Reading can be repeated after a lost connection. Starting a run cannot: it may
+    # have worked, and then two would run.
+    for left in reversed(range(TRIES if method == "GET" else 1)):
+        try:
+            reply = await client.request(method, path, **kwargs)
+            break
+        except httpx.HTTPError as exc:
+            if not left:
+                raise RunnerError("GitHub could not be reached") from exc
+            await asyncio.sleep(POLL_S)
     if reply.status_code in (401, 403, 404):
         raise RunnerError("GitHub refused: check the runner token and repository")
     if reply.is_error:

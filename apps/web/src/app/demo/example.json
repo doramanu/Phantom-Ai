@@ -367,11 +367,31 @@
    },
    "fix": {
     "old": "```pycon\n>>> r = httpx.get('http://httpbin.org/cookies/set?chocolate=chip', allow_redirects=False)\n>>> r.cookies['chocolate']\n'chip'\n```",
-    "refused": "A second look found the new sentence still wrong"
+    "confirmed": true,
+    "new": "```pycon\n>>> r = httpx.get('http://httpbin.org/cookies/set?chocolate=chip')\n>>> r.cookies['chocolate']\n'chip'\n```",
+    "warning": "The AI doubted this example, but a test ran it and got what it shows",
+    "words": [
+     {
+      "op": "same",
+      "text": "```pycon\n>>> r = "
+     },
+     {
+      "op": "removed",
+      "text": "httpx.get('http://httpbin.org/cookies/set?chocolate=chip', allow_redirects=False)\n"
+     },
+     {
+      "op": "added",
+      "text": "httpx.get('http://httpbin.org/cookies/set?chocolate=chip')\n"
+     },
+     {
+      "op": "same",
+      "text": ">>> r.cookies['chocolate']\n'chip'\n```"
+     }
+    ]
    },
    "review": {
     "theirs": ">>> r = httpx.get('https://httpbin.org/cookies/set?chocolate=chip') >>> r.cookies['chocolate'] 'chip'",
-    "comment": "Phantom was right: the example stopped working. It even wrote a good correction, but its own second look refused it by mistake."
+    "comment": "Phantom was right: the example stopped working. Its own second look wanted to refuse the correction, but a test showed that it works."
    }
   },
   {
@@ -568,11 +588,31 @@
    },
    "fix": {
     "old": "```pycon\n>>> r = httpx.get('http://github.com/', allow_redirects=False)\n>>> r.status_code\n301\n>>> r.history\n[]\n```",
-    "refused": "A second look found the new sentence still wrong"
+    "confirmed": true,
+    "new": "```pycon\n>>> r = httpx.get('http://github.com/')\n>>> r.status_code\n301\n>>> r.history\n[]\n```",
+    "warning": "The AI doubted this example, but a test ran it and got what it shows",
+    "words": [
+     {
+      "op": "same",
+      "text": "```pycon\n>>> r = "
+     },
+     {
+      "op": "removed",
+      "text": "httpx.get('http://github.com/', allow_redirects=False)\n"
+     },
+     {
+      "op": "added",
+      "text": "httpx.get('http://github.com/')\n"
+     },
+     {
+      "op": "same",
+      "text": ">>> r.status_code\n301\n>>> r.history\n[]\n```"
+     }
+    ]
    },
    "review": {
     "theirs": ">>> r = httpx.get('http://github.com/', follow_redirects=True) >>> r.url URL('https://github.com/') >>> r.status_code 200",
-    "comment": "Phantom was right. The model had passed this example, but the search for the old name found it. Again a good correction was refused by mistake."
+    "comment": "Phantom was right. The model had passed this example, but the search for the old name found it. Its correction is right too, although HTTPX chose to show something else here. Again only a test saved it from the second look."
    }
   },
   {

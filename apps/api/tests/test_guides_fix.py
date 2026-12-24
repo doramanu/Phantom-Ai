@@ -269,6 +269,79 @@ def test_without_a_confirmed_alarm_or_after_a_failed_test_it_is_marked_untested(
     fixes.update.assert_called_with(FIX, status="failed", note="no good")
 
 
+EXAMPLE = "```pycon\n>>> get(url, allow=False)\n301\n```"
+BETTER = "```pycon\n>>> get(url)\n301\n```"
+OLD_FAILS = {
+    "outcome": "inconclusive",
+    "why": "in 1: old_behaviour NameError: x; new_behaviour True | in 2: old_behaviour "
+    "False; new_behaviour True",
+}
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "result", "shown"),
+    [
+        (EXAMPLE, BETTER, {"outcome": "changed"}, True),
+        (EXAMPLE, BETTER, {"outcome": "still_true"}, False),
+        (EXAMPLE, BETTER, OLD_FAILS, False),
+        (EXAMPLE, BETTER, None, False),  # the test could not run
+        (EXAMPLE, "It no longer works.", {"outcome": "changed"}, False),
+        (EXAMPLE, "```pycon\n>>> get(url)\n```", {"outcome": "changed"}, False),
+        (EXAMPLE, BETTER.removesuffix("\n```"), {"outcome": "changed"}, False),
+        (OLD, NEW, {"outcome": "changed"}, False),
+    ],
+)
+def test_a_refused_example_is_shown_only_if_a_test_got_its_results(
+    job, monkeypatch, old, new, result, shown
+):
+    fixes, _ = job
+    monkeypatch.setattr(module, "find_place", lambda *_: Place(old))
+    asked = []
+
+    async def write(*_):
+        raise module.Refused(new)
+
+    async def ask(_router, messages, *_):
+        asked.append(messages)
+        return "```python\nfrom web import get\n```"
+
+    async def github(*_):
+        assert not fixes.update.call_args  # nothing is shown before it is proven
+        if not result:
+            raise RuntimeError("busy")
+        return {"tests": {"fix": result}}
+
+    monkeypatch.setattr(module, "write_fix", write)
+    monkeypatch.setattr(module, "ask", ask)
+    monkeypatch.setattr(module, "run_on_github", github)
+    asyncio.run(module.run_fix(FIX, DOC, USER, None))
+    last = fixes.update.call_args.kwargs
+    if shown:
+        fixes.update.assert_any_call(FIX, old_text=old, new_text=new)
+        assert last == {
+            "status": "ready",
+            "test_outcome": "passed",
+            "note": module.DOUBTED,
+        }
+    else:
+        fixes.update.assert_called_once()
+        assert last["status"] == "failed" and "second look" in last["note"]
+    # Whoever prepares the test must not know the new text.
+    assert not any("get(url)" in str(m) for m in asked)
+    assert len(asked) == (
+        2
+        if result == OLD_FAILS
+        else 1
+        if "get(url)\n301" in new and new.endswith("```")
+        else 0
+    )
+
+
+def test_a_javascript_example_is_not_run_as_python():
+    assert module.can_run("httpx", EXAMPLE, BETTER)
+    assert not module.can_run("npm:express", EXAMPLE, BETTER)
+
+
 # ---------- opening the pull request ----------
 
 
