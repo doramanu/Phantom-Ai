@@ -1,9 +1,11 @@
 import io
+import zipfile
 
 import pytest
 from docx import Document
 from pypdf import PdfWriter
 
+from app.services.rag import extract
 from app.services.rag.extract import ExtractionError, extract_pages
 
 
@@ -53,3 +55,36 @@ def test_unsupported_types_rejected(name):
 def test_empty_text_file_rejected():
     with pytest.raises(ExtractionError, match="No text found"):
         extract_pages("empty.txt", b"   \n  ")
+
+
+def word_file(name: str, size: int) -> bytes:
+    data = io.BytesIO()
+    Document().save(data)
+    with zipfile.ZipFile(data, "a", zipfile.ZIP_DEFLATED) as packed:
+        packed.writestr(name, b"0" * size)
+    return data.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("name", "mb"),
+    [
+        ("word/more.xml", extract.MAX_DOCX_XML_MB + 1),
+        ("word/media/image1.png", extract.MAX_DOCX_MB + 1),
+    ],
+)
+def test_a_word_file_that_unpacks_to_a_giant_is_refused(name, mb):
+    data = word_file(name, mb * 1024 * 1024)
+    assert len(data) < 1024 * 1024
+    with pytest.raises(ExtractionError, match="unpacked"):
+        extract_pages("small.docx", data)
+
+
+@pytest.mark.parametrize("code", ["utf-16", "utf-8", "utf-8-sig"])
+def test_text_files_from_windows_programs_can_be_read(code):
+    [page] = extract_pages("notes.txt", "Größe: 5".encode(code))
+    assert page.text == "Größe: 5"
+
+
+def test_characters_the_database_refuses_are_left_out():
+    [page] = extract_pages("notes.txt", b"one\x00 two")
+    assert page.text == "one two"
