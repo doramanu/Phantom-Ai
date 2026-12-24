@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import AppShell from "@/components/AppShell";
-import { KIND_COLOR, layoutSpans, type Span } from "@/lib/traceLayout";
+import { button, Loading, many, moment, Notice, Page, subtitle } from "@/components/kit";
+import { cn } from "@/lib/utils";
+import { KINDS, layoutSpans, type Span } from "@/lib/traceLayout";
 
 type Summary = {
   id: string;
@@ -19,79 +21,78 @@ type Summary = {
 };
 type Detail = Summary & { spans: Span[] };
 
-const fmt = (ms: number | null) =>
+const time = (ms: number | null) =>
   ms === null ? "-" : ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`;
 
+/** One answer: what happened when, from left to right. */
 function Waterfall({ trace }: { trace: Detail }) {
   const [open, setOpen] = useState<string | null>(null);
   const rows = layoutSpans(trace.spans, trace.duration_ms);
-  const top = useRef<HTMLElement>(null);
-  // It opens above the list, which may be out of sight.
-  useEffect(() => {
-    top.current?.scrollIntoView({ block: "nearest" });
-  }, []);
-
+  const kinds = Object.keys(KINDS).filter((k) => trace.spans.some((s) => s.kind === k));
   return (
-    <section ref={top} className="rounded border p-4">
-      <div className="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h2 className="font-semibold">
-          {trace.kind} request - {fmt(trace.duration_ms)}
-        </h2>
-        <span className="text-sm text-muted-foreground">
-          {trace.span_count} spans, {trace.llm_calls} model call
-          {trace.llm_calls === 1 ? "" : "s"}
-        </span>
-        {trace.status === "error" && (
-          <span className="text-sm text-wrong">failed: {trace.error}</span>
-        )}
+    <section className="pane space-y-6 p-6 sm:p-8">
+      <div className="space-y-2">
+        <h2 className={cn(subtitle, "break-words")}>{trace.input_preview || "This answer"}</h2>
+        <p className="text-sm text-muted-foreground">
+          {time(trace.duration_ms)} in all, {many(trace.span_count, "step")},{" "}
+          {many(trace.llm_calls, "model call")}
+        </p>
       </div>
-      {trace.input_preview && (
-        <p className="mb-3 text-sm text-muted-foreground">&ldquo;{trace.input_preview}&rdquo;</p>
+      {trace.status === "error" && <Notice>It failed: {trace.error}</Notice>}
+      {kinds.length > 0 && (
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+          {kinds.map((kind) => (
+            <li key={kind} className="flex items-center gap-2">
+              <span
+                aria-hidden
+                className="size-2.5 rounded-[3px]"
+                style={{ background: KINDS[kind].color }}
+              />
+              {KINDS[kind].label}
+            </li>
+          ))}
+        </ul>
       )}
-
-      <div className="mb-2 flex gap-3 text-xs text-muted-foreground">
-        {Object.entries(KIND_COLOR).map(([kind, color]) => (
-          <span key={kind} className="flex items-center gap-1">
-            <span className={`inline-block h-2 w-2 rounded-sm ${color}`} />
-            {kind}
-          </span>
-        ))}
-      </div>
-
       {rows.length === 0 && (
-        <p className="text-sm text-muted-foreground">No spans were recorded.</p>
+        <p className="text-sm text-muted-foreground">No steps were recorded.</p>
       )}
-      <ul className="space-y-1">
+      <ul className="-mx-3">
         {rows.map(({ span, depth, left, width }) => (
           <li key={span.id}>
             <button
               onClick={() => setOpen(open === span.id ? null : span.id)}
-              className="grid w-full grid-cols-[14rem_1fr_5rem] items-center gap-2 text-left text-sm hover:bg-muted"
+              className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 rounded-xl px-3 py-2.5 text-left text-sm hover:bg-secondary/40 sm:grid-cols-[minmax(0,11rem)_1fr_3.5rem]"
               aria-expanded={open === span.id}
             >
               <span
-                className={`truncate font-mono ${span.status === "error" ? "text-wrong" : ""}`}
+                className={cn(
+                  "truncate font-mono text-[13px]",
+                  span.status === "error" && "text-wrong"
+                )}
                 style={{ paddingLeft: `${depth * 12}px` }}
                 title={span.name}
               >
                 {span.name}
               </span>
-              <span className="relative h-4 rounded bg-muted">
-                <span
-                  className={`absolute top-0 h-4 rounded ${
-                    span.status === "error"
-                      ? "bg-red-500"
-                      : (KIND_COLOR[span.kind] ?? "bg-muted0")
-                  }`}
-                  style={{ left: `${left}%`, width: `${width}%` }}
-                />
+              <span className="text-right text-muted-foreground tabular-nums sm:order-last">
+                {time(span.duration_ms)}
               </span>
-              <span className="text-right text-muted-foreground">
-                {fmt(span.duration_ms)}
+              <span className="relative h-2 max-sm:col-span-2">
+                <span
+                  className="absolute h-2 rounded-r"
+                  style={{
+                    left: `${left}%`,
+                    width: `${width}%`,
+                    background:
+                      span.status === "error"
+                        ? "var(--wrong)"
+                        : (KINDS[span.kind] ?? KINDS.stage).color,
+                  }}
+                />
               </span>
             </button>
             {open === span.id && (
-              <pre className="mt-1 mb-2 ml-4 overflow-x-auto rounded bg-muted p-2 text-xs">
+              <pre className="mx-3 mt-1 mb-3 overflow-x-auto rounded-2xl border bg-background p-4 text-xs leading-relaxed">
                 {JSON.stringify(
                   {
                     started_at: `+${span.start_ms} ms`,
@@ -117,10 +118,14 @@ export default function TracesPage() {
   const [selected, setSelected] = useState<Detail | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  const place = useRef<HTMLDivElement>(null);
+
   const refresh = useCallback(async () => {
     try {
-      setTraces((await api("/api/traces?limit=50")).traces);
+      const list: Summary[] = (await api("/api/traces?limit=50")).traces;
+      setTraces(list);
       setMessage(null);
+      if (list[0]) setSelected(await api(`/api/traces/${list[0].id}`));
     } catch (e) {
       setMessage((e as Error).message);
     }
@@ -136,6 +141,8 @@ export default function TracesPage() {
     try {
       setSelected(await api(`/api/traces/${id}`));
       setMessage(null);
+      // On a phone it opens above the list, which may be out of sight.
+      place.current?.scrollIntoView({ block: "nearest" });
     } catch (e) {
       setMessage((e as Error).message);
     }
@@ -143,78 +150,59 @@ export default function TracesPage() {
 
   return (
     <AppShell>
-      <header className="flex items-center justify-between border-b p-4">
-        <div>
-          <h1 className="text-xl font-bold">Traces</h1>
-          <p className="text-sm text-muted-foreground">
-            Where each answer&apos;s time went: memory, document search, every
-            model attempt (including fallbacks) and tool call. Your latest 200
-            are kept.
-          </p>
-        </div>
-        <button onClick={refresh} className="rounded border px-3 py-1 text-sm">
-          Refresh
-        </button>
-      </header>
-
-      <div className="space-y-6 p-4">
-        {message && <p className="text-wrong">{message}</p>}
-        {!message && !traces && <p className="text-muted-foreground">Loading...</p>}
-        {traces && traces.length === 0 && (
-          <p className="text-muted-foreground">
-            No traces yet. Send a chat message, then refresh.
-          </p>
-        )}
-
-        {selected && <Waterfall key={selected.id} trace={selected} />}
-
-        {traces && traces.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="text-muted-foreground">
-                <tr>
-                  <th className="py-1">When</th>
-                  <th>Mode</th>
-                  <th>Request</th>
-                  <th>Status</th>
-                  <th>Duration</th>
-                  <th>Model calls</th>
-                </tr>
-              </thead>
-              <tbody>
+      <Page
+        title="Where the time of each answer went."
+        intro="Memory, search in your guides, every model that was tried and every tool. The latest 200 answers are kept."
+        action={
+          <button onClick={refresh} className={button.soft}>
+            Refresh
+          </button>
+        }
+      >
+        <div className="space-y-8">
+          <Notice>{message}</Notice>
+          {!message && !traces && <Loading>Fetching the latest answers...</Loading>}
+          {traces?.length === 0 && (
+            <p className="text-muted-foreground">
+              Nothing here yet. Ask something in a chat, then refresh.
+            </p>
+          )}
+          {traces && traces.length > 0 && (
+            <div className="grid items-start gap-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[19rem_minmax(0,1fr)]">
+              <div ref={place} className="min-w-0 scroll-mt-6 lg:sticky lg:top-8 lg:order-last">
+                {selected ? <Waterfall key={selected.id} trace={selected} /> : <Loading />}
+              </div>
+              <ul className="space-y-1">
                 {traces.map((t) => (
-                  <tr
-                    key={t.id}
-                    onClick={() => select(t.id)}
-                    className={`cursor-pointer border-t hover:bg-muted ${
-                      selected?.id === t.id ? "bg-muted" : ""
-                    }`}
-                  >
-                    <td className="py-1">
-                      {new Date(t.created_at).toLocaleString()}
-                    </td>
-                    <td>{t.kind}</td>
-                    <td className="max-w-xs text-muted-foreground">
-                      {/* The row takes the click; the button is for the keyboard. */}
-                      <button
-                        aria-pressed={selected?.id === t.id}
-                        className="block w-full truncate text-left"
-                      >
-                        {t.input_preview || "Show the steps"}
-                      </button>
-                    </td>
-                    <td className={t.status === "ok" ? "" : "text-wrong"}>
-                      {t.status}
-                    </td>
-                    <td>{fmt(t.duration_ms)}</td>
-                    <td>{t.llm_calls}</td>
-                  </tr>
+                  <li key={t.id}>
+                    <button
+                      onClick={() => select(t.id)}
+                      aria-pressed={selected?.id === t.id}
+                      className={cn(
+                        "block w-full rounded-2xl px-4 py-3 text-left text-sm",
+                        selected?.id === t.id ? "bg-secondary" : "hover:bg-secondary/40"
+                      )}
+                    >
+                      <span className="flex items-baseline justify-between gap-4">
+                        <span className="truncate font-medium">
+                          {t.input_preview || "An answer"}
+                        </span>
+                        <span className="shrink-0 text-muted-foreground tabular-nums">
+                          {time(t.duration_ms)}
+                        </span>
+                      </span>
+                      <span className="block truncate text-muted-foreground">
+                        {t.status === "error" && <span className="text-wrong">Failed, </span>}
+                        {t.kind}, {moment(t.created_at)}
+                      </span>
+                    </button>
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+              </ul>
+            </div>
+          )}
+        </div>
+      </Page>
     </AppShell>
   );
 }

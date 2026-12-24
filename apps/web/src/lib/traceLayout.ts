@@ -50,10 +50,11 @@ export function layoutSpans(spans: Span[], totalMs: number): Row[] {
   return rows;
 }
 
-export const KIND_COLOR: Record<string, string> = {
-  llm: "bg-blue-500",
-  retrieval: "bg-emerald-500",
-  memory: "bg-purple-500",
-  tool: "bg-amber-500",
-  stage: "bg-gray-500",
+/** Told apart also by people who see colours differently, on the dark background. */
+export const KINDS: Record<string, { label: string; color: string }> = {
+  llm: { label: "Model", color: "#5b8def" },
+  retrieval: { label: "Search in guides", color: "#2ba58a" },
+  memory: { label: "Memory", color: "#a07be0" },
+  tool: { label: "Tool", color: "#b98a2e" },
+  stage: { label: "Step", color: "#77777f" },
 };
