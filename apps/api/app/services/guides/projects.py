@@ -10,7 +10,7 @@ import logging
 from app.core.config import settings
 from app.services.guides import github_files, night_store, project_store, store
 from app.services.guides.github_files import GuideFile, Project, ProjectError
-from app.services.guides.statements import update_statements
+from app.services.guides.statements import all_read, update_statements
 from app.services.llm.router import LLMRouter
 from app.services.rag import store as documents
 from app.services.rag.embeddings import Embedder
@@ -83,15 +83,6 @@ async def _next_version(
     return "The new version could not be saved. Phantom will try again."
 
 
-def _unread(document: dict) -> bool:
-    """If its statements are not all found yet."""
-    return (
-        document["statements_status"] != "ready"
-        or document["statements_version"] != document["current_version"]
-        or document["statements_read"] is not None
-    )
-
-
 async def _update_guide(
     row: dict,
     guide: dict,
@@ -125,18 +116,37 @@ async def _update_guide(
     return None
 
 
-async def _find_statements(guides: list[dict], router: LLMRouter) -> None:
-    """Continues where the free limit stopped it the last time."""
+async def _unread(guide: dict) -> bool:
+    """If its statements are not all found yet."""
+    args = (guide["document_id"], guide["user_id"])
+    document = await asyncio.to_thread(store.get_document, *args)
+    if not document or document["status"] != "ready":
+        return False
+    rows = await asyncio.to_thread(store.list_statements, *args)
+    return document["statements_status"] != "ready" or not all_read(document, rows)
+
+
+async def _find_statements(guides: list[dict], router: LLMRouter) -> bool:
+    """Continues where the free limit stopped it the last time. False if there is
+    more to read."""
+    finished = True
     for guide in guides:
-        document_id, user_id = guide["document_id"], guide["user_id"]
-        document = await asyncio.to_thread(store.get_document, document_id, user_id)
-        if not document or document["status"] != "ready" or not _unread(document):
+        args = (guide["document_id"], guide["user_id"])
+        if not await _unread(guide):
             continue
-        if await asyncio.to_thread(store.claim_statements, document_id, user_id):
-            await update_statements(document_id, user_id, router)
-            after = await asyncio.to_thread(store.get_document, document_id, user_id)
+        if await asyncio.to_thread(store.claim_statements, *args):
+            await update_statements(*args, router)
+            after = await asyncio.to_thread(store.get_document, *args)
             if after and after["statements_status"] == "failed":
-                return  # the limit is reached for all of them
+                return False  # the limit is reached for all of them
+        finished = finished and not await _unread(guide)
+    return finished
+
+
+async def _now_saved(row: dict) -> dict:
+    """The project as it is saved now: its package can change while this is working."""
+    found = await asyncio.to_thread(project_store.due, row["id"], row["user_id"])
+    return found[0] if found else row
 
 
 async def _keep(project_id: str) -> None:
@@ -161,14 +171,20 @@ async def sync(row: dict, embedder: Embedder, router: LLMRouter) -> None:
         if project.private and not row["private"]:
             raise ProjectError("This project is private now")
         guides: list[dict] = []
-        # Asks again, because guides can be added while this is working.
-        while new := [
-            g
-            for g in await asyncio.to_thread(project_store.list_guides, row["id"])
-            if g["document_id"] not in {d["document_id"] for d in guides}
-        ]:
+
+        async def added() -> list[dict]:
+            known = {g["document_id"] for g in guides}
+            saved = await asyncio.to_thread(project_store.list_guides, row["id"])
+            return [g for g in saved if g["document_id"] not in known]
+
+        # Asks again after each guide, because more can be added while this is working,
+        # and nobody else would fetch them for a long time.
+        all_found = True
+        while new := await added():
             guide = new[0]
             guides.append(guide)
+            if not guide["sha"]:
+                row = await _now_saved(row)
             file = project.files.get(guide["path"])
             note = await _update_guide(row, guide, file, project, embedder, router)
             if note != guide["note"]:
@@ -177,10 +193,12 @@ async def sync(row: dict, embedder: Embedder, router: LLMRouter) -> None:
                 )
             if note and note != GONE:
                 hours = 1
+            if len(new) == 1 and row["package"]:
+                all_found = await _find_statements(guides, router)
+        if not all_found:
+            hours = 1
         followed = {g["path"] for g in guides}
         fields["not_followed"] = len(project.files.keys() - followed)
-        if row["package"]:
-            await _find_statements(guides, router)
     except ProjectError as exc:
         fields["note"], hours = f"{exc}.", 1
     except Exception:

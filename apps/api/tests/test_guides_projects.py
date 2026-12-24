@@ -172,6 +172,7 @@ def world(monkeypatch):
     w = MagicMock(notes={}, shas={}, saved=[], finished=[], busy=False, limit=False)
     w.row = {
         "id": PROJECT,
+        "user_id": USER,
         "repo": "me/repo",
         "private": False,
         "package": "httpx",
@@ -248,9 +249,11 @@ def world(monkeypatch):
     w.trouble, w.private_now, w.limit_statements, w.read = None, False, False, []
     w.store.get_document = lambda d, _u: dict(w.docs[d]) if d in w.docs else None
     w.store.list_versions = lambda d, _u: list(w.versions[d])
+    w.store.list_statements.return_value = []
     w.store.create_version = create
     w.store.delete_versions = delete_versions
     w.store.VersionTaken = KeyError
+    w.projects.due = lambda *_: [dict(w.row)]
     w.projects.claim = lambda _id: not w.busy
     w.projects.list_guides = lambda _id: [dict(g) for g in w.guides]
     w.projects.update_guide = update_guide
@@ -468,3 +471,38 @@ def test_look_now_and_stop(client, api):
     api.store.delete_project.return_value = False
     assert client.post(f"{URL}/{PROJECT}/look").status_code == 404
     assert client.delete(f"{URL}/{PROJECT}").status_code == 404
+
+
+def test_a_guide_added_while_working_is_not_left_for_tomorrow(world, monkeypatch):
+    """It arrives during the last and longest step, with another package."""
+    read, first = projects.update_statements, world.guides.pop()
+
+    async def slow(*args):
+        if first not in world.guides:
+            world.guides.append(first)
+            world.row |= {"package": "starlette", "release": "0.1.0"}
+        await read(*args)
+
+    monkeypatch.setattr(projects, "update_statements", slow)
+    old = dict(world.row)
+    world.saved.clear()
+    asyncio.run(projects.sync(old, "embedder", "router"))
+    assert [s[0] for s in world.saved] == ["d1", "d2"] == world.read
+    world.night.save_watch.assert_called_with("d2", USER, "starlette", "0.1.0")
+
+
+def test_a_guide_that_is_too_long_for_one_try_is_continued_soon(world, monkeypatch):
+    read = projects.update_statements
+
+    async def half(document_id, *args):
+        await read(document_id, *args)
+        world.docs[document_id]["statements_read"] = 10
+
+    monkeypatch.setattr(projects, "update_statements", half)
+    sync(world)
+    assert world.read == ["d1", "d2"] and world.finished[-1][0] == 1
+    monkeypatch.setattr(projects, "update_statements", read)
+    for document in world.docs.values():
+        document["statements_read"] = None
+    sync(world)
+    assert world.finished[-1][0] == settings.NIGHT_LOOK_EVERY_H
