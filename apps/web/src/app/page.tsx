@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AppShell from "@/components/AppShell";
 import HomeView, { type HomeData } from "@/components/HomeView";
+import { Loading, Notice } from "@/components/kit";
 import Landing from "@/components/Landing";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
@@ -33,14 +34,18 @@ function Home() {
   return (
     <>
       {error && (
-        <p role="alert" className="m-4 rounded-md bg-wrong-soft p-3 text-sm text-wrong">
-          {error}
-        </p>
+        <div className="mx-auto w-full max-w-6xl px-5 pt-8 sm:px-8">
+          <Notice>{error}</Notice>
+        </div>
       )}
       {data ? (
         <HomeView data={data} />
       ) : (
-        !error && <p className="p-8 text-muted-foreground">Loading...</p>
+        !error && (
+          <div className="flex min-h-full items-center justify-center">
+            <Loading />
+          </div>
+        )
       )}
     </>
   );

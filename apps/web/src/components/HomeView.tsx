@@ -1,7 +1,9 @@
 import { ArrowUp, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { Health } from "@/components/GuideLine";
 import LivingOrb from "@/components/LivingOrb";
 import ReleaseLine, { type ReleaseTest } from "@/components/ReleaseLine";
+import Sentence from "@/components/Sentence";
 import { Words, type Word } from "@/app/documents/[documentId]/Words";
 import { plainName } from "@/lib/packages";
 
@@ -85,19 +87,25 @@ function Verdict({ verdict }: { verdict: Problem["verdict"] }) {
 function FirstProblem({ problem: p }: { problem: Problem }) {
   const short = p.words && p.words.reduce((n, w) => n + w.text.length, 0) <= LONG;
   return (
-    <article className="space-y-6 correcting rounded-3xl border bg-card p-6 sm:p-8">
+    <article className="space-y-6 correcting pane p-6 sm:p-8">
       <header className="flex items-baseline justify-between gap-4">
         <span className="min-w-0 text-sm break-all text-muted-foreground">{p.guide}</span>
         <Verdict verdict={p.verdict} />
       </header>
       <blockquote className="text-[22px] leading-relaxed font-medium tracking-[-0.02em] break-words whitespace-pre-line sm:text-[28px] sm:leading-[1.45]">
-        {short ? <Words words={p.words!} /> : p.sentence}
+        {short ? <Words words={p.words!} /> : <Sentence>{p.sentence}</Sentence>}
       </blockquote>
       <ReleaseLine test={p.test} />
       {(p.quote || p.reason) && (
         <p className="text-sm leading-relaxed break-words text-muted-foreground">
           {p.quote ? `The notes for ${p.against} say: ` : "Why: "}
-          <span className="text-foreground">{p.quote ? `“${p.quote}”` : p.reason}</span>
+          <span className="text-foreground">{p.quote ? (
+              <>
+                &ldquo;<Sentence>{p.quote}</Sentence>&rdquo;
+              </>
+            ) : (
+              p.reason
+            )}</span>
         </p>
       )}
       <Link href={placeOf(p)} className={primary}>
@@ -107,7 +115,7 @@ function FirstProblem({ problem: p }: { problem: Problem }) {
   );
 }
 
-const rows = "divide-y overflow-hidden rounded-3xl border bg-card";
+const rows = "divide-y pane overflow-hidden";
 const rowLink = "flex items-center gap-4 px-5 py-4 hover:bg-muted sm:px-6";
 
 function ProblemRow({ problem: p }: { problem: Problem }) {
@@ -116,7 +124,9 @@ function ProblemRow({ problem: p }: { problem: Problem }) {
       <Link href={placeOf(p)} className={rowLink}>
         <span className="min-w-0 flex-1 space-y-1">
           <Verdict verdict={p.verdict} />
-          <span className="line-clamp-3 block font-medium">{p.sentence}</span>
+          <span className="line-clamp-3 block font-medium">
+            <Sentence>{p.sentence}</Sentence>
+          </span>
           <span className="block text-sm break-all text-muted-foreground">
             {p.guide}
             {p.test?.outcome === "changed" && `, wrong since ${p.test.first_wrong}`}
@@ -172,7 +182,7 @@ function Start() {
     ["Leave the rest to Phantom", "It reads every new release and tells you here when a sentence is no longer true."],
   ];
   return (
-    <section className="space-y-8 px-2 sm:px-4">
+    <section className="px-2 sm:px-4">
       <ol className="grid gap-8 md:grid-cols-3">
         {steps.map(([title, text], i) => (
           <li key={title} className="flex gap-4">
@@ -184,33 +194,7 @@ function Start() {
           </li>
         ))}
       </ol>
-      <Link href="/documents" className={primary}>
-        Choose a guide
-      </Link>
     </section>
-  );
-}
-
-/** A whole line for a guide that is right, a broken one for a guide that is not. */
-function Health({ guide }: { guide: Guide }) {
-  if (guide.open_problems > 0) {
-    return (
-      <span aria-hidden className="flex items-center">
-        <span className="h-0.5 flex-[3] bg-foreground" />
-        <span className="h-3 w-0.5 -skew-x-12 bg-foreground" />
-        <span className="w-1.5" />
-        <span className="h-3 w-0.5 -skew-x-12 bg-wrong" />
-        <span className="flex-[2] border-t-2 border-dashed border-wrong" />
-      </span>
-    );
-  }
-  return (
-    <span
-      aria-hidden
-      className={`my-[5px] block border-t-2 ${
-        guide.last_check ? "border-foreground" : "border-dotted border-input"
-      }`}
-    />
   );
 }
 
@@ -223,11 +207,11 @@ function GuideList({ guides }: { guides: Guide[] }) {
           <li key={g.id}>
             <Link
               href={`/documents/${g.id}`}
-              className="flex h-full min-h-40 flex-col gap-4 rounded-3xl border bg-card p-6 transition-transform hover:-translate-y-0.5 hover:bg-muted motion-reduce:transform-none"
+              className="flex h-full min-h-40 flex-col gap-4 pane p-6 transition-transform hover:-translate-y-0.5 hover:bg-muted motion-reduce:transform-none"
             >
               <span className="font-medium break-all">{g.name}</span>
               <span className="mt-auto space-y-3 text-sm">
-                <Health guide={g} />
+                <Health problems={g.open_problems} checked={!!g.last_check} />
                 <span className="block text-muted-foreground">
                   {g.open_problems > 0 && (
                     <span className="text-wrong">{many(g.open_problems, "problem")}, </span>
@@ -259,8 +243,8 @@ export default function HomeView({ data }: { data: HomeData }) {
   ].filter(Boolean);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12 px-4 py-4 sm:px-6 sm:py-6">
-      <header className="night stars relative overflow-hidden rounded-[32px] border text-foreground">
+    <div className="mx-auto max-w-6xl space-y-12 px-5 pt-5 pb-24 sm:px-8 sm:pt-8">
+      <header className="stars relative overflow-hidden rounded-[32px] border text-foreground">
         <LivingOrb
           mood={data.working > 0 ? "thinking" : "calm"}
           className="mx-auto -mb-6 w-56 lg:absolute lg:top-1/2 lg:right-2 lg:mb-0 lg:w-[400px] lg:-translate-y-1/2"
@@ -270,11 +254,21 @@ export default function HomeView({ data }: { data: HomeData }) {
             <h1 className="text-[34px] leading-[1.06] font-semibold tracking-[-0.035em] text-balance sm:text-5xl xl:text-[56px]">
               {headline(data)}
             </h1>
-            {status.length > 0 && (
-              <p className="max-w-md text-[17px] text-muted-foreground">{status.join(" ")}</p>
-            )}
+            <p className="max-w-md text-[17px] text-muted-foreground">
+              {guides.length > 0
+                ? status.join(" ")
+                : "It tells you when a new release makes one of its sentences wrong, and writes the correction."}
+            </p>
           </div>
-          {guides.length > 0 && <AskBar />}
+          {guides.length > 0 ? (
+            <AskBar />
+          ) : (
+            <p>
+              <Link href="/documents" className={primary}>
+                Choose a guide
+              </Link>
+            </p>
+          )}
         </div>
       </header>
 
@@ -282,7 +276,7 @@ export default function HomeView({ data }: { data: HomeData }) {
 
       {problems.length > 0 && (
         <section aria-label="What needs you" className="space-y-4">
-          <div className="grid items-start gap-4 lg:grid-cols-[1.7fr_1fr]">
+          <div className="grid items-start gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
             <FirstProblem problem={problems[0]} />
             {problems.length > 1 && (
               <ul className={rows}>

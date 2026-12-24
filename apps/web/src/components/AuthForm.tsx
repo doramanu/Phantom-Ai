@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LivingOrb from "@/components/LivingOrb";
 import Orb from "@/components/Orb";
 
 /** The frame that all pages around signing in share. */
@@ -12,13 +13,14 @@ export function AuthPage({
   children: React.ReactNode;
 }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col px-5 py-6">
+    <main className="afterglow flex min-h-dvh flex-col px-5 py-6 sm:px-8">
       <Link href="/" className="flex items-center gap-2.5 self-start text-[17px] font-semibold tracking-tight">
         <Orb className="size-5" /> Phantom
       </Link>
-      <div className="flex flex-1 flex-col justify-center gap-6 pb-24">
+      <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-7 pb-16">
         <header className="space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+          <LivingOrb className="-ml-6 w-32" />
+          <h1 className="text-4xl font-semibold tracking-[-0.035em]">{title}</h1>
           {intro && <p className="text-muted-foreground">{intro}</p>}
         </header>
         {children}
@@ -32,12 +34,12 @@ export function Field({
   ...input
 }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="block space-y-1.5 text-sm font-medium">
+    <label className="block text-sm font-medium">
       <span>{label}</span>
       <input
         {...input}
         required
-        className="block w-full rounded-xl border border-input bg-card px-4 py-3 text-base font-normal"
+        className="mt-2 block w-full rounded-2xl border border-input bg-card px-4 py-3 text-base font-normal"
       />
     </label>
   );
