@@ -260,13 +260,17 @@ async def run_research(
 
     tasks = [asyncio.create_task(worker(i, q)) for i, q in enumerate(questions)]
     running = len(tasks)
-    while running:
-        event = await queue.get()
-        if event is _DONE:
-            running -= 1
-        else:
-            yield event
-    await asyncio.gather(*tasks)
+    try:
+        while running:
+            event = await queue.get()
+            if event is _DONE:
+                running -= 1
+            else:
+                yield event
+        await asyncio.gather(*tasks)
+    finally:  # nobody reads any more: stop spending the free limit
+        for task in tasks:
+            task.cancel()
     finished = [r for r in results if r is not None]
 
     # Give every researcher's sources and citations one global numbering.

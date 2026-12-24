@@ -360,6 +360,7 @@ def _shown(problem: dict) -> dict:
     has_text = fix and fix["new_text"] and fix["status"] in ("ready", "opened")
     return {
         "document_id": problem["job"]["document_id"],
+        "check_id": problem["job"]["check_id"],
         "filename": _guide(problem["job"]),
         "statement": statement.get("content"),
         "cited": statement.get("cited"),

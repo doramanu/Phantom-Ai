@@ -217,6 +217,7 @@ def test_the_home_page_shows_what_needs_you(rows, jobs):
 
     (card,) = home["problems"]
     assert (home["count"], home["wrong"], home["working"]) == (1, 1, 1)
+    assert card["check_id"] == "c1"  # its link opens this check, not the newest one
     assert card["sentence"] == OLD and card["test"]["first_wrong"] == "0.20.0"
     assert {"op": "removed", "text": "follows "} in card["words"]
     assert home["stopped"][0]["note"] == "Stopped"

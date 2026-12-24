@@ -11,7 +11,8 @@ class GroqProvider(LLMProvider):
 
     def __init__(self, model: str | None = None):
         super().__init__(model or settings.GROQ_SMART_MODEL)
-        self.client = AsyncGroq(api_key=settings.GROQ_API_KEY)
+        # The router goes to the next model at once, which is faster than waiting here.
+        self.client = AsyncGroq(api_key=settings.GROQ_API_KEY, max_retries=0)
 
     async def stream_chat(self, messages: list[dict]) -> AsyncIterator[str]:
         stream = await self.client.chat.completions.create(

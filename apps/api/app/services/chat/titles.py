@@ -1,5 +1,13 @@
+import asyncio
+
 from app.core.supabase_client import supabase_admin
 from app.services.llm.factory import get_router
+
+
+def _save_title(conversation_id: str, title: str) -> None:
+    supabase_admin.table("conversations").update({"title": title}).eq(
+        "id", conversation_id
+    ).execute()
 
 
 async def generate_and_save_title(
@@ -38,6 +46,4 @@ async def generate_and_save_title(
     title = title.strip().strip('"').strip("'")[:60]
 
     if title:
-        supabase_admin.table("conversations").update({"title": title}).eq(
-            "id", conversation_id
-        ).execute()
+        await asyncio.to_thread(_save_title, conversation_id, title)
