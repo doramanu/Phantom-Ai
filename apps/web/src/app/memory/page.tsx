@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import AppShell from "@/components/AppShell";
+import { button, day, Loading, many, Notice, Page, useConfirm } from "@/components/kit";
 
 type Memory = { id: string; content: string; created_at: string };
 
@@ -12,6 +13,7 @@ export default function MemoryPage() {
   const [memories, setMemories] = useState<Memory[] | null>(null);
   const [enabled, setEnabled] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
+  const { ask, dialog } = useConfirm();
 
   const refresh = useCallback(async () => {
     try {
@@ -48,72 +50,74 @@ export default function MemoryPage() {
     if (await change(`/${memory.id}`, "DELETE")) await refresh();
   };
   const forgetAll = async () => {
-    if (!confirm("Forget everything? This cannot be undone.")) return;
-    if (await change("", "DELETE")) await refresh();
+    const sure = await ask({
+      title: "Forget everything?",
+      text: "All that Phantom remembers about you is deleted. This cannot be undone.",
+      yes: "Forget it all",
+      danger: true,
+    });
+    if (sure && (await change("", "DELETE"))) await refresh();
   };
 
+  const known = memories?.length ?? 0;
   return (
     <AppShell>
-      <header className="border-b p-4">
-        <h1 className="text-xl font-bold">Memory</h1>
-        <p className="text-sm text-muted-foreground">
-          Lasting facts the assistant picked up from things you said about
-          yourself, used to personalise later chats. Nothing from documents
-          or web pages is ever saved here.
-        </p>
-      </header>
+      <Page
+        title={known > 0 ? `Phantom remembers ${many(known, "thing")} about you.` : "Memory"}
+        intro="Lasting facts from what you said about yourself in a chat, so that later answers fit you. Nothing from guides or web pages is ever saved here."
+      >
+        {dialog}
+        <div className="max-w-3xl space-y-8">
+          <Notice>{message}</Notice>
+          <label className="pane flex cursor-pointer items-center justify-between gap-6 p-6 sm:px-8">
+            <span>
+              <span className="block font-medium">Remember things about me</span>
+              <span className="text-sm text-muted-foreground">
+                {enabled
+                  ? "Phantom adds new facts as you chat."
+                  : "Nothing new is saved, and what is here is not used."}
+              </span>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={enabled}
+              onChange={(e) => toggle(e.target.checked)}
+              className="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-input transition-colors before:absolute before:top-1 before:left-1 before:size-5 before:rounded-full before:bg-foreground before:transition-transform checked:bg-foreground checked:before:translate-x-5 checked:before:bg-background"
+            />
+          </label>
 
-      <div className="space-y-4 p-4">
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={enabled}
-            onChange={(e) => toggle(e.target.checked)}
-          />
-          Remember things about me
-        </label>
-
-        {message && <p className="text-wrong">{message}</p>}
-        {memories === null && !message && (
-          <p className="text-muted-foreground">Loading memory...</p>
-        )}
-        {memories?.length === 0 && (
-          <p className="text-muted-foreground">
-            Nothing remembered yet. Try telling the assistant about yourself,
-            for example your name, your projects or how you like answers
-            written.
-          </p>
-        )}
-
-        {memories && memories.length > 0 && (
-          <>
-            <ul className="space-y-2">
-              {memories.map((m) => (
-                <li
-                  key={m.id}
-                  className="flex items-start justify-between gap-4 rounded border p-3 text-sm"
-                >
-                  <div>
-                    <p>{m.content}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(m.created_at).toLocaleDateString()}
+          {memories === null && !message && <Loading>Remembering...</Loading>}
+          {memories?.length === 0 && (
+            <p className="text-muted-foreground">
+              Nothing remembered yet. Tell Phantom about yourself in a chat, for example your
+              projects, or how you like answers written.
+            </p>
+          )}
+          {memories && known > 0 && (
+            <>
+              <ul className="pane divide-y px-6 sm:px-8">
+                {memories.map((m) => (
+                  <li key={m.id} className="flex items-baseline justify-between gap-6 py-5">
+                    <p className="min-w-0 break-words">
+                      {m.content}
+                      <span className="block text-sm text-muted-foreground">
+                        {day(m.created_at)}
+                      </span>
                     </p>
-                  </div>
-                  <button
-                    onClick={() => forget(m)}
-                    className="underline text-muted-foreground"
-                  >
-                    Forget
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <button onClick={forgetAll} className="text-sm underline text-wrong">
-              Forget everything
-            </button>
-          </>
-        )}
-      </div>
+                    <button onClick={() => forget(m)} className={button.text}>
+                      Forget<span className="sr-only">: {m.content}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button onClick={forgetAll} className={button.text}>
+                Forget everything
+              </button>
+            </>
+          )}
+        </div>
+      </Page>
     </AppShell>
   );
 }
