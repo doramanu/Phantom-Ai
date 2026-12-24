@@ -1,10 +1,18 @@
 {
+  "aiohttp-client-middleware": [],
+  "aiohttp-zstd-compression": [],
+  "attrs-evolve-not-nested": [],
+  "attrs-hash-argument-stays": [],
+  "black-action-version": [],
+  "black-gitignore-rules": [],
   "cachetools-deprecated-parts-removed": [],
   "cachetools-expiry-and-keys": [],
   "cattrs-abstract-sets": [],
   "cattrs-renamed-parameter": [],
   "click-deprecated-classes": [],
   "click-flag-defaults": [],
+  "coverage-html-index-pages": [],
+  "coverage-separate-totals": [],
   "flask-env-deprecated": [],
   "flask-old-settings-removed": [
     "ENV",
@@ -28,6 +36,15 @@
   "isort-stdlib-list": [
     "toml"
   ],
+  "jinja-deprecated-code-removed": [
+    "contextfilter",
+    "with_"
+  ],
+  "jinja-python2-dropped": [],
+  "jsonschema-error-tree-assignment": [],
+  "jsonschema-schema-format-check": [],
+  "marshmallow-ordered-deprecated": [],
+  "marshmallow-timedelta-nan": [],
   "more-itertools-breaking-cleanup": [
     "zip_equal"
   ],
@@ -36,14 +53,24 @@
     "LegacyVersion"
   ],
   "packaging-prerelease-rules": [],
+  "pluggy-public-type-names": [],
+  "pluggy-teardown-warning": [],
   "pydantic-partial-json": [],
   "pytest-collection-order": [],
   "pytest-warnings-now-errors": [],
+  "rich-group-renamed": [],
+  "rich-text-tab-size": [],
+  "starlette-decorators-deprecated": [],
+  "starlette-gzip-in-thread": [],
   "structlog-exception-groups": [],
   "structlog-proxy-context": [],
+  "typer-click-82-testing": [],
+  "typer-help-in-order": [],
   "urllib3-json-headers-kept": [],
   "urllib3-secure-extra-removed": [
     "securetransport"
   ],
-  "uv-macos-directories": []
+  "uv-macos-directories": [],
+  "websockets-fragment-limit": [],
+  "websockets-limits-by-variable": []
 }

@@ -64,12 +64,23 @@ not by asking a model. Of 81 settled statements, 29 became wrong.
   sentence. Correcting the whole paragraph works better: on 21 others from the larger study,
   12 got a good text and 2 a bad one. That is why a person has to approve each one.
 
-This is a pilot, not proof: it is small, picked by hand, and the checker was improved on
-these same 12 changes. In a [larger study](docs/STUDY_PLAN.md), on 14 more releases used for
-practice, the checker now finds 21 of 23 wrong statements and 21 of its 23 alarms are right.
-The exam on 24 unseen releases has not run yet.
+These numbers are from a pilot: 12 changes picked by hand, and the checker was improved on them.
+
+**The exam.** The finished checker then ran once on 24 releases it had never seen, with
+[rules fixed beforehand](docs/STUDY_PLAN.md). 17 of 173 statements had become wrong.
+
+| On unseen releases | Found | Hidden ones found | Alarms that were right |
+|---|---|---|---|
+| **Phantom** | 14 of 17 | 6 of 8 | **14 of 15** |
+| Recheck everything | 15 of 17 | 6 of 8 | 15 of 29 |
+| Watch the cited text | 9 of 17 | **0 of 8** | 9 of 25 |
+
+Two of the three goals set beforehand were met. The third was not: with only 17 wrong
+statements, it is **not proven** that Phantom finds more than watching the cited text.
+
+[Exam results](docs/EXAM_RESULTS.md) ·
 [Practice results](docs/PRACTICE_RESULTS.md) ·
-[All numbers and limits](docs/PILOT_RESULTS.md) ·
+[Pilot results](docs/PILOT_RESULTS.md) ·
 [How the true answers were made](docs/DRIFT_ANSWERS.md) ·
 [Closest related work](docs/ROADMAP.md#closest-work-to-read-before-claiming-anything-is-new)
 
@@ -193,7 +204,7 @@ their own [quality checks](apps/api/evals/RESULTS.md) with real models.
 | Name the release that did it | works for Python (PyPI) and JavaScript (npm) packages |
 | Suggest a fix, open a draft pull request | works, sentences need a careful read |
 | Run by itself | works while the app is running, or on GitHub's machines twice a day |
-| Full study on 50 changes | practice done, exam not run yet |
+| Full study on 50 changes | done, two of three goals met |
 | Ask by voice "What changed?" | built |
 | Warn other AI tools about outdated guides | built, only reads |
 

@@ -1,0 +1,1058 @@
+{
+  "04a9980ad868bf99": {
+    "case": "aiohttp-client-middleware",
+    "fact": "response-dict",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "0d32daa56586470b": {
+    "case": "aiohttp-client-middleware",
+    "fact": "base-url",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "11247efe8270c8af": {
+    "case": "aiohttp-client-middleware",
+    "fact": "last-modified",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "a25c3cf50816e964": {
+    "case": "aiohttp-client-middleware",
+    "fact": "leading-slash",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "d27961aa09b37318": {
+    "case": "aiohttp-client-middleware",
+    "fact": "skip-headers",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "f453c4994ac454d6": {
+    "case": "aiohttp-client-middleware",
+    "fact": "cookie-max-age",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "feb5fe1676d1912b": {
+    "case": "aiohttp-client-middleware",
+    "fact": "prepared",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "24fc36015e9eda76": {
+    "case": "aiohttp-zstd-compression",
+    "fact": "cookie-file",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "2ca830b04a6ce209": {
+    "case": "aiohttp-zstd-compression",
+    "fact": "server-compression",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "37f24d495f6b28de": {
+    "case": "aiohttp-zstd-compression",
+    "fact": "compress-true",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "39b035fd5b62dcc0": {
+    "case": "aiohttp-zstd-compression",
+    "fact": "brotli",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "69859de98c58c781": {
+    "case": "aiohttp-zstd-compression",
+    "fact": "no-disposition",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "81f921d3cb9e085d": {
+    "case": "aiohttp-zstd-compression",
+    "fact": "gzip-deflate",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "98b8ec14f79f5c6e": {
+    "case": "aiohttp-zstd-compression",
+    "fact": "disposition-name",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "0eecba3d5e8ce978": {
+    "case": "attrs-evolve-not-nested",
+    "fact": "evolve-nested",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "2e5e75600fd60c18": {
+    "case": "attrs-evolve-not-nested",
+    "fact": "evolve-private",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "4a4fcab32cbfc46c": {
+    "case": "attrs-evolve-not-nested",
+    "fact": "evolve-no-init",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "9307485783031af9": {
+    "case": "attrs-evolve-not-nested",
+    "fact": "asdict-nested",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "9376406d2e5e1938": {
+    "case": "attrs-evolve-not-nested",
+    "fact": "asdict-filter",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "9518e20747459262": {
+    "case": "attrs-evolve-not-nested",
+    "fact": "evolve-new",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "f6db3da3c6b4067e": {
+    "case": "attrs-evolve-not-nested",
+    "fact": "evolve-validate",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "32ec03576b725d9c": {
+    "case": "attrs-hash-argument-stays",
+    "fact": "hash-warning",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "4ddb44d701848748": {
+    "case": "attrs-hash-argument-stays",
+    "fact": "set-convert",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "6f7435475a4e91d5": {
+    "case": "attrs-hash-argument-stays",
+    "fact": "converter-list",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "81485f3db5750740": {
+    "case": "attrs-hash-argument-stays",
+    "fact": "pipe",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "8ca7b9df52c33bd1": {
+    "case": "attrs-hash-argument-stays",
+    "fact": "kw-only",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "9b7cc70ffcc78e41": {
+    "case": "attrs-hash-argument-stays",
+    "fact": "frozen",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "a600ee2841c05f64": {
+    "case": "attrs-hash-argument-stays",
+    "fact": "unhashable",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "b5190782a5184a44": {
+    "case": "attrs-hash-argument-stays",
+    "fact": "hash-alias",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "4c18ec715c760180": {
+    "case": "black-action-version",
+    "fact": "quotes",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "8e5ce10d98082b76": {
+    "case": "black-action-version",
+    "fact": "action-version",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "98952aed6ab7f8ad": {
+    "case": "black-action-version",
+    "fact": "fmt-skip",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ae7b2189a16a4615": {
+    "case": "black-action-version",
+    "fact": "numbers",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "b424c92d8cbd78ab": {
+    "case": "black-action-version",
+    "fact": "action-independent",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "c4d793e58b45c376": {
+    "case": "black-action-version",
+    "fact": "line-length",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "c535ea92401ebaa9": {
+    "case": "black-action-version",
+    "fact": "action-latest",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "03dcfa5526e1afb3": {
+    "case": "black-gitignore-rules",
+    "fact": "extend-exclude",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "03e843c0c4d0f8fa": {
+    "case": "black-gitignore-rules",
+    "fact": "cache-dir",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "216051f15c9a212e": {
+    "case": "black-gitignore-rules",
+    "fact": "two-lines",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "6d04583c2e67140c": {
+    "case": "black-gitignore-rules",
+    "fact": "backslashes",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "6f65cfec55fa5cc1": {
+    "case": "black-gitignore-rules",
+    "fact": "stdin",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "a2594f867fb169e5": {
+    "case": "black-gitignore-rules",
+    "fact": "magic-comma",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "cbcd4478e0706ce9": {
+    "case": "black-gitignore-rules",
+    "fact": "gitignore",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "3d987c09c023cf31": {
+    "case": "coverage-html-index-pages",
+    "fact": "html-skip",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "54e9737bd6de5927": {
+    "case": "coverage-html-index-pages",
+    "fact": "format-total",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "680810e136ae7032": {
+    "case": "coverage-html-index-pages",
+    "fact": "config-files",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "7a4bebf689a1b2ab": {
+    "case": "coverage-html-index-pages",
+    "fact": "module-links",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "b62919581850452c": {
+    "case": "coverage-html-index-pages",
+    "fact": "format-markdown",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ccffb3d55fce2b85": {
+    "case": "coverage-html-index-pages",
+    "fact": "report-skip",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "fa3f176b35efc930": {
+    "case": "coverage-html-index-pages",
+    "fact": "ctracer",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "1c98a5b7f184db3b": {
+    "case": "coverage-separate-totals",
+    "fact": "formula",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "7b7e2ffb15660872": {
+    "case": "coverage-separate-totals",
+    "fact": "json-small",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "82b77a968539399f": {
+    "case": "coverage-separate-totals",
+    "fact": "totals",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "af871ff9dd0205ca": {
+    "case": "coverage-separate-totals",
+    "fact": "json-file",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "c2d3923bc1c19e9d": {
+    "case": "coverage-separate-totals",
+    "fact": "html-title",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ce7a159fc690ca97": {
+    "case": "coverage-separate-totals",
+    "fact": "extra-css",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "dc615a7e89531c98": {
+    "case": "coverage-separate-totals",
+    "fact": "html-folder",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "107fb9e466f3a9c5": {
+    "case": "jinja-deprecated-code-removed",
+    "fact": "python-36",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "13275983738f87f2": {
+    "case": "jinja-deprecated-code-removed",
+    "fact": "with-extension",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "3311accf97406aa9": {
+    "case": "jinja-deprecated-code-removed",
+    "fact": "contextfilter",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "5ec43c068faac892": {
+    "case": "jinja-deprecated-code-removed",
+    "fact": "pass-context",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "81301d0f869684dc": {
+    "case": "jinja-deprecated-code-removed",
+    "fact": "groupby-default",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "ea78fb76737d6036": {
+    "case": "jinja-deprecated-code-removed",
+    "fact": "search-order",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "f5b6c6628bc8f10b": {
+    "case": "jinja-deprecated-code-removed",
+    "fact": "autoescape-extension",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "f862eabfa642faf6": {
+    "case": "jinja-deprecated-code-removed",
+    "fact": "groupby-groups",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "49b8bae90e87053e": {
+    "case": "jinja-python2-dropped",
+    "fact": "python-27",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "5633052537aca75a": {
+    "case": "jinja-python2-dropped",
+    "fact": "indent-width",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "6f85dcf8aaa98ffe": {
+    "case": "jinja-python2-dropped",
+    "fact": "urlize-short",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "8295758c6aeca19d": {
+    "case": "jinja-python2-dropped",
+    "fact": "three-decorators",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "8a95f695c9e05cbf": {
+    "case": "jinja-python2-dropped",
+    "fact": "import-context",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "92a28d4537980d3e": {
+    "case": "jinja-python2-dropped",
+    "fact": "groupby-groups",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "bb77a67d1ade72f8": {
+    "case": "jinja-python2-dropped",
+    "fact": "autoescape-extension",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "d193e3f4ba5e87a2": {
+    "case": "jinja-python2-dropped",
+    "fact": "indent-blank",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "0998a1409b5f330e": {
+    "case": "jsonschema-error-tree-assignment",
+    "fact": "root",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "0dab0851e7e8ef3e": {
+    "case": "jsonschema-error-tree-assignment",
+    "fact": "errors-dict",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "4f86aa2e1fe84b87": {
+    "case": "jsonschema-error-tree-assignment",
+    "fact": "missing-index",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "731dc99a55b91f9d": {
+    "case": "jsonschema-error-tree-assignment",
+    "fact": "set-item",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "894c12ba44530fe2": {
+    "case": "jsonschema-error-tree-assignment",
+    "fact": "from-iterator",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "a1b694ef32fdc537": {
+    "case": "jsonschema-error-tree-assignment",
+    "fact": "best-match-none",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "b5e6f18d8dddfb14": {
+    "case": "jsonschema-error-tree-assignment",
+    "fact": "in-tree",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "0e868b07df379600": {
+    "case": "jsonschema-schema-format-check",
+    "fact": "format-checker",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "1024423430514154": {
+    "case": "jsonschema-schema-format-check",
+    "fact": "format-off",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "591c0ddc21321590": {
+    "case": "jsonschema-schema-format-check",
+    "fact": "extend-types",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "95fc3c99ae1f1f8e": {
+    "case": "jsonschema-schema-format-check",
+    "fact": "console",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "98404952c0f75fe2": {
+    "case": "jsonschema-schema-format-check",
+    "fact": "lazy",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "a466def75cac396b": {
+    "case": "jsonschema-schema-format-check",
+    "fact": "object-is-dict",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "d27f35d8e915db21": {
+    "case": "jsonschema-schema-format-check",
+    "fact": "number-types",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "2a1766e6ba70a0d6": {
+    "case": "marshmallow-ordered-deprecated",
+    "fact": "url-schemes",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "30b9c1a4898998be": {
+    "case": "marshmallow-ordered-deprecated",
+    "fact": "ordered-only-way",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "3e0b2ff2c3bf723b": {
+    "case": "marshmallow-ordered-deprecated",
+    "fact": "unknown-raise",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "48d6c451008d818d": {
+    "case": "marshmallow-ordered-deprecated",
+    "fact": "pass-original",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "89fb25a1a3b05cc8": {
+    "case": "marshmallow-ordered-deprecated",
+    "fact": "ordered",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "b7fff4d7186da197": {
+    "case": "marshmallow-ordered-deprecated",
+    "fact": "unknown-include",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "e5085280510ff629": {
+    "case": "marshmallow-ordered-deprecated",
+    "fact": "data-key",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "1e9334aea879d895": {
+    "case": "marshmallow-timedelta-nan",
+    "fact": "pluck",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "404c76500fbbfa9f": {
+    "case": "marshmallow-timedelta-nan",
+    "fact": "timedelta-rounding",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "6815ae2fb6503ef5": {
+    "case": "marshmallow-timedelta-nan",
+    "fact": "timedelta-units",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "6ce0e44cdc8874e9": {
+    "case": "marshmallow-timedelta-nan",
+    "fact": "pluck-many",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "9254559d0395b253": {
+    "case": "marshmallow-timedelta-nan",
+    "fact": "strict-integer",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "cb11374e170241a9": {
+    "case": "marshmallow-timedelta-nan",
+    "fact": "timedelta-float",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ed9c7b8b9373c052": {
+    "case": "marshmallow-timedelta-nan",
+    "fact": "load-default",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "1d521ef1b8d16a53": {
+    "case": "pluggy-public-type-names",
+    "fact": "force-result",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "2d2478588ed35a45": {
+    "case": "pluggy-public-type-names",
+    "fact": "blocked",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "30d96c52c1fb4f79": {
+    "case": "pluggy-public-type-names",
+    "fact": "lifo",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "3bd449ba73cc7e95": {
+    "case": "pluggy-public-type-names",
+    "fact": "keywords",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "c5cb3363acccac5b": {
+    "case": "pluggy-public-type-names",
+    "fact": "historic",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "cd050c18a9a8d65e": {
+    "case": "pluggy-public-type-names",
+    "fact": "relay-class",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "d1bcde28af809571": {
+    "case": "pluggy-public-type-names",
+    "fact": "result-class",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "029644c7360b146f": {
+    "case": "pluggy-teardown-warning",
+    "fact": "none-dropped",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "1bf8dc979c5e51cf": {
+    "case": "pluggy-teardown-warning",
+    "fact": "error-stops",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "70008678996706df": {
+    "case": "pluggy-teardown-warning",
+    "fact": "lifo",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "9015631ca765ae4f": {
+    "case": "pluggy-teardown-warning",
+    "fact": "old-wrapper-raise",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "a90b90cd7605efb7": {
+    "case": "pluggy-teardown-warning",
+    "fact": "register-twice",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ba479384f76bfda7": {
+    "case": "pluggy-teardown-warning",
+    "fact": "wrapper-return",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "e1ca45aa841ad3e0": {
+    "case": "pluggy-teardown-warning",
+    "fact": "register-name",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "f83687bcfbd2cdf9": {
+    "case": "pluggy-teardown-warning",
+    "fact": "unblock-missing",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "196eb370b4d74983": {
+    "case": "rich-group-renamed",
+    "fact": "auto",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "834c04377f576870": {
+    "case": "rich-group-renamed",
+    "fact": "render-group",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "a7803419e511356a": {
+    "case": "rich-group-renamed",
+    "fact": "auto-repr",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ac068870e19459d3": {
+    "case": "rich-group-renamed",
+    "fact": "angular",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "b19d9e0e787d6a28": {
+    "case": "rich-group-renamed",
+    "fact": "argument",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ed977f23b15995d8": {
+    "case": "rich-group-renamed",
+    "fact": "default-hidden",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "fd5a7c88ada25aca": {
+    "case": "rich-group-renamed",
+    "fact": "decorator",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "0098ac35a8790ec3": {
+    "case": "rich-text-tab-size",
+    "fact": "in-place",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "0ebceb1f549b5608": {
+    "case": "rich-text-tab-size",
+    "fact": "from-ansi",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "1aa66c581386ddf7": {
+    "case": "rich-text-tab-size",
+    "fact": "tab-size",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "2a99b81494e2cb97": {
+    "case": "rich-text-tab-size",
+    "fact": "assemble",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "5e0baaa64e12d0d1": {
+    "case": "rich-text-tab-size",
+    "fact": "expand-default",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "863512c427ebae01": {
+    "case": "rich-text-tab-size",
+    "fact": "append-chain",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "d7be3e99bb97e686": {
+    "case": "rich-text-tab-size",
+    "fact": "tab-default",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "fec4e7523c69c57b": {
+    "case": "rich-text-tab-size",
+    "fact": "escape",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "307e92d1187414d9": {
+    "case": "starlette-decorators-deprecated",
+    "fact": "lifespan",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "519c76d215178c7a": {
+    "case": "starlette-decorators-deprecated",
+    "fact": "not-async",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "5a86280772a8db0f": {
+    "case": "starlette-decorators-deprecated",
+    "fact": "host-port",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "5f1b69f5317fb70b": {
+    "case": "starlette-decorators-deprecated",
+    "fact": "server-error",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "bd418ce102fd698e": {
+    "case": "starlette-decorators-deprecated",
+    "fact": "float",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "d42e8a32e0e68833": {
+    "case": "starlette-decorators-deprecated",
+    "fact": "path",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "dceaccd7fe29a943": {
+    "case": "starlette-decorators-deprecated",
+    "fact": "client-headers",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "fd41bc6c68fb8742": {
+    "case": "starlette-decorators-deprecated",
+    "fact": "route-decorator",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "3936083823856b73": {
+    "case": "starlette-gzip-in-thread",
+    "fact": "event-stream",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "63df629611dfad78": {
+    "case": "starlette-gzip-in-thread",
+    "fact": "streaming",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "6ea0424f6adb5b61": {
+    "case": "starlette-gzip-in-thread",
+    "fact": "level",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "7127e8197355cdc7": {
+    "case": "starlette-gzip-in-thread",
+    "fact": "encoded-already",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "a9552b18c50c31e4": {
+    "case": "starlette-gzip-in-thread",
+    "fact": "minimum-size",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "aa4c9b4b2a6e321c": {
+    "case": "starlette-gzip-in-thread",
+    "fact": "needs-header",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ae633bcce0d24de3": {
+    "case": "starlette-gzip-in-thread",
+    "fact": "only-options",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "46340befb81b0926": {
+    "case": "typer-click-82-testing",
+    "fact": "input",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "77d80dd278b494c7": {
+    "case": "typer-click-82-testing",
+    "fact": "mix-stderr",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "7f5ef700ed987d97": {
+    "case": "typer-click-82-testing",
+    "fact": "invoke-list",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "810c39b212c1eaa7": {
+    "case": "typer-click-82-testing",
+    "fact": "exit-zero",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ba16a48e09cfd6ba": {
+    "case": "typer-click-82-testing",
+    "fact": "unmodified",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "bcd92434bedc0b73": {
+    "case": "typer-click-82-testing",
+    "fact": "needs-setting",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "d0716c37b11db65a": {
+    "case": "typer-click-82-testing",
+    "fact": "command-names",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "0af8fcd46df838ad": {
+    "case": "typer-help-in-order",
+    "fact": "no-args-help",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "26b3932ea3dde097": {
+    "case": "typer-help-in-order",
+    "fact": "input",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "36c2bb52d9141983": {
+    "case": "typer-help-in-order",
+    "fact": "exit",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "81fcc57df77e9601": {
+    "case": "typer-help-in-order",
+    "fact": "exit-code",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "ad9c6fd363e2a44e": {
+    "case": "typer-help-in-order",
+    "fact": "mix-stderr",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "d4d946d0799c1788": {
+    "case": "typer-help-in-order",
+    "fact": "command-names",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "eda5e9598100d8dd": {
+    "case": "typer-help-in-order",
+    "fact": "abort",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "277377064d917a76": {
+    "case": "websockets-fragment-limit",
+    "fact": "whole-message",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "49d172fc8e44020f": {
+    "case": "websockets-fragment-limit",
+    "fact": "send-pieces",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "55d68b213db92dbb": {
+    "case": "websockets-fragment-limit",
+    "fact": "closed-ok",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "6abc2baa1beb985b": {
+    "case": "websockets-fragment-limit",
+    "fact": "send-dict",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "7bef102dcee3785e": {
+    "case": "websockets-fragment-limit",
+    "fact": "streaming",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "a39d71b85870f2a3": {
+    "case": "websockets-fragment-limit",
+    "fact": "agent",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "bb7a916526f44ed5": {
+    "case": "websockets-fragment-limit",
+    "fact": "agent-none",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "df329e344b4e7897": {
+    "case": "websockets-fragment-limit",
+    "fact": "header-count",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "113f1e0619aa341e": {
+    "case": "websockets-limits-by-variable",
+    "fact": "server-class",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "15ef5969cfd78d7e": {
+    "case": "websockets-limits-by-variable",
+    "fact": "agent",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "2a80095e2c77b671": {
+    "case": "websockets-limits-by-variable",
+    "fact": "ssl-context",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "3064356105328f9d": {
+    "case": "websockets-limits-by-variable",
+    "fact": "patch-constants",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  },
+  "5fc99cfac0eaccac": {
+    "case": "websockets-limits-by-variable",
+    "fact": "header-4096",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "8905fa564ecee540": {
+    "case": "websockets-limits-by-variable",
+    "fact": "headers-256",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "unsure"
+  },
+  "b9d631084d076379": {
+    "case": "websockets-limits-by-variable",
+    "fact": "agent-none",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "valid"
+  },
+  "edff1571852adf12": {
+    "case": "websockets-limits-by-variable",
+    "fact": "path",
+    "model": "gemini-flash-lite-latest",
+    "verdict": "stale"
+  }
+}
