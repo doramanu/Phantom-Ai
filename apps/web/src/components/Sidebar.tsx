@@ -15,10 +15,11 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useParams, useRouter } from "next/navigation";
+import { usePathname, useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/lib/api";
+import { onChatsChanged } from "@/lib/chats";
 import { cn } from "@/lib/utils";
 import Orb from "@/components/Orb";
 
@@ -43,36 +44,30 @@ const row = "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm";
 function Conversations({ activeId }: { activeId?: string }) {
   const [list, setList] = useState<Conversation[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
 
-  const load = useCallback(
-    () =>
-      api("/api/conversations")
-        .then(setList)
-        .catch((e) => setError(e.message)),
-    []
-  );
-  useEffect(() => {
-    // Deferred so state is never set synchronously inside the effect body.
-    const timer = setTimeout(load, 0);
-    return () => clearTimeout(timer);
-  }, [load]);
-
-  const start = async () => {
+  const load = useCallback(async () => {
     try {
-      const conversation = await api("/api/conversations", "POST");
-      await load();
-      router.push(`/chat/${conversation.id}`);
+      setList(await api("/api/conversations"));
+      setError(null);
     } catch (e) {
       setError((e as Error).message);
     }
-  };
+  }, []);
+  useEffect(() => {
+    // Deferred so state is never set synchronously inside the effect body.
+    const timer = setTimeout(load, 0);
+    const stop = onChatsChanged(load);
+    return () => {
+      clearTimeout(timer);
+      stop();
+    };
+  }, [load]);
 
   return (
     <div className="flex min-h-0 flex-col gap-1 border-t pt-3">
-      <button onClick={start} className={cn(row, "font-medium")}>
+      <Link href="/chat" className={cn(row, "font-medium")}>
         <Plus className="size-4" aria-hidden /> New chat
-      </button>
+      </Link>
       {error && <p className="px-3 text-xs text-wrong">{error}</p>}
       <ul className="min-h-0 overflow-y-auto">
         {list?.map((c) => (

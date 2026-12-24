@@ -1,24 +1,31 @@
 import { supabase } from "@/lib/supabase";
 
-/** Asks Phantom's API as the signed-in user. The error message can be shown. */
-export async function api(path: string, method = "GET", body?: object) {
+/** Sends a request as the signed-in user. Every error message can be shown. */
+export async function send(path: string, init: RequestInit = {}): Promise<Response> {
   const { data } = await supabase.auth.getSession();
-  const send = {
-    method,
-    headers: {
-      Authorization: `Bearer ${data.session?.access_token}`,
-      ...(body && { "Content-Type": "application/json" }),
-    },
-    body: body && JSON.stringify(body),
-  };
   let res: Response;
   try {
-    res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, send);
-  } catch {
-    throw new Error("Phantom's server can't be reached. Check that the API is running.");
+    res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {
+      ...init,
+      headers: { ...init.headers, Authorization: `Bearer ${data.session?.access_token}` },
+    });
+  } catch (error) {
+    if ((error as Error).name === "AbortError") throw error;
+    throw new Error("Phantom's server did not answer. Check that the API is running.");
   }
-  const reply = await res.json().catch(() => null);
-  if (res.ok) return reply;
-  const detail = reply?.detail;
+  if (res.ok) return res;
+  if (res.status === 401) throw new Error("You were signed out. Sign in again.");
+  const detail = (await res.json().catch(() => null))?.detail;
   throw new Error(typeof detail === "string" ? detail : "Something went wrong. Try again.");
+}
+
+/** Asks Phantom's API and returns its answer (null if there is none). */
+export async function api(path: string, method = "GET", body?: object | FormData) {
+  const form = body instanceof FormData;
+  const res = await send(path, {
+    method,
+    headers: body && !form ? { "Content-Type": "application/json" } : undefined,
+    body: form ? body : body && JSON.stringify(body),
+  });
+  return res.json().catch(() => null);
 }
