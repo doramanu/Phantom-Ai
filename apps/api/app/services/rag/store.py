@@ -1,10 +1,15 @@
 """Database access for documents and chunks (service-role client, so every
 function that touches user data takes and filters on user_id)."""
 
+from datetime import UTC, datetime, timedelta
+
 from app.core.supabase_client import supabase_admin
 from app.services.rag.chunking import Chunk
 
 INSERT_BATCH = 100
+# An upload this old died with its server. (Guides of a project are fetched again.)
+STUCK_AFTER = timedelta(minutes=15)
+STOPPED = "Saving stopped early. Delete it and upload the file again."
 
 
 def count_documents(user_id: str) -> int:
@@ -44,12 +49,18 @@ def list_documents(user_id: str) -> list[dict]:
         supabase_admin.table("documents")
         .select(
             "id, filename, size_bytes, status, error, chunk_count, created_at, "
-            "current_version"
+            "current_version, project_guides(document_id)"
         )
         .eq("user_id", user_id)
         .order("created_at", desc=True)
         .execute()
     )
+    limit = datetime.now(UTC) - STUCK_AFTER
+    for row in result.data:
+        from_project = row.pop("project_guides", None)
+        if row["status"] == "processing" and not from_project:
+            if datetime.fromisoformat(row["created_at"]) < limit:
+                row |= {"status": "failed", "error": STOPPED}
     return result.data
 
 

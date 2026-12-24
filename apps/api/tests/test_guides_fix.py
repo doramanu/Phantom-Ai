@@ -1,6 +1,7 @@
 import asyncio
 import base64
 import json
+import re
 from unittest.mock import MagicMock
 
 import httpx
@@ -517,3 +518,52 @@ def test_only_an_unproven_alarm_may_be_called_still_right():
                 write_fix(ask, Place(OLD), OLD, "c", FOUND | {"verdict": verdict}, "x")
             )
     assert "null" not in asked[0] and "null" in asked[1]
+
+
+@pytest.mark.parametrize(
+    "text", ["defaults to 100", "defaults to 10.5", "adefaults to 10"]
+)
+def test_a_part_of_a_number_or_word_is_not_replaced(text):
+    with pytest.raises(PullError, match="not found"):
+        github_pr.replace_once(f"It {text}.", "defaults to 10", "defaults to 30")
+    whole = github_pr.replace_once(
+        f"It {text}. It defaults\nto 10.", "defaults to 10", "defaults to 30"
+    )
+    assert whole == f"It {text}. It defaults to 30."
+
+
+def test_signs_around_a_sentence_do_not_matter():
+    assert github_pr.replace_once("a **x** b", "**x**", "**y**") == "a **y** b"
+    assert github_pr.replace_once("(`x=1`), 2", "x=1", "x=2") == "(`x=2`), 2"
+
+
+def test_file_names_with_spaces_and_signs_are_reached(github):
+    path = "docs/Déjà vu (1) + C# 50%.md"
+    assert re.fullmatch(routes.PATH, path)
+    asyncio.run(github_pr.open_draft("me/docs", path, FIX, OLD, NEW, "t", "b"))
+    asked = [r.url for r in github["requests"] if "/contents/" in r.url.path]
+    assert len(asked) == 3
+    assert {u.path for u in asked} == {f"/repos/me/docs/contents/{path}"}
+
+
+def test_checks_and_tests_whose_server_died_can_be_continued(monkeypatch):
+    from app.services.guides import check_store, release_store, store
+
+    def one(module, get, **row):
+        table = MagicMock()
+        query = table.select.return_value
+        query.eq.return_value = query
+        query.execute.return_value.data = [row]
+        monkeypatch.setattr(module, "_table", lambda _name: table)
+        return get()
+
+    dead, alive = "2026-01-01T00:00:00+00:00", "2999-01-01T00:00:00+00:00"
+    for started, status in ((dead, "failed"), (alive, "working")):
+        row = {"status": "working", "note": None, "started_at": started}
+        check = one(check_store, lambda: check_store.get_check("c", DOC, USER), **row)
+        run = one(release_store, lambda: release_store.get_run("c", USER), **row)
+        assert check["status"] == run["status"] == status
+        assert "started_at" not in check
+        row = {f"statements_{k}": v for k, v in row.items()}
+        guide = one(store, lambda: store.get_document(DOC, USER), **row)
+        assert guide["statements_status"] == status

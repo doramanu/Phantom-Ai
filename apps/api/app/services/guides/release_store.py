@@ -4,9 +4,12 @@ for a user filters on user_id)."""
 from datetime import UTC, datetime
 
 from app.services.guides.check_store import CheckRunning, _write
-from app.services.guides.store import _stuck_before, _table
+from app.services.guides.store import _stuck_before, _table, stopped_if_dead
 
-RUN_FIELDS = "id, package, old_release, new_release, status, note, created_at"
+RUN_FIELDS = (
+    "id, package, old_release, new_release, status, note, created_at, started_at"
+)
+STOPPED = "Stopped early. Continue to finish."
 TEST_FIELDS = (
     "statement_id, code, outcome, last_true, first_wrong, unclear_between, why"
 )
@@ -21,7 +24,7 @@ def get_run(check_id: str, user_id: str) -> dict | None:
         .execute()
         .data
     )
-    return rows[0] if rows else None
+    return stopped_if_dead(rows[0], STOPPED) if rows else None
 
 
 def replace_run(
