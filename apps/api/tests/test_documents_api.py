@@ -115,3 +115,23 @@ def test_delete_someone_elses_document_is_404(client, store):
     store.delete_document.return_value = False
 
     assert client.delete(f"/api/documents/{DOC}").status_code == 404
+
+
+def test_an_upload_whose_server_died_is_shown_as_failed(monkeypatch):
+    from app.services.rag import store as real
+
+    old = {"status": "processing", "created_at": "2026-01-01T00:00:00+00:00"}
+    new = old | {"created_at": "2999-01-01T00:00:00+00:00"}
+    rows = [
+        old | {"project_guides": None},
+        new | {"project_guides": None},
+        old | {"project_guides": {"document_id": DOC}},  # fetched again by itself
+    ]
+    client = MagicMock()
+    query = client.table.return_value.select.return_value.eq.return_value
+    query.order.return_value.execute.return_value.data = rows
+    monkeypatch.setattr(real, "supabase_admin", client)
+    shown = real.list_documents(USER)
+    assert [r["status"] for r in shown] == ["failed", "processing", "processing"]
+    assert "upload the file again" in shown[0]["error"]
+    assert not any("project_guides" in r for r in shown)

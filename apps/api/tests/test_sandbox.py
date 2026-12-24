@@ -386,3 +386,21 @@ def test_the_recorded_javascript_jobs_have_the_right_shape():
     for job in json.loads((run.HERE / "npm_jobs.json").read_text(encoding="utf-8")):
         for code in job["tests"].values():
             assert parse_js_test(f"```js\n{code}```") == code
+
+
+def test_an_answer_counts_although_a_program_was_left_running(tmp_path, monkeypatch):
+    source = Path(inside.__file__).read_text(encoding="utf-8")
+    copy = tmp_path / "inside.py"
+    copy.write_text(source.replace("TIMEOUT_S = 20", "TIMEOUT_S = 3"), encoding="utf-8")
+    monkeypatch.setattr(inside, "__file__", str(copy))
+    leaves = """
+import subprocess, sys
+
+def old_behaviour():
+    subprocess.Popen([sys.executable, "-c", "import time; time.sleep(6)"])
+    return True
+
+def new_behaviour():
+    return False
+"""
+    assert run_inside(tmp_path, a=leaves)["a"] == OLD

@@ -81,12 +81,14 @@ def outcome(tests_path, test_id, function):
             done = subprocess.run(
                 command, cwd=folder, capture_output=True, timeout=TIMEOUT_S
             )
-        except subprocess.TimeoutExpired:
-            return {"error": "took too long"}
-    for line in reversed(done.stdout.decode("utf-8", "replace").splitlines()):
+            printed, problem = done.stdout, "stopped without an answer"
+        except subprocess.TimeoutExpired as exc:
+            # A program that the test left running keeps it open after the answer.
+            printed, problem = exc.stdout or b"", "took too long"
+    for line in reversed(printed.decode("utf-8", "replace").splitlines()):
         if line.startswith(MARK):
             return json.loads(line[len(MARK) :])
-    return {"error": "stopped without an answer"}
+    return {"error": problem}
 
 
 def main(tests_path):

@@ -16,6 +16,7 @@ WATCH = {
     "user_id": "me",
     "package": "httpx",
     "last_release": "0.19.0",
+    "looked_at": None,
 }
 
 
@@ -84,9 +85,12 @@ def world(monkeypatch):
         "current_version": 1,
         "statements_status": "ready",
         "statements_followed": 1,
+        "statements_version": 1,
+        "statements_read": None,
+        "statements_note": None,
     }
     statement = {"id": "s1", "first_version": 1, "last_version": 1}
-    w.store.get_document.return_value = document
+    w.store.get_document = lambda *_: dict(w.document) or None
     w.store.list_statements.return_value = [statement]
     w.document = document
 
@@ -104,6 +108,15 @@ def world(monkeypatch):
         w.checks[check_id]["status"] = work("check")
         w.checks[check_id]["note"] = "Stopped after 0 of 1 statements. Continue."
 
+    async def read_guide(*_):
+        w.log.append("read")
+        w.document |= w.reading.pop(0)
+
+    async def releases(*_):
+        return w.found
+
+    w.reading, w.found = [], [Release("0.20.0", "")]
+    w.project_store.source_of.return_value = None
     w.check_store.CheckRunning = check_store.CheckRunning
     w.check_store.create_check = create_check
     w.check_store.get_check = lambda i, *_: w.checks.get(i)
@@ -156,6 +169,9 @@ def world(monkeypatch):
 
     for name in ("store", "check_store", "release_store", "fix_store", "github_runner"):
         monkeypatch.setattr(night, name, getattr(w, name))
+    monkeypatch.setattr(night, "project_store", w.project_store)
+    monkeypatch.setattr(night, "update_statements", read_guide)
+    monkeypatch.setattr(night, "releases_since", releases)
     monkeypatch.setattr(night, "run_check", run_check)
     monkeypatch.setattr(night, "sync_due", AsyncMock())
     monkeypatch.setattr(night, "get_embedder", lambda: "embedder")
@@ -182,6 +198,7 @@ def test_one_night_does_everything_once(world):
         "confirmed": 1,
         "fixes": 1,
         "untested": None,
+        "cut": False,
     }
     assert world.runs["check-0.20.0"]["releases"] == ("httpx", "0.19.0", "0.20.0")
     assert once() == 0 and len(world.log) == 3
@@ -291,9 +308,12 @@ def test_the_report_comes_without_tests_if_github_fails(world):
 @pytest.mark.parametrize(
     ("change", "words"),
     [
-        (lambda w: w.job.update(change_text=""), "No release note"),
-        (lambda w: w.document.update(statements_followed=0), "statements"),
-        (lambda w: setattr(w.store.get_document, "return_value", None), "deleted"),
+        (lambda w: w.job.update(change_text="", attempts=6), "No release note"),
+        (
+            lambda w: w.document.update(statements_followed=0, statements_status=None),
+            "Find the statements",
+        ),
+        (lambda w: w.document.clear(), "deleted"),
         (
             lambda w: setattr(w.store.list_statements, "return_value", []),
             "no statements",
@@ -346,7 +366,12 @@ def test_notes_that_do_not_fit_are_left_for_the_next_job():
     newest, text, covered, _ = combine([big, small])
     assert (newest, covered, len(text)) == ("1.2", 1, 20_000)
     assert combine([Release("1.1", ""), Release("1.2", "")]) == ("1.2", "", 2, 2)
-    assert combine([Release("1.1", "a"), Release("1.2", "")])[2:] == (2, 1)
+    assert combine([Release("1.1", ""), Release("1.2", "a")])[2:] == (2, 1)
+
+
+def test_the_newest_release_waits_for_its_note():
+    found = [Release("1.1", "a"), Release("1.2", ""), Release("1.3", "")]
+    assert combine(found) == ("1.1", "## 1.1\n\na", 1, 0)
 
 
 @pytest.fixture
@@ -402,3 +427,116 @@ def test_a_new_job_is_due_by_the_clock_that_claims_it(monkeypatch):
 
 def test_not_now_keeps_its_reason():
     assert str(NotNow("busy", busy=True)) == "busy"
+
+
+# ---------- guides that are not read to the end ----------
+
+UNREAD = {"statements_version": 1, "statements_read": 10}
+READ = {"statements_version": 1, "statements_read": None}
+
+
+def test_a_half_read_guide_is_read_to_the_end_first(world):
+    world.document |= UNREAD
+    world.reading = [{"statements_read": 20}, READ]
+    once()
+    assert world.log == ["read"] and world.checks == {}
+    # It got further, so this was not a failed try.
+    assert world.job["status"] == "waiting" and world.job["attempts"] == 0
+    assert "reading" in world.job["note"]
+    world.now = 1000
+    once()
+    assert world.log == ["read", "read", "check", "tests", "fix"]
+    assert world.job["status"] == "done" and world.job["note"] is None
+
+
+def test_reading_that_gets_nowhere_does_not_go_on_forever(world):
+    world.document |= UNREAD
+    world.reading = [{"statements_status": "failed"} for _ in range(20)]
+    for _ in range(20):
+        once()
+        world.now += 10_000
+    assert world.job["status"] == "failed"
+    assert world.log == ["read"] * (len(night.WAITS_MIN) + 1)
+
+
+def test_a_guide_of_a_project_is_read_without_asking(world):
+    never = {"statements_status": None, "statements_version": None}
+    world.document |= never | {"statements_followed": None}
+    world.project_store.source_of.return_value = {"repo": "me/docs", "path": "a.md"}
+    world.reading = [READ | {"statements_status": "ready", "statements_followed": 1}]
+    once()
+    assert world.log[:2] == ["read", "check"] and world.job["status"] == "done"
+
+
+def test_a_guide_at_its_limit_of_statements_is_checked(world, monkeypatch):
+    monkeypatch.setattr(settings, "MAX_STATEMENTS_PER_DOCUMENT", 1)
+    world.document |= UNREAD
+    once()
+    assert "read" not in world.log and world.job["status"] == "done"
+
+
+# ---------- notes that come later or do not fit ----------
+
+
+def test_a_note_that_comes_later_is_found(world):
+    world.job["change_text"] = ""
+    once()
+    assert world.job["status"] == "waiting" and "no release note" in world.job["note"]
+    world.found = [Release("0.20.0", "Redirects are off."), Release("0.21.0", "Later")]
+    world.now = 1000
+    once()
+    assert world.job["status"] == "done"
+    assert world.job["change_text"] == "## 0.20.0\n\nRedirects are off."
+
+
+def test_a_note_that_was_cut_is_said(world):
+    world.job["change_text"] = "x" * night.MAX_CHANGE_CHARS
+    once()
+    assert world.job["summary"]["cut"] is True
+
+
+# ---------- a release that was already worked on ----------
+
+
+@pytest.fixture
+def old_job(monkeypatch):
+    """add_job() when the release is already in the list."""
+
+    def add(old, **watch):
+        table = MagicMock()
+        table.upsert.return_value.execute.return_value.data = []
+        found = table.select.return_value.eq.return_value.eq.return_value.execute
+        found.return_value.data = [
+            {"id": "j", "package": "httpx", "old_release": "0.19.0"} | old
+        ]
+        monkeypatch.setattr(night_store, "_table", lambda _name: table)
+        night_store.add_job(WATCH | watch, "0.20.0", "note", 1, 0)
+        return table.update.call_args and table.update.call_args.args[0]
+
+    return add
+
+
+def test_adding_a_release_twice_changes_nothing(old_job):
+    looked = {"looked_at": "2026-12-01T00:00:00+00:00"}
+    for status in ("waiting", "working", "done", "failed"):
+        assert old_job({"status": status}, **looked) is None
+    # The crash between saving the job and the watch, right after the user's start.
+    assert old_job({"status": "waiting"}) is None
+
+
+@pytest.mark.parametrize(
+    "old",
+    [
+        {"status": "done"},  # the user watches again from the same release
+        {"status": "done", "old_release": "0.18.0"},
+        {"status": "failed", "package": "starlette"},
+    ],
+)
+def test_starting_over_does_the_work_again(old_job, old):
+    row = old_job(old)
+    assert (row["status"], row["stage"], row["package"]) == (
+        "waiting",
+        "check",
+        "httpx",
+    )
+    assert row["check_id"] and row["summary"] is None and row["read_at"] is None

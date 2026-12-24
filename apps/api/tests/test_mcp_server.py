@@ -71,7 +71,7 @@ def fixed(**more) -> dict:
 def rows(monkeypatch):
     """The saved rows of this user. Asking for another user fails."""
     saved = {
-        "guide_check_results": [result(), result("s2", "true", "It is fast.")],
+        "guide_check_results": [result()],
         "guide_release_tests": [proof("s1", "changed")],
         "guide_fixes": [fixed()],
         "guide_checks": [
@@ -89,8 +89,10 @@ def rows(monkeypatch):
         ],
     }
 
-    def own(table, _fields, user_id):
+    def own(table, _fields, user_id, unlike=None):
         assert user_id == ME
+        # Without this, true verdicts would fill the pages.
+        assert (unlike == ("verdict", "true")) == (table == "guide_check_results")
         return saved[table]
 
     def documents(user_id):
@@ -190,10 +192,8 @@ def test_only_a_usable_correction_is_given(rows, status):
 
 
 @pytest.fixture
-def jobs(monkeypatch):
-    listed = []
-    monkeypatch.setattr(problems.night_store, "list_jobs", lambda user: listed)
-    return listed
+def jobs(rows):
+    return rows.setdefault("night_jobs", [])
 
 
 def job(**more) -> dict:
@@ -225,7 +225,8 @@ def test_the_home_page_shows_what_needs_you(rows, jobs):
 
 def test_what_was_read_or_waits_for_review_is_not_asked_again(rows, jobs):
     rows["guide_watches"][0]["looked_at"] = None
-    jobs.append(job(read_at="2026-12-24"))
+    jobs += [job(check_id=f"new{n}") for n in range(60)]
+    jobs.append(job(read_at="2026-12-24"))  # an old one
     assert problems.overview(ME)["count"] == 0
     jobs.clear()
     rows["guide_fixes"] = [fixed(status="opened", pr_url="https://github.com/a/b/1")]
@@ -367,3 +368,16 @@ def test_nothing_but_the_protocol_is_printed():
     assert lines, done.stderr
     assert all(json.loads(line)["jsonrpc"] == "2.0" for line in lines)
     assert "Phantom" in json.loads(lines[0])["result"]["instructions"]
+
+
+def test_all_rows_are_read_not_only_the_first_thousand(monkeypatch):
+    rows, query = [{"n": n} for n in range(2500)], MagicMock()
+    for name in ("select", "eq", "neq", "order"):
+        getattr(query, name).return_value = query
+    query.range = lambda first, last: MagicMock(
+        execute=lambda: MagicMock(data=rows[first : last + 1])
+    )
+    monkeypatch.setattr(problems, "_table", lambda _name: query)
+    assert problems._own("t", "statement_id", ME, ("verdict", "true")) == rows
+    query.neq.assert_called_with("verdict", "true")
+    query.eq.assert_called_with("user_id", ME)

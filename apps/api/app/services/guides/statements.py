@@ -41,6 +41,18 @@ PROMPT = (
 )
 
 
+def all_read(document: dict, statements: list[dict]) -> bool:
+    """If every statement of the current version is known, or no more are kept."""
+    version = document["current_version"]
+    if document["statements_followed"] != version:
+        return False
+    live = sum(s["last_version"] >= version for s in statements)
+    if live >= settings.MAX_STATEMENTS_PER_DOCUMENT:
+        return True
+    finished = document["statements_read"] is None
+    return finished and document["statements_version"] == version
+
+
 def make_batches(passages: list[Passage]) -> list[list[Passage]]:
     batches: list[list[Passage]] = []
     size = 0

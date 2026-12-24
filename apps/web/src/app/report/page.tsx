@@ -26,6 +26,7 @@ type Job = {
     confirmed: number;
     fixes: number;
     untested: string | null;
+    cut?: boolean;
   } | null;
   finished_at: string | null;
   read_at: string | null;
@@ -92,6 +93,11 @@ function JobCard({ job, act }: { job: Job; act: (path: string) => void }) {
             new Date(job.run_after) > new Date() &&
             `, after ${new Date(job.run_after).toLocaleString()}`}
           .
+        </p>
+      )}
+      {s?.cut && (
+        <p className="text-amber-700">
+          The release note is very long. Only its first 20,000 characters were read.
         </p>
       )}
       {s && job.without_note > 0 && (

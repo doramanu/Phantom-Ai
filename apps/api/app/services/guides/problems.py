@@ -4,18 +4,32 @@ Only saved rows are read and no model is asked. A sentence that was changed sinc
 check is left out, because the check says nothing about the new one."""
 
 from app.core.config import settings
-from app.services.guides import night_store
 from app.services.guides.compare import word_changes
 from app.services.guides.store import _table
 from app.services.rag import store as documents
 
-MAX_ROWS = 1000
+PAGE = 1000  # the most rows the database gives at once
+MAX_PAGES = 20
 MAX_CARDS = 20  # on the home page
 
 
-def _own(table: str, fields: str, user_id: str) -> list[dict]:
-    query = _table(table).select(fields).eq("user_id", user_id)
-    return query.order("created_at", desc=True).limit(MAX_ROWS).execute().data
+def _own(
+    table: str, fields: str, user_id: str, unlike: tuple[str, str] | None = None
+) -> list[dict]:
+    """All rows of this user, the newest first. `unlike` leaves some out."""
+    # Rows saved together have the same time. A second order keeps the pages apart.
+    second = "statement_id" if "statement_id" in fields else "document_id"
+    rows: list[dict] = []
+    for page in range(MAX_PAGES):
+        query = _table(table).select(fields).eq("user_id", user_id)
+        if unlike:
+            query = query.neq(*unlike)
+        query = query.order("created_at", desc=True).order(second)
+        found = query.range(page * PAGE, (page + 1) * PAGE - 1).execute().data
+        rows += found
+        if len(found) < PAGE:
+            break
+    return rows
 
 
 def link(document_id: str) -> str:
@@ -51,8 +65,9 @@ def open_problems(user_id: str) -> list[dict]:
             "guide_checks(document_id, title, "
             "documents(filename, current_version, statements_followed))",
             user_id,
+            ("verdict", "true"),
         )
-        if r["verdict"] != "true" and _still_there(r)
+        if _still_there(r)
     ]
     if not results:
         return []
@@ -198,7 +213,14 @@ def _card(problem: dict) -> dict:
 def overview(user_id: str) -> dict:
     """What needs the user now. Reports that were marked as read are left out, as on the
     report page, and so is what already waits in a pull request."""
-    found, jobs = open_problems(user_id), night_store.list_jobs(user_id)
+    found = open_problems(user_id)
+    # All of them, not only the newest: an old mark still counts.
+    jobs = _own(
+        "night_jobs",
+        "id, document_id, check_id, package, new_release, note, status, read_at, "
+        "documents(filename)",
+        user_id,
+    )
     read = {j["check_id"] for j in jobs if j["read_at"]}
     unread = [p for p in found if p["check_id"] not in read]
     in_review = [p for p in unread if (p["fix"] or {}).get("status") == "opened"]
