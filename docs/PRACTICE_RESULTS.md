@@ -1,8 +1,9 @@
 # Practice results
 
 Step 7 has two groups of releases: **practice**, to improve Phantom on, and the **exam**,
-which stays locked until the checker is finished. This page is about practice only. **No
-method has run on the exam.** The rules are in the [study plan](STUDY_PLAN.md).
+which stayed locked until the checker was finished. This page is about practice only, and was
+written before the exam ran. The final numbers are in the [exam results](EXAM_RESULTS.md), the
+rules in the [study plan](STUDY_PLAN.md).
 
 Practice has 14 releases with 103 settled statements. 23 of them became wrong, 6 of those
 *hidden*: the cited text itself did not change. One model answered for every method,
@@ -76,7 +77,7 @@ Count them again with `uv run python -m evals.drift.paragraphs`.
 ## Limits
 
 - **These numbers are too kind.** The checker was improved while looking at these releases.
-  Only the exam can show how well it does on new ones.
+  Only the [exam](EXAM_RESULTS.md) shows how well it does on new ones.
 - Each question was asked once. The three rounds of measuring gave 19, 20 and 21 of 23.
   Some of that is luck, not only the changes.
 - Some mistakes that are left need knowledge that the release notes do not contain. In the
