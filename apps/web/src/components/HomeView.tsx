@@ -8,6 +8,7 @@ import { plainName } from "@/lib/packages";
 export type Problem = {
   id: string;
   document_id: string;
+  check_id: string;
   guide: string;
   sentence: string;
   verdict: "wrong" | "unsure";
@@ -43,6 +44,9 @@ export type HomeData = {
   by_itself: boolean;
 };
 
+/** The check that found it, at this sentence. */
+const placeOf = (p: Problem) =>
+  `/documents/${p.document_id}?check=${p.check_id}&sentence=${p.id}`;
 const LONG = 420; // a longer correction is read on the guide's page
 const SHOWN = 5;
 const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
@@ -96,7 +100,7 @@ function FirstProblem({ problem: p }: { problem: Problem }) {
           <span className="text-foreground">{p.quote ? `“${p.quote}”` : p.reason}</span>
         </p>
       )}
-      <Link href={`/documents/${p.document_id}`} className={primary}>
+      <Link href={placeOf(p)} className={primary}>
         {p.words ? "Review the correction" : "Look at this sentence"}
       </Link>
     </article>
@@ -109,7 +113,7 @@ const rowLink = "flex items-center gap-4 px-5 py-4 hover:bg-muted sm:px-6";
 function ProblemRow({ problem: p }: { problem: Problem }) {
   return (
     <li>
-      <Link href={`/documents/${p.document_id}`} className={rowLink}>
+      <Link href={placeOf(p)} className={rowLink}>
         <span className="min-w-0 flex-1 space-y-1">
           <Verdict verdict={p.verdict} />
           <span className="line-clamp-3 block font-medium">{p.sentence}</span>

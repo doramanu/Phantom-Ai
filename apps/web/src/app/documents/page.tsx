@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
-import Sidebar from "@/components/Sidebar";
+import AppShell from "@/components/AppShell";
 import Projects from "./Projects";
 
 type Doc = {
@@ -18,30 +18,25 @@ type Doc = {
   created_at: string;
 };
 
-const API = process.env.NEXT_PUBLIC_API_URL;
-
-async function authHeader() {
-  const { data } = await supabase.auth.getSession();
-  return { Authorization: `Bearer ${data.session?.access_token}` };
-}
-
 const kb = (bytes: number | null) =>
   bytes === null ? "" : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
 export default function DocumentsPage() {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
   const [docs, setDocs] = useState<Doc[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [label, setLabel] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(async () => {
-    const res = await fetch(`${API}/api/documents`, {
-      headers: await authHeader(),
-    });
-    if (res.ok) setDocs(await res.json());
-    else setMessage("Could not load documents. Did you run the SQL migrations?");
+    try {
+      setDocs(await api("/api/documents"));
+      setLoadError(null);
+    } catch (e) {
+      setLoadError((e as Error).message);
+    }
   }, []);
 
   useEffect(() => {
@@ -66,18 +61,11 @@ export default function DocumentsPage() {
       const form = new FormData();
       form.append("file", file);
       form.append("label", label);
-      const res = await fetch(`${API}/api/documents`, {
-        method: "POST",
-        headers: await authHeader(),
-        body: form,
-      });
-      if (!res.ok) {
-        const body = await res.json().catch(() => null);
-        setMessage(body?.detail ?? "Upload failed.");
-      } else {
-        setLabel("");
-      }
+      await api("/api/documents", "POST", form);
+      setLabel("");
       await refresh();
+    } catch (e) {
+      setMessage((e as Error).message);
     } finally {
       setUploading(false);
       if (fileInput.current) fileInput.current.value = "";
@@ -86,77 +74,71 @@ export default function DocumentsPage() {
 
   const remove = async (doc: Doc) => {
     if (!confirm(`Delete "${doc.filename}"? This cannot be undone.`)) return;
-    const res = await fetch(`${API}/api/documents/${doc.id}`, {
-      method: "DELETE",
-      headers: await authHeader(),
-    });
-    if (!res.ok) setMessage("Could not delete this document.");
+    setMessage(null);
+    try {
+      await api(`/api/documents/${doc.id}`, "DELETE");
+    } catch (e) {
+      setMessage((e as Error).message);
+    }
     await refresh();
   };
 
-  if (loading) return <main className="p-8">Loading...</main>;
-
-  if (!user) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        <p>
-          Please <a href="/login" className="underline">log in</a>.
-        </p>
-      </main>
-    );
-  }
-
   return (
-    <div className="flex h-screen">
-      <Sidebar />
+    <AppShell>
+      <header className="border-b p-4">
+        <h1 className="text-xl font-bold">Documents</h1>
+        <p className="text-sm text-muted-foreground">
+          Upload PDF, DOCX, TXT, MD or RST files (up to 10 MB), then choose
+          &ldquo;My guides&rdquo; in a chat. Open a document to
+          add a newer version and see what changed.
+        </p>
+      </header>
 
-      <main className="flex-1 overflow-y-auto">
-        <header className="border-b p-4">
-          <h1 className="text-xl font-bold">Documents</h1>
-          <p className="text-sm text-gray-500">
-            Upload PDF, DOCX, TXT, MD or RST files (up to 10 MB), then tick
-            &ldquo;Answer from my documents&rdquo; in a chat. Open a document to
-            add a newer version and see what changed.
-          </p>
-        </header>
+      <div className="space-y-4 p-4">
+        <Projects changed={refresh} />
+        <h2 className="font-bold">Your documents</h2>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <input
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            maxLength={60}
+            placeholder="Release, e.g. v1.5 (optional)"
+            aria-label="Release name"
+            className="w-60 rounded border px-2 py-1"
+          />
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".pdf,.docx,.txt,.md,.mdx,.rst"
+            disabled={uploading}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) upload(file);
+            }}
+            aria-label="Upload a document"
+          />
+          {uploading && <span className="ml-2 text-muted-foreground">Uploading...</span>}
+        </div>
 
-        <div className="space-y-4 p-4">
-          <Projects changed={refresh} />
-          <h2 className="font-bold">Your documents</h2>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <input
-              value={label}
-              onChange={(e) => setLabel(e.target.value)}
-              maxLength={60}
-              placeholder="Release, e.g. v1.5 (optional)"
-              aria-label="Release name"
-              className="w-60 rounded border px-2 py-1"
-            />
-            <input
-              ref={fileInput}
-              type="file"
-              accept=".pdf,.docx,.txt,.md,.mdx,.rst"
-              disabled={uploading}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) upload(file);
-              }}
-              aria-label="Upload a document"
-            />
-            {uploading && <span className="ml-2 text-gray-500">Uploading...</span>}
-          </div>
+        {[message, loadError].map(
+          (text) =>
+            text && (
+              <p key={text} role="alert" className="text-wrong">
+                {text}
+              </p>
+            )
+        )}
+        {docs === null && !loadError && (
+          <p className="text-muted-foreground">Loading documents...</p>
+        )}
+        {docs?.length === 0 && (
+          <p className="text-muted-foreground">No documents yet.</p>
+        )}
 
-          {message && <p className="text-red-600">{message}</p>}
-          {docs === null && !message && (
-            <p className="text-gray-400">Loading documents...</p>
-          )}
-          {docs?.length === 0 && (
-            <p className="text-gray-500">No documents yet.</p>
-          )}
-
-          {docs && docs.length > 0 && (
+        {docs && docs.length > 0 && (
+          <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-gray-500">
+              <thead className="text-muted-foreground">
                 <tr>
                   <th className="py-1">File</th>
                   <th>Size</th>
@@ -182,15 +164,15 @@ export default function DocumentsPage() {
                     <td
                       className={
                         d.status === "failed"
-                          ? "text-red-600"
+                          ? "text-wrong"
                           : d.status === "processing"
-                            ? "text-amber-600"
+                            ? "text-unsure"
                             : ""
                       }
                     >
                       {d.status}
                       {d.error && (
-                        <p className="text-xs text-red-600">{d.error}</p>
+                        <p className="text-xs text-wrong">{d.error}</p>
                       )}
                     </td>
                     <td>{d.status === "ready" ? d.current_version : ""}</td>
@@ -198,7 +180,7 @@ export default function DocumentsPage() {
                     <td>
                       <button
                         onClick={() => remove(d)}
-                        className="underline text-gray-600"
+                        className="underline text-muted-foreground"
                       >
                         Delete
                       </button>
@@ -207,9 +189,9 @@ export default function DocumentsPage() {
                 ))}
               </tbody>
             </table>
-          )}
-        </div>
-      </main>
-    </div>
+          </div>
+        )}
+      </div>
+    </AppShell>
   );
 }

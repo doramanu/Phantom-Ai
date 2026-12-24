@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { call } from "./api";
 import { FixBox, type Fix } from "./FixBox";
 import {
@@ -43,51 +44,69 @@ const GROUPS = [
     verdict: "wrong",
     title: "Now wrong",
     help: "The change contradicts these. Each one shows the words that prove it.",
-    color: "border-red-400",
+    color: "border-wrong",
   },
   {
     verdict: "unsure",
     title: "Needs a look",
     help: "The change touches these, but Phantom could not settle them.",
-    color: "border-amber-400",
+    color: "border-unsure",
   },
   {
     verdict: "true",
     title: "No problem found",
     help: "Phantom saw nothing in the change against these. It can miss things.",
-    color: "border-gray-300",
+    color: "border-input",
   },
 ] as const;
 
 function ResultCard({
   r,
   color,
+  here,
   test,
   children,
 }: {
   r: Result;
   color: string;
+  here: boolean;
   test?: ReleaseTest;
   children?: React.ReactNode;
 }) {
   const { content, cited, page } = r.statements;
+  const card = useRef<HTMLLIElement>(null);
+  // The sentence that a link from the home page or the voice page is about.
+  useEffect(() => {
+    if (here) card.current?.scrollIntoView({ block: "center" });
+  }, [here]);
   return (
-    <li className={`border-l-4 ${color} space-y-1 pl-3 text-sm break-words`}>
+    <li
+      ref={card}
+      className={`border-l-4 ${color} space-y-1 pl-3 text-sm break-words ${here ? "bg-muted py-3" : ""}`}
+    >
       <p className="font-medium">{content}</p>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-muted-foreground">
         The guide says{page !== null && ` (page ${page})`}: &ldquo;{cited}&rdquo;
       </p>
       {r.quote && (
         <p className="text-xs">The change says: &ldquo;{r.quote}&rdquo;</p>
       )}
-      {r.reason && <p className="text-xs text-gray-500">Why: {r.reason}</p>}
+      {r.reason && <p className="text-xs text-muted-foreground">Why: {r.reason}</p>}
       {test && <TestOutcome test={test} />}
       {children}
     </li>
   );
 }
 
-function Results({ path, check }: { path: string; check: Check }) {
+function Results({
+  path,
+  check,
+  sentence,
+}: {
+  path: string;
+  check: Check;
+  sentence: string | null;
+}) {
   const [details, setDetails] = useState<Details | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -135,7 +154,7 @@ function Results({ path, check }: { path: string; check: Check }) {
 
   if (!details) {
     return (
-      <p className={`text-sm ${error ? "text-red-600" : "text-gray-400"}`}>
+      <p className={`text-sm ${error ? "text-wrong" : "text-muted-foreground"}`}>
         {error ?? "Loading..."}
       </p>
     );
@@ -148,11 +167,11 @@ function Results({ path, check }: { path: string; check: Check }) {
   } = details;
   return (
     <div className="space-y-4">
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-muted-foreground">
         {results.length} statements checked{checking ? " so far" : ""}.
       </p>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-wrong">
           {error}
         </p>
       )}
@@ -175,7 +194,7 @@ function Results({ path, check }: { path: string; check: Check }) {
             <summary className="cursor-pointer text-sm font-medium">
               {title} ({found.length})
             </summary>
-            <p className="py-1 text-xs text-gray-500">{help}</p>
+            <p className="py-1 text-xs text-muted-foreground">{help}</p>
             <ul className="space-y-3">
               {found.map((r) => {
                 const id = r.statement_id;
@@ -184,6 +203,7 @@ function Results({ path, check }: { path: string; check: Check }) {
                     key={id}
                     r={r}
                     color={color}
+                    here={id === sentence}
                     test={tests.find((t) => t.statement_id === id)}
                   >
                     {verdict !== "true" && check.status === "ready" && (
@@ -233,7 +253,8 @@ export default function Checks({
 }) {
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
-  const [chosen, setChosen] = useState<string | null>(null);
+  const asked = useSearchParams();
+  const [chosen, setChosen] = useState(asked.get("check"));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -276,17 +297,17 @@ export default function Checks({
   return (
     <section className="space-y-3">
       <h2 className="font-bold">Check against a change</h2>
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-muted-foreground">
         Paste what a new release changed. Phantom checks every statement below
         against it, also those whose own text never changed.
       </p>
       {!ready && (
-        <p className="text-sm text-amber-700">
+        <p className="text-sm text-unsure">
           Find or update the statements below first.
         </p>
       )}
       {ready && incomplete && (
-        <p className="text-sm text-amber-700">
+        <p className="text-sm text-unsure">
           The list of statements is not complete, so a check now would miss some.
           Update the statements below first.
         </p>
@@ -329,7 +350,7 @@ export default function Checks({
         </div>
       </div>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-wrong">
           {error}
         </p>
       )}
@@ -345,12 +366,12 @@ export default function Checks({
               >
                 {c.title}
               </button>
-              <span className="text-gray-500">
+              <span className="text-muted-foreground">
                 {versionName(c.version)},{" "}
                 {new Date(c.created_at).toLocaleDateString()}
               </span>
               {c.status !== "ready" && (
-                <span className="text-amber-700">
+                <span className="text-unsure">
                   {c.status === "working" ? "checking" : c.note}
                 </span>
               )}
@@ -369,7 +390,7 @@ export default function Checks({
                     act(`${base}/${c.id}`, { method: "DELETE" });
                 }}
                 disabled={busy}
-                className="text-gray-600 underline disabled:opacity-50"
+                className="text-muted-foreground underline disabled:opacity-50"
               >
                 Delete
               </button>
@@ -377,7 +398,14 @@ export default function Checks({
           ))}
         </ul>
       )}
-      {open && <Results key={open.id} path={`${base}/${open.id}`} check={open} />}
+      {open && (
+        <Results
+          key={open.id}
+          path={`${base}/${open.id}`}
+          check={open}
+          sentence={asked.get("sentence")}
+        />
+      )}
     </section>
   );
 }

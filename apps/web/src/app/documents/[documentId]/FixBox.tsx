@@ -20,11 +20,11 @@ export type Fix = {
 const TESTED = {
   // Never green: in our measurements a test also passed for a nonsense sentence.
   passed: [
-    "text-amber-700",
+    "text-unsure",
     "A release test passed, but it can miss mistakes in the new sentence. Read it carefully.",
   ],
-  failed: ["text-red-700", "A release test could not confirm the new sentence. Read it carefully."],
-  none: ["text-amber-700", "No release test checked this. Read it carefully."],
+  failed: ["text-wrong", "A release test could not confirm the new sentence. Read it carefully."],
+  none: ["text-unsure", "No release test checked this. Read it carefully."],
 };
 
 /** A suggested sentence under one alarm. Nothing is published without approval. */
@@ -54,7 +54,7 @@ export function FixBox({
   const target = repo || repos[0] || "";
 
   if (fix?.status === "writing") {
-    return <p className="text-xs text-gray-500">Writing and checking a fix...</p>;
+    return <p className="text-xs text-muted-foreground">Writing and checking a fix...</p>;
   }
   if (fix?.status === "opened") {
     return (
@@ -69,7 +69,7 @@ export function FixBox({
     return (
       <p className="text-xs">
         {fix?.status === "failed" && (
-          <span className="text-amber-700">{fix.note}. </span>
+          <span className="text-unsure">{fix.note}. </span>
         )}
         <button onClick={suggest} disabled={busy} className={link}>
           {fix ? "Suggest another fix" : "Suggest a fix"}
@@ -85,9 +85,9 @@ export function FixBox({
         {fix.words ? <Words words={fix.words} /> : fix.new_text}
       </p>
       <p className={color}>{tested}</p>
-      {fix.note && <p className="text-red-600">{fix.note}.</p>}
+      {fix.note && <p className="text-wrong">{fix.note}.</p>}
       {repos.length === 0 ? (
-        <p className="text-amber-700">
+        <p className="text-unsure">
           Pull requests are not set up for your account. Copy the text, or see
           GITHUB_PR_TOKEN and OWNER_EMAIL in the API settings.
         </p>

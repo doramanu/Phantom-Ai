@@ -62,13 +62,13 @@ export default function Watch({ documentId }: { documentId: string }) {
   return (
     <section className="space-y-2">
       <h2 className="font-bold">Watch for new releases</h2>
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-muted-foreground">
         For Python and JavaScript packages. When a new release comes out, Phantom checks
         this guide, tests the alarms and prepares fixes. It never publishes them: you find
         everything in the <Link href="/report" className="underline">report</Link>.
       </p>
       {loaded && !byItself && (
-        <p className="text-sm text-amber-700">
+        <p className="text-sm text-unsure">
           Phantom does not look by itself yet (NIGHT_WORK is off in the API settings).
           &ldquo;Look now&rdquo; works.
         </p>
@@ -115,13 +115,13 @@ export default function Watch({ documentId }: { documentId: string }) {
         <div className="space-y-2 text-sm">
           <p>
             Watching <strong>{plainName(watch.package)}</strong>, seen up to {watch.last_release}.{" "}
-            <span className="text-gray-500">
+            <span className="text-muted-foreground">
               {watch.looked_at
                 ? `Last look: ${new Date(watch.looked_at).toLocaleString()}.`
                 : "Not looked yet."}
             </span>
           </p>
-          {watch.note && <p className="text-amber-700">{watch.note}</p>}
+          {watch.note && <p className="text-unsure">{watch.note}</p>}
           <div className="flex gap-2">
             <button
               onClick={() =>
@@ -145,9 +145,9 @@ export default function Watch({ documentId }: { documentId: string }) {
           </div>
         </div>
       )}
-      {message && <p className="text-sm text-gray-500">{message}</p>}
+      {message && <p className="text-sm text-muted-foreground">{message}</p>}
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-wrong">
           {error}
         </p>
       )}

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
-import Sidebar from "@/components/Sidebar";
+import AppShell from "@/components/AppShell";
 
 type ModelRow = {
   model: string;
@@ -47,100 +47,77 @@ const ms = (v: number | null) => (v === null ? "-" : `${v} ms`);
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded border p-4">
-      <p className="text-xs text-gray-500">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p className="text-2xl font-semibold">{value}</p>
     </div>
   );
 }
 
 export default function UsagePage() {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
   const [days, setDays] = useState(30);
   const [usage, setUsage] = useState<Usage | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
-
-    const load = async () => {
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
-
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/usage?days=${days}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-        if (!res.ok) throw new Error(String(res.status));
-        setUsage(await res.json());
+    let active = true; // an older, slower answer must not replace a newer one
+    api(`/api/usage?days=${days}`).then(
+      (body) => {
+        if (!active) return;
+        setUsage(body);
         setError(null);
-      } catch {
-        setError(
-          "Usage data is unavailable. If this is a new setup, run the SQL in supabase/migrations first."
-        );
-      }
+      },
+      (e: Error) => active && setError(e.message)
+    );
+    return () => {
+      active = false;
     };
-
-    load();
   }, [user, days]);
 
-  if (loading) return <main className="p-8">Loading...</main>;
-
-  if (!user) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        <p>
-          Please <a href="/login" className="underline">log in</a>.
-        </p>
-      </main>
-    );
-  }
-
   return (
-    <div className="flex h-screen">
-      <Sidebar />
+    <AppShell>
+      <header className="flex items-center justify-between border-b p-4">
+        <h1 className="text-xl font-bold">Usage</h1>
+        <select
+          value={days}
+          onChange={(e) => setDays(Number(e.target.value))}
+          className="rounded border px-2 py-1 text-sm"
+          aria-label="Time range"
+        >
+          <option value={7}>Last 7 days</option>
+          <option value={30}>Last 30 days</option>
+          <option value={90}>Last 90 days</option>
+        </select>
+      </header>
 
-      <main className="flex-1 overflow-y-auto">
-        <header className="flex items-center justify-between border-b p-4">
-          <h1 className="text-xl font-bold">Usage</h1>
-          <select
-            value={days}
-            onChange={(e) => setDays(Number(e.target.value))}
-            className="rounded border px-2 py-1 text-sm"
-            aria-label="Time range"
-          >
-            <option value={7}>Last 7 days</option>
-            <option value={30}>Last 30 days</option>
-            <option value={90}>Last 90 days</option>
-          </select>
-        </header>
+      <div className="space-y-6 p-4">
+        {error && <p className="text-wrong">{error}</p>}
+        {!error && !usage && <p className="text-muted-foreground">Loading usage...</p>}
 
-        <div className="space-y-6 p-4">
-          {error && <p className="text-red-600">{error}</p>}
-          {!error && !usage && <p className="text-gray-400">Loading usage...</p>}
+        {usage && (
+          <>
+            <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <Stat label="Successful requests" value={usage.successful} />
+              <Stat label="Failed attempts" value={usage.failed_attempts} />
+              <Stat label="Fallbacks used" value={usage.fallbacks_used} />
+              <Stat
+                label="Tokens (in / out)"
+                value={`${usage.prompt_tokens} / ${usage.completion_tokens}`}
+              />
+              <Stat label="Median latency" value={ms(usage.latency_p50_ms)} />
+              <Stat label="p95 latency" value={ms(usage.latency_p95_ms)} />
+              <Stat
+                label="Median time to first token"
+                value={ms(usage.first_token_p50_ms)}
+              />
+            </section>
 
-          {usage && (
-            <>
-              <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                <Stat label="Successful requests" value={usage.successful} />
-                <Stat label="Failed attempts" value={usage.failed_attempts} />
-                <Stat label="Fallbacks used" value={usage.fallbacks_used} />
-                <Stat
-                  label="Tokens (in / out)"
-                  value={`${usage.prompt_tokens} / ${usage.completion_tokens}`}
-                />
-                <Stat label="Median latency" value={ms(usage.latency_p50_ms)} />
-                <Stat label="p95 latency" value={ms(usage.latency_p95_ms)} />
-                <Stat
-                  label="Median time to first token"
-                  value={ms(usage.first_token_p50_ms)}
-                />
-              </section>
-
-              <section>
-                <h2 className="mb-2 font-semibold">By model</h2>
+            <section>
+              <h2 className="mb-2 font-semibold">By model</h2>
+              <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="text-gray-500">
+                  <thead className="text-muted-foreground">
                     <tr>
                       <th className="py-1">Model</th>
                       <th>Attempts</th>
@@ -163,12 +140,14 @@ export default function UsagePage() {
                     ))}
                   </tbody>
                 </table>
-              </section>
+              </div>
+            </section>
 
-              <section>
-                <h2 className="mb-2 font-semibold">Recent requests</h2>
+            <section>
+              <h2 className="mb-2 font-semibold">Recent requests</h2>
+              <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="text-gray-500">
+                  <thead className="text-muted-foreground">
                     <tr>
                       <th className="py-1">When</th>
                       <th>Purpose</th>
@@ -190,11 +169,11 @@ export default function UsagePage() {
                         <td className="font-mono">
                           {r.provider}/{r.model}
                         </td>
-                        <td className={r.status === "ok" ? "" : "text-red-600"}>
+                        <td className={r.status === "ok" ? "" : "text-wrong"}>
                           {r.status}
                         </td>
                         <td>{ms(r.latency_ms)}</td>
-                        <td className="text-gray-500">
+                        <td className="text-muted-foreground">
                           {r.error ??
                             (r.fell_back_from
                               ? `fell back from ${r.fell_back_from}`
@@ -204,11 +183,11 @@ export default function UsagePage() {
                     ))}
                   </tbody>
                 </table>
-              </section>
-            </>
-          )}
-        </div>
-      </main>
-    </div>
+              </div>
+            </section>
+          </>
+        )}
+      </div>
+    </AppShell>
   );
 }
