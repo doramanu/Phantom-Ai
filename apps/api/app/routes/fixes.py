@@ -25,8 +25,10 @@ router = APIRouter(
 )
 
 REPO = r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9_.-]{1,100}$"
-# A plain relative file path: no leading slash, no query characters.
-PATH = r"^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+# A plain relative file path: no leading slash, no characters that Windows refuses in
+# file names. Spaces, brackets and "C#.md" are normal in guides.
+_NAME = r"[^/\\?*:|\"<>\x00-\x1f]+"
+PATH = rf"^{_NAME}(/{_NAME})*$"
 BUSY = "This fix is already being written or opened"
 
 
