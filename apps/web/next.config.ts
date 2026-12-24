@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // A self-contained server bundle, so the Docker image needs no node_modules.
   output: "standalone",
+  // Next.js would write an AGENTS.md into the project on every start.
+  agentRules: false,
   // A second lock: pictures only from this app, and nobody may put it in a frame.
   headers: async () => [
     {
