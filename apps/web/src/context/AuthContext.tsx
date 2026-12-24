@@ -23,14 +23,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
-      setLoading(false);
-    });
+    // Supabase reports the same user again each time the tab is opened. Pages load their
+    // data when `user` changes, so the same person must stay the same object.
+    const update = (next: User | null) =>
+      setUser((now) => (now?.id === next?.id ? now : next));
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => update(data.session?.user ?? null))
+      .catch(() => update(null))
+      .finally(() => setLoading(false));
 
     const { data: listener } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        setUser(session?.user ?? null);
+        update(session?.user ?? null);
         // Supabase may send people to another page if this one is not on its list.
         if (event === "PASSWORD_RECOVERY") router.replace("/new-password");
       }
