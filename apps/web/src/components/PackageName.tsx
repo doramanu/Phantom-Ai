@@ -1,47 +1,50 @@
+import { Field, input } from "@/components/kit";
 import { REGISTRIES, type Registry } from "@/lib/packages";
 
-const input = "rounded border px-2 py-1 text-sm";
-
-/** Python or JavaScript, and the name of the package. */
+/** Python or JavaScript, the name of the package, and what is asked beside it. */
 export default function PackageName({
   registry,
   setRegistry,
   name,
   setName,
-  label,
   required = true,
+  children,
 }: {
   registry: Registry;
   setRegistry: (registry: Registry) => void;
   name: string;
   setName: (name: string) => void;
-  label: string;
   required?: boolean;
+  children: React.ReactNode;
 }) {
-  const example = registry === "npm" ? "express" : "httpx";
   return (
-    <>
-      <select
-        value={registry}
-        onChange={(e) => setRegistry(e.target.value as Registry)}
-        aria-label="Kind of package"
-        className={input}
-      >
-        {REGISTRIES.map((r) => (
-          <option key={r.value} value={r.value}>
-            {r.label}
-          </option>
-        ))}
-      </select>
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder={required ? `Package, e.g. ${example}` : "Package (optional)"}
-        aria-label={label}
-        maxLength={registry === "npm" ? 58 : 62}
-        required={required}
-        className={`w-44 ${input}`}
-      />
-    </>
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Field label="Made for">
+        <select
+          value={registry}
+          onChange={(e) => setRegistry(e.target.value as Registry)}
+          className={input}
+        >
+          {REGISTRIES.map((r) => (
+            <option key={r.value} value={r.value}>
+              {r.label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label={required ? "Package" : "Package (optional)"}>
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={registry === "npm" ? "express" : "httpx"}
+          maxLength={registry === "npm" ? 58 : 62}
+          required={required}
+          autoCapitalize="none"
+          spellCheck={false}
+          className={input}
+        />
+      </Field>
+      {children}
+    </div>
   );
 }

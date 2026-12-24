@@ -16,7 +16,7 @@ const button =
 /** For visitors: Phantom itself, then its work to play with. */
 export default function Landing() {
   return (
-    <main className="night stars min-h-dvh overflow-x-clip text-foreground">
+    <main className="stars min-h-dvh overflow-x-clip text-foreground">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
         <span className="flex items-center gap-2.5 text-[17px] font-semibold tracking-tight">
           <Orb className="size-5" /> Phantom

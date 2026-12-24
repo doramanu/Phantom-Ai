@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api } from "@/lib/api";
 import LivingOrb from "@/components/LivingOrb";
+import Sentence from "@/components/Sentence";
 import ReleaseLine from "@/components/ReleaseLine";
 import { cn } from "@/lib/utils";
 import type { ReleaseTest } from "../documents/[documentId]/ReleaseTests";
@@ -67,7 +68,7 @@ function Evidence({ shown, sentence }: { shown: Shown; sentence?: string }) {
         <span className="text-muted-foreground">
           {shown.quote ? "The release notes: " : "The reason: "}
         </span>
-        {shown.quote || shown.reason}
+        <Sentence>{shown.quote || shown.reason || ""}</Sentence>
       </p>
       {shown.test && <ReleaseLine test={shown.test} />}
       {shown.words && (
@@ -223,7 +224,7 @@ export function Talk() {
   const hasCard = (line: Line, i: number) =>
     !lines.slice(i + 1).some((later) => about(later) === about(line));
   return (
-    <div className="night stars flex min-h-0 flex-1 flex-col text-foreground">
+    <div className="stars flex min-h-0 flex-1 flex-col text-foreground">
       <div
         className={cn(
           "flex flex-col items-center px-5 text-center",
@@ -358,8 +359,8 @@ export function Talk() {
         <p className="mx-auto max-w-xl text-center text-xs text-balance text-muted-foreground">
           {listens
             ? "To turn speech into text, some browsers send the recording to their maker (Chrome: Google). Phantom never gets the recording."
-            : "This browser can not listen. Typing works, and Chrome or Edge can listen."}
-          {!speaks && " This browser can not speak, so read the answers here."}
+            : "This browser cannot listen. Typing works, and Chrome or Edge can listen."}
+          {!speaks && " This browser cannot speak, so read the answers here."}
         </p>
       </div>
     </div>
