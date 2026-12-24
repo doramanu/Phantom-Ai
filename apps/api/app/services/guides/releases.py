@@ -8,6 +8,7 @@ from app.services.guides import check_store, release_store
 from app.services.guides.github_runner import RunnerError, run_on_github
 from app.services.guides.judge import around
 from app.services.guides.model import ask
+from app.services.guides.old_names import search
 from app.services.guides.release_test import write_test
 from app.services.llm.router import LLMRouter
 
@@ -73,6 +74,7 @@ async def _run(
     saved = await asyncio.to_thread(release_store.list_tests, run["id"], user_id)
     tests = {t["statement_id"]: t for t in saved}
     claims = {r["statement_id"]: r["statements"] for r in alarms(results)}
+    room = settings.MAX_RELEASE_TESTS_PER_RUN - len(claims)
     quotes = {r["statement_id"]: r.get("quote") for r in results}
 
     async def alive() -> None:
@@ -110,7 +112,30 @@ async def _run(
         found = found if isinstance(found, dict) else {}
         return {i: _outcome(found.get(i)) for i in codes}
 
-    for statement_id in claims:
+    async def find_old_names() -> list[str]:
+        """Statements that nobody questioned, but that use a replaced name. They become
+        "unsure", and their own test decides."""
+        confirmed = [
+            (claims[i], t["code"], t["first_wrong"])
+            for i, t in tests.items()
+            if t["outcome"] == "changed" and i in claims
+        ]
+        others = [
+            {**r["statements"], "id": r["statement_id"]}
+            for r in results
+            if r["verdict"] == "true"
+        ]
+        found = []
+        for claim, quote, reason in search(confirmed, others, check["change_text"]):
+            fields = {"verdict": "unsure", "quote": quote, "reason": reason}
+            await asyncio.to_thread(
+                check_store.update_result, check_id, user_id, claim["id"], **fields
+            )
+            claims[claim["id"]], quotes[claim["id"]] = claim, quote
+            found.append(claim["id"])
+        return found[: max(room, 0)]
+
+    for statement_id in list(claims):
         if statement_id not in tests:
             code = await write(statement_id)
             test = {"code": code, "outcome": None if code else "untestable"}
@@ -118,15 +143,19 @@ async def _run(
             tests[statement_id] = test
 
     waiting = {i: t["code"] for i, t in tests.items() if t["outcome"] is None}
-    if not waiting:
-        return
-    outcomes = await execute(waiting)
+    outcomes = await execute(waiting) if waiting else {}
     for statement_id, outcome in outcomes.items():
-        await save(statement_id, code=waiting[statement_id], **outcome)
+        tests[statement_id] = {"code": waiting[statement_id], **outcome}
+        await save(statement_id, **tests[statement_id])
 
     # A test without a clear answer gets one second try, knowing what went wrong.
     try:
         second = {}
+        for statement_id in (old_names := await find_old_names()):
+            if code := await write(statement_id):
+                second[statement_id] = code
+            else:
+                await save(statement_id, code=None, outcome="untestable")
         for statement_id, outcome in outcomes.items():
             if outcome["outcome"] == "inconclusive":
                 problem = (waiting[statement_id], outcome["why"] or "no answer")
@@ -134,7 +163,7 @@ async def _run(
                     second[statement_id] = code
         if second:
             for statement_id, outcome in (await execute(second)).items():
-                if outcome["outcome"] != "inconclusive":
+                if statement_id in old_names or outcome["outcome"] != "inconclusive":
                     await save(statement_id, code=second[statement_id], **outcome)
     except Exception:
         # The first answers are complete and saved, so this is no reason to fail.

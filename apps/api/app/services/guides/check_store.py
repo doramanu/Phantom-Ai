@@ -143,3 +143,14 @@ def save_results(check_id: str, user_id: str, rows: list[dict]) -> None:
     owned = [{"check_id": check_id, "user_id": user_id, **r} for r in rows]
     _table("guide_check_results").insert(owned).execute()
     update_check(check_id, started_at=datetime.now(UTC).isoformat())
+
+
+def update_result(check_id: str, user_id: str, statement_id: str, **fields) -> None:
+    (
+        _table("guide_check_results")
+        .update(fields)
+        .eq("check_id", check_id)
+        .eq("user_id", user_id)
+        .eq("statement_id", statement_id)
+        .execute()
+    )

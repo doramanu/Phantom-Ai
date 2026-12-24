@@ -39,6 +39,10 @@ works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md
    if the old release shows the first and the new release the second; a crash proves nothing.
    Then the releases in between are halved until two neighbours differ: "true in 0.19.0,
    wrong in 0.20.0". Dependencies are installed as they were when each release came out.
+   A confirmed test can also show that a **name was replaced**: `allow_redirects` was needed
+   only for the old behaviour, `follow_redirects` only for the new one, and one line of the
+   change names both. Code then looks for the old name in every other statement. Those that
+   nobody had questioned move to *Needs a look* and get a test of their own.
 7. **Suggest a fix**: a model corrects the paragraph with the wrong sentence, changing as
    little as possible. A
    second question checks it against the change, and if step 6 confirmed the alarm, a new test
@@ -149,6 +153,10 @@ in the HTTPX quickstart all 3 broken examples of 41 were found, without a false 
 from the practice releases, 2 of 3 broken ones were found and the third was marked unsure.
 The answer still depends on what is judged together: in the recording for the demo page, with
 the text around them, 2 of the same 3 were found and a harmless example was questioned.
+The search for replaced names then found the third. Among the 12 confirmed tests of the pilot
+it saw one replaced name and pointed at no statement that was still right. That is one name in
+one library, so it shows that the search works, not how often it helps. Names that were removed
+without a new one are not looked for.
 
 ## Model routing
 

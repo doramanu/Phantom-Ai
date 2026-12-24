@@ -21,6 +21,7 @@ from app.services.guides import judge as checker
 from app.services.guides.compare import flat, split_passages, word_changes
 from app.services.guides.fix import FixError, new_claim, write_fix
 from app.services.guides.new_releases import releases_since
+from app.services.guides.old_names import search
 from app.services.guides.place import find_place
 from app.services.guides.release_test import write_test
 from app.services.guides.releases import _outcome
@@ -57,8 +58,15 @@ REVIEW = {
     "allow_redirects=False) >>> r.cookies['chocolate'] 'chip'": (
         ">>> r = httpx.get('https://httpbin.org/cookies/set?chocolate=chip') "
         ">>> r.cookies['chocolate'] 'chip'",
-        "Phantom was right: the example stopped working. But its own correction did not "
-        "pass its second look, so it offered none.",
+        "Phantom was right: the example stopped working. It even wrote a good correction, "
+        "but its own second look refused it by mistake.",
+    ),
+    ">>> r = httpx.get('http://github.com/', allow_redirects=False) >>> r.status_code "
+    "301 >>> r.history []": (
+        ">>> r = httpx.get('http://github.com/', follow_redirects=True) >>> r.url "
+        "URL('https://github.com/') >>> r.status_code 200",
+        "Phantom was right. The model had passed this example, but the search for the old "
+        "name found it. Again a good correction was refused by mistake.",
     ),
     ">>> r = httpx.get('http://github.com/') >>> r.url URL('https://github.com/') "
     ">>> r.status_code 200 >>> r.history [<Response [301 Moved Permanently]>]": (
@@ -250,6 +258,17 @@ async def build(live: bool) -> dict:
     await check(saved, statements, note)
     alarms = [s for v in ("wrong", "unsure") for s in statements if s["verdict"] == v]
     await test(saved, alarms, note)
+    confirmed = [
+        (s, s["test"]["code"], s["test"]["first_wrong"])
+        for s in alarms
+        if s["test"]["outcome"] == "changed"
+    ]
+    others = [s for s in statements if s["verdict"] == "true"]
+    old_names = search(confirmed, others, note)
+    for s, quote, reason in old_names:
+        s.update(verdict="unsure", quote=quote, reason=reason)
+    await test(saved, [s for s, *_ in old_names], note)
+    alarms += [s for s, *_ in old_names]
     await correct(saved, alarms, note, passages)
     # Only after Phantom was finished: the answer it never saw.
     theirs = flat(await saved.get("guide after", lambda: guide_text(NEW)))

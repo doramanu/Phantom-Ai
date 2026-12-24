@@ -234,16 +234,15 @@ export default function Demo() {
             <p className="leading-relaxed text-muted-foreground">
               The guide went through the same steps as in the app, and the answers are shown as they
               came. The model was {example.model}. The tests ran on real releases of HTTPX, up to{" "}
-              {example.last}. This is the second recording: in the first, Phantom missed every broken
-              code example, so it was taught to read them.
+              {example.last}. In the first recording, Phantom missed all three broken code examples.
+              So it was taught to read code and to look for an old name in the whole guide.
             </p>
           </div>
           <div className="space-y-3">
             <h2 className={subtitle}>What it missed</h2>
             <p className="leading-relaxed text-muted-foreground">
-              One more code example broke. It uses the old name allow_redirects, and Phantom said it
-              was fine. HTTPX also made a sentence about errors more exact and removed one about text
-              encoding. Phantom did not notice either.
+              HTTPX also made a sentence about errors more exact and removed one about text encoding.
+              Phantom noticed neither. And it refused two of its own corrections that were right.
             </p>
           </div>
           <div className="space-y-3">
