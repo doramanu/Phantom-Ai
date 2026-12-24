@@ -1,10 +1,24 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import AppShell from "@/components/AppShell";
+import {
+  button,
+  day,
+  DropFile,
+  Field,
+  input,
+  Loading,
+  many,
+  Notice,
+  Page,
+  subtitle,
+  Tabs,
+} from "@/components/kit";
+import Sentence from "@/components/Sentence";
+import { cn } from "@/lib/utils";
 import { call } from "./api";
 import Checks, { type Check } from "./Checks";
 import Watch from "./Watch";
@@ -61,36 +75,62 @@ type Changes = {
   changes: Change[];
 };
 
+type View = "check" | "statements" | "versions" | "watch";
+
 const KIND = {
-  edited: { label: "Edited", color: "border-unsure" },
-  added: { label: "Added", color: "border-fix" },
-  removed: { label: "Removed", color: "border-wrong" },
+  edited: { label: "Edited", color: "bg-unsure" },
+  added: { label: "Added", color: "bg-fix" },
+  removed: { label: "Removed", color: "bg-wrong" },
 };
 
 function ChangeCard({ change }: { change: Change }) {
   const { label, color } = KIND[change.kind];
   return (
-    <li className={`border-l-4 ${color} pl-3`}>
-      <p className="text-xs text-muted-foreground">
+    <li className="space-y-2 py-6">
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <span aria-hidden className={cn("size-2 rounded-full", color)} />
         {label}
         {change.page !== null && `, page ${change.page}`}
       </p>
-      <p className="text-sm break-words whitespace-pre-wrap">
-        {change.words ? <Words words={change.words} /> : (change.after ?? change.before)}
+      <p className="max-w-3xl leading-relaxed break-words whitespace-pre-wrap">
+        {change.words ? <Words words={change.words} /> : <Sentence>{change.after ?? change.before ?? ""}</Sentence>}
       </p>
     </li>
   );
 }
 
-function StatementCard({ s, note }: { s: Statement; note?: string }) {
+function StatementList({
+  title,
+  help,
+  list,
+  note,
+}: {
+  title: string;
+  help?: string;
+  list: Statement[];
+  note?: (s: Statement) => string;
+}) {
+  if (list.length === 0) return null;
   return (
-    <li className="border-t py-2 text-sm">
-      <p>{s.content}</p>
-      <p className="text-xs break-words text-muted-foreground">
-        Source{s.page !== null && `, page ${s.page}`}: &ldquo;{s.cited}&rdquo;
-      </p>
-      {note && <p className="text-xs text-unsure">{note}</p>}
-    </li>
+    <section className="space-y-4">
+      <div>
+        <h2 className={subtitle}>{title}</h2>
+        {help && <p className="mt-1 text-sm text-muted-foreground">{help}</p>}
+      </div>
+      <ul className="pane divide-y px-6 sm:px-8">
+        {list.map((s) => (
+          <li key={s.id} className="space-y-1.5 py-5 break-words">
+            <p className="font-medium">
+              <Sentence>{s.content}</Sentence>
+            </p>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              &ldquo;<Sentence>{s.cited}</Sentence>&rdquo;{s.page !== null && ` (page ${s.page})`}
+            </p>
+            {note && <p className="text-sm text-unsure">{note(s)}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -105,7 +145,7 @@ export default function DocumentPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [label, setLabel] = useState("");
   const [busy, setBusy] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
+  const [view, setView] = useState<View>("check");
 
   const refresh = useCallback(async () => {
     try {
@@ -180,7 +220,6 @@ export default function DocumentPage() {
       setLabel("");
       setChosen(null);
     }
-    if (fileInput.current) fileInput.current.value = "";
   };
 
   const versions = detail?.versions ?? [];
@@ -200,189 +239,211 @@ export default function DocumentPage() {
   const lost = detail?.statements.filter((s) => s.last_version < followed) ?? [];
   const kept = detail?.statements.filter((s) => s.last_version >= followed) ?? [];
 
+  const statements = detail?.statements ?? [];
+  const readable = !busy && !reading && !uploading && doc?.status === "ready";
+  const ready = kept.length > 0 && followed === current && !reading;
+  const readButton = (look: string) => (
+    <button onClick={() => act("statements")} disabled={!readable} className={look}>
+      {reading ? "Reading the guide..." : doc?.statements_status ? "Read it again" : "Read the guide"}
+    </button>
+  );
+
   return (
     <AppShell>
-      <header className="border-b p-4">
-        <Link href="/documents" className="text-sm text-muted-foreground underline">
-          All documents
-        </Link>
-        <h1 className="text-xl font-bold break-words">
-          {doc?.filename ?? "Document"}
-        </h1>
-        {doc && <p className="text-sm text-muted-foreground">Now on {name(current)}</p>}
-      </header>
-
-      <div className="max-w-4xl space-y-8 p-4">
-        {[message, loadError].map(
-          (text) =>
-            text && (
-              <p key={text} role="alert" className="text-wrong">
-                {text}
-              </p>
-            )
+      <Page
+        title={doc?.filename ?? "Guide"}
+        intro={
+          doc &&
+          [name(current), statements.length > 0 && many(statements.length, "statement")]
+            .filter(Boolean)
+            .join(", ")
+        }
+        back={{ href: "/documents", label: "All guides" }}
+      >
+        {(message || loadError) && (
+          <div className="mb-8 space-y-2">
+            <Notice>{message}</Notice>
+            <Notice>{loadError}</Notice>
+          </div>
         )}
-        {!detail && !loadError && <p className="text-muted-foreground">Loading...</p>}
+        {!detail && !loadError && <Loading>Opening the guide...</Loading>}
 
         {doc && (
           <>
-            <section className="space-y-2">
-              <h2 className="font-bold">Versions</h2>
-              <div className="flex flex-wrap items-center gap-2 text-sm">
-                <input
-                  value={label}
-                  onChange={(e) => setLabel(e.target.value)}
-                  maxLength={60}
-                  placeholder="Release, e.g. v1.5 (optional)"
-                  aria-label="Release name"
-                  className="w-60 rounded border px-2 py-1"
-                />
-                <input
-                  ref={fileInput}
-                  type="file"
-                  accept=".pdf,.docx,.txt,.md,.mdx,.rst"
-                  disabled={busy || uploading}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) upload(file);
-                  }}
-                  aria-label="Upload a new version"
-                />
-              </div>
-              <ul className="text-sm">
-                {versions.map((v) => (
-                  <li key={v.id} className="flex flex-wrap gap-x-3 border-t py-1">
-                    <span className="font-medium">{name(v.version)}</span>
-                    <span className="text-muted-foreground">
-                      {new Date(v.created_at).toLocaleDateString()}
-                    </span>
-                    {v.version === current && <span>current</span>}
-                    {v.status === "processing" && (
-                      <span className="text-unsure">processing</span>
-                    )}
-                    {v.status === "failed" && (
-                      <span className="text-wrong">failed: {v.error}</span>
-                    )}
-                    {v.status === "ready" && v.version > 1 && (
-                      <button
-                        onClick={() => setChosen(v.version)}
-                        aria-pressed={v.version === shown}
-                        className={`underline ${v.version === shown ? "font-bold" : "text-muted-foreground"}`}
-                      >
-                        What changed
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <div className="mb-8 border-b pb-3">
+              <Tabs<View>
+                label="Parts of this guide"
+                value={view}
+                choose={setView}
+                options={[
+                  { value: "check", label: "Checks", count: detail.checks.length },
+                  { value: "statements", label: "Statements", count: statements.length },
+                  { value: "versions", label: "Versions", count: versions.length },
+                  { value: "watch", label: "Watch" },
+                ]}
+              />
+            </div>
 
-            <section className="space-y-3">
-              <h2 className="font-bold">What changed</h2>
-              {shown < 2 && (
-                <p className="text-sm text-muted-foreground">
-                  Upload a newer version to see what changed.
+            <div hidden={view !== "check"} className="space-y-8">
+              {!ready && (
+                <section className="pane flex flex-wrap items-center justify-between gap-6 p-6 sm:p-8">
+                  <div className="max-w-xl space-y-2">
+                    <h2 className={subtitle}>
+                      {reading
+                        ? "Phantom is reading the guide."
+                        : statements.length > 0
+                          ? "This version was not read yet."
+                          : "First, let Phantom read the guide."}
+                    </h2>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      It lists every statement the guide makes. Those are what it checks
+                      against a new release.
+                    </p>
+                  </div>
+                  {readButton(button.main)}
+                </section>
+              )}
+              <Checks
+                documentId={documentId}
+                checks={detail.checks}
+                order={statements.map((s) => s.id)}
+                ready={ready}
+                incomplete={doc.statements_note !== null}
+                hasOlderVersion={versions.some(
+                  (v) => v.status === "ready" && v.version < current
+                )}
+                versionName={name}
+                refresh={refresh}
+              />
+            </div>
+
+            <div hidden={view !== "statements"} className="space-y-10">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <p className="max-w-xl text-muted-foreground">
+                  What this guide claims, each with the words it came from.
                 </p>
-              )}
-              {shown >= 2 && changesError && (
-                <p className="text-sm text-muted-foreground">{changesError}</p>
-              )}
-              {shown >= 2 && changes?.to_version === shown && (
-                <>
-                  <p className="text-sm text-muted-foreground">
-                    From {name(changes.from_version)} to{" "}
-                    {name(changes.to_version)}: {changes.total} changed,{" "}
-                    {changes.unchanged} the same.
-                    {changes.changes.length < changes.total &&
-                      ` Showing the first ${changes.changes.length}.`}
-                  </p>
-                  <ul className="space-y-3">
-                    {changes.changes.map((c, i) => (
-                      <ChangeCard key={i} change={c} />
-                    ))}
-                  </ul>
-                </>
-              )}
-            </section>
-
-            <Checks
-              documentId={documentId}
-              checks={detail.checks}
-              ready={kept.length > 0 && followed === current && !reading}
-              incomplete={doc.statements_note !== null}
-              hasOlderVersion={versions.some(
-                (v) => v.status === "ready" && v.version < current
-              )}
-              versionName={name}
-              refresh={refresh}
-            />
-
-            <Watch documentId={documentId} />
-
-            <section className="space-y-2">
-              <h2 className="font-bold">Statements</h2>
-              <p className="text-sm text-muted-foreground">
-                What this guide claims, each with the text it came from.
-              </p>
-              <button
-                onClick={() => act("statements")}
-                disabled={busy || reading || uploading || doc.status !== "ready"}
-                className="rounded border px-3 py-1 text-sm disabled:opacity-50"
-              >
-                {reading
-                  ? "Reading the guide..."
-                  : doc.statements_status
-                    ? "Update statements"
-                    : "Find statements"}
-              </button>
-              {doc.statements_note && (
-                <p className="text-sm text-unsure">{doc.statements_note}</p>
+                {readButton(statements.length > 0 ? button.soft : button.main)}
+              </div>
+              <Notice kind="unsure">{doc.statements_note}</Notice>
+              {statements.length > 0 && followed < current && (
+                <Notice kind="unsure">Not compared with {name(current)} yet.</Notice>
               )}
               {doc.statements_status === "ready" &&
                 !doc.statements_note &&
-                detail.statements.length === 0 && (
-                  <p className="text-sm text-muted-foreground">No statements found.</p>
+                statements.length === 0 && (
+                  <p className="text-muted-foreground">Phantom found no statements in it.</p>
                 )}
+              <StatementList
+                title="Their words changed"
+                help="These may be out of date: the words they came from are gone or edited."
+                list={lost}
+                note={(s) => `Gone or edited in ${name(lostIn(s))}`}
+              />
+              <StatementList
+                title={lost.length > 0 ? "Their words are still there" : "All statements"}
+                list={kept}
+              />
+            </div>
 
-              {detail.statements.length > 0 && followed < current && (
-                <p className="text-sm text-unsure">
-                  Not compared with {name(current)} yet.
-                </p>
-              )}
-              {lost.length > 0 && (
-                <>
-                  <h3 className="pt-2 text-sm font-medium">
-                    Source text changed ({lost.length})
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    These may be out of date: the words they came from are gone or edited.
+            <div
+              hidden={view !== "versions"}
+              className="grid items-start gap-x-10 gap-y-12 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_20rem]"
+            >
+              <section className="min-w-0">
+                <h2 className={subtitle}>
+                  {shown < 2 || !changes
+                    ? "What changed"
+                    : `From ${name(changes.from_version)} to ${name(changes.to_version)}`}
+                </h2>
+                {shown < 2 && (
+                  <p className="mt-2 text-muted-foreground">
+                    Add a newer version to see what changed.
                   </p>
-                  <ul>
-                    {lost.map((s) => (
-                      <StatementCard
-                        key={s.id}
-                        s={s}
-                        note={`This text is gone or edited in ${name(lostIn(s))}`}
-                      />
-                    ))}
-                  </ul>
-                </>
-              )}
-              {kept.length > 0 && (
-                <>
-                  <h3 className="pt-2 text-sm font-medium">
-                    Source text still there ({kept.length})
-                  </h3>
-                  <ul>
-                    {kept.map((s) => (
-                      <StatementCard key={s.id} s={s} />
-                    ))}
-                  </ul>
-                </>
-              )}
-            </section>
+                )}
+                {shown >= 2 && changesError && (
+                  <p className="mt-2 text-muted-foreground">{changesError}</p>
+                )}
+                {shown >= 2 && changes?.to_version === shown && (
+                  <>
+                    <p className="mt-2 text-muted-foreground">
+                      {many(changes.total, "passage")} changed, {changes.unchanged} stayed the
+                      same.
+                      {changes.changes.length < changes.total &&
+                        ` These are the first ${changes.changes.length}.`}
+                    </p>
+                    <ul className="mt-2 divide-y">
+                      {changes.changes.map((c, i) => (
+                        <ChangeCard key={i} change={c} />
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </section>
+
+              <aside className="space-y-8 max-lg:order-first">
+                <ol className="space-y-1">
+                  {versions.map((v) => {
+                    const row = "block w-full rounded-2xl px-4 py-3 text-left text-sm";
+                    const inside = (
+                      <>
+                        <span className="flex items-baseline justify-between gap-3">
+                          <span className="font-medium break-all">{name(v.version)}</span>
+                          {v.version === current && (
+                            <span className="text-muted-foreground">Current</span>
+                          )}
+                        </span>
+                        <span className="text-muted-foreground">{day(v.created_at)}</span>
+                        {v.status === "processing" && (
+                          <span className="block text-unsure">Reading it now...</span>
+                        )}
+                        {v.status === "failed" && (
+                          <span className="block break-words text-wrong">
+                            Could not be read. {v.error}
+                          </span>
+                        )}
+                      </>
+                    );
+                    return (
+                      <li key={v.id}>
+                        {v.status === "ready" && v.version > 1 ? (
+                          <button
+                            onClick={() => setChosen(v.version)}
+                            aria-pressed={v.version === shown}
+                            className={cn(
+                              row,
+                              v.version === shown ? "bg-secondary" : "hover:bg-secondary/40"
+                            )}
+                          >
+                            {inside}
+                          </button>
+                        ) : (
+                          <div className={row}>{inside}</div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+                <div className="space-y-4">
+                  <Field label="Release of the new version (optional)">
+                    <input
+                      value={label}
+                      onChange={(e) => setLabel(e.target.value)}
+                      maxLength={60}
+                      placeholder="v1.6"
+                      className={input}
+                    />
+                  </Field>
+                  <DropFile title="Add a newer version" busy={busy || uploading} choose={upload} />
+                </div>
+              </aside>
+            </div>
+
+            <div hidden={view !== "watch"}>
+              <Watch documentId={documentId} />
+            </div>
           </>
         )}
-      </div>
+      </Page>
     </AppShell>
   );
 }

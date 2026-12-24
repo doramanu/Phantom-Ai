@@ -1,7 +1,22 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { GuideLine } from "@/components/GuideLine";
+import {
+  button,
+  day,
+  Field,
+  input,
+  Loading,
+  many,
+  Notice,
+  subtitle,
+  useConfirm,
+} from "@/components/kit";
+import Sentence from "@/components/Sentence";
+import { cn } from "@/lib/utils";
 import { call } from "./api";
 import { FixBox, type Fix } from "./FixBox";
 import {
@@ -10,6 +25,7 @@ import {
   type ReleaseRun,
   type ReleaseTest,
 } from "./ReleaseTests";
+import { Words, type Word } from "./Words";
 
 export type Check = {
   id: string;
@@ -42,34 +58,37 @@ type Details = {
 const GROUPS = [
   {
     verdict: "wrong",
-    title: "Now wrong",
+    title: "Wrong now",
     help: "The change contradicts these. Each one shows the words that prove it.",
-    color: "border-wrong",
+    color: "text-wrong",
   },
   {
     verdict: "unsure",
     title: "Needs a look",
     help: "The change touches these, but Phantom could not settle them.",
-    color: "border-unsure",
+    color: "text-unsure",
   },
   {
     verdict: "true",
     title: "No problem found",
     help: "Phantom saw nothing in the change against these. It can miss things.",
-    color: "border-input",
+    color: "",
   },
 ] as const;
 
-function ResultCard({
+/** One alarm: the guide's own words, the proof, and what to do about it. */
+function Alarm({
   r,
-  color,
   here,
+  words,
+  against,
   test,
   children,
 }: {
   r: Result;
-  color: string;
   here: boolean;
+  words: Word[] | null;
+  against: string;
   test?: ReleaseTest;
   children?: React.ReactNode;
 }) {
@@ -82,17 +101,40 @@ function ResultCard({
   return (
     <li
       ref={card}
-      className={`border-l-4 ${color} space-y-1 pl-3 text-sm break-words ${here ? "bg-muted py-3" : ""}`}
-    >
-      <p className="font-medium">{content}</p>
-      <p className="text-xs text-muted-foreground">
-        The guide says{page !== null && ` (page ${page})`}: &ldquo;{cited}&rdquo;
-      </p>
-      {r.quote && (
-        <p className="text-xs">The change says: &ldquo;{r.quote}&rdquo;</p>
+      id={`s-${r.statement_id}`}
+      className={cn(
+        "pane scroll-mt-6 space-y-6 p-6 break-words target:border-muted-foreground sm:p-8",
+        here && "border-muted-foreground"
       )}
-      {r.reason && <p className="text-xs text-muted-foreground">Why: {r.reason}</p>}
+    >
+      <div className="space-y-2">
+        <blockquote className="text-lg leading-relaxed font-medium tracking-[-0.01em] whitespace-pre-line sm:text-xl sm:leading-relaxed">
+          {words ? <Words words={words} /> : <Sentence>{cited}</Sentence>}
+        </blockquote>
+        {(content !== cited || page !== null) && (
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {content !== cited && <>It claims: <Sentence>{content}</Sentence> </>}
+            {page !== null && `Page ${page}.`}
+          </p>
+        )}
+      </div>
       {test && <TestOutcome test={test} />}
+      {(r.quote || r.reason) && (
+        <dl className="space-y-1 text-sm leading-relaxed">
+          {r.quote && (
+            <div>
+              <dt className="inline text-muted-foreground">{against} says: </dt>
+              <dd className="inline">&ldquo;<Sentence>{r.quote}</Sentence>&rdquo;</dd>
+            </div>
+          )}
+          {r.reason && (
+            <div>
+              <dt className="inline text-muted-foreground">Why: </dt>
+              <dd className="inline">{r.reason}</dd>
+            </div>
+          )}
+        </dl>
+      )}
       {children}
     </li>
   );
@@ -101,10 +143,12 @@ function ResultCard({
 function Results({
   path,
   check,
+  order,
   sentence,
 }: {
   path: string;
   check: Check;
+  order: string[];
   sentence: string | null;
 }) {
   const [details, setDetails] = useState<Details | null>(null);
@@ -152,29 +196,43 @@ function Results({
     }
   };
 
-  if (!details) {
-    return (
-      <p className={`text-sm ${error ? "text-wrong" : "text-muted-foreground"}`}>
-        {error ?? "Loading..."}
-      </p>
-    );
-  }
-  const {
-    results,
-    release_run: run,
-    release_tests: tests,
-    alarms_to_test: alarms,
-  } = details;
+  if (!details) return error ? <Notice>{error}</Notice> : <Loading>Opening the check...</Loading>;
+
+  const { release_run: run, release_tests: tests, alarms_to_test: alarms } = details;
+  const place = new Map(order.map((id, i) => [id, i]));
+  const results = details.results.toSorted(
+    (a, b) => (place.get(a.statement_id) ?? 0) - (place.get(b.statement_id) ?? 0)
+  );
+  const number = (verdict: string) => results.filter((r) => r.verdict === verdict).length;
+  const [wrong, unsure] = [number("wrong"), number("unsure")];
+  const headline = checking
+    ? `${results.length} checked so far...`
+    : wrong > 0
+      ? `${many(wrong, "statement")} ${wrong === 1 ? "is" : "are"} wrong now${unsure ? `, and ${unsure} may be` : ""}.`
+      : unsure > 0
+        ? `${many(unsure, "statement")} may be wrong.`
+        : "No problem found.";
   return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        {results.length} statements checked{checking ? " so far" : ""}.
-      </p>
-      {error && (
-        <p role="alert" className="text-sm text-wrong">
-          {error}
-        </p>
-      )}
+    <div className="space-y-10">
+      <header className="space-y-5">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-[28px]">
+            {headline}
+          </h2>
+          <p className="text-muted-foreground">
+            {many(results.length, "statement")} checked against {check.title}, in the order of the
+            guide.
+          </p>
+        </div>
+        <GuideLine
+          marks={results.map((r) => ({
+            id: r.statement_id,
+            verdict: r.verdict,
+            label: r.statements.content,
+          }))}
+        />
+      </header>
+      <Notice>{error}</Notice>
       {check.status === "ready" && alarms > 0 && (
         <ReleaseForm
           run={run}
@@ -189,26 +247,59 @@ function Results({
       {GROUPS.map(({ verdict, title, help, color }) => {
         const found = results.filter((r) => r.verdict === verdict);
         if (found.length === 0) return null;
+        if (verdict === "true") {
+          return (
+            <details key={verdict} className="group pane">
+              <summary className="flex items-center justify-between gap-4 rounded-3xl p-6 sm:px-8">
+                <span>
+                  <span className="font-medium">
+                    {title} <span className="text-muted-foreground">{found.length}</span>
+                  </span>
+                  <span className="block text-sm text-muted-foreground">{help}</span>
+                </span>
+                <ChevronDown
+                  className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                  aria-hidden
+                />
+              </summary>
+              <ul className="divide-y border-t px-6 sm:px-8">
+                {found.map((r) => (
+                  <li key={r.statement_id} className="space-y-1 py-4 text-sm break-words">
+                    <p>
+                      <Sentence>{r.statements.content}</Sentence>
+                    </p>
+                    {r.reason && <p className="text-muted-foreground">{r.reason}</p>}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          );
+        }
         return (
-          <details key={verdict} open={verdict !== "true"}>
-            <summary className="cursor-pointer text-sm font-medium">
-              {title} ({found.length})
-            </summary>
-            <p className="py-1 text-xs text-muted-foreground">{help}</p>
-            <ul className="space-y-3">
+          <section key={verdict} className="space-y-4">
+            <div>
+              <h3 className={cn("font-medium", color)}>
+                {title} <span className="text-muted-foreground">{found.length}</span>
+              </h3>
+              <p className="text-sm text-muted-foreground">{help}</p>
+            </div>
+            <ul className="space-y-4">
               {found.map((r) => {
                 const id = r.statement_id;
+                const fix = details.fixes.find((f) => f.statement_id === id);
+                const written = fix && ["ready", "opening", "opened"].includes(fix.status);
                 return (
-                  <ResultCard
+                  <Alarm
                     key={id}
                     r={r}
-                    color={color}
                     here={id === sentence}
+                    words={written ? fix.words : null}
+                    against={check.title}
                     test={tests.find((t) => t.statement_id === id)}
                   >
-                    {verdict !== "true" && check.status === "ready" && (
+                    {check.status === "ready" && (
                       <FixBox
-                        fix={details.fixes.find((f) => f.statement_id === id)}
+                        fix={fix}
                         repos={details.pr_repos}
                         source={details.source}
                         busy={busy}
@@ -223,11 +314,11 @@ function Results({
                         reject={(fix) => test(`fixes/${fix.id}/reject`)}
                       />
                     )}
-                  </ResultCard>
+                  </Alarm>
                 );
               })}
             </ul>
-          </details>
+          </section>
         );
       })}
     </div>
@@ -237,6 +328,7 @@ function Results({
 export default function Checks({
   documentId,
   checks,
+  order,
   ready,
   incomplete,
   hasOlderVersion,
@@ -245,6 +337,7 @@ export default function Checks({
 }: {
   documentId: string;
   checks: Check[];
+  order: string[];
   ready: boolean;
   incomplete: boolean;
   hasOlderVersion: boolean;
@@ -255,8 +348,10 @@ export default function Checks({
   const [text, setText] = useState("");
   const asked = useSearchParams();
   const [chosen, setChosen] = useState(asked.get("check"));
+  const [writing, setWriting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { ask, dialog } = useConfirm();
 
   const base = `${documentId}/checks`;
   const running = checks.some((c) => c.status === "working");
@@ -287,125 +382,146 @@ export default function Checks({
     });
     if (!started) return;
     setChosen(started.id);
+    setWriting(false);
     setTitle("");
     setText("");
   };
 
+  const remove = async (check: Check) => {
+    const sure = await ask({
+      title: `Delete the check against ${check.title}?`,
+      text: "Its alarms, tests and corrections go with it. This cannot be undone.",
+      yes: "Delete it",
+      danger: true,
+    });
+    if (sure) await act(`${base}/${check.id}`, { method: "DELETE" });
+  };
+
   const blocked = busy || running || !ready;
-  const button = "rounded border px-3 py-1 text-sm disabled:opacity-50";
-
+  const asking = (writing || checks.length === 0) && ready;
   return (
-    <section className="space-y-3">
-      <h2 className="font-bold">Check against a change</h2>
-      <p className="text-sm text-muted-foreground">
-        Paste what a new release changed. Phantom checks every statement below
-        against it, also those whose own text never changed.
-      </p>
-      {!ready && (
-        <p className="text-sm text-unsure">
-          Find or update the statements below first.
-        </p>
-      )}
+    <div className="space-y-8">
+      {dialog}
       {ready && incomplete && (
-        <p className="text-sm text-unsure">
-          The list of statements is not complete, so a check now would miss some.
-          Update the statements below first.
-        </p>
+        <Notice kind="unsure">
+          The list of statements is not complete, so a check now would miss some. Read the guide
+          again first, under Statements.
+        </Notice>
       )}
-      <div className="space-y-2">
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          maxLength={60}
-          placeholder="Release, e.g. v2.0 (optional)"
-          aria-label="Name of the change"
-          className="w-60 rounded border px-2 py-1 text-sm"
-        />
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          maxLength={20000}
-          rows={5}
-          placeholder="Release note or description of the change"
-          aria-label="Release note"
-          className="block w-full rounded border p-2 text-sm"
-        />
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => start({ title, text })}
-            disabled={blocked || !text.trim()}
-            className={button}
-          >
-            {running ? "Checking..." : "Check the guide"}
-          </button>
-          {hasOlderVersion && (
+      <Notice>{error}</Notice>
+
+      {asking && (
+        <section className="pane space-y-6 p-6 sm:p-8">
+          <div className="space-y-2">
+            <h2 className={subtitle}>Check the guide against a change</h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              Paste what a new release changed. Phantom checks every statement against it, also
+              those whose own words never changed.
+            </p>
+          </div>
+          <Field label="What changed">
+            <textarea
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              maxLength={20000}
+              rows={6}
+              placeholder="The release note, or a description in your own words"
+              className={cn(input, "h-auto py-3 leading-relaxed")}
+            />
+          </Field>
+          <Field label="Name of the release (optional)" className="max-w-xs">
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              maxLength={60}
+              placeholder="v2.0"
+              className={input}
+            />
+          </Field>
+          <div className="flex flex-wrap gap-2">
             <button
-              onClick={() => start({})}
-              disabled={blocked}
-              className={button}
+              onClick={() => start({ title, text })}
+              disabled={blocked || !text.trim()}
+              className={button.main}
             >
-              Use this guide&apos;s last edit instead
+              {running ? "Checking..." : "Check the guide"}
             </button>
-          )}
-        </div>
-      </div>
-      {error && (
-        <p role="alert" className="text-sm text-wrong">
-          {error}
-        </p>
+            {hasOlderVersion && (
+              <button onClick={() => start({})} disabled={blocked} className={button.soft}>
+                Use the guide&apos;s last edit
+              </button>
+            )}
+            {checks.length > 0 && (
+              <button onClick={() => setWriting(false)} className={button.soft}>
+                Cancel
+              </button>
+            )}
+          </div>
+        </section>
       )}
 
-      {checks.length > 0 && (
-        <ul className="text-sm">
-          {checks.map((c) => (
-            <li key={c.id} className="flex flex-wrap gap-x-3 border-t py-1">
-              <button
-                onClick={() => setChosen(c.id)}
-                aria-pressed={c.id === open?.id}
-                className={`underline ${c.id === open?.id ? "font-bold" : ""}`}
-              >
-                {c.title}
-              </button>
-              <span className="text-muted-foreground">
-                {versionName(c.version)},{" "}
-                {new Date(c.created_at).toLocaleDateString()}
-              </span>
-              {c.status !== "ready" && (
-                <span className="text-unsure">
-                  {c.status === "working" ? "checking" : c.note}
-                </span>
-              )}
-              {c.status === "failed" && (
-                <button
-                  onClick={() => act(`${base}/${c.id}/continue`, { method: "POST" })}
-                  disabled={busy || running}
-                  className="underline disabled:opacity-50"
-                >
-                  Continue
-                </button>
-              )}
-              <button
-                onClick={() => {
-                  if (window.confirm(`Delete the check "${c.title}"?`))
-                    act(`${base}/${c.id}`, { method: "DELETE" });
-                }}
-                disabled={busy}
-                className="text-muted-foreground underline disabled:opacity-50"
-              >
-                Delete
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
       {open && (
-        <Results
-          key={open.id}
-          path={`${base}/${open.id}`}
-          check={open}
-          sentence={asked.get("sentence")}
-        />
+        <div className="grid items-start gap-x-10 gap-y-8 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_15rem]">
+          <div className="min-w-0">
+            <Results
+              key={open.id}
+              path={`${base}/${open.id}`}
+              check={open}
+              order={order}
+              sentence={asked.get("sentence")}
+            />
+          </div>
+          <aside className="space-y-4 max-lg:order-first lg:sticky lg:top-8">
+            {!asking && ready && (
+              <button onClick={() => setWriting(true)} disabled={running} className={cn(button.soft, "w-full")}>
+                New check
+              </button>
+            )}
+            <ul className="flex gap-1 max-lg:-mx-1 max-lg:overflow-x-auto max-lg:px-1 max-lg:py-1 lg:max-h-[70dvh] lg:flex-col lg:overflow-y-auto">
+              {checks.map((c) => (
+                <li key={c.id} className="max-lg:w-52 max-lg:shrink-0">
+                  <button
+                    onClick={() => setChosen(c.id)}
+                    aria-pressed={c.id === open.id}
+                    className={cn(
+                      "block w-full rounded-2xl px-4 py-3 text-left text-sm",
+                      c.id === open.id ? "bg-secondary" : "hover:bg-secondary/40"
+                    )}
+                  >
+                    <span className="block truncate font-medium">{c.title}</span>
+                    <span className="block truncate text-muted-foreground">
+                      {c.status === "working" ? (
+                        <span className="text-unsure">Checking...</span>
+                      ) : c.status === "failed" ? (
+                        <span className="text-wrong">Stopped early</span>
+                      ) : (
+                        `${versionName(c.version)}, ${day(c.created_at)}`
+                      )}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap gap-x-4 gap-y-2 px-4">
+              {open.status === "failed" && (
+                <>
+                  <p className="w-full text-sm break-words text-wrong">{open.note}</p>
+                  <button
+                    onClick={() => act(`${base}/${open.id}/continue`, { method: "POST" })}
+                    disabled={busy || running}
+                    className={button.text}
+                  >
+                    Continue
+                  </button>
+                </>
+              )}
+              <button onClick={() => remove(open)} disabled={busy} className={button.text}>
+                Delete this check
+              </button>
+            </div>
+          </aside>
+        </div>
       )}
-    </section>
+    </div>
   );
 }

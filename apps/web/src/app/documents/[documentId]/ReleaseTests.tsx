@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { Releases } from "@/components/GuideLine";
+import { button, Field, Fold, input, Loading, many, Notice } from "@/components/kit";
 import PackageName from "@/components/PackageName";
+import ReleaseLine from "@/components/ReleaseLine";
 import { fullName, plainName, registryOf } from "@/lib/packages";
 
 export type ReleaseRun = {
@@ -22,36 +25,36 @@ export type ReleaseTest = {
   why: string | null;
 };
 
+const WITHOUT_ANSWER = {
+  still_true: "Maybe a false alarm: in a test, the newer release still behaved the old way.",
+  inconclusive: "Tested, but without a clear answer.",
+  untestable: "Phantom could not write a test for this.",
+};
+
 /** What running the test showed, under one alarm. */
 export function TestOutcome({ test }: { test: ReleaseTest }) {
   const { outcome, unclear_between: skipped } = test;
   return (
-    <div className="text-xs">
-      {outcome === null && <p className="text-muted-foreground">Test written, not run yet.</p>}
-      {outcome === "changed" && (
-        <p className="font-medium text-wrong">
-          A test agrees: right in {test.last_true}, wrong in {test.first_wrong}.
-          {!!skipped &&
-            ` The ${skipped} releases in between gave no clear answer.`}
+    <div className="space-y-3 text-sm">
+      {outcome === "changed" ? (
+        <ReleaseLine test={{ ...test, outcome }} />
+      ) : (
+        <p className="text-muted-foreground">
+          {outcome ? WITHOUT_ANSWER[outcome] : "The test is written, but did not run yet."}
         </p>
       )}
-      {outcome === "still_true" && (
-        <p className="text-foreground">
-          Maybe a false alarm: in a test, the newer release still behaved the old way.
+      {outcome === "changed" && !!skipped && (
+        <p className="text-muted-foreground">
+          {skipped === 1 ? "One release" : `${skipped} releases`} in between gave no clear answer.
         </p>
-      )}
-      {outcome === "inconclusive" && (
-        <p className="text-muted-foreground">Tested, but without a clear answer.</p>
-      )}
-      {outcome === "untestable" && (
-        <p className="text-muted-foreground">Phantom could not write a test for this.</p>
       )}
       {test.code && (
-        <details>
-          <summary className="cursor-pointer text-muted-foreground">Show the test</summary>
-          {test.why && <p className="break-words">Result: {test.why}</p>}
-          <pre className="overflow-x-auto rounded bg-muted p-2">{test.code}</pre>
-        </details>
+        <Fold title="Show the test">
+          {test.why && <p className="mb-3 break-words">Result: {test.why}</p>}
+          <pre className="overflow-x-auto rounded-2xl border bg-background p-4 font-mono text-[13px] leading-relaxed">
+            {test.code}
+          </pre>
+        </Fold>
       )}
     </div>
   );
@@ -79,85 +82,103 @@ export function ReleaseForm({
   const [name, setName] = useState(plainName(run?.package ?? ""));
   const [before, setBefore] = useState(run?.old_release ?? "");
   const [after, setAfter] = useState(run?.new_release ?? "");
+  const [asking, setAsking] = useState(false);
   const working = run?.status === "working";
   const confirmed = tests.filter((t) => t.outcome === "changed").length;
-  const input = "rounded border px-2 py-1 text-sm";
-  const button = "rounded border px-3 py-1 text-sm disabled:opacity-50";
-
   return (
-    <div className="space-y-2 rounded border p-3">
-      <h3 className="text-sm font-medium">Since which release?</h3>
-      <p className="text-xs text-muted-foreground">
-        For Python and JavaScript packages. Phantom writes a small test for each alarm,
-        runs it on old and new releases, and finds the first one where the claim is wrong. Takes
-        a few minutes.
-      </p>
-      {!available && (
-        <p className="text-xs text-unsure">
+    <section className="space-y-5 border-y py-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="max-w-xl space-y-1">
+          <h3 className="font-medium">Since which release?</h3>
+          {run?.status === "ready" ? (
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              <span className="font-mono">{plainName(run.package)}</span>
+              <Releases from={run.old_release} to={run.new_release} />
+              <span className="text-muted-foreground">
+                {confirmed} of {tests.length} confirmed by a test
+              </span>
+            </p>
+          ) : (
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Phantom writes a small test for each alarm and runs it on old and new releases, to
+              find the first one where the sentence is wrong. It takes a few minutes.
+            </p>
+          )}
+        </div>
+        {available && !working && !asking && (
+          <button onClick={() => setAsking(true)} disabled={busy} className={button.soft}>
+            {run ? "Test again" : `Test ${many(alarms, "alarm")}`}
+          </button>
+        )}
+      </div>
+      {!available ? (
+        <Notice kind="unsure">
           Running tests is not set up yet. It needs a GitHub token in the API settings.
-        </p>
-      )}
-      <form
-        className="flex flex-wrap items-center gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          start({
-            package: fullName(registry, name),
-            old_release: before.trim(),
-            new_release: after.trim(),
-          });
-        }}
-      >
-        <PackageName
-          registry={registry}
-          setRegistry={setRegistry}
-          name={name}
-          setName={setName}
-          label="Package"
-        />
-        <input
-          value={before}
-          onChange={(e) => setBefore(e.target.value)}
-          placeholder="Guide was right in"
-          aria-label="Release in which the guide was right"
-          maxLength={40}
-          required
-          className={`w-40 ${input}`}
-        />
-        <input
-          value={after}
-          onChange={(e) => setAfter(e.target.value)}
-          placeholder="Newest to test"
-          aria-label="Newest release to test"
-          maxLength={40}
-          required
-          className={`w-36 ${input}`}
-        />
-        <button disabled={busy || working || !available} className={button}>
-          {working ? "Testing..." : `Test ${alarms} ${alarms === 1 ? "alarm" : "alarms"}`}
-        </button>
-      </form>
-      {working && (
-        <p className="text-xs text-muted-foreground">
+        </Notice>
+      ) : working ? (
+        <Loading>
           {tests.length < alarms
-            ? `Writing tests: ${tests.length} of ${alarms}.`
-            : "Running the tests on GitHub's computers."}
-        </p>
-      )}
-      {run?.status === "ready" && (
-        <p className="text-xs text-muted-foreground">
-          {plainName(run.package)} {run.old_release} to {run.new_release}: {confirmed} of{" "}
-          {tests.length} confirmed by a test.
-        </p>
+            ? `Writing the tests, ${tests.length} of ${alarms}...`
+            : "Running the tests on GitHub's computers..."}
+        </Loading>
+      ) : (
+        asking && <form
+          className="space-y-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setAsking(false);
+            start({
+              package: fullName(registry, name),
+              old_release: before.trim(),
+              new_release: after.trim(),
+            });
+          }}
+        >
+          <PackageName
+            registry={registry}
+            setRegistry={setRegistry}
+            name={name}
+            setName={setName}
+          >
+            <Field label="The guide was right in">
+              <input
+                value={before}
+                onChange={(e) => setBefore(e.target.value)}
+                placeholder="0.19.0"
+                maxLength={40}
+                required
+                className={input}
+              />
+            </Field>
+            <Field label="Newest release to test">
+              <input
+                value={after}
+                onChange={(e) => setAfter(e.target.value)}
+                placeholder="0.28.0"
+                maxLength={40}
+                required
+                className={input}
+              />
+            </Field>
+          </PackageName>
+          <div className="flex gap-2">
+            <button disabled={busy} className={button.main}>
+              Start the tests
+            </button>
+            <button type="button" onClick={() => setAsking(false)} className={button.soft}>
+              Cancel
+            </button>
+          </div>
+        </form>
       )}
       {run?.status === "failed" && (
-        <p className="text-xs text-unsure">
-          {run.note}{" "}
-          <button onClick={resume} disabled={busy} className="underline">
+        <div className="space-y-3">
+          <Notice kind="unsure">{run.note ?? "The tests stopped early."}</Notice>
+          <button onClick={resume} disabled={busy} className={button.soft}>
             Continue
           </button>
-        </p>
+        </div>
       )}
-    </div>
+    </section>
   );
 }
