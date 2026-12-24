@@ -1,22 +1,24 @@
 "use client";
 
 import { ArrowUp } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import AppShell from "@/components/AppShell";
+import { Fold, Loading, many } from "@/components/kit";
+import LivingOrb from "@/components/LivingOrb";
 import MessageContent from "@/components/MessageContent";
-import ResearchTrace from "@/components/ResearchTrace";
+import Orb from "@/components/Orb";
+import ResearchTrace, { Steps } from "@/components/ResearchTrace";
 import { api, send } from "@/lib/api";
 import { chatsChanged, startChat, takeFirstQuestion, type Mode } from "@/lib/chats";
 import { cn } from "@/lib/utils";
 import { fromSaved, readAnswer, type Message, type SavedMessage, type Source } from "./answer";
 
-const MODES: { mode: Mode; label: string; help: string }[] = [
-  { mode: "chat", label: "Chat", help: "Answers at once." },
-  { mode: "documents", label: "My guides", help: "Answers from your guides, with sources." },
-  { mode: "agent", label: "Agent", help: "Can search the web and your guides, and calculate." },
-  { mode: "research", label: "Research team", help: "Plans, researches and checks. Slower." },
+const MODES: { mode: Mode; label: string; ask: string }[] = [
+  { mode: "chat", label: "Chat", ask: "Message Phantom" },
+  { mode: "documents", label: "My guides", ask: "Ask your guides, and get the sources" },
+  { mode: "agent", label: "Agent", ask: "Let it search the web and calculate" },
+  { mode: "research", label: "Research", ask: "Give a team a question to research" },
 ];
 // What the model sees of a long talk. The API takes no more than this in one message.
 const REMEMBERED = 20;
@@ -25,55 +27,46 @@ const MAX_CHARS = 20_000;
 const WAIT_MS = 10 * 60_000;
 const NEAR_END = 120;
 
-function Steps({ message, live }: { message: Message; live: boolean }) {
+function Work({ message, live }: { message: Message; live: boolean }) {
   if (message.team) return <ResearchTrace team={message.team} live={live} />;
   if (!message.trace?.length) return null;
   return (
-    <details open={live} className="mb-2 text-xs text-muted-foreground">
-      <summary>Agent steps ({message.trace.length})</summary>
-      <ol className="mt-1 space-y-1">
-        {message.trace.map((step) => (
-          <li key={step.n}>
-            <span className="italic">{step.thought}</span>
-            {step.tool && (
-              <div className="font-mono">
-                {"->"} {step.tool}({JSON.stringify(step.input)})
-              </div>
-            )}
-            {step.observation && (
-              <div className={step.ok === false ? "text-wrong" : undefined}>
-                {step.observation}
-              </div>
-            )}
-          </li>
-        ))}
-      </ol>
-    </details>
+    <Fold open={live} title={many(message.trace.length, "step")} className="mb-5">
+      <Steps steps={message.trace} />
+    </Fold>
   );
 }
 
 function Sources({ sources }: { sources?: Source[] }) {
   if (!sources?.length) return null;
   return (
-    <details className="mt-2 border-t pt-2 text-xs text-muted-foreground">
-      <summary>Sources ({sources.length})</summary>
-      <ol className="mt-1 space-y-1">
+    <Fold title={many(sources.length, "source")} className="mt-5">
+      <ol className="pane divide-y px-5 text-sm">
         {sources.map((src) => (
-          <li key={src.n}>
-            <span className="font-semibold">[{src.n}]</span>{" "}
-            {src.url ? (
-              <a href={src.url} target="_blank" rel="noopener noreferrer" className="underline">
-                {src.filename}
-              </a>
-            ) : (
-              src.filename
-            )}
-            {src.page ? `, page ${src.page}` : ""}
-            <p>{src.snippet}...</p>
+          <li key={src.n} className="flex gap-4 py-4">
+            <span className="font-mono text-muted-foreground">{src.n}</span>
+            <div className="min-w-0 space-y-1 break-words">
+              <p className="font-medium">
+                {src.url ? (
+                  <a
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {src.filename}
+                  </a>
+                ) : (
+                  src.filename
+                )}
+                {src.page ? `, page ${src.page}` : ""}
+              </p>
+              <p className="leading-relaxed text-muted-foreground">{src.snippet}...</p>
+            </div>
           </li>
         ))}
       </ol>
-    </details>
+    </Fold>
   );
 }
 
@@ -87,8 +80,12 @@ function Bubble({ message, live }: { message: Message; live: boolean }) {
   }
   return (
     <div className={cn("min-w-0 break-words", message.failed && "text-wrong")}>
-      <Steps message={message} live={live} />
-      {message.content ? <MessageContent content={message.content} /> : live && "..."}
+      <Work message={message} live={live} />
+      {message.content ? (
+        <MessageContent content={message.content} />
+      ) : (
+        live && <Orb className="breathing size-5" />
+      )}
       <Sources sources={message.sources} />
     </div>
   );
@@ -108,7 +105,8 @@ function Talk({ conversationId }: { conversationId?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const atEnd = useRef(true);
 
-  useEffect(() => {
+  // Before it is drawn, so that a long chat does not flash its first messages.
+  useLayoutEffect(() => {
     if (atEnd.current && box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [messages, waiting]);
 
@@ -228,11 +226,28 @@ function Talk({ conversationId }: { conversationId?: string }) {
         }}
         className="min-h-0 flex-1 overflow-y-auto"
       >
-        <div className="mx-auto max-w-3xl space-y-8 px-5 py-8">
-          <h1 className={messages.length ? "sr-only" : "text-3xl font-semibold tracking-tight"}>
-            {conversationId ? "Chat" : "New chat"}
-          </h1>
-          {!loaded && !error && <p className="text-muted-foreground">Loading chat...</p>}
+        <div
+          className={cn(
+            "mx-auto max-w-3xl px-5",
+            conversationId
+              ? "space-y-10 py-10"
+              : "flex min-h-full flex-col items-center justify-center pb-6 text-center"
+          )}
+        >
+          {conversationId ? (
+            <h1 className="sr-only">Chat</h1>
+          ) : (
+            <>
+              <LivingOrb
+                mood={answering ? "thinking" : "calm"}
+                className="w-[min(60vw,34dvh)] shrink-0"
+              />
+              <h1 className="text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-[44px] sm:leading-tight">
+                What are we working on?
+              </h1>
+            </>
+          )}
+          {!loaded && !error && <Loading>Opening the chat...</Loading>}
           {messages.map((message, i) => (
             <Bubble
               key={i}
@@ -241,7 +256,7 @@ function Talk({ conversationId }: { conversationId?: string }) {
             />
           ))}
           {waiting && !answering && (
-            <p className="text-muted-foreground">Phantom is still writing the answer...</p>
+            <Loading>Phantom is still writing the answer...</Loading>
           )}
         </div>
       </div>
@@ -260,37 +275,8 @@ function Talk({ conversationId }: { conversationId?: string }) {
             )}
           </p>
         )}
-        <fieldset disabled={answering} className="flex flex-wrap gap-2 text-sm">
-          <legend className="sr-only">How Phantom answers</legend>
-          {MODES.map((m) => (
-            <label
-              key={m.mode}
-              className={cn(
-                "cursor-pointer rounded-full border px-3.5 py-1.5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
-                mode === m.mode ? "bg-secondary font-medium" : "text-muted-foreground"
-              )}
-            >
-              <input
-                type="radio"
-                name="mode"
-                checked={mode === m.mode}
-                onChange={() => setMode(m.mode)}
-                className="sr-only"
-              />
-              {m.label}
-            </label>
-          ))}
-        </fieldset>
-        <p className="text-xs text-muted-foreground">
-          {MODES.find((m) => m.mode === mode)!.help}{" "}
-          {mode === "documents" && (
-            <Link href="/documents" className="underline">
-              See your guides
-            </Link>
-          )}
-        </p>
         <form
-          className="relative"
+          className="pane p-2 focus-within:border-muted-foreground"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
@@ -306,17 +292,43 @@ function Talk({ conversationId }: { conversationId?: string }) {
             }}
             rows={1}
             maxLength={MAX_CHARS}
-            placeholder="Message Phantom"
+            placeholder={MODES.find((m) => m.mode === mode)!.ask}
             aria-label="Message"
-            className="block field-sizing-content max-h-48 min-h-14 w-full resize-none rounded-3xl border bg-card py-4 pr-16 pl-6 text-base placeholder:text-muted-foreground"
+            className="block field-sizing-content max-h-48 min-h-12 w-full resize-none bg-transparent px-4 pt-3 pb-2 text-base outline-none placeholder:text-muted-foreground"
           />
-          <button
-            disabled={busy || !input.trim()}
-            aria-label="Send"
-            className="absolute right-2 bottom-2 flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground hover:opacity-85 disabled:opacity-40"
-          >
-            <ArrowUp className="size-[18px]" aria-hidden />
-          </button>
+          <div className="flex items-center justify-between gap-2">
+            <fieldset disabled={answering} className="flex min-w-0 overflow-x-auto p-0.5 text-[13px]">
+              <legend className="sr-only">How Phantom answers</legend>
+              {MODES.map((m) => (
+                <label
+                  key={m.mode}
+                  title={m.ask}
+                  className={cn(
+                    "shrink-0 cursor-pointer rounded-full px-3 py-1.5 has-focus-visible:outline-2 has-focus-visible:outline-ring sm:px-3.5",
+                    mode === m.mode
+                      ? "bg-secondary font-medium"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="mode"
+                    checked={mode === m.mode}
+                    onChange={() => setMode(m.mode)}
+                    className="sr-only"
+                  />
+                  {m.label}
+                </label>
+              ))}
+            </fieldset>
+            <button
+              disabled={busy || !input.trim()}
+              aria-label="Send"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground not-disabled:hover:opacity-85 disabled:opacity-30"
+            >
+              <ArrowUp className="size-[18px]" aria-hidden />
+            </button>
+          </div>
         </form>
       </div>
     </>
