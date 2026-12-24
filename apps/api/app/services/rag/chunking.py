@@ -21,12 +21,13 @@ def _split_long(text: str, size: int) -> list[str]:
     pieces: list[str] = []
     current = ""
     for sentence in re.split(r"(?<=[.!?])\s+", text):
-        while len(sentence) > size:  # e.g. a huge table row with no punctuation
+        if len(sentence) > size:  # e.g. a huge table row with no punctuation
             if current:
                 pieces.append(current)
                 current = ""
-            pieces.append(sentence[:size])
-            sentence = sentence[size:]
+            cuts = [sentence[i : i + size] for i in range(0, len(sentence), size)]
+            pieces += cuts[:-1]
+            sentence = cuts[-1]
         if current and len(current) + 1 + len(sentence) > size:
             pieces.append(current)
             current = sentence

@@ -1,3 +1,4 @@
+import time
 from unittest.mock import AsyncMock
 
 import pytest
@@ -128,3 +129,23 @@ async def test_search_documents_without_hits(monkeypatch):
 
 def test_default_tools_are_the_expected_three():
     assert set(default_tools()) == {"search_documents", "web_search", "calculator"}
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "(((9**99)**99)**99)**99",
+        "((9**99)**9)*((9**99)**9)",
+        "((2**99)**-99)*((9**99)**99)",
+    ],
+)
+def test_a_huge_number_is_refused_before_it_is_worked_out(expression):
+    start = time.perf_counter()
+    with pytest.raises(ToolError, match="too large"):
+        safe_eval(expression)
+    assert time.perf_counter() - start < 1
+
+
+async def test_a_long_result_is_rounded_openly_and_never_cut():
+    result = await CalculatorTool().run({"expression": "2**100 * 2**100 * 2**60"}, CTX)
+    assert result.text.endswith("= about 1.852673427797e+78 (79 digits)")

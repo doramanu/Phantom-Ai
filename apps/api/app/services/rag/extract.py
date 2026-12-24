@@ -1,6 +1,8 @@
 """Turn an uploaded file into text, keeping page numbers where the format has them."""
 
+import codecs
 import io
+import zipfile
 from dataclasses import dataclass
 from pathlib import PurePath
 
@@ -8,6 +10,9 @@ from docx import Document as DocxDocument
 from pypdf import PdfReader
 
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".mdx", ".rst"}
+# A Word file is a ZIP file: a tiny one can unpack to gigabytes.
+MAX_DOCX_XML_MB = 15
+MAX_DOCX_MB = 100
 
 
 class ExtractionError(Exception):
@@ -38,7 +43,7 @@ def extract_pages(filename: str, data: bytes) -> list[Page]:
         elif ext == ".docx":
             pages = _docx(data)
         else:
-            pages = [Page(None, data.decode("utf-8", errors="replace"))]
+            pages = [Page(None, _decode(data))]
     except ExtractionError:
         raise
     except Exception as exc:
@@ -46,12 +51,21 @@ def extract_pages(filename: str, data: bytes) -> list[Page]:
             f"Could not read this {ext} file; it may be corrupted or protected."
         ) from exc
 
-    pages = [Page(p.number, p.text.strip()) for p in pages if p.text.strip()]
+    # The database cannot store NUL characters.
+    pages = [Page(p.number, p.text.replace("\x00", "").strip()) for p in pages]
+    pages = [p for p in pages if p.text]
     if not pages:
         raise ExtractionError(
             "No text found in this file. Scanned PDFs (images) are not supported yet."
         )
     return pages
+
+
+def _decode(data: bytes) -> str:
+    """UTF-8, or UTF-16 if the file says so at its start (some Windows programs)."""
+    if data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        return data.decode("utf-16", errors="replace")
+    return data.decode("utf-8-sig", errors="replace")
 
 
 def _pdf(data: bytes) -> list[Page]:
@@ -64,6 +78,12 @@ def _pdf(data: bytes) -> list[Page]:
 
 
 def _docx(data: bytes) -> list[Page]:
+    with zipfile.ZipFile(io.BytesIO(data)) as packed:
+        sizes = [(f.filename.lower(), f.file_size) for f in packed.infolist()]
+    xml = sum(size for name, size in sizes if name.endswith((".xml", ".rels")))
+    total = sum(size for _, size in sizes)
+    if xml > MAX_DOCX_XML_MB * 1024 * 1024 or total > MAX_DOCX_MB * 1024 * 1024:
+        raise ExtractionError("This Word file is too large when it is unpacked.")
     document = DocxDocument(io.BytesIO(data))
     parts = [p.text for p in document.paragraphs]
     for table in document.tables:
