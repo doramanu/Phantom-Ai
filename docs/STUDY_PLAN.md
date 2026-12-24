@@ -1,7 +1,8 @@
 # Step 7: the plan for the full study
 
 Written on 23 December 2026, **before** any new change was read and before any method ran
-on it. Later changes to this plan are listed at the bottom, with the reason.
+on it. Later changes to this plan are listed at the bottom, with the reason. The exam ran on
+24 December 2026: [results](EXAM_RESULTS.md).
 
 ## The question
 

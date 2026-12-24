@@ -46,10 +46,11 @@ new releases, which confirms it and names the release. It finds releases, not co
 Phantom suggests a corrected sentence and opens one draft pull request after approval.
 Step 6 is built: Phantom looks for new releases, works through a saved list by itself, and
 writes a report. It runs while the app is running, or twice a day on GitHub's
-machines. Step 7 has started:
-the [rules](STUDY_PLAN.md) and the answers for 38 more changes are ready, and the checker was
-improved on 14 of them ([practice results](PRACTICE_RESULTS.md)). The exam on the other 24 has
-not run yet. Step 8 is built: Phantom answers spoken questions about its report, and only
+machines. Step 7 is done:
+under [rules fixed beforehand](STUDY_PLAN.md), the checker was improved on 14 more releases
+([practice results](PRACTICE_RESULTS.md)) and then took the exam on 24 unseen ones
+([exam results](EXAM_RESULTS.md)). It found 14 of 17 wrong statements, and 14 of its 15 alarms
+were right. That it finds more than watching the cited text is not proven. Step 8 is built: Phantom answers spoken questions about its report, and only
 reads. Other AI tools can ask it too, over MCP, and are warned about outdated sentences.
 
 ## Step 1: the small test
