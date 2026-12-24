@@ -7,9 +7,17 @@ import logging
 import re
 
 from app.services.guides import check_store, fix_store, release_store, store
+from app.services.guides.example_test import (
+    build,
+    comparable,
+    old_failed,
+    prepare,
+    same_subject,
+)
 from app.services.guides.github_runner import available, run_on_github
 from app.services.guides.judge import Ask, around
 from app.services.guides.model import ask
+from app.services.guides.packages import is_npm
 from app.services.guides.place import Place, find_place
 from app.services.guides.release_test import write_test
 from app.services.llm.router import LLMRouter
@@ -64,11 +72,20 @@ MAYBE_RIGHT = (
 )
 UNSURE = "A second look at the release note could not settle this sentence"
 LOST_END = "The end of the text may be missing"
-WARNINGS = (UNSURE, LOST_END)
+DOUBTED = "The AI doubted this example, but a test ran it and got what it shows"
+WARNINGS = (UNSURE, LOST_END, DOUBTED)
 
 
 class FixError(Exception):
     """The message is shown to the user."""
+
+
+class Refused(FixError):
+    """The second look found the new text wrong, without running anything."""
+
+    def __init__(self, new: str):
+        super().__init__("A second look found the new sentence still wrong")
+        self.new = new
 
 
 def _field(raw: str, name: str):
@@ -140,7 +157,7 @@ async def write_fix(
     new = parse_fix(raw, place.text)
     answer = await second_look(ask_model, place.text, new, change)
     if answer == "wrong":
-        raise FixError("A second look found the new sentence still wrong")
+        raise Refused(new)
     if lost_end(place.text, new):
         return new, LOST_END
     return new, None if answer == "right" else UNSURE
@@ -176,8 +193,40 @@ def new_claim(new: str, change: str) -> str:
     )
 
 
+def can_run(package: str, old: str, new: str) -> bool:
+    """If plain code can judge the new text: a Python example that shows results."""
+    return not is_npm(package) and comparable(old, new)
+
+
+def may_overrule(old: str, new: str) -> bool:
+    """If a test may decide about a correction that the second look refused."""
+    whole = not lost_end(old, new) and comparable(old, new)
+    return whole and same_subject(old, new)
+
+
+async def test_example(
+    ask_model: Ask, execute, package: str, place: Place, new: str
+) -> str:
+    """The same answers as test_fix. "none" if the old example did not show its results
+    in the old release, because then the test proves nothing about the new one."""
+    problem = None
+    for _ in range(2):
+        code = await prepare(ask_model, package, place.text, place.before, problem)
+        if not code:
+            break
+        result = await execute(build(code, place.text, new))
+        if result.get("outcome") == "changed":
+            return "passed"
+        why = old_failed(result.get("why"))
+        if not why:
+            return "failed"
+        problem = (code, why)
+    return "none"
+
+
 async def test_fix(
     fix: dict,
+    place: Place,
     claim: dict,
     change: str,
     package: str,
@@ -190,22 +239,27 @@ async def test_fix(
     async def ask_model(messages):
         return await ask(router, messages, fix["user_id"], "release_test")
 
+    async def alive():
+        await asyncio.to_thread(fix_store.update, fix["id"])
+
+    async def execute(code: str) -> dict:
+        job = {"package": package, "old": releases[0], "new": releases[1]}
+        answer = await run_on_github({**job, "tests": {"fix": code}}, alive)
+        return (answer.get("tests") or {}).get("fix") or {}
+
+    new = fix["new_text"]
+    if can_run(package, place.text, new):
+        return await test_example(ask_model, execute, package, place, new)
     code = await write_test(
         ask_model,
         package,
         claim["content"],
         claim["cited"],
-        new_claim(fix["new_text"], change),
+        new_claim(new, change),
     )
     if not code:
         return "none"
-
-    async def alive():
-        await asyncio.to_thread(fix_store.update, fix["id"])
-
-    job = {"package": package, "old": releases[0], "new": releases[1]}
-    answer = await run_on_github({**job, "tests": {"fix": code}}, alive)
-    result = (answer.get("tests") or {}).get("fix") or {}
+    result = await execute(code)
     return "passed" if result.get("outcome") == "changed" else "failed"
 
 
@@ -235,13 +289,24 @@ async def run_fix(
         async def ask_model(messages):
             return await ask(router, messages, user_id, "fix")
 
-        new, warning = await write_fix(
-            ask_model, place, claim["cited"], claim["content"], result, change
-        )
-        # Together: the user must never see a new text next to the wrong old one.
-        await asyncio.to_thread(
-            fix_store.update, fix_id, old_text=place.text, new_text=new
-        )
+        async def keep() -> None:
+            # Together: the user must never see a new text next to the wrong old one.
+            await asyncio.to_thread(
+                fix_store.update, fix_id, old_text=place.text, new_text=new
+            )
+
+        refused = None
+        try:
+            new, warning = await write_fix(
+                ask_model, place, claim["cited"], claim["content"], result, change
+            )
+            await keep()
+        except Refused as exc:
+            # A test of a sentence proves too little to overrule the second look: in the
+            # pilot, one passed for a wrong sentence.
+            if not may_overrule(place.text, exc.new):
+                raise
+            refused, new, warning = exc, exc.new, DOUBTED
         fix["new_text"] = new
 
         outcome = "none"
@@ -263,6 +328,7 @@ async def run_fix(
                 try:
                     outcome = await test_fix(
                         fix,
+                        place,
                         claim,
                         change,
                         run["package"],
@@ -271,6 +337,10 @@ async def run_fix(
                     )
                 except Exception:
                     logger.warning("Testing fix %s stopped", fix_id, exc_info=True)
+        if refused:
+            if outcome != "passed" or not can_run(run["package"], place.text, new):
+                raise refused
+            await keep()
         fields = {
             "status": "ready",
             "test_outcome": outcome,

@@ -201,6 +201,9 @@ def github(monkeypatch):
     def reply(request):
         state["requests"].append(request)
         path = request.url.path
+        if path.endswith(state.get("lost", "-")) and state["losses"]:
+            state["losses"] -= 1
+            raise httpx.RemoteProtocolError("Server disconnected")
         if path.endswith("/dispatches"):
             state["name"] = json.loads(request.content)["inputs"]["id"]
             return httpx.Response(state["dispatch"])
@@ -254,6 +257,19 @@ def test_job_is_started_followed_and_its_result_fetched(github):
     assert json.loads(body["inputs"]["jobs"])[0]["tests"] == {"a": "code"}
     assert first.headers["Authorization"] == "Bearer secret"
     assert "Authorization" not in last.headers  # the token stays with GitHub
+
+
+def test_a_lost_connection_is_tried_again_but_a_run_is_started_once(github):
+    github |= {"lost": "/runs/7", "losses": 2}
+    assert asyncio.run(runner.run_on_github({}, alive)) == {"tests": {}}
+    github["losses"] = 3
+    with pytest.raises(RunnerError, match="could not be reached"):
+        asyncio.run(runner.run_on_github({}, alive))
+
+    github |= {"lost": "/dispatches", "losses": 1, "requests": []}
+    with pytest.raises(RunnerError, match="could not be reached"):
+        asyncio.run(runner.run_on_github({}, alive))
+    assert len(github["requests"]) == 1
 
 
 def test_github_problems_are_explained(github):

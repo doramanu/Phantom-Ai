@@ -19,7 +19,15 @@ import httpx
 from app.core.config import settings
 from app.services.guides import judge as checker
 from app.services.guides.compare import flat, split_passages, word_changes
-from app.services.guides.fix import FixError, new_claim, write_fix
+from app.services.guides.fix import (
+    DOUBTED,
+    FixError,
+    can_run,
+    may_overrule,
+    new_claim,
+    test_example,
+    write_fix,
+)
 from app.services.guides.new_releases import releases_since
 from app.services.guides.old_names import search
 from app.services.guides.place import find_place
@@ -58,15 +66,16 @@ REVIEW = {
     "allow_redirects=False) >>> r.cookies['chocolate'] 'chip'": (
         ">>> r = httpx.get('https://httpbin.org/cookies/set?chocolate=chip') "
         ">>> r.cookies['chocolate'] 'chip'",
-        "Phantom was right: the example stopped working. It even wrote a good correction, "
-        "but its own second look refused it by mistake.",
+        "Phantom was right: the example stopped working. Its own second look wanted to "
+        "refuse the correction, but a test showed that it works.",
     ),
     ">>> r = httpx.get('http://github.com/', allow_redirects=False) >>> r.status_code "
     "301 >>> r.history []": (
         ">>> r = httpx.get('http://github.com/', follow_redirects=True) >>> r.url "
         "URL('https://github.com/') >>> r.status_code 200",
         "Phantom was right. The model had passed this example, but the search for the old "
-        "name found it. Again a good correction was refused by mistake.",
+        "name found it. Its correction is right too, although HTTPX chose to show "
+        "something else here. Again only a test saved it from the second look.",
     ),
     ">>> r = httpx.get('http://github.com/') >>> r.url URL('https://github.com/') "
     ">>> r.status_code 200 >>> r.history [<Response [301 Moved Permanently]>]": (
@@ -222,15 +231,28 @@ async def correct(saved: Saved, alarms: list[dict], note: str, passages: list) -
             checker.around(note, s["quote"]),
         )
         fix = s["fix"] = {"old": place.text}
+        confirmed, refused = s["test"]["outcome"] == "changed", None
         try:
-            fix["new"], fix["warning"] = await write_fix(
+            new, warning = await write_fix(
                 saved.ask, place, s["cited"], s["content"], s, change
             )
         except FixError as exc:
-            fix["refused"] = str(exc)
+            refused, new, warning = str(exc), getattr(exc, "new", ""), DOUBTED
+
+        async def execute(code: str) -> dict:
+            return (await saved.test({"fix": code}, OLD, NEW))["fix"]
+
+        run = confirmed and can_run(PACKAGE, place.text, new)
+        if run:
+            answer = await test_example(saved.ask, execute, PACKAGE, place, new)
+            fix["confirmed"] = answer == "passed"
+        if refused and not (fix.get("confirmed") and may_overrule(place.text, new)):
+            fix.pop("confirmed", None)
+            fix["refused"] = refused
             return
+        fix |= {"new": new, "warning": warning}
         fix["words"] = word_changes(fix["old"], fix["new"])
-        if s["test"]["outcome"] == "changed":
+        if confirmed and not run:
             fix["code"] = await write_test(
                 saved.ask,
                 PACKAGE,

@@ -52,7 +52,7 @@ const facts = [
   [statements.length, "statements read"],
   [alarms.length, "questioned"],
   [alarms.filter(proved).length, "confirmed by a test"],
-  [alarms.filter((s) => s.fix?.confirmed).length, "corrections proved right"],
+  [alarms.filter((s) => s.fix?.confirmed).length, "corrections confirmed by a test"],
 ] as const;
 const link = "underline decoration-input underline-offset-4 hover:text-foreground";
 
@@ -242,7 +242,8 @@ export default function Demo() {
             <h2 className={subtitle}>What it missed</h2>
             <p className="leading-relaxed text-muted-foreground">
               HTTPX also made a sentence about errors more exact and removed one about text encoding.
-              Phantom noticed neither. And it refused two of its own corrections that were right.
+              Phantom noticed neither. And the AI doubted two of its own corrections that were
+              right. They are shown because a test ran them on the real release.
             </p>
           </div>
           <div className="space-y-3">

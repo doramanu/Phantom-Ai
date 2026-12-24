@@ -46,8 +46,13 @@ works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md
 7. **Suggest a fix**: a model corrects the paragraph with the wrong sentence, changing as
    little as possible. A
    second question checks it against the change, and if step 6 confirmed the alarm, a new test
-   runs on real releases. That test mostly shows that the old sentence is out of date, so you
-   still have to read the new one. You see both sentences and what was not proven.
+   runs on real releases. For a sentence, that test mostly shows that the old one is out of
+   date, so you still have to read the new one. You see both and what was not proven.
+   A **Python example that shows its results** gets a stricter test: a model only prepares
+   what the old example needs and never sees the new one, and plain code runs the new one and
+   compares every result. Such a test may overrule the second question, which had refused
+   right corrections. You are told so. In `evals/drift/refused.py`, 6 of 6 right corrections
+   passed and 0 of 10 that were wrong on purpose. That is a small test, written by us.
    Only after you approve does Phantom open **one draft pull request** with that one change.
    Then it reads the pull request back from GitHub. If anything else changed, it says "Do not merge".
 8. **Run by itself**: link a guide to a package once. When PyPI or npm has a new release, Phantom
