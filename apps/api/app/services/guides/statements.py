@@ -1,7 +1,8 @@
 """Remembers what a guide claims, and where each claim comes from.
 
 A model suggests the statements. Code keeps only those whose quote really is in the
-passage, so every saved statement can be traced to its source."""
+passage, so every saved statement can be traced to its source. Code examples do not
+need a model: see examples.py."""
 
 import asyncio
 import json
@@ -10,6 +11,7 @@ import logging
 from app.core.config import settings
 from app.services.guides import store
 from app.services.guides.compare import Passage, flat
+from app.services.guides.examples import examples, is_example
 from app.services.guides.model import ask
 from app.services.llm.router import LLMRouter
 
@@ -54,18 +56,21 @@ def all_read(document: dict, statements: list[dict]) -> bool:
 
 
 def make_batches(passages: list[Passage]) -> list[list[Passage]]:
-    batches: list[list[Passage]] = []
-    size = 0
+    """Portions for one question each. Code examples stay in their place, but take no
+    room: the model does not see them."""
+    batches: list[list[Passage]] = [[]]
+    size = count = 0
     for passage in passages:
-        full = batches and (
-            len(batches[-1]) == BATCH_PASSAGES or size + len(passage.text) > BATCH_CHARS
-        )
-        if not batches or full:
-            batches.append([])
-            size = 0
+        if not is_example(passage.text):
+            if count and (
+                count == BATCH_PASSAGES or size + len(passage.text) > BATCH_CHARS
+            ):
+                batches.append([])
+                size = count = 0
+            size += len(passage.text)
+            count += 1
         batches[-1].append(passage)
-        size += len(passage.text)
-    return batches
+    return [b for b in batches if b]
 
 
 def parse_statements(raw: str, passages: list[Passage]) -> list[dict] | None:
@@ -107,6 +112,17 @@ async def _ask(router: LLMRouter, user_id: str, passages: list[Passage]) -> list
         if found is not None:
             return found
     raise ValueError("The model's reply could not be read")
+
+
+async def read_batch(ask_model, batch: list[Passage]) -> list[dict]:
+    """What a portion claims, in the order of the guide."""
+    prose = [p for p in batch if not is_example(p.text)]
+    found = await ask_model(prose) if prose else []
+    texts = [flat(p.text) for p in batch]
+    found += [e for p in batch for e in examples(p)]
+    return sorted(
+        found, key=lambda s: next(n for n, t in enumerate(texts) if s["cited"] in t)
+    )
 
 
 def last_version_with(
@@ -167,7 +183,7 @@ async def _update_once(
         if room <= 0:
             break
         fresh = []
-        for item in await _ask(router, user_id, batch):
+        for item in await read_batch(lambda p: _ask(router, user_id, p), batch):
             content = item["content"].lower()
             if content in known or item["cited"] in known_quotes or len(fresh) == room:
                 continue

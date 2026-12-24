@@ -9,7 +9,7 @@ import { GuideLine } from "@/components/GuideLine";
 import { button, Fold, subtitle } from "@/components/kit";
 import LivingOrb from "@/components/LivingOrb";
 import Orb from "@/components/Orb";
-import Sentence from "@/components/Sentence";
+import Sentence, { Example, isExample } from "@/components/Sentence";
 import { cn } from "@/lib/utils";
 import recorded from "./example.json";
 import { LICENCE } from "./licence";
@@ -45,12 +45,13 @@ const example = recorded as unknown as {
 const { statements } = example;
 const proved = (s: Statement) => s.test?.outcome === "changed";
 const asked = statements.filter((s) => s.verdict !== "true");
-/** What the tests proved comes first. */
-const alarms = [...asked.filter(proved), ...asked.filter((s) => !proved(s))];
+/** The best supported ones come first. */
+const support = (s: Statement) => Number(proved(s)) + Number(s.fix?.confirmed ?? false);
+const alarms = [...asked].sort((a, b) => support(b) - support(a));
 const facts = [
   [statements.length, "statements read"],
   [alarms.length, "questioned"],
-  [alarms.filter(proved).length, "proved wrong by a test"],
+  [alarms.filter(proved).length, "confirmed by a test"],
   [alarms.filter((s) => s.fix?.confirmed).length, "corrections proved right"],
 ] as const;
 const link = "underline decoration-input underline-offset-4 hover:text-foreground";
@@ -93,7 +94,7 @@ function Finding({ s }: { s: Statement }) {
     <ol className="divide-y">
       <Step title="The guide says">
         <blockquote className="text-lg leading-relaxed font-medium tracking-[-0.01em] whitespace-pre-line sm:text-xl">
-          <Sentence>{s.cited}</Sentence>
+          {isExample(s.content) ? <Example>{s.cited}</Example> : <Sentence>{s.cited}</Sentence>}
         </blockquote>
       </Step>
       <Step title={`What changed in ${example.new}`}>
@@ -123,7 +124,11 @@ function Finding({ s }: { s: Statement }) {
       {s.review && (
         <Step title="What HTTPX wrote itself">
           <blockquote className="leading-relaxed">
-            <Sentence>{s.review.theirs.replaceAll("**", "")}</Sentence>
+            {isExample(s.content) ? (
+              <Example>{s.review.theirs}</Example>
+            ) : (
+              <Sentence>{s.review.theirs.replaceAll("**", "")}</Sentence>
+            )}
           </blockquote>
           <p className="mt-1 text-sm text-muted-foreground">{s.review.comment}</p>
         </Step>
@@ -183,7 +188,8 @@ export default function Demo() {
           <div className="space-y-1">
             <h2 className={subtitle}>The guide, from its first statement to its last</h2>
             <p className="text-sm text-muted-foreground">
-              Red: a test proved the sentence wrong. Amber: Phantom had doubts. Click one to see why.
+              Red: a test showed that the software changed there. Amber: no test could confirm it.
+              Click one to see why.
             </p>
           </div>
           <GuideLine
@@ -199,7 +205,7 @@ export default function Demo() {
             <div className="flex items-center justify-between gap-4 border-b pb-5">
               <p>
                 <span className={cn("font-medium", proved(s) ? "text-wrong" : "text-unsure")}>
-                  {proved(s) ? `Wrong since ${example.new}` : "Not proved"}
+                  {proved(s) ? `Changed in ${example.new}` : "Not confirmed"}
                 </span>
                 <span className="ml-3 text-sm text-muted-foreground tabular-nums">
                   {at + 1} of {alarms.length}
@@ -226,16 +232,18 @@ export default function Demo() {
           <div className="space-y-3">
             <h2 className={subtitle}>How this was made</h2>
             <p className="leading-relaxed text-muted-foreground">
-              The guide went through the same steps as in the app, once, and the answers are shown as
-              they came. The model was {example.model}. The tests ran on real releases of HTTPX, up
-              to {example.last}.
+              The guide went through the same steps as in the app, and the answers are shown as they
+              came. The model was {example.model}. The tests ran on real releases of HTTPX, up to{" "}
+              {example.last}. This is the second recording: in the first, Phantom missed every broken
+              code example, so it was taught to read them.
             </p>
           </div>
           <div className="space-y-3">
             <h2 className={subtitle}>What it missed</h2>
             <p className="leading-relaxed text-muted-foreground">
-              Three code examples about redirects broke too, and Phantom did not list them. HTTPX also
-              removed a sentence about text encoding, which the release note does not mention.
+              One more code example broke. It uses the old name allow_redirects, and Phantom said it
+              was fine. HTTPX also made a sentence about errors more exact and removed one about text
+              encoding. Phantom did not notice either.
             </p>
           </div>
           <div className="space-y-3">

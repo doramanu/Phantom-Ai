@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Health } from "@/components/GuideLine";
 import LivingOrb from "@/components/LivingOrb";
 import ReleaseLine, { type ReleaseTest } from "@/components/ReleaseLine";
-import Sentence from "@/components/Sentence";
+import Sentence, { Example } from "@/components/Sentence";
 import { Words, type Word } from "@/app/documents/[documentId]/Words";
 import { plainName } from "@/lib/packages";
 
@@ -93,7 +93,13 @@ function FirstProblem({ problem: p }: { problem: Problem }) {
         <Verdict verdict={p.verdict} />
       </header>
       <blockquote className="text-[22px] leading-relaxed font-medium tracking-[-0.02em] break-words whitespace-pre-line sm:text-[28px] sm:leading-[1.45]">
-        {short ? <Words words={p.words!} /> : <Sentence>{p.sentence}</Sentence>}
+        {short ? (
+          <Words words={p.words!} />
+        ) : p.sentence.startsWith(">>> ") ? (
+          <Example>{p.sentence}</Example>
+        ) : (
+          <Sentence>{p.sentence}</Sentence>
+        )}
       </blockquote>
       <ReleaseLine test={p.test} />
       {(p.quote || p.reason) && (

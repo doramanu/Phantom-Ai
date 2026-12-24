@@ -15,7 +15,7 @@ import {
   subtitle,
   useConfirm,
 } from "@/components/kit";
-import Sentence from "@/components/Sentence";
+import Sentence, { Example, isExample } from "@/components/Sentence";
 import { cn } from "@/lib/utils";
 import { call } from "./api";
 import { FixBox, type Fix } from "./FixBox";
@@ -93,6 +93,7 @@ function Alarm({
   children?: React.ReactNode;
 }) {
   const { content, cited, page } = r.statements;
+  const example = isExample(content);
   const card = useRef<HTMLLIElement>(null);
   // The sentence that a link from the home page or the voice page is about.
   useEffect(() => {
@@ -109,9 +110,15 @@ function Alarm({
     >
       <div className="space-y-2">
         <blockquote className="text-lg leading-relaxed font-medium tracking-[-0.01em] whitespace-pre-line sm:text-xl sm:leading-relaxed">
-          {words ? <Words words={words} /> : <Sentence>{cited}</Sentence>}
+          {words ? (
+            <Words words={words} />
+          ) : example ? (
+            <Example>{cited}</Example>
+          ) : (
+            <Sentence>{cited}</Sentence>
+          )}
         </blockquote>
-        {(content !== cited || page !== null) && (
+        {(content !== cited || page !== null) && !example && (
           <p className="text-sm leading-relaxed text-muted-foreground">
             {content !== cited && <>It claims: <Sentence>{content}</Sentence> </>}
             {page !== null && `Page ${page}.`}
