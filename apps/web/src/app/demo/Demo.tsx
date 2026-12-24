@@ -106,7 +106,7 @@ function Finding({ s }: { s: Statement }) {
         {s.reason && (
           <p className={cn(s.quote ? "mt-1 text-sm text-muted-foreground" : "leading-relaxed")}>
             {s.quote && "Phantom: "}
-            {s.reason}
+            <Sentence>{s.reason}</Sentence>
           </p>
         )}
         {!s.quote && (

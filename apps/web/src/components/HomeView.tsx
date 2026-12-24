@@ -110,7 +110,7 @@ function FirstProblem({ problem: p }: { problem: Problem }) {
                 &ldquo;<Sentence>{p.quote}</Sentence>&rdquo;
               </>
             ) : (
-              p.reason
+              <Sentence>{p.reason ?? ""}</Sentence>
             )}</span>
         </p>
       )}

@@ -137,7 +137,7 @@ function Alarm({
           {r.reason && (
             <div>
               <dt className="inline text-muted-foreground">Why: </dt>
-              <dd className="inline">{r.reason}</dd>
+              <dd className="inline"><Sentence>{r.reason}</Sentence></dd>
             </div>
           )}
         </dl>
@@ -275,7 +275,7 @@ function Results({
                     <p>
                       <Sentence>{r.statements.content}</Sentence>
                     </p>
-                    {r.reason && <p className="text-muted-foreground">{r.reason}</p>}
+                    {r.reason && <p className="text-muted-foreground"><Sentence>{r.reason}</Sentence></p>}
                   </li>
                 ))}
               </ul>
