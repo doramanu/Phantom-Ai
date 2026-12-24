@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { button, Field, input, Loading, moment, Notice, subtitle } from "@/components/kit";
 import PackageName from "@/components/PackageName";
 import { fullName, plainName, type Registry } from "@/lib/packages";
 import { call } from "./api";
@@ -57,25 +58,31 @@ export default function Watch({ documentId }: { documentId: string }) {
     }
   };
 
-  const input = "rounded border px-2 py-1 text-sm";
-  const button = "rounded border px-3 py-1 text-sm disabled:opacity-50";
   return (
-    <section className="space-y-2">
-      <h2 className="font-bold">Watch for new releases</h2>
-      <p className="text-sm text-muted-foreground">
-        For Python and JavaScript packages. When a new release comes out, Phantom checks
-        this guide, tests the alarms and prepares fixes. It never publishes them: you find
-        everything in the <Link href="/report" className="underline">report</Link>.
-      </p>
+    <section className="pane max-w-3xl space-y-6 p-6 sm:p-8">
+      <div className="space-y-2">
+        <h2 className={subtitle}>
+          {watch ? `Watching ${plainName(watch.package)}` : "Let Phantom watch for new releases"}
+        </h2>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          When a new release comes out, Phantom checks this guide, tests the alarms and prepares
+          corrections. It never publishes them: you find everything in the{" "}
+          <Link href="/report" className={button.text}>
+            report
+          </Link>
+          .
+        </p>
+      </div>
       {loaded && !byItself && (
-        <p className="text-sm text-unsure">
+        <Notice kind="unsure">
           Phantom does not look by itself yet (NIGHT_WORK is off in the API settings).
           &ldquo;Look now&rdquo; works.
-        </p>
+        </Notice>
       )}
+      {!loaded && !error && <Loading />}
       {loaded && !watch && (
         <form
-          className="flex flex-wrap items-center gap-2"
+          className="space-y-5"
           onSubmit={(e) => {
             e.preventDefault();
             act(() =>
@@ -95,34 +102,37 @@ export default function Watch({ documentId }: { documentId: string }) {
             setRegistry={setRegistry}
             name={name}
             setName={setName}
-            label="Package to watch"
-          />
-          <input
-            value={release}
-            onChange={(e) => setRelease(e.target.value)}
-            placeholder="Guide is right for, e.g. 0.27.0"
-            aria-label="Release the guide is right for"
-            maxLength={40}
-            required
-            className={`w-60 ${input}`}
-          />
-          <button disabled={busy} className={button}>
-            {busy ? "Looking..." : "Watch"}
+          >
+            <Field label="Release the guide is right for" className="sm:col-span-2">
+              <input
+                value={release}
+                onChange={(e) => setRelease(e.target.value)}
+                placeholder="0.27.0"
+                maxLength={40}
+                required
+                className={input}
+              />
+            </Field>
+          </PackageName>
+          <button disabled={busy} className={button.main}>
+            {busy ? "Looking..." : "Start watching"}
           </button>
         </form>
       )}
       {watch && (
-        <div className="space-y-2 text-sm">
-          <p>
-            Watching <strong>{plainName(watch.package)}</strong>, seen up to {watch.last_release}.{" "}
-            <span className="text-muted-foreground">
-              {watch.looked_at
-                ? `Last look: ${new Date(watch.looked_at).toLocaleString()}.`
-                : "Not looked yet."}
-            </span>
-          </p>
-          {watch.note && <p className="text-unsure">{watch.note}</p>}
-          <div className="flex gap-2">
+        <>
+          <dl className="flex flex-wrap gap-x-12 gap-y-4 text-sm">
+            <div>
+              <dt className="text-muted-foreground">Checked up to</dt>
+              <dd className="font-mono text-base">{watch.last_release}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Last look</dt>
+              <dd className="text-base">{watch.looked_at ? moment(watch.looked_at) : "Not yet"}</dd>
+            </div>
+          </dl>
+          <Notice kind="unsure">{watch.note}</Notice>
+          <div className="flex flex-wrap gap-2">
             <button
               onClick={() =>
                 act(
@@ -131,26 +141,22 @@ export default function Watch({ documentId }: { documentId: string }) {
                 )
               }
               disabled={busy}
-              className={button}
+              className={button.main}
             >
               Look now
             </button>
             <button
               onClick={() => act(() => call(path, { method: "DELETE" }))}
               disabled={busy}
-              className={button}
+              className={button.soft}
             >
               Stop watching
             </button>
           </div>
-        </div>
+        </>
       )}
       {message && <p className="text-sm text-muted-foreground">{message}</p>}
-      {error && (
-        <p role="alert" className="text-sm text-wrong">
-          {error}
-        </p>
-      )}
+      <Notice>{error}</Notice>
     </section>
   );
 }

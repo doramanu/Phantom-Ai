@@ -1,6 +1,9 @@
 "use client";
 
+import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
+import { button, Field, input, Loading, Notice, useConfirm } from "@/components/kit";
+import { cn } from "@/lib/utils";
 import { Words, type Word } from "./Words";
 
 export type Fix = {
@@ -17,14 +20,11 @@ export type Fix = {
   pr_url: string | null;
 };
 
+// Never green: in our measurements a test also passed for a nonsense sentence.
 const TESTED = {
-  // Never green: in our measurements a test also passed for a nonsense sentence.
-  passed: [
-    "text-unsure",
-    "A release test passed, but it can miss mistakes in the new sentence. Read it carefully.",
-  ],
-  failed: ["text-wrong", "A release test could not confirm the new sentence. Read it carefully."],
-  none: ["text-unsure", "No release test checked this. Read it carefully."],
+  passed: "A release test passed, but it can miss mistakes in the new sentence.",
+  failed: "A release test could not confirm the new sentence.",
+  none: "No release test checked the new sentence.",
 };
 
 /** A suggested sentence under one alarm. Nothing is published without approval. */
@@ -49,89 +49,117 @@ export function FixBox({
   const home = repos.find((r) => r.toLowerCase() === source?.repo.toLowerCase());
   const [repo, setRepo] = useState(fix?.repo ?? home ?? "");
   const [path, setPath] = useState(fix?.path ?? (home && source?.path) ?? "");
-  const link = "text-xs underline disabled:opacity-50";
-  const input = "rounded border px-2 py-1 text-xs";
+  const [copied, setCopied] = useState(false);
+  const { ask, dialog } = useConfirm();
   const target = repo || repos[0] || "";
+  const row = "flex flex-wrap items-center gap-x-4 gap-y-3 border-t pt-6";
 
   if (fix?.status === "writing") {
-    return <p className="text-xs text-muted-foreground">Writing and checking a fix...</p>;
+    return (
+      <div className={row}>
+        <Loading>Writing and checking a correction...</Loading>
+      </div>
+    );
   }
   if (fix?.status === "opened") {
     return (
-      <p className="text-xs">
-        <a href={fix.pr_url!} target="_blank" rel="noreferrer" className="underline">
-          Draft pull request opened
+      <div className={row}>
+        <a href={fix.pr_url!} target="_blank" rel="noreferrer" className={button.soft}>
+          See the draft pull request
+          <ArrowUpRight className="size-4" aria-hidden />
         </a>
-      </p>
+        <span className="text-sm text-muted-foreground">Waiting for your review on GitHub.</span>
+      </div>
     );
   }
   if (!fix || fix.status === "failed" || fix.status === "rejected") {
     return (
-      <p className="text-xs">
-        {fix?.status === "failed" && (
-          <span className="text-unsure">{fix.note}. </span>
-        )}
-        <button onClick={suggest} disabled={busy} className={link}>
-          {fix ? "Suggest another fix" : "Suggest a fix"}
+      <div className={row}>
+        <button onClick={suggest} disabled={busy} className={button.soft}>
+          {fix ? "Write another correction" : "Write a correction"}
         </button>
-      </p>
+        {fix?.status === "failed" && <span className="text-sm text-unsure">{fix.note}.</span>}
+      </div>
     );
   }
-  const [color, tested] = TESTED[fix.test_outcome ?? "none"];
+
   const opening = fix.status === "opening";
+  const file = path.trim();
+  const open = async () => {
+    const sure = await ask({
+      title: "Open a draft pull request?",
+      text: (
+        <>
+          <p>
+            In <span className="text-foreground">{target}</span>, it changes this passage of{" "}
+            <span className="text-foreground">{file}</span>:
+          </p>
+          <p className="max-h-60 overflow-y-auto whitespace-pre-wrap">
+            {fix.words ? <Words words={fix.words} /> : fix.new_text}
+          </p>
+          <p>Nothing is merged. You can still close it on GitHub.</p>
+        </>
+      ),
+      yes: "Open it",
+    });
+    if (sure) approve(fix, target, file);
+  };
   return (
-    <div className="space-y-1 rounded border p-2 text-xs">
-      <p className="break-words whitespace-pre-wrap">
-        {fix.words ? <Words words={fix.words} /> : fix.new_text}
+    <div className="space-y-5 border-t pt-6">
+      {dialog}
+      {!fix.words && <p className="leading-relaxed whitespace-pre-wrap text-fix">{fix.new_text}</p>}
+      <p className="text-sm text-unsure">
+        {TESTED[fix.test_outcome ?? "none"]} Read it carefully.
       </p>
-      <p className={color}>{tested}</p>
-      {fix.note && <p className="text-wrong">{fix.note}.</p>}
+      <Notice>{fix.note && `${fix.note}.`}</Notice>
       {repos.length === 0 ? (
-        <p className="text-unsure">
-          Pull requests are not set up for your account. Copy the text, or see
-          GITHUB_PR_TOKEN and OWNER_EMAIL in the API settings.
+        <p className="text-sm text-muted-foreground">
+          Pull requests are not set up for your account (GITHUB_PR_TOKEN and OWNER_EMAIL in the
+          API settings), so copy the text into your guide.
         </p>
       ) : (
         <form
-          className="flex flex-wrap items-center gap-2"
+          className="grid items-end gap-3 sm:grid-cols-[1fr_1.4fr_auto]"
           onSubmit={(e) => {
             e.preventDefault();
-            const question = `Open a draft pull request in ${target} that changes this text in ${path.trim()}?`;
-            if (window.confirm(question)) approve(fix, target, path.trim());
+            open();
           }}
         >
-          <select
-            value={target}
-            onChange={(e) => setRepo(e.target.value)}
-            aria-label="Repository"
-            className={input}
-          >
-            {repos.map((r) => (
-              <option key={r}>{r}</option>
-            ))}
-          </select>
-          <input
-            value={path}
-            onChange={(e) => setPath(e.target.value)}
-            placeholder="File, e.g. docs/guide.md"
-            aria-label="File path in the repository"
-            maxLength={200}
-            required
-            className={`w-48 ${input}`}
-          />
-          <button
-            disabled={busy}
-            className="rounded border px-2 py-1 disabled:opacity-50"
-          >
-            {opening ? "Try opening again" : "Approve: open draft pull request"}
+          <Field label="Repository">
+            <select value={target} onChange={(e) => setRepo(e.target.value)} className={input}>
+              {repos.map((r) => (
+                <option key={r}>{r}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="File">
+            <input
+              value={path}
+              onChange={(e) => setPath(e.target.value)}
+              placeholder="docs/guide.md"
+              maxLength={200}
+              required
+              className={input}
+            />
+          </Field>
+          <button disabled={busy} className={cn(button.main, "h-11")}>
+            {opening ? "Try opening it again" : "Approve"}
           </button>
         </form>
       )}
-      <div className="flex gap-3">
-        <button onClick={suggest} disabled={busy || opening} className={link}>
+      <div className="flex flex-wrap gap-x-5 gap-y-2">
+        <button
+          onClick={() =>
+            navigator.clipboard.writeText(fix.new_text ?? "").then(() => setCopied(true))
+          }
+          className={repos.length === 0 ? button.main : button.text}
+        >
+          {copied ? "Copied" : "Copy the new text"}
+        </button>
+        <button onClick={suggest} disabled={busy || opening} className={button.text}>
           Write it again
         </button>
-        <button onClick={() => reject(fix)} disabled={busy || opening} className={link}>
+        <button onClick={() => reject(fix)} disabled={busy || opening} className={button.text}>
           Reject
         </button>
       </div>
