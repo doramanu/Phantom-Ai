@@ -7,12 +7,27 @@ from app.core.config import settings
 from app.services.guides.store import _table
 from app.services.rag import store as documents
 
-MAX_ROWS = 1000
+PAGE = 1000  # the most rows the database gives at once
+MAX_PAGES = 20
 
 
-def _own(table: str, fields: str, user_id: str) -> list[dict]:
-    query = _table(table).select(fields).eq("user_id", user_id)
-    return query.order("created_at", desc=True).limit(MAX_ROWS).execute().data
+def _own(
+    table: str, fields: str, user_id: str, unlike: tuple[str, str] | None = None
+) -> list[dict]:
+    """All rows of this user, the newest first. `unlike` leaves some out."""
+    # Rows saved together have the same time. A second order keeps the pages apart.
+    second = "statement_id" if "statement_id" in fields else "document_id"
+    rows: list[dict] = []
+    for page in range(MAX_PAGES):
+        query = _table(table).select(fields).eq("user_id", user_id)
+        if unlike:
+            query = query.neq(*unlike)
+        query = query.order("created_at", desc=True).order(second)
+        found = query.range(page * PAGE, (page + 1) * PAGE - 1).execute().data
+        rows += found
+        if len(found) < PAGE:
+            break
+    return rows
 
 
 def link(document_id: str) -> str:
@@ -48,8 +63,9 @@ def open_problems(user_id: str) -> list[dict]:
             "guide_checks(document_id, title, "
             "documents(filename, current_version, statements_followed))",
             user_id,
+            ("verdict", "true"),
         )
-        if r["verdict"] != "true" and _still_there(r)
+        if _still_there(r)
     ]
     if not results:
         return []

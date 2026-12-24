@@ -70,7 +70,7 @@ def fixed(**more) -> dict:
 def rows(monkeypatch):
     """The saved rows of this user. Asking for another user fails."""
     saved = {
-        "guide_check_results": [result(), result("s2", "true", "It is fast.")],
+        "guide_check_results": [result()],
         "guide_release_tests": [proof("s1", "changed")],
         "guide_fixes": [fixed()],
         "guide_checks": [
@@ -88,8 +88,10 @@ def rows(monkeypatch):
         ],
     }
 
-    def own(table, _fields, user_id):
+    def own(table, _fields, user_id, unlike=None):
         assert user_id == ME
+        # Without this, true verdicts would fill the pages.
+        assert (unlike == ("verdict", "true")) == (table == "guide_check_results")
         return saved[table]
 
     def documents(user_id):
@@ -312,3 +314,16 @@ def test_nothing_but_the_protocol_is_printed():
     assert lines, done.stderr
     assert all(json.loads(line)["jsonrpc"] == "2.0" for line in lines)
     assert "Phantom" in json.loads(lines[0])["result"]["instructions"]
+
+
+def test_all_rows_are_read_not_only_the_first_thousand(monkeypatch):
+    rows, query = [{"n": n} for n in range(2500)], MagicMock()
+    for name in ("select", "eq", "neq", "order"):
+        getattr(query, name).return_value = query
+    query.range = lambda first, last: MagicMock(
+        execute=lambda: MagicMock(data=rows[first : last + 1])
+    )
+    monkeypatch.setattr(problems, "_table", lambda _name: query)
+    assert problems._own("t", "statement_id", ME, ("verdict", "true")) == rows
+    query.neq.assert_called_with("verdict", "true")
+    query.eq.assert_called_with("user_id", ME)
