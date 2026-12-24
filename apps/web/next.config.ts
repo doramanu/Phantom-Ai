@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Next.js would write an AGENTS.md into the project on every start.
   agentRules: false,
+  experimental: { agentUpgrade: false },
   // A second lock: pictures only from this app, and nobody may put it in a frame.
   headers: async () => [
     {
