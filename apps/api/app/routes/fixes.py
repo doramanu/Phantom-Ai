@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from app.core.security import get_current_user
 from app.routes.checks import _own_check
-from app.services.guides import check_store, fix_store, github_pr
+from app.services.guides import check_store, fix_store, github_files, github_pr
 from app.services.guides.fix import WARNINGS, run_fix
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter
@@ -103,6 +103,12 @@ async def approve_fix(
     fix = _own_fix(document_id, check_id, fix_id, user_id)
     if not github_pr.available():
         raise HTTPException(status_code=503, detail="Pull requests are not set up")
+    # Everybody can register, but the token is the owner's.
+    if not github_files.is_owner(user.get("email")):
+        raise HTTPException(
+            status_code=403,
+            detail="Only the owner of this Phantom can open pull requests",
+        )
     if body.repo not in github_pr.allowed_repos():
         raise HTTPException(status_code=403, detail="This repository is not allowed")
     if fix["status"] == "opened":

@@ -1,3 +1,5 @@
+import time
+
 from app.services.rag.chunking import chunk_pages
 from app.services.rag.extract import Page
 
@@ -58,3 +60,11 @@ def test_pages_never_share_a_chunk():
 
 def test_blank_input_gives_no_chunks():
     assert chunk_pages([Page(None, "  \n\n  ")]) == []
+
+
+def test_cutting_a_giant_line_is_quick_and_loses_nothing():
+    text = "word," * 400_000  # 2 MB without a single space
+    start = time.perf_counter()
+    chunks = chunk_pages([Page(None, text)], overlap=0)
+    assert time.perf_counter() - start < 1
+    assert "".join(c.content for c in chunks) == text

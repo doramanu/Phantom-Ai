@@ -128,7 +128,9 @@ Pull requests need a **second** token, so that the one for tests can never chang
 the repositories that hold your guides, with *Contents* and *Pull requests: read and write*,
 as `GITHUB_PR_TOKEN`, and the same repositories in `GITHUB_PR_REPOS=owner/name,owner/other`.
 Phantom writes to a new branch, never merges, and refuses if the old sentence is not in the
-file exactly once.
+file exactly once. Only the account in `OWNER_EMAIL` can open them: everybody can register, but
+the token is yours. Create that account before you fill in the address. An address can be used
+only once, so afterwards nobody else can register with it.
 
 Limits: 10 versions, 200 statements and 20 checks per document; a change of up to 20,000
 characters; 20 alarms tested per run. An alarm without a *confirmed* mark is only a model's

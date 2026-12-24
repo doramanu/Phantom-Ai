@@ -65,6 +65,9 @@ app = FastAPI(
     title="Phantom API",
     description="Finds the sentences in guides that a software update made wrong.",
     version="0.1.0",
+    # Counted while a request arrives, also before the login is checked. A file comes
+    # with a little text around it.
+    max_body_size=(settings.MAX_UPLOAD_MB + 1) * 1024 * 1024,
 )
 
 app.add_middleware(

@@ -250,3 +250,15 @@ def test_usage_endpoint_summarizes_current_users_rows(client, monkeypatch):
 @pytest.mark.parametrize("days", ["0", "91", "abc"])
 def test_usage_rejects_bad_days(client, days):
     assert client.get(f"/api/usage?days={days}").status_code == 422
+
+
+def test_a_giant_request_is_refused_before_it_is_read_to_the_end(anon_client):
+    read = []
+
+    def body():
+        for _ in range(100):
+            read.append(1)
+            yield b"x" * 1024 * 1024
+
+    res = anon_client.post("/api/chat", content=body())
+    assert res.status_code == 413

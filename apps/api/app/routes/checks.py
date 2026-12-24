@@ -11,6 +11,7 @@ from app.routes.documents import own_document
 from app.services.guides import (
     check_store,
     fix_store,
+    github_files,
     github_pr,
     github_runner,
     new_releases,
@@ -120,6 +121,12 @@ def _own_check(document_id: UUID, check_id: UUID, user_id: str) -> dict:
     return check
 
 
+def _pull_repos(user: dict) -> list[str]:
+    """Where this user may open pull requests. Others do not even see the names."""
+    allowed = github_pr.available() and github_files.is_owner(user.get("email"))
+    return github_pr.allowed_repos() if allowed else []
+
+
 @router.get("/{check_id}")
 def get_check(
     document_id: UUID, check_id: UUID, user: dict = Depends(get_current_user)
@@ -143,7 +150,7 @@ def get_check(
             for f in fix_store.list_for_check(str(check_id), user["sub"])
         ],
         "source": project_store.source_of(str(document_id), user["sub"]),
-        "pr_repos": github_pr.allowed_repos() if github_pr.available() else [],
+        "pr_repos": _pull_repos(user),
     }
 
 

@@ -213,3 +213,13 @@ async def test_new_version_updates_statements_the_user_asked_for(
     await new_version(store)
 
     assert len(statement_jobs) == jobs
+
+
+async def test_a_giant_text_is_refused_before_it_is_cut(store, monkeypatch):
+    monkeypatch.setattr(ingest_module.settings, "MAX_CHUNKS_PER_DOCUMENT", 2)
+    monkeypatch.setattr(ingest_module, "chunk_pages", None)  # must not be needed
+
+    await ingest_document("d1", "u1", "big.txt", b"word," * 1000, StubEmbedder())
+
+    _, kwargs = store.update_document.call_args
+    assert "5 sections; the limit is 2" in kwargs["error"]
