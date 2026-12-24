@@ -8,15 +8,32 @@ from app.services.guides.compare import split_passages
 from app.services.guides.statements import update_statements
 from app.services.llm.router import LLMRouter
 from app.services.rag import store
-from app.services.rag.chunking import chunk_pages
+from app.services.rag.chunking import CHUNK_SIZE, Chunk, chunk_pages
 from app.services.rag.embeddings import Embedder, EmbeddingError
-from app.services.rag.extract import ExtractionError, extract_pages
+from app.services.rag.extract import ExtractionError, Page, extract_pages
 
 logger = logging.getLogger(__name__)
 
 
 def file_hash(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _chunks(pages: list[Page]) -> list[Chunk]:
+    limit = settings.MAX_CHUNKS_PER_DOCUMENT
+    # Spaces do not count, so this never refuses a text that would have fitted.
+    letters = sum(len("".join(p.text.split())) for p in pages)
+    # Far too long: refuse it before the work of cutting it.
+    count = letters // CHUNK_SIZE
+    if count <= limit:
+        chunks = chunk_pages(pages)
+        count = len(chunks)
+    if count > limit:
+        raise ExtractionError(
+            f"This document is too large ({count} sections; the limit is "
+            f"{limit}). Try splitting it."
+        )
+    return chunks
 
 
 async def _process(
@@ -30,13 +47,7 @@ async def _process(
     """extract -> chunk -> embed -> store, then switch the document to this version.
     Until the switch, search keeps using the previous version."""
     pages = await asyncio.to_thread(extract_pages, filename, data)
-    chunks = chunk_pages(pages)
-    if len(chunks) > settings.MAX_CHUNKS_PER_DOCUMENT:
-        raise ExtractionError(
-            f"This document is too large ({len(chunks)} sections; the limit is "
-            f"{settings.MAX_CHUNKS_PER_DOCUMENT}). Try splitting it."
-        )
-
+    chunks = await asyncio.to_thread(_chunks, pages)
     embeddings = await embedder.embed([c.content for c in chunks])
     await asyncio.to_thread(
         store.insert_chunks, document_id, user_id, chunks, embeddings, version

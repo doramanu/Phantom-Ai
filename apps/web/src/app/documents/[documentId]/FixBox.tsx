@@ -88,8 +88,8 @@ export function FixBox({
       {fix.note && <p className="text-red-600">{fix.note}.</p>}
       {repos.length === 0 ? (
         <p className="text-amber-700">
-          Pull requests are not set up. Copy the text, or add a GitHub token in the
-          API settings.
+          Pull requests are not set up for your account. Copy the text, or see
+          GITHUB_PR_TOKEN and OWNER_EMAIL in the API settings.
         </p>
       ) : (
         <form

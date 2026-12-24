@@ -6,6 +6,7 @@ import asyncio
 import operator
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Literal
 
 from app.services.rag import retrieval
@@ -154,6 +155,27 @@ _UNARY = {ast.UAdd: operator.pos, ast.USub: operator.neg}
 MAX_EXPRESSION_CHARS = 200
 MAX_EXPONENT = 100
 MAX_DEPTH = 20
+MAX_BITS = 4000  # about 1,200 digits; larger numbers could block the whole app
+MAX_DIGITS_SHOWN = 60
+
+
+def _bits(value: int | float) -> int:
+    return value.bit_length() if isinstance(value, int) else 0
+
+
+def _too_large(op: ast.operator, left: int | float, right: int | float) -> bool:
+    """If a whole-number result could get huge, before it is worked out."""
+    if isinstance(op, ast.Pow):
+        return abs(right) > MAX_EXPONENT or _bits(left) * abs(right) > MAX_BITS
+    return isinstance(op, ast.Mult) and _bits(left) + _bits(right) > MAX_BITS
+
+
+def _shown(value: int | float) -> str:
+    """A long number is rounded and says so. Cutting it would give a wrong one."""
+    text = str(value)
+    if len(text) <= MAX_DIGITS_SHOWN:
+        return text
+    return f"about {Decimal(value):.12e} ({len(text.lstrip('-'))} digits)"
 
 
 def safe_eval(expression: str) -> int | float:
@@ -177,8 +199,8 @@ def safe_eval(expression: str) -> int | float:
             return _UNARY[type(node.op)](walk(node.operand, depth + 1))
         if isinstance(node, ast.BinOp) and type(node.op) in _BINARY:
             left, right = walk(node.left, depth + 1), walk(node.right, depth + 1)
-            if isinstance(node.op, ast.Pow) and abs(right) > MAX_EXPONENT:
-                raise ToolError("Exponent is too large.")
+            if _too_large(node.op, left, right):
+                raise ToolError("The result is too large.")
             return _BINARY[type(node.op)](left, right)
         raise ToolError("Only numbers and + - * / // % ** ( ) are allowed.")
 
@@ -197,7 +219,7 @@ class CalculatorTool(Tool):
 
     async def run(self, args: dict, ctx: ToolContext) -> ToolResult:
         expression = _require_str(args, "expression", MAX_EXPRESSION_CHARS + 1)
-        return ToolResult(text=f"{expression} = {str(safe_eval(expression))[:60]}")
+        return ToolResult(text=f"{expression} = {_shown(safe_eval(expression))}")
 
 
 def default_tools() -> dict[str, Tool]:
