@@ -17,7 +17,7 @@ import {
   subtitle,
   Tabs,
 } from "@/components/kit";
-import Sentence from "@/components/Sentence";
+import Sentence, { Example, isExample } from "@/components/Sentence";
 import { cn } from "@/lib/utils";
 import { call } from "./api";
 import Checks, { type Check } from "./Checks";
@@ -120,12 +120,24 @@ function StatementList({
       <ul className="pane divide-y px-6 sm:px-8">
         {list.map((s) => (
           <li key={s.id} className="space-y-1.5 py-5 break-words">
-            <p className="font-medium">
-              <Sentence>{s.content}</Sentence>
-            </p>
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              &ldquo;<Sentence>{s.cited}</Sentence>&rdquo;{s.page !== null && ` (page ${s.page})`}
-            </p>
+            {isExample(s.content) ? (
+              <>
+                <p className="font-medium">Code example</p>
+                <p className="text-muted-foreground">
+                  <Example>{s.cited}</Example>
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-medium">
+                  <Sentence>{s.content}</Sentence>
+                </p>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  &ldquo;<Sentence>{s.cited}</Sentence>&rdquo;
+                  {s.page !== null && ` (page ${s.page})`}
+                </p>
+              </>
+            )}
             {note && <p className="text-sm text-unsure">{note(s)}</p>}
           </li>
         ))}

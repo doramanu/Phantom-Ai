@@ -29,6 +29,7 @@ from app.services.guides.statements import (
     PROMPT,
     make_batches,
     parse_statements,
+    read_batch,
 )
 from app.services.rag.extract import Page
 from evals.drift.study import load_replies, one_model_router, question_key
@@ -41,27 +42,39 @@ SOURCE = f"https://github.com/encode/httpx/blob/{OLD}/{GUIDE}"
 AT_ONCE = 3
 # The words Phantom questioned: what HTTPX wrote there in 0.20.0, and how Phantom did.
 REVIEW = {
-    "HTTPX will follow redirects for all HTTP methods.": (
+    "By default, HTTPX will follow redirects for all HTTP methods.": (
         "By default, HTTPX will **not** follow redirects for all HTTP methods, although "
         "this can be explicitly enabled.",
         "Phantom was right, and its correction says the same.",
     ),
-    "modify the default redirection handling with the allow_redirects parameter": (
+    "You can modify the default redirection handling with the allow_redirects "
+    "parameter:": (
         "You can modify the default redirection handling with the `follow_redirects` "
         "parameter:",
         "Phantom was right, and its correction says the same.",
     ),
-    "We can raise an exception for any Client or Server error responses (4xx or 5xx "
-    "status codes):": (
-        "We can raise an exception for any responses which are not a 2xx success code:",
-        "The old sentence was still true, but no longer complete. HTTPX changed it too, "
-        "and Phantom's correction says the same.",
+    ">>> r = httpx.get('http://httpbin.org/cookies/set?chocolate=chip', "
+    "allow_redirects=False) >>> r.cookies['chocolate'] 'chip'": (
+        ">>> r = httpx.get('https://httpbin.org/cookies/set?chocolate=chip') "
+        ">>> r.cookies['chocolate'] 'chip'",
+        "Phantom was right: the example stopped working. But its own correction did not "
+        "pass its second look, so it offered none.",
     ),
-    "Any successful response codes will simply return `None` rather than raising an "
-    "exception.": (
-        "Any successful response codes will simply return `None` rather than raising an "
-        "exception.",
-        "A false alarm. HTTPX kept this sentence, and it was still right.",
+    ">>> r = httpx.get('http://github.com/') >>> r.url URL('https://github.com/') "
+    ">>> r.status_code 200 >>> r.history [<Response [301 Moved Permanently]>]": (
+        ">>> r = httpx.get('http://github.com/') >>> r.status_code 301 >>> r.history []",
+        "Phantom was right, and its correction shows the same new results. Only its test "
+        "gave no clear answer.",
+    ),
+    ">>> r.raise_for_status()": (
+        ">>> r.raise_for_status()",
+        "A false alarm, and the test did not stop it. The command does treat redirects "
+        "differently now, but this example is not about them. HTTPX kept it.",
+    ),
+    ">>> r = httpx.get('https://api.github.com/events') >>> r.json() [{u'repository': "
+    "{u'open_issues': 0, u'url': 'https://github.com/...' ... }}]": (
+        ">>> r = httpx.get('https://api.github.com/events') >>> r.json()",
+        "A needless doubt. HTTPX kept this example, and it was still right.",
     ),
 }
 
@@ -73,8 +86,9 @@ class NotSaved(Exception):
 class Saved:
     """Every answer from outside, word for word under its exact question."""
 
-    def __init__(self, live: bool):
-        self.answers, self.live = load_replies(SAVED), live
+    def __init__(self, live: bool, path: Path | None = None):
+        self.path, self.live = path or SAVED, live
+        self.answers = load_replies(self.path)
         self.gate = asyncio.Semaphore(AT_ONCE)
 
     async def get(self, key: str, fetch):
@@ -86,7 +100,7 @@ class Saved:
             text = json.dumps(
                 self.answers, indent=1, ensure_ascii=False, sort_keys=True
             )
-            SAVED.write_text(text + "\n", encoding="utf-8", newline="\n")
+            self.path.write_text(text + "\n", encoding="utf-8", newline="\n")
         return self.answers[key]
 
     async def ask(self, messages: list[dict]) -> str:
@@ -133,7 +147,7 @@ async def read(saved: Saved, passages: list) -> list[dict]:
     """The guide's statements, in its own order."""
     todo = [p for p in passages if len(p.text) >= MIN_PASSAGE_CHARS]
 
-    async def one(batch: list) -> list[dict]:
+    async def ask(batch: list) -> list[dict]:
         numbered = "\n\n".join(f"[{n}] {p.text}" for n, p in enumerate(batch, 1))
         reply = await saved.ask(
             [
@@ -144,7 +158,7 @@ async def read(saved: Saved, passages: list) -> list[dict]:
         return parse_statements(reply, batch) or []
 
     found, known = [], set()
-    for rows in await asyncio.gather(*(one(b) for b in make_batches(todo))):
+    for rows in await asyncio.gather(*(read_batch(ask, b) for b in make_batches(todo))):
         for row in rows:
             if row["content"].lower() not in known and row["cited"] not in known:
                 known |= {row["content"].lower(), row["cited"]}
@@ -239,6 +253,8 @@ async def build(live: bool) -> dict:
     await correct(saved, alarms, note, passages)
     # Only after Phantom was finished: the answer it never saw.
     theirs = flat(await saved.get("guide after", lambda: guide_text(NEW)))
+    if missing := [s for s in alarms if s["cited"] not in REVIEW]:
+        raise SystemExit("REVIEW has nothing on:\n" + json.dumps(missing, indent=1))
     for s in alarms:
         sentence, comment = REVIEW[s["cited"]]
         if sentence not in theirs:

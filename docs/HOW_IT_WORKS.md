@@ -24,7 +24,9 @@ works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md
    plain code, so the same two versions always give the same answer.
 3. **Remember statements** (only for documents where you ask for it): a model lists what the
    guide claims, with a quote for each claim. Code drops every statement whose quote is not
-   really in the passage. A new version costs model calls only for its new passages.
+   really in the passage. **Code examples** need no model: code makes each one a statement
+   ("this example works as shown"), a long one several. Asked to do it, the model had left out
+   35 of the 42 examples of one guide. A new version costs model calls only for its new text.
 4. **Follow the sources**: each quote is looked up in every later version. When it is gone,
    the statement is listed under *Source text changed*. That means "check this", not "wrong".
 5. **Check against a change**: paste a release note, or use the guide's own last edit. Every
@@ -137,7 +139,16 @@ Limits: 10 versions, 200 statements and 20 checks per document; a change of up t
 characters; 20 alarms tested per run. An alarm without a *confirmed* mark is only a model's
 reading of the change, and a weak test can miss a real problem.
 Versions of documents uploaded before this feature start at the next upload, because their
-original text was not kept. Statements are suggested by a model, so some can be missing.
+original text was not kept. Statements in the text are suggested by a model, so some can be
+missing. Code examples are found in fenced blocks and in blocks that start with `>>>`, but not
+in the indented blocks of `.rst` guides. In a guide whose statements were listed before
+this was built, only examples that are new or changed since then are added.
+
+How well examples are judged (`python -m evals.drift.code_examples`, a small measurement):
+in the HTTPX quickstart all 3 broken examples of 41 were found, without a false alarm. Of 10
+from the practice releases, 2 of 3 broken ones were found and the third was marked unsure.
+The answer still depends on what is judged together: in the recording for the demo page, with
+the text around them, 2 of the same 3 were found and a harmless example was questioned.
 
 ## Model routing
 

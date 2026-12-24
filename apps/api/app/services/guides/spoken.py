@@ -10,6 +10,7 @@ from collections.abc import Iterator
 
 from app.services.guides import check_store, fix_store, night_store, release_store
 from app.services.guides.compare import word_changes
+from app.services.guides.examples import CLAIM, PART
 from app.services.guides.packages import plain
 from app.services.guides.read_back import CLOSED, MERGED, trouble
 
@@ -72,7 +73,7 @@ def understand(question: str) -> tuple[str, int | None]:
 def speakable(text: str | None) -> str | None:
     """The text without markup. None if it is code or too long to listen to."""
     text = (text or "").strip()
-    if not text or "```" in text or ">>>" in text:
+    if not text or "```" in text or ">>>" in text or text.startswith((CLAIM, PART)):
         return None
     if sum(bool(line.strip()) for line in text.splitlines()) > 4:
         return None

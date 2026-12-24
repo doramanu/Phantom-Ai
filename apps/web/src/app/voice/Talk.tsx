@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { api } from "@/lib/api";
 import LivingOrb from "@/components/LivingOrb";
-import Sentence from "@/components/Sentence";
+import Sentence, { Example, isExample } from "@/components/Sentence";
 import ReleaseLine from "@/components/ReleaseLine";
 import { cn } from "@/lib/utils";
 import type { ReleaseTest } from "../documents/[documentId]/ReleaseTests";
@@ -59,9 +59,9 @@ function Evidence({ shown, sentence }: { shown: Shown; sentence?: string }) {
     <div className="mt-4 space-y-4 rounded-3xl border bg-card p-6 text-sm leading-relaxed break-words">
       <p>
         <span className="text-muted-foreground">The guide: </span>
-        {shown.statement}
+        {isExample(shown.statement) ? <Example>{shown.cited ?? ""}</Example> : shown.statement}
       </p>
-      {shown.cited && shown.cited !== shown.statement && (
+      {shown.cited && shown.cited !== shown.statement && !isExample(shown.statement) && (
         <p className="border-l-2 pl-2 whitespace-pre-wrap text-muted-foreground">{shown.cited}</p>
       )}
       <p>
