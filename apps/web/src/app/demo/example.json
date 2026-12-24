@@ -371,7 +371,7 @@
    },
    "review": {
     "theirs": ">>> r = httpx.get('https://httpbin.org/cookies/set?chocolate=chip') >>> r.cookies['chocolate'] 'chip'",
-    "comment": "Phantom was right: the example stopped working. But its own correction did not pass its second look, so it offered none."
+    "comment": "Phantom was right: the example stopped working. It even wrote a good correction, but its own second look refused it by mistake."
    }
   },
   {
@@ -556,7 +556,24 @@
    "id": "63",
    "content": "This code example works as shown: >>> r = httpx.get('http://github.com/', allow_redirects=False) >>> r.status_code 301 >>> r.history []",
    "cited": ">>> r = httpx.get('http://github.com/', allow_redirects=False) >>> r.status_code 301 >>> r.history []",
-   "verdict": "true"
+   "verdict": "unsure",
+   "quote": "The `allow_redirects` flag is now `follow_redirects` and defaults to `False`.",
+   "reason": "It uses `allow_redirects`. A test of another statement showed that `follow_redirects` has taken its place since 0.20.0.",
+   "test": {
+    "code": "import httpx\nfrom phantom import serve\n\ndef old_behaviour():\n    try:\n        with serve(lambda path: (301, {'Location': '/new'}, b'')) as url:\n            r = httpx.get(url, allow_redirects=False)\n            return r.status_code == 301 and r.history == []\n    except TypeError:\n        return False\n\ndef new_behaviour():\n    try:\n        with serve(lambda path: (301, {'Location': '/new'}, b'')) as url:\n            r = httpx.get(url, follow_redirects=False)\n            return r.status_code == 301 and r.history == []\n    except TypeError:\n        return False\n",
+    "outcome": "changed",
+    "last_true": "0.19.0",
+    "first_wrong": "0.20.0",
+    "unclear_between": 0
+   },
+   "fix": {
+    "old": "```pycon\n>>> r = httpx.get('http://github.com/', allow_redirects=False)\n>>> r.status_code\n301\n>>> r.history\n[]\n```",
+    "refused": "A second look found the new sentence still wrong"
+   },
+   "review": {
+    "theirs": ">>> r = httpx.get('http://github.com/', follow_redirects=True) >>> r.url URL('https://github.com/') >>> r.status_code 200",
+    "comment": "Phantom was right. The model had passed this example, but the search for the old name found it. Again a good correction was refused by mistake."
+   }
   },
   {
    "id": "64",

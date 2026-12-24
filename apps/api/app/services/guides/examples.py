@@ -56,3 +56,8 @@ def examples(passage: Passage) -> list[dict]:
         {"content": claim + p[:MAX_CHARS], "cited": p, "page": passage.page}
         for p in parts
     ]
+
+
+def is_claim(content: str) -> bool:
+    """If a statement was made from a code example."""
+    return content.startswith((CLAIM, PART))
