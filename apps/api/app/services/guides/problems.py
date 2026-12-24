@@ -198,6 +198,7 @@ def _card(problem: dict) -> dict:
     return {
         "id": problem["statement_id"],
         "document_id": check["document_id"],
+        "check_id": problem["check_id"],
         "guide": check["documents"]["filename"],
         "sentence": problem["statements"]["cited"],
         "verdict": problem["verdict"],

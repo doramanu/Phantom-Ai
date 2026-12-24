@@ -1,5 +1,6 @@
 """Watch a package for new releases, and read what Phantom did by itself."""
 
+import asyncio
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
@@ -38,9 +39,15 @@ def get_watch(document_id: UUID, user: dict = Depends(get_current_user)):
 async def save_watch(
     document_id: UUID, body: NewWatch, user: dict = Depends(get_current_user)
 ):
-    own_document(document_id, user["sub"])
+    await asyncio.to_thread(own_document, document_id, user["sub"])
     await must_exist(body.package, body.release)
-    night_store.save_watch(str(document_id), user["sub"], body.package, body.release)
+    await asyncio.to_thread(
+        night_store.save_watch,
+        str(document_id),
+        user["sub"],
+        body.package,
+        body.release,
+    )
 
 
 @router.delete(WATCH, status_code=204)

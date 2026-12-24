@@ -1,5 +1,6 @@
 """Suggest a corrected sentence, and open a draft pull request once it is approved."""
 
+import asyncio
 import re
 from uuid import UUID
 
@@ -102,7 +103,7 @@ async def approve_fix(
 ):
     """The only way anything is published: one draft pull request."""
     user_id = user["sub"]
-    fix = _own_fix(document_id, check_id, fix_id, user_id)
+    fix = await asyncio.to_thread(_own_fix, document_id, check_id, fix_id, user_id)
     if not github_pr.available():
         raise HTTPException(status_code=503, detail="Pull requests are not set up")
     # Everybody can register, but the token is the owner's.
@@ -117,7 +118,8 @@ async def approve_fix(
         return {"pr_url": fix["pr_url"]}
     if body.new_text != fix["new_text"]:
         raise HTTPException(status_code=409, detail="The fix changed; read it again")
-    if not fix_store.move(
+    if not await asyncio.to_thread(
+        fix_store.move,
         str(fix_id),
         user_id,
         "ready",

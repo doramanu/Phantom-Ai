@@ -1,3 +1,4 @@
+import asyncio
 from unittest.mock import MagicMock
 
 import pytest
@@ -262,3 +263,58 @@ def test_a_giant_request_is_refused_before_it_is_read_to_the_end(anon_client):
 
     res = anon_client.post("/api/chat", content=body())
     assert res.status_code == 413
+
+
+@pytest.mark.parametrize("mode", ["chat", "agent"])
+async def test_an_answer_is_finished_and_saved_when_the_browser_leaves(
+    owns, monkeypatch, mode
+):
+    from agent_helpers import FINAL, ScriptedRouter
+
+    owns(True)
+    save, titles, going_on = MagicMock(), [], asyncio.Event()
+
+    class SlowRouter(FakeRouter):
+        async def stream_chat(self, messages, **kwargs):
+            yield "Hel"
+            await going_on.wait()
+            yield "lo"
+
+    async def fake_title(*args):
+        titles.append(args)
+
+    monkeypatch.setattr(main, "save_message", save)
+    monkeypatch.setattr(main, "generate_and_save_title", fake_title)
+    request = main.ChatRequest(
+        conversation_id=CONV,
+        messages=[{"role": "user", "content": "hi"}],
+        agent=mode == "agent",
+    )
+    router = SlowRouter() if mode == "chat" else ScriptedRouter([FINAL, "Hello"])
+    res = await main.chat(request, {"sub": USER}, router, "embedder")
+
+    await anext(res.body_iterator)
+    await res.body_iterator.aclose()  # the tab is closed
+    going_on.set()
+    await asyncio.wait_for(asyncio.gather(*main._answers), 5)
+
+    assert save.call_args_list[-1].args == (CONV, "assistant", "Hello")
+    assert titles == [(CONV, "hi", USER)]
+
+
+async def test_an_error_while_writing_reaches_the_browser(monkeypatch):
+    async def pieces():
+        yield "Hel"
+        raise ValueError("the database is gone")
+
+    async def never():
+        raise AssertionError("nothing was saved, so nothing follows")
+
+    res = main._answer(pieces(), never)
+    assert await anext(res.body_iterator) == "Hel"
+    with pytest.raises(ValueError, match="database"):
+        await anext(res.body_iterator)
+
+
+def test_a_strange_conversation_id_is_refused(client):
+    assert client.get("/api/conversations/abc/messages").status_code == 422

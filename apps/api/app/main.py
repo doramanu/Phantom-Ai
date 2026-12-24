@@ -2,13 +2,16 @@ import asyncio
 import base64
 import contextlib
 import json
+import logging
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Literal
 from uuid import UUID
 
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+from starlette.background import BackgroundTask
 
 from app.core.config import settings
 from app.core.security import get_current_user
@@ -45,6 +48,8 @@ from app.services.rag.retrieval import (
     sources_payload,
 )
 from app.services.usage import get_usage_rows, summarize
+
+logger = logging.getLogger(__name__)
 
 
 @contextlib.asynccontextmanager
@@ -98,7 +103,7 @@ async def health_check():
 
 
 @app.get("/api/me")
-async def get_me(user: dict = Depends(get_current_user)):
+def get_me(user: dict = Depends(get_current_user)):
     user_id = user.get("sub")
     result = (
         supabase_admin.table("profiles")
@@ -115,21 +120,21 @@ async def get_me(user: dict = Depends(get_current_user)):
 
 
 @app.get("/api/conversations")
-async def list_conversations(user: dict = Depends(get_current_user)):
+def list_conversations(user: dict = Depends(get_current_user)):
     return get_conversations(user.get("sub"))
 
 
 @app.post("/api/conversations")
-async def new_conversation(user: dict = Depends(get_current_user)):
+def new_conversation(user: dict = Depends(get_current_user)):
     return create_conversation(user.get("sub"))
 
 
 @app.get("/api/conversations/{conversation_id}/messages")
-async def conversation_messages(
-    conversation_id: str, user: dict = Depends(get_current_user)
+def conversation_messages(
+    conversation_id: UUID, user: dict = Depends(get_current_user)
 ):
-    _require_ownership(conversation_id, user.get("sub"))
-    return get_messages(conversation_id)
+    _require_ownership(str(conversation_id), user.get("sub"))
+    return get_messages(str(conversation_id))
 
 
 def _require_ownership(conversation_id: str, user_id: str) -> None:
@@ -144,7 +149,7 @@ class ChatMessage(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    conversation_id: str
+    conversation_id: UUID
     messages: list[ChatMessage] = Field(min_length=1, max_length=100)
     # Answer from the user's uploaded documents (RAG), optionally a subset.
     use_documents: bool = False
@@ -158,9 +163,7 @@ class ChatRequest(BaseModel):
 
 
 @app.get("/api/usage")
-async def usage(
-    days: int = Query(30, ge=1, le=90), user: dict = Depends(get_current_user)
-):
+def usage(days: int = Query(30, ge=1, le=90), user: dict = Depends(get_current_user)):
     """Aggregated LLM usage (tokens, latency, fallbacks) for the current user."""
     return {"days": days, **summarize(get_usage_rows(user.get("sub"), days))}
 
@@ -168,7 +171,6 @@ async def usage(
 @app.post("/api/chat")
 async def chat(
     request: ChatRequest,
-    background_tasks: BackgroundTasks,
     user: dict = Depends(get_current_user),
     router: LLMRouter = Depends(get_router),
     embedder: Embedder = Depends(get_embedder),
@@ -177,10 +179,11 @@ async def chat(
     Streaming chat endpoint. The router picks a model and falls back to
     another provider if the first fails before producing text. The user's
     message and the full reply are saved, and -- on the first message of a
-    conversation -- a title is generated in the background.
+    conversation -- a title is generated in the background. All of that also
+    happens if the browser leaves before the end.
     """
-    user_id = user.get("sub")
-    _require_ownership(request.conversation_id, user_id)
+    user_id, conversation_id = user.get("sub"), str(request.conversation_id)
+    await asyncio.to_thread(_require_ownership, conversation_id, user_id)
 
     last_user_message = request.messages[-1]
     if last_user_message.role != "user":
@@ -191,7 +194,7 @@ async def chat(
     is_first_message = len(request.messages) == 1
     trace = tracing.start_trace(
         user_id,
-        request.conversation_id,
+        conversation_id,
         "research"
         if request.research
         else "agent"
@@ -207,7 +210,6 @@ async def chat(
             user_id,
             router,
             embedder,
-            background_tasks,
             is_first_message,
             trace,
         )
@@ -216,7 +218,7 @@ async def chat(
 
     route_options: dict = {
         "user_id": user_id,
-        "conversation_id": request.conversation_id,
+        "conversation_id": conversation_id,
     }
     sources: list[dict] = []
     # Recalling memories and searching documents are independent: run them
@@ -260,7 +262,9 @@ async def chat(
             detail="AI providers are unavailable right now. Please try again shortly.",
         ) from None
 
-    save_message(request.conversation_id, "user", last_user_message.content)
+    await asyncio.to_thread(
+        save_message, conversation_id, "user", last_user_message.content
+    )
 
     state: dict = {"error": None}
 
@@ -276,37 +280,92 @@ async def chat(
             note = "\n\n_[Response interrupted -- please try again.]_"
             full_response += note
             yield note
-        save_message(
-            request.conversation_id,
+        await asyncio.to_thread(
+            save_message,
+            conversation_id,
             "assistant",
             full_response,
             **({"sources": sources} if sources else {}),
         )
-
-        if is_first_message:
-            background_tasks.add_task(
-                generate_and_save_title,
-                request.conversation_id,
-                last_user_message.content,
-                user_id,
-            )
-        background_tasks.add_task(
-            remember,
-            user_id,
-            request.conversation_id,
-            last_user_message.content,
-            router,
-            embedder,
-        )
+        state["saved"] = True
 
     headers = {}
     if sources:
         # Sent before the body, so the UI can show citations while text streams.
         headers["X-Sources"] = base64.b64encode(json.dumps(sources).encode()).decode()
-    return StreamingResponse(
+    return _answer(
         _traced(event_stream(), trace, state),
+        _afterwards(
+            state,
+            conversation_id,
+            last_user_message.content,
+            user_id,
+            router,
+            embedder,
+            is_first_message,
+        ),
         media_type="text/plain",
         headers=headers,
+    )
+
+
+def _afterwards(
+    state: dict,
+    conversation_id: str,
+    text: str,
+    user_id: str,
+    router: LLMRouter,
+    embedder: Embedder,
+    is_first_message: bool,
+) -> Callable[[], Awaitable[None]]:
+    """What a saved answer leads to: a title for a new chat, and new memories."""
+
+    async def run() -> None:
+        if not state.get("saved"):
+            return
+        if is_first_message:
+            await generate_and_save_title(conversation_id, text, user_id)
+        await remember(user_id, conversation_id, text, router, embedder)
+
+    return run
+
+
+_answers: set[asyncio.Task] = set()
+
+
+def _answer(
+    pieces: AsyncIterator[str], afterwards: Callable[[], Awaitable[None]], **options
+) -> StreamingResponse:
+    """Sends an answer while it is being written. The writing does not belong to the
+    connection: if the browser leaves, it goes on, and the answer is saved."""
+    queue: asyncio.Queue[str | Exception | None] = asyncio.Queue()
+
+    async def write() -> None:
+        try:
+            async for piece in pieces:
+                queue.put_nowait(piece)
+        except Exception as exc:
+            logger.warning("An answer stopped early", exc_info=True)
+            queue.put_nowait(exc)
+            return
+        finally:
+            queue.put_nowait(None)
+        try:
+            await afterwards()
+        except Exception:
+            logger.warning("The work after an answer failed", exc_info=True)
+
+    async def send() -> AsyncIterator[str]:
+        while (piece := await queue.get()) is not None:
+            if isinstance(piece, Exception):
+                raise piece
+            yield piece
+
+    task = asyncio.create_task(write())
+    _answers.add(task)  # keep a reference so it isn't garbage-collected
+    task.add_done_callback(_answers.discard)
+    return StreamingResponse(
+        send(), background=BackgroundTask(asyncio.wait, [task]), **options
     )
 
 
@@ -317,7 +376,7 @@ def _end_trace(trace, error: str | None = None) -> None:
 
 async def _traced(stream, trace, state: dict):
     """Passes a response stream through and always closes the trace, even if the
-    client disconnects or the stream fails part-way."""
+    server stops or the stream fails part-way."""
     try:
         async for piece in stream:
             yield piece
@@ -337,11 +396,11 @@ async def _agent_chat(
     user_id: str,
     router: LLMRouter,
     embedder: Embedder,
-    background_tasks: BackgroundTasks,
     is_first_message: bool,
     trace,
 ):
     """Runs the tool-using agent and streams its steps as NDJSON events."""
+    conversation_id = str(request.conversation_id)
     user_text = request.messages[-1].content
     messages = [m.model_dump() for m in request.messages]
     messages = with_memories(messages, await recall(user_id, user_text, embedder))
@@ -349,7 +408,7 @@ async def _agent_chat(
         "router": router,
         "tools": default_tools(),
         "ctx": ToolContext(user_id, embedder, settings.RAG_TOP_K),
-        "conversation_id": request.conversation_id,
+        "conversation_id": conversation_id,
         "tool_timeout_s": settings.AGENT_TOOL_TIMEOUT_S,
     }
     if request.research:
@@ -367,7 +426,7 @@ async def _agent_chat(
         _end_trace(trace, first["message"])
         raise HTTPException(status_code=503, detail=first["message"])
 
-    save_message(request.conversation_id, "user", user_text)
+    await asyncio.to_thread(save_message, conversation_id, "user", user_text)
 
     state: dict = {"error": None}
 
@@ -389,21 +448,26 @@ async def _agent_chat(
             trace = done["trace"]
             if isinstance(trace, list):  # agent mode: keep only steps that used a tool
                 trace = [step for step in trace if step.get("tool")]
-            save_message(
-                request.conversation_id,
+            await asyncio.to_thread(
+                save_message,
+                conversation_id,
                 "assistant",
                 answer,
                 **({"sources": done["sources"]} if done["sources"] else {}),
                 **({"trace": trace} if trace else {}),
             )
-            if is_first_message:
-                background_tasks.add_task(
-                    generate_and_save_title, request.conversation_id, user_text, user_id
-                )
-            background_tasks.add_task(
-                remember, user_id, request.conversation_id, user_text, router, embedder
-            )
+            state["saved"] = True
 
-    return StreamingResponse(
-        _traced(stream(), trace, state), media_type="application/x-ndjson"
+    return _answer(
+        _traced(stream(), trace, state),
+        _afterwards(
+            state,
+            conversation_id,
+            user_text,
+            user_id,
+            router,
+            embedder,
+            is_first_message,
+        ),
+        media_type="application/x-ndjson",
     )
