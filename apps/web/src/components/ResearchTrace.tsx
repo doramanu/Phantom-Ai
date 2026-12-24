@@ -1,3 +1,6 @@
+import { Fold, Loading, many } from "@/components/kit";
+import { cn } from "@/lib/utils";
+
 export type TeamStep = {
   n: number;
   thought: string;
@@ -48,78 +51,90 @@ export function teamFromSaved(saved: SavedTeam): TeamState {
   };
 }
 
-const STAGE_LABEL: Record<string, string> = {
-  writing: "Writer is drafting the report...",
-  reviewing: "Critic is checking the draft against the sources...",
-  revising: "Writer is revising after the critic's feedback...",
+const STAGES: Record<string, string> = {
+  writing: "Writing the report...",
+  reviewing: "Checking the draft against the sources...",
+  revising: "Correcting the draft...",
+};
+const VERDICTS: Record<string, string> = {
+  approve: "The critic approved the draft.",
+  revise: "The critic asked for a correction.",
 };
 
-export default function ResearchTrace({
-  team,
-  live,
-}: {
-  team: TeamState;
-  live: boolean;
-}) {
-  const agents = Object.keys(team.researchers).sort();
+/** What an agent thought and did, step by step. */
+export function Steps({ steps, className }: { steps: TeamStep[]; className?: string }) {
   return (
-    <details open={live} className="mb-2 text-xs text-muted-foreground">
-      <summary className="cursor-pointer">
-        Research team ({agents.length || team.plan.length} researchers)
-      </summary>
-
-      <ol className="mt-1 list-decimal space-y-2 pl-4">
-        {team.plan.map((question, i) => {
-          const r = team.researchers[`researcher-${i + 1}`];
-          return (
-            <li key={i}>
-              <div className="font-semibold">{question}</div>
-              {r?.steps.map((step) => (
-                <div key={step.n} className="ml-1">
-                  <span className="italic">{step.thought}</span>
-                  {step.tool && (
-                    <div className="font-mono">
-                      {"->"} {step.tool}({JSON.stringify(step.input)})
-                    </div>
-                  )}
-                  {step.observation && (
-                    <div className={step.ok === false ? "text-wrong" : "text-muted-foreground"}>
-                      {step.observation}
-                    </div>
-                  )}
-                </div>
-              ))}
-              {r?.done && (
-                <div className={r.ok === false ? "text-wrong" : "text-foreground"}>
-                  {r.ok === false ? "Research failed" : "Notes ready"}
-                </div>
-              )}
-              {r && !r.done && live && <div className="text-muted-foreground">researching...</div>}
-            </li>
-          );
-        })}
-      </ol>
-
-      {team.critique && (
-        <div className="mt-2">
-          <span className="font-semibold">Critic: </span>
-          {team.critique.verdict === "approve"
-            ? "approved the draft"
-            : team.critique.verdict === "revise"
-              ? "asked for a revision"
-              : "could not check this answer"}
-          {team.critique.issues.length > 0 && (
-            <ul className="list-disc pl-5 text-muted-foreground">
-              {team.critique.issues.map((issue, i) => (
-                <li key={i}>{issue}</li>
-              ))}
-            </ul>
+    <ol className={cn("space-y-4 border-l pl-5 text-sm break-words", className)}>
+      {steps.map((step) => (
+        <li key={step.n} className="space-y-1">
+          <p>{step.thought}</p>
+          {step.tool && (
+            <p className="font-mono text-[13px] text-muted-foreground">
+              {step.tool}({Object.values(step.input ?? {}).map((v) => JSON.stringify(v)).join(", ")})
+            </p>
           )}
-        </div>
-      )}
-      {live && team.stage && STAGE_LABEL[team.stage] && (
-        <div className="mt-1 text-muted-foreground">{STAGE_LABEL[team.stage]}</div>
-      )}
-    </details>
+          {step.observation && (
+            <p className={cn("line-clamp-4", step.ok === false ? "text-wrong" : "text-muted-foreground")}>
+              {step.observation}
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** A team at work: the questions it split the task into, and the critic's view. */
+export default function ResearchTrace({ team, live }: { team: TeamState; live: boolean }) {
+  return (
+    <Fold
+      open={live}
+      title={`Research in ${many(team.plan.length, "question")}`}
+      className="mb-5"
+    >
+      <div className="pane space-y-5 p-5 text-sm sm:p-6">
+        <ol className="space-y-5">
+          {team.plan.map((question, i) => {
+            const r = team.researchers[`researcher-${i + 1}`];
+            const state = !r
+              ? ""
+              : !r.done
+                ? live && "Researching..."
+                : r.ok === false
+                  ? "This one failed"
+                  : "Done";
+            return (
+              <li key={i} className="space-y-3">
+                <p className="flex items-baseline justify-between gap-4">
+                  <span className="font-medium">{question}</span>
+                  <span
+                    className={cn(
+                      "shrink-0",
+                      r?.done && r.ok === false ? "text-wrong" : "text-muted-foreground"
+                    )}
+                  >
+                    {state}
+                  </span>
+                </p>
+                {!!r?.steps.length && <Steps steps={r.steps} />}
+              </li>
+            );
+          })}
+        </ol>
+        {team.critique && (
+          <div className="space-y-2 border-t pt-5">
+            <p>{VERDICTS[team.critique.verdict] ?? "The critic could not check this answer."}</p>
+            {team.critique.issues.length > 0 && (
+              <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                {team.critique.issues.map((issue, i) => (
+                  <li key={i}>{issue}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        {live && team.stage && STAGES[team.stage] && <Loading>{STAGES[team.stage]}</Loading>}
+      </div>
+    </Fold>
   );
 }

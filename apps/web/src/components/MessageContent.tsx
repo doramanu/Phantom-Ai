@@ -11,7 +11,7 @@ const components: Components = {
 
     if (!match) {
       return (
-        <code className="bg-muted rounded px-1 py-0.5 text-sm font-mono">
+        <code className="rounded-md border bg-card px-1.5 py-0.5 font-mono text-[0.88em]">
           {children}
         </code>
       );
@@ -22,20 +22,19 @@ const components: Components = {
         style={oneDark}
         language={match[1]}
         PreTag="div"
-        customStyle={{ borderRadius: "0.5rem", fontSize: "0.875rem" }}
+        customStyle={{
+          margin: "0.85em 0 0",
+          border: "1px solid var(--border)",
+          borderRadius: "1rem",
+          background: "var(--card)",
+          padding: "1rem 1.25rem",
+          fontSize: "0.85rem",
+        }}
+        codeTagProps={{ style: { background: "none", fontFamily: "var(--font-geist-mono)" } }}
       >
         {String(children).replace(/\n$/, "")}
       </SyntaxHighlighter>
     );
-  },
-  p({ children }) {
-    return <p className="mb-2 last:mb-0">{children}</p>;
-  },
-  ul({ children }) {
-    return <ul className="list-disc pl-5 mb-2">{children}</ul>;
-  },
-  ol({ children }) {
-    return <ol className="list-decimal pl-5 mb-2">{children}</ol>;
   },
   // Never load a picture: its address could carry private text to another website.
   img({ alt }) {
@@ -47,7 +46,7 @@ const components: Components = {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="underline text-fix"
+        className="text-fix underline decoration-fix/40 underline-offset-4 hover:decoration-current"
       >
         {children}
       </a>
@@ -57,8 +56,10 @@ const components: Components = {
 
 export default function MessageContent({ content }: { content: string }) {
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-      {content}
-    </ReactMarkdown>
+    <div className="answer">
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+        {content}
+      </ReactMarkdown>
+    </div>
   );
 }
