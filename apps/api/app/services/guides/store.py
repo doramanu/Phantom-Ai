@@ -17,7 +17,7 @@ UNIQUE_VIOLATION = "23505"
 DOCUMENT_FIELDS = (
     "id, filename, status, current_version, chunk_count, created_at, "
     "statements_status, statements_note, statements_version, statements_read, "
-    "statements_followed"
+    "statements_followed, statements_started_at"
 )
 VERSION_FIELDS = "id, version, label, filename, size_bytes, status, error, created_at"
 
@@ -34,6 +34,15 @@ def _stuck_before() -> str:
     return (datetime.now(UTC) - STUCK_AFTER).isoformat()
 
 
+def stopped_if_dead(row: dict, note: str, prefix: str = "") -> dict:
+    """Work whose server died is shown as failed, so that it can be started again."""
+    started = row.pop(f"{prefix}started_at", None)
+    if row[f"{prefix}status"] == "working" and started:
+        if datetime.fromisoformat(started) < datetime.now(UTC) - STUCK_AFTER:
+            row |= {f"{prefix}status": "failed", f"{prefix}note": note}
+    return row
+
+
 def get_document(document_id: str, user_id: str) -> dict | None:
     rows = (
         _table("documents")
@@ -43,7 +52,8 @@ def get_document(document_id: str, user_id: str) -> dict | None:
         .execute()
         .data
     )
-    return rows[0] if rows else None
+    note = "Reading stopped early. What was found so far is saved; try again."
+    return stopped_if_dead(rows[0], note, "statements_") if rows else None
 
 
 def list_versions(document_id: str, user_id: str) -> list[dict]:

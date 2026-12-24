@@ -49,6 +49,8 @@ async def _process(
     pages = await asyncio.to_thread(extract_pages, filename, data)
     chunks = await asyncio.to_thread(_chunks, pages)
     embeddings = await embedder.embed([c.content for c in chunks])
+    # Left over from an upload with this number whose server died while saving.
+    await asyncio.to_thread(store.delete_chunks, document_id, version)
     await asyncio.to_thread(
         store.insert_chunks, document_id, user_id, chunks, embeddings, version
     )

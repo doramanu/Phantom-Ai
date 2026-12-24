@@ -5,9 +5,15 @@ from datetime import UTC, datetime
 
 from postgrest.exceptions import APIError
 
-from app.services.guides.store import UNIQUE_VIOLATION, _stuck_before, _table
+from app.services.guides.store import (
+    UNIQUE_VIOLATION,
+    _stuck_before,
+    _table,
+    stopped_if_dead,
+)
 
-CHECK_FIELDS = "id, title, source, version, status, note, created_at"
+CHECK_FIELDS = "id, title, source, version, status, note, created_at, started_at"
+STOPPED = "Stopped early. Continue to finish."
 
 
 class CheckRunning(Exception):
@@ -24,7 +30,7 @@ def _write(query):
 
 
 def list_checks(document_id: str, user_id: str) -> list[dict]:
-    return (
+    rows = (
         _table("guide_checks")
         .select(CHECK_FIELDS)
         .eq("document_id", document_id)
@@ -33,6 +39,7 @@ def list_checks(document_id: str, user_id: str) -> list[dict]:
         .execute()
         .data
     )
+    return [stopped_if_dead(r, STOPPED) for r in rows]
 
 
 def create_check(
@@ -54,6 +61,15 @@ def create_check(
     }
     if check_id:
         row["id"] = check_id
+    # One whose server died still counts as running for the database.
+    (
+        _table("guide_checks")
+        .update({"status": "failed", "note": STOPPED})
+        .eq("document_id", document_id)
+        .eq("status", "working")
+        .lt("started_at", _stuck_before())
+        .execute()
+    )
     return _write(_table("guide_checks").insert(row))[0]
 
 
@@ -67,7 +83,7 @@ def get_check(check_id: str, document_id: str, user_id: str) -> dict | None:
         .execute()
         .data
     )
-    return rows[0] if rows else None
+    return stopped_if_dead(rows[0], STOPPED) if rows else None
 
 
 def claim_check(check_id: str, user_id: str) -> bool:

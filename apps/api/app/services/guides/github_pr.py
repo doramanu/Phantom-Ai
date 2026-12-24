@@ -6,6 +6,7 @@ branch."""
 
 import base64
 import re
+from urllib.parse import quote
 
 import httpx
 
@@ -31,7 +32,10 @@ def replace_once(text: str, old: str, new: str) -> str:
     words = old.split()
     if not words:
         raise PullError("There is no sentence to replace")
-    pattern = re.compile(r"\s+".join(map(re.escape, words)))
+    # Never a part of a longer word or number: "10" is not in "100" or "10.5".
+    start = r"(?<!\w)(?<!\d[.,])" if re.match(r"\w", words[0]) else ""
+    end = r"(?!\w|[.,]\d)" if re.search(r"\w$", words[-1]) else ""
+    pattern = re.compile(start + r"\s+".join(map(re.escape, words)) + end)
     matches = pattern.findall(text)
     if len(matches) != 1:
         found = "not found" if not matches else "found more than once"
@@ -74,6 +78,7 @@ async def open_draft(
         raise PullError("This repository is not in GITHUB_PR_REPOS")
     branch = f"phantom/fix-{fix_id}"
     base = f"/repos/{repo}"
+    file_url = f"{base}/contents/{quote(path)}"
     async with _client() as client:
         owner = repo.split("/")[0]
         query = {"head": f"{owner}:{branch}", "state": "all"}
@@ -81,9 +86,7 @@ async def open_draft(
         if found:
             return found[0]["html_url"]
         main = (await _call(client, "GET", base)).json()["default_branch"]
-        file = (
-            await _call(client, "GET", f"{base}/contents/{path}", params={"ref": main})
-        ).json()
+        file = (await _call(client, "GET", file_url, params={"ref": main})).json()
         if not isinstance(file, dict) or file.get("encoding") != "base64":
             raise PullError("That path is not a normal text file")
         try:
@@ -107,15 +110,13 @@ async def open_draft(
             "email": f"{me['id']}+{me['login']}@users.noreply.github.com",
         }
         on_branch = (
-            await _call(
-                client, "GET", f"{base}/contents/{path}", params={"ref": branch}
-            )
+            await _call(client, "GET", file_url, params={"ref": branch})
         ).json()
         if on_branch["sha"] == file["sha"]:
             await _call(
                 client,
                 "PUT",
-                f"{base}/contents/{path}",
+                file_url,
                 json={
                     "message": title,
                     "content": base64.b64encode(changed.encode()).decode(),
