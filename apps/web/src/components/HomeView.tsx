@@ -31,7 +31,7 @@ export type HomeData = {
   problems: Problem[];
   count: number;
   wrong: number;
-  in_review: { guide: string; url: string }[];
+  in_review: { guide: string; url: string; trouble: string | null }[];
   guides: Guide[];
   working: number;
   stopped: {
@@ -325,6 +325,9 @@ export default function HomeView({ data }: { data: HomeData }) {
                 <a href={r.url} target="_blank" rel="noreferrer" className={link}>
                   Draft pull request for {r.guide}
                 </a>
+                {r.trouble && (
+                  <p className="text-sm text-wrong">Do not merge it. {r.trouble}.</p>
+                )}
               </li>
             ))}
           </ul>

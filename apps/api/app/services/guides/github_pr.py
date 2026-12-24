@@ -65,9 +65,21 @@ async def _call(client, method: str, path: str, ok=(), **kwargs):
         raise PullError("GitHub refused: check the pull request token")
     if reply.status_code == 404:
         raise PullError("The repository or file was not found")
-    if reply.is_error:
+    if not reply.is_success:
         raise PullError(f"GitHub answered with an error ({reply.status_code})")
     return reply
+
+
+async def read_file(client, repo: str, path: str, ref: str) -> tuple[str, str]:
+    """The text of a file in one version of the repository, and its git name."""
+    url = f"/repos/{repo}/contents/{quote(path)}"
+    file = (await _call(client, "GET", url, params={"ref": ref})).json()
+    if not isinstance(file, dict) or file.get("encoding") != "base64":
+        raise PullError("That path is not a normal text file")
+    try:
+        return base64.b64decode(file["content"]).decode("utf-8"), file["sha"]
+    except UnicodeDecodeError:
+        raise PullError("That file is not UTF-8 text") from None
 
 
 async def open_draft(
@@ -86,13 +98,7 @@ async def open_draft(
         if found:
             return found[0]["html_url"]
         main = (await _call(client, "GET", base)).json()["default_branch"]
-        file = (await _call(client, "GET", file_url, params={"ref": main})).json()
-        if not isinstance(file, dict) or file.get("encoding") != "base64":
-            raise PullError("That path is not a normal text file")
-        try:
-            text = base64.b64decode(file["content"]).decode("utf-8")
-        except UnicodeDecodeError:
-            raise PullError("That file is not UTF-8 text") from None
+        text, sha = await read_file(client, repo, path, main)
         changed = replace_once(text, old, new)
 
         ref = (await _call(client, "GET", f"{base}/git/ref/heads/{main}")).json()
@@ -109,10 +115,8 @@ async def open_draft(
             "name": me["login"],
             "email": f"{me['id']}+{me['login']}@users.noreply.github.com",
         }
-        on_branch = (
-            await _call(client, "GET", file_url, params={"ref": branch})
-        ).json()
-        if on_branch["sha"] == file["sha"]:
+        _, on_branch = await read_file(client, repo, path, branch)
+        if on_branch == sha:
             await _call(
                 client,
                 "PUT",
@@ -120,7 +124,7 @@ async def open_draft(
                 json={
                     "message": title,
                     "content": base64.b64encode(changed.encode()).decode(),
-                    "sha": file["sha"],
+                    "sha": sha,
                     "branch": branch,
                     "author": person,
                     "committer": person,

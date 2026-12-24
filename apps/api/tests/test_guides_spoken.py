@@ -3,6 +3,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from app.services.guides import spoken
+from app.services.guides.read_back import MERGED
 
 USER = "11111111-1111-1111-1111-111111111111"
 JOB = "77777777-7777-7777-7777-777777777777"
@@ -201,6 +202,8 @@ def test_follow_up_questions(report):
     [
         ({"status": "rejected"}, "You rejected this fix."),
         ({"status": "opened", "pr_url": "u"}, "draft pull request is open"),
+        ({"status": "opened", "note": "It changes nothing"}, "But do not merge it."),
+        ({"status": "opened", "note": MERGED}, "request was merged."),
         ({"status": "writing", "new_text": None}, "still working"),
         ({"status": "failed", "new_text": None, "note": "No. Stop"}, "No. Stop."),
         ({"note": "The end of the text may be missing"}, "may be missing."),

@@ -16,6 +16,7 @@ from app.services.guides import (
     github_runner,
     new_releases,
     project_store,
+    read_back,
     release_store,
     store,
 )
@@ -144,9 +145,15 @@ def get_check(
         "can_run_tests": github_runner.available(),
         "alarms_to_test": len(alarms(results)),
         "fixes": [
-            f | {"words": word_changes(f["old_text"], f["new_text"])}
-            if f["new_text"]
-            else f | {"words": None}
+            f
+            | {
+                "words": word_changes(f["old_text"], f["new_text"])
+                if f["new_text"]
+                else None,
+                "arrived": read_back.state(f["note"])
+                if f["status"] == "opened"
+                else None,
+            }
             for f in fix_store.list_for_check(str(check_id), user["sub"])
         ],
         "source": project_store.source_of(str(document_id), user["sub"]),
