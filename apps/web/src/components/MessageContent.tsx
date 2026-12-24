@@ -37,6 +37,10 @@ const components: Components = {
   ol({ children }) {
     return <ol className="list-decimal pl-5 mb-2">{children}</ol>;
   },
+  // Never load a picture: its address could carry private text to another website.
+  img({ alt }) {
+    return <span className="italic">[Picture{alt ? `: ${alt}` : ""}]</span>;
+  },
   a({ href, children }) {
     return (
       <a
