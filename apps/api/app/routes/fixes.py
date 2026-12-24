@@ -9,7 +9,13 @@ from pydantic import BaseModel, Field, field_validator
 
 from app.core.security import get_current_user
 from app.routes.checks import _own_check
-from app.services.guides import check_store, fix_store, github_files, github_pr
+from app.services.guides import (
+    check_store,
+    fix_store,
+    github_files,
+    github_pr,
+    read_back,
+)
 from app.services.guides.fix import WARNINGS, run_fix
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter
@@ -93,6 +99,17 @@ def _own_fix(document_id: UUID, check_id: UUID, fix_id: UUID, user_id: str) -> d
     return fix
 
 
+def _may_use_github(user: dict) -> None:
+    if not github_pr.available():
+        raise HTTPException(status_code=503, detail="Pull requests are not set up")
+    # Everybody can register, but the token is the owner's.
+    if not github_files.is_owner(user.get("email")):
+        raise HTTPException(
+            status_code=403,
+            detail="Only the owner of this Phantom can open pull requests",
+        )
+
+
 @router.post("/{fix_id}/approve")
 async def approve_fix(
     document_id: UUID,
@@ -104,14 +121,7 @@ async def approve_fix(
     """The only way anything is published: one draft pull request."""
     user_id = user["sub"]
     fix = await asyncio.to_thread(_own_fix, document_id, check_id, fix_id, user_id)
-    if not github_pr.available():
-        raise HTTPException(status_code=503, detail="Pull requests are not set up")
-    # Everybody can register, but the token is the owner's.
-    if not github_files.is_owner(user.get("email")):
-        raise HTTPException(
-            status_code=403,
-            detail="Only the owner of this Phantom can open pull requests",
-        )
+    _may_use_github(user)
     if body.repo not in github_pr.allowed_repos():
         raise HTTPException(status_code=403, detail="This repository is not allowed")
     if fix["status"] == "opened":
@@ -152,10 +162,51 @@ async def approve_fix(
         note = ". ".join([str(exc), *kept])
         fix_store.move(str(fix_id), user_id, "opening", status="ready", note=note)
         raise HTTPException(status_code=502, detail=str(exc)) from None
+    # Saved first: whatever happens while reading back, the address is not lost.
     fix_store.move(
-        str(fix_id), user_id, "opening", status="opened", pr_url=url, note=None
+        str(fix_id),
+        user_id,
+        "opening",
+        status="opened",
+        pr_url=url,
+        note=read_back.UNREAD,
     )
-    return {"pr_url": url}
+    try:
+        note = await _read_back(
+            fix | {"repo": body.repo, "path": body.path, "pr_url": url}
+        )
+    except github_pr.PullError:
+        note = read_back.UNREAD
+    return {"pr_url": url, "arrived": read_back.state(note)}
+
+
+async def _read_back(fix: dict) -> str:
+    note = await read_back.read_back(
+        fix["repo"], fix["path"], fix["pr_url"], fix["old_text"], fix["new_text"]
+    )
+    await asyncio.to_thread(
+        fix_store.move, fix["id"], fix["user_id"], "opened", note=note
+    )
+    return note
+
+
+@router.post("/{fix_id}/read-back")
+async def read_back_again(
+    document_id: UUID,
+    check_id: UUID,
+    fix_id: UUID,
+    user: dict = Depends(get_current_user),
+):
+    """Looks at the pull request again. Only reads on GitHub."""
+    fix = await asyncio.to_thread(_own_fix, document_id, check_id, fix_id, user["sub"])
+    _may_use_github(user)
+    if fix["status"] != "opened":
+        raise HTTPException(status_code=409, detail="There is no pull request yet")
+    try:
+        note = await _read_back(fix)
+    except github_pr.PullError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from None
+    return {"arrived": read_back.state(note), "note": note}
 
 
 @router.post("/{fix_id}/reject", status_code=204)

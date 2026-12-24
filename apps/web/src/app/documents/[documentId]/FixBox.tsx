@@ -18,6 +18,15 @@ export type Fix = {
   repo: string | null;
   path: string | null;
   pr_url: string | null;
+  /** What Phantom saw when it read the pull request back. */
+  arrived: "right" | "wrong" | "merged" | "closed" | "unread" | null;
+};
+
+const ARRIVED = {
+  right: "Phantom read it back: only the text you approved is changed. Waiting for your review.",
+  merged: "It was merged.",
+  closed: "It was closed without merging.",
+  unread: "Phantom has not read it back yet.",
 };
 
 // Never green: in our measurements a test also passed for a nonsense sentence.
@@ -36,6 +45,7 @@ export function FixBox({
   suggest,
   approve,
   reject,
+  readBack,
 }: {
   fix?: Fix;
   repos: string[];
@@ -44,6 +54,7 @@ export function FixBox({
   suggest: () => void;
   approve: (fix: Fix, repo: string, path: string) => void;
   reject: (fix: Fix) => void;
+  readBack: (fix: Fix) => void;
 }) {
   // Where the guide was fetched from, if it was and Phantom may write there.
   const home = repos.find((r) => r.toLowerCase() === source?.repo.toLowerCase());
@@ -62,13 +73,25 @@ export function FixBox({
     );
   }
   if (fix?.status === "opened") {
+    const arrived = fix.arrived ?? "unread";
     return (
-      <div className={row}>
-        <a href={fix.pr_url!} target="_blank" rel="noreferrer" className={button.soft}>
-          See the draft pull request
-          <ArrowUpRight className="size-4" aria-hidden />
-        </a>
-        <span className="text-sm text-muted-foreground">Waiting for your review on GitHub.</span>
+      <div className="space-y-4 border-t pt-6">
+        {arrived === "wrong" ? (
+          <Notice>Do not merge this pull request. {fix.note}.</Notice>
+        ) : (
+          <p className="text-sm text-muted-foreground">{ARRIVED[arrived]}</p>
+        )}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <a href={fix.pr_url!} target="_blank" rel="noreferrer" className={button.soft}>
+            See the pull request
+            <ArrowUpRight className="size-4" aria-hidden />
+          </a>
+          {repos.length > 0 && arrived !== "merged" && (
+            <button onClick={() => readBack(fix)} disabled={busy} className={button.text}>
+              {arrived === "unread" ? "Read it back now" : "Read it back again"}
+            </button>
+          )}
+        </div>
       </div>
     );
   }

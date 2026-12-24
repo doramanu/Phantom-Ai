@@ -40,6 +40,8 @@ flowchart LR
 4. **Tests** each alarm: a model writes a small program, and it runs on real releases. The
    answer looks like "true in 0.19.0, wrong in 0.20.0".
 5. **Suggests** a corrected sentence. After you approve, it opens one draft pull request.
+6. **Checks itself**: it reads the pull request back from GitHub and warns you if anything
+   other than the approved text changed.
 
 It can do this by itself while the app is running, continues after a crash or a daily limit,
 and lists the outcome on a report page. **It never publishes anything without your approval.**

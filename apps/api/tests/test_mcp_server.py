@@ -234,7 +234,11 @@ def test_what_was_read_or_waits_for_review_is_not_asked_again(rows, jobs):
     home = problems.overview(ME)
     assert home["count"] == 0 and home["looked_at"] is None
     assert home["in_review"] == [
-        {"guide": "docs/guide.md", "url": "https://github.com/a/b/1"}
+        {
+            "guide": "docs/guide.md",
+            "url": "https://github.com/a/b/1",
+            "trouble": None,
+        }
     ]
 
 

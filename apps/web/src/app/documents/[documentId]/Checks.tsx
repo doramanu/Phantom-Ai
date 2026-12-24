@@ -312,6 +312,7 @@ function Results({
                           })
                         }
                         reject={(fix) => test(`fixes/${fix.id}/reject`)}
+                        readBack={(fix) => test(`fixes/${fix.id}/read-back`)}
                       />
                     )}
                   </Alarm>

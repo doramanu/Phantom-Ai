@@ -11,6 +11,7 @@ from collections.abc import Iterator
 from app.services.guides import check_store, fix_store, night_store, release_store
 from app.services.guides.compare import word_changes
 from app.services.guides.packages import plain
+from app.services.guides.read_back import CLOSED, MERGED, trouble
 
 MAX_SPOKEN = 300  # longer texts are shown, not read out
 MAX_JOBS = 3  # in one summary
@@ -329,7 +330,12 @@ def _say_fix(problem: dict) -> str:
     if fix["status"] in ("writing", "opening"):
         return "I am still working on this fix."
     if fix["status"] == "opened":
-        return "The fix was approved, and a draft pull request is open."
+        if fix["note"] in (MERGED, CLOSED):
+            return f"The fix was approved. {fix['note']}."
+        said = "The fix was approved, and a draft pull request is open."
+        if wrong := trouble(fix["note"]):
+            return f"{said} But do not merge it. {speakable(wrong)}."
+        return said
     if fix["status"] == "rejected":
         return "You rejected this fix. You can ask for a new one on the guide's page."
     if fix["status"] == "failed":

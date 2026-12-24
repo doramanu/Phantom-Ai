@@ -43,6 +43,7 @@ works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md
    runs on real releases. That test mostly shows that the old sentence is out of date, so you
    still have to read the new one. You see both sentences and what was not proven.
    Only after you approve does Phantom open **one draft pull request** with that one change.
+   Then it reads the pull request back from GitHub. If anything else changed, it says "Do not merge".
 8. **Run by itself**: link a guide to a package once. When PyPI or npm has a new release, Phantom
    reads its notes on GitHub, does steps 5 to 7 (without approving anything) and lists the
    outcome on the *Report* page.

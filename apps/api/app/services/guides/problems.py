@@ -5,6 +5,7 @@ check is left out, because the check says nothing about the new one."""
 
 from app.core.config import settings
 from app.services.guides.compare import word_changes
+from app.services.guides.read_back import trouble
 from app.services.guides.store import _table
 from app.services.rag import store as documents
 
@@ -118,7 +119,7 @@ def _fix(fix: dict | None) -> dict | None:
     return {
         "text": fix["new_text"],
         "state": "approved by the user" if opened else "a suggestion, not approved yet",
-        "warning": fix["note"],
+        "warning": trouble(fix["note"]) if opened else fix["note"],
         "pull_request": fix["pr_url"],
     }
 
@@ -232,7 +233,11 @@ def overview(user_id: str) -> dict:
         "count": len(needs_you),
         "wrong": sum(p["verdict"] == "wrong" for p in needs_you),
         "in_review": [
-            {"guide": p["guide_checks"]["documents"]["filename"], "url": url}
+            {
+                "guide": p["guide_checks"]["documents"]["filename"],
+                "url": url,
+                "trouble": trouble(p["fix"]["note"]),
+            }
             for p in in_review
             if (url := p["fix"]["pr_url"])
         ],
