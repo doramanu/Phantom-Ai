@@ -159,7 +159,8 @@ All models are free-tier. Change them with `GROQ_FAST_MODEL`, `GROQ_SMART_MODEL`
 1. **Ingest** (background job after upload): extract text (page numbers kept for PDFs) ->
    split into ~1000-character, paragraph-aware chunks with overlap -> embed with Gemini
    `gemini-embedding-001` (free tier, 768 dims, batched with retry/backoff) -> store in
-   Postgres with **pgvector** (HNSW index) and a full-text index.
+   Postgres with **pgvector** and a full-text index. The vector search is exact: it
+   compares every section of this user.
 2. **Retrieve** (per question): embed the question, run a **vector search** and a **keyword
    search** (`websearch_to_tsquery`), and merge the two rankings with **Reciprocal Rank Fusion**
    so chunks found by both rise to the top. Very short follow-ups reuse the previous question.

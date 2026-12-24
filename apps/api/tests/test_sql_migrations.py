@@ -135,6 +135,24 @@ def test_vector_search_never_returns_another_users_chunks(conn):
     assert keyword_search(conn, USER_B, "secret") == []
 
 
+def test_a_user_with_few_chunks_finds_them_among_many_others(conn):
+    """An approximate index looks at the nearest rows of everybody first."""
+    big = add_doc(conn, USER_A, "big.pdf")
+    conn.execute(
+        "insert into public.document_chunks"
+        " (document_id, user_id, chunk_index, content, embedding)"
+        " select %s, %s, n, 'a', %s::vector from generate_series(1, 1500) n",
+        (big, USER_A, vec(0)),
+    )
+    add_doc(conn, USER_B, "small.pdf", chunks=[("b1", 1, 1), ("b2", 2, 1)])
+    conn.execute("analyze public.document_chunks")
+    # Such an index would be used now, if there was one.
+    conn.execute("set enable_seqscan = off; set enable_sort = off")
+    as_role(conn, "service_role")
+
+    assert len(vector_search(conn, USER_B, embedding_index=0)) == 2
+
+
 def test_only_ready_documents_are_searchable(conn):
     add_doc(conn, USER_A, "ready.pdf", "ready", [("visible", 0, 1)])
     add_doc(conn, USER_A, "busy.pdf", "processing", [("hidden-busy", 0, 1)])
