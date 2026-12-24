@@ -14,15 +14,22 @@ from app.services.guides import (
     fix_store,
     github_runner,
     night_store,
+    project_store,
     release_store,
     store,
 )
 from app.services.guides.check import run_check, statements_to_check
 from app.services.guides.fix import run_fix
-from app.services.guides.new_releases import LookError, Release, releases_since
+from app.services.guides.new_releases import (
+    LookError,
+    Release,
+    parse,
+    releases_since,
+)
 from app.services.guides.packages import plain
 from app.services.guides.projects import sync_due
 from app.services.guides.releases import alarms, run_release_tests
+from app.services.guides.statements import all_read, update_statements
 from app.services.llm.router import LLMRouter
 from app.services.rag.embeddings import get_embedder
 
@@ -53,7 +60,10 @@ class GiveUp(Exception):
 
 def combine(releases: list[Release]) -> tuple[str, str, int, int]:
     """(newest release, all notes together, how many releases that covers, how many of
-    them have no note). What does not fit is left for the next job."""
+    them have no note). What does not fit is left for the next job. So are the newest
+    ones without a note: it often comes hours after the package."""
+    noted = [n for n, release in enumerate(releases, 1) if release.note]
+    releases = releases[: noted[-1]] if noted else releases
     text, newest, covered = "", releases[0].name, 0
     for release in releases:
         block = f"## {release.name}\n\n{release.note}\n\n" if release.note else ""
@@ -96,12 +106,32 @@ async def look(watch: dict) -> None:
 # ---------- the three steps of a job ----------
 
 
-async def _check(job: dict, router: LLMRouter) -> None:
-    document_id, user_id, check_id = job["document_id"], job["user_id"], job["check_id"]
-    if not job["change_text"]:
+async def _find_note(job: dict) -> None:
+    """The note was not there when the release was found. Looks again."""
+    try:
+        found = await releases_since(job["package"], job["old_release"])
+    except LookError as exc:
+        raise NotNow(str(exc)) from None
+    last = parse(job["new_release"])
+    found = [r for r in found if last and parse(r.name) <= last]
+    _, text, _, _ = combine(found) if found else ("", "", 0, 0)
+    if text:
+        without = sum(not r.note for r in found)
+        await asyncio.to_thread(
+            night_store.update_job, job, change_text=text, without_note=without
+        )
+    elif job["attempts"] >= len(WAITS_MIN):
         raise GiveUp(
             "No release note was found on GitHub. Paste it on the document's page"
         )
+    else:
+        raise NotNow("There is no release note on GitHub yet")
+
+
+async def _check(job: dict, router: LLMRouter) -> None:
+    document_id, user_id, check_id = job["document_id"], job["user_id"], job["check_id"]
+    if not job["change_text"]:
+        await _find_note(job)
     find = (check_store.get_check, check_id, document_id, user_id)
     check = await asyncio.to_thread(*find)
     if check and check["status"] == "ready":
@@ -110,7 +140,7 @@ async def _check(job: dict, router: LLMRouter) -> None:
         if not await asyncio.to_thread(check_store.claim_check, check_id, user_id):
             raise NotNow("A check of this guide is still running", busy=True)
     else:
-        await _create_check(job)
+        await _create_check(job, router)
     await run_check(check_id, document_id, user_id, router)
     check = await asyncio.to_thread(*find)
     if not check:
@@ -119,17 +149,48 @@ async def _check(job: dict, router: LLMRouter) -> None:
         raise NotNow((check["note"] or "The check stopped").split(". ")[0])
 
 
-async def _create_check(job: dict) -> None:
-    document_id, user_id = job["document_id"], job["user_id"]
-    document = await asyncio.to_thread(store.get_document, document_id, user_id)
+async def _guide(job: dict) -> tuple[dict, list[dict]]:
+    args = (job["document_id"], job["user_id"])
+    document = await asyncio.to_thread(store.get_document, *args)
     if not document:
         raise GiveUp("The document was deleted")
-    version = document["current_version"]
+    return document, await asyncio.to_thread(store.list_statements, *args)
+
+
+async def _read_guide(job: dict, router: LLMRouter) -> tuple[dict, list[dict]]:
+    """The guide with all its statements. A check of a half-read one would miss some
+    for good, because this release is not looked at again."""
+    args = (job["document_id"], job["user_id"])
+    document, rows = await _guide(job)
     if document["statements_status"] == "working":
         raise NotNow("Still reading this guide", busy=True)
-    if document["statements_followed"] != version:
-        raise GiveUp("Find or update the statements of this guide first")
-    rows = await asyncio.to_thread(store.list_statements, document_id, user_id)
+    if all_read(document, rows):
+        return document, rows
+    asked = document["statements_status"]
+    if not asked and not await asyncio.to_thread(project_store.source_of, *args):
+        raise GiveUp("Find the statements of this guide first")
+    if not await asyncio.to_thread(store.claim_statements, *args):
+        raise NotNow("Still reading this guide", busy=True)
+    await update_statements(*args, router)
+    before, (document, rows) = document, await _guide(job)
+    if all_read(document, rows):
+        return document, rows
+    version = document["current_version"]
+    if document["statements_status"] == "ready" and (
+        document["statements_followed"] != version
+    ):  # its text was never saved
+        raise GiveUp((document["statements_note"] or "Upload this guide again")[:-1])
+    # As long as it gets further, it is not a failed try.
+    moved = any(
+        before[k] != document[k] for k in ("statements_version", "statements_read")
+    )
+    raise NotNow("Still reading this guide", busy=moved)
+
+
+async def _create_check(job: dict, router: LLMRouter) -> None:
+    document_id, user_id = job["document_id"], job["user_id"]
+    document, rows = await _read_guide(job, router)
+    version = document["current_version"]
     if not statements_to_check({"version": version, "source": "text"}, rows):
         raise GiveUp("This guide has no statements to check")
     checks = await asyncio.to_thread(check_store.list_checks, document_id, user_id)
@@ -254,6 +315,8 @@ async def _summary(job: dict) -> dict:
         "fixes": sum(f["status"] == "ready" for f in fixes),
         # Why the alarms were not tested, although it was tried.
         "untested": run["note"] if run and run["status"] != "ready" else None,
+        # A longer note is cut to this length, so its end was not read.
+        "cut": len(job["change_text"]) >= MAX_CHANGE_CHARS,
     }
 
 
@@ -331,7 +394,8 @@ async def _save_end(job: dict, error: BaseException | None) -> None:
             await asyncio.to_thread(night_store.finish, job, "failed", note=f"{error}.")
             return
         if isinstance(error, NotNow) and error.busy:
-            await asyncio.to_thread(night_store.let_go, job, BUSY_MIN)
+            note = f"{error}."
+            await asyncio.to_thread(night_store.let_go, job, BUSY_MIN, note=note)
             return
         if not isinstance(error, NotNow):
             logger.warning("Job %s stopped", job["id"], exc_info=error)

@@ -38,7 +38,21 @@ def get_watch(document_id: str, user_id: str) -> dict | None:
     return rows[0] if rows else None
 
 
+def _drop_waiting(document_id: str, user_id: str) -> None:
+    (
+        _table("night_jobs")
+        .delete()
+        .eq("document_id", document_id)
+        .eq("user_id", user_id)
+        .eq("status", "waiting")
+        .execute()
+    )
+
+
 def save_watch(document_id: str, user_id: str, package: str, release: str) -> None:
+    """Starts over from this release. Work that has not started may be about another
+    package; what is still needed is found again."""
+    _drop_waiting(document_id, user_id)
     row = {
         "document_id": document_id,
         "user_id": user_id,
@@ -57,14 +71,7 @@ def update_watch(document_id: str, **fields) -> None:
 
 def delete_watch(document_id: str, user_id: str) -> bool:
     """Also drops work that has not started; finished work stays in the report."""
-    (
-        _table("night_jobs")
-        .delete()
-        .eq("document_id", document_id)
-        .eq("user_id", user_id)
-        .eq("status", "waiting")
-        .execute()
-    )
+    _drop_waiting(document_id, user_id)
     deleted = (
         _table("guide_watches")
         .delete()
@@ -91,7 +98,8 @@ def due_watches(document_id: str | None = None) -> list[dict]:
 def add_job(
     watch: dict, new_release: str, change_text: str, releases: int, without_note: int
 ) -> None:
-    """Adding the same release again changes nothing."""
+    """Adding the same release again changes nothing, unless the user started over or
+    it was another package: then the finished work makes room."""
     row = {
         "document_id": watch["document_id"],
         "user_id": watch["user_id"],
@@ -105,9 +113,32 @@ def add_job(
         # not find the new job.
         "run_after": _now().isoformat(),
     }
-    _table("night_jobs").upsert(
-        row, on_conflict="document_id,new_release", ignore_duplicates=True
-    ).execute()
+    options = {"on_conflict": "document_id,new_release", "ignore_duplicates": True}
+    if _table("night_jobs").upsert(row, **options).execute().data:
+        return
+    [old] = (
+        _table("night_jobs")
+        .select("id, package, old_release, status")
+        .eq("document_id", watch["document_id"])
+        .eq("new_release", new_release)
+        .execute()
+        .data
+    )
+    same = all(old[k] == row[k] for k in ("package", "old_release"))
+    # A watch that never looked was just saved by the user.
+    again = watch["looked_at"] is None and old["status"] in ("done", "failed")
+    if same and not again:
+        return
+    fresh = {
+        "check_id": str(uuid4()),
+        "stage": "check",
+        "status": "waiting",
+        "attempts": 0,
+        **dict.fromkeys(("note", "summary", "finished_at", "read_at")),
+    }
+    query = _table("night_jobs").update(row | fresh).eq("id", old["id"])
+    if not query.neq("status", "working").execute().data:
+        raise RuntimeError("The old work on this release is still running")
 
 
 def claim_job(document_id: str | None = None) -> dict | None:
