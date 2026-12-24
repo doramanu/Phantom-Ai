@@ -375,6 +375,7 @@ def api(monkeypatch):
     monkeypatch.setattr(routes, "fix_store", fixes)
     monkeypatch.setattr(routes, "run_fix", run)
     monkeypatch.setattr(github_pr, "open_draft", draft)
+    monkeypatch.setattr(github_pr.settings, "OWNER_EMAIL", "tester@example.com")
     monkeypatch.setattr(github_pr.settings, "GITHUB_PR_TOKEN", "secret")
     monkeypatch.setattr(github_pr.settings, "GITHUB_PR_REPOS", "me/docs")
     app.dependency_overrides[get_router] = lambda: "router"
@@ -407,6 +408,17 @@ def test_approval_publishes_once_and_only_what_was_shown(client, api):
     fixes.get.return_value = {"check_id": CHECK, "status": "opened", "pr_url": "u"}
     assert client.post(url, json=APPROVE).json() == {"pr_url": "u"}
     assert len(opened) == 1
+
+
+@pytest.mark.parametrize("owner", ["", "someone@else.com"])
+def test_only_the_owner_can_use_the_owners_token(client, api, monkeypatch, owner):
+    _, fixes, opened, _ = api
+    assert check_routes._pull_repos({"email": "tester@example.com"}) == ["me/docs"]
+    monkeypatch.setattr(github_pr.settings, "OWNER_EMAIL", owner)
+    res = client.post(f"{URL}/{FIX}/approve", json=APPROVE)
+    assert res.status_code == 403 and opened == []
+    fixes.move.assert_not_called()
+    assert check_routes._pull_repos({"email": "tester@example.com"}) == []
 
 
 @pytest.mark.parametrize(
