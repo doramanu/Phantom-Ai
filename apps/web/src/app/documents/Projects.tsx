@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import PackageName from "@/components/PackageName";
+import { api } from "@/lib/api";
 import { fullName, plainName, type Registry } from "@/lib/packages";
-import { supabase } from "@/lib/supabase";
 
 type Project = {
   id: string;
@@ -24,21 +24,8 @@ type Found = {
   files: { path: string; size: number; followed: boolean }[];
 };
 
-async function call(path: string, method = "GET", body?: object) {
-  const { data } = await supabase.auth.getSession();
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects${path}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${data.session?.access_token}`,
-      ...(body && { "Content-Type": "application/json" }),
-    },
-    body: body && JSON.stringify(body),
-  });
-  const reply = await res.json().catch(() => null);
-  if (res.ok) return reply;
-  const detail = reply?.detail;
-  throw new Error(typeof detail === "string" ? detail : "Something went wrong.");
-}
+const call = (path: string, method = "GET", body?: object) =>
+  api(`/api/projects${path}`, method, body);
 
 const isBusy = (p: Project) => !!p.busy_until && new Date(p.busy_until) > new Date();
 const input = "rounded border px-2 py-1 text-sm";
@@ -69,7 +56,7 @@ function Choose({
 
   if (open.length === 0) {
     return (
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-muted-foreground">
         {found.files.length > 0
           ? "You already follow all guides of this project."
           : "No guides (.md, .mdx or .rst files) were found in this project."}{" "}
@@ -116,7 +103,7 @@ function Choose({
                 }
               />
               {f.path}
-              <span className="whitespace-nowrap text-gray-500">
+              <span className="whitespace-nowrap text-muted-foreground">
                 {Math.max(1, Math.round(f.size / 1024))} KB
               </span>
             </label>
@@ -125,7 +112,7 @@ function Choose({
       </ul>
       {!known && (
         <div className="space-y-1">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-muted-foreground">
             Do they describe a Python or JavaScript package? Then Phantom also finds their statements and
             checks every new release.
           </p>
@@ -224,7 +211,7 @@ export default function Projects({ changed }: { changed: () => void }) {
   return (
     <section className="space-y-3">
       <h2 className="font-bold">Follow a GitHub project</h2>
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-muted-foreground">
         Phantom fetches the guides you choose and saves a new version when one changes.
         It only reads. Public projects always work, and private ones only for the owner of
         this app.
@@ -252,7 +239,7 @@ export default function Projects({ changed }: { changed: () => void }) {
         </button>
       </form>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-wrong">
           {error}
         </p>
       )}
@@ -267,7 +254,7 @@ export default function Projects({ changed }: { changed: () => void }) {
         />
       )}
       {projects.length > 0 && !byItself && (
-        <p className="text-sm text-amber-700">
+        <p className="text-sm text-unsure">
           Phantom does not look by itself while the app runs (NIGHT_WORK is off in the API
           settings). &ldquo;Look now&rdquo; works.
         </p>
@@ -290,7 +277,7 @@ export default function Projects({ changed }: { changed: () => void }) {
                 , {guides.filter((g) => g.sha).length} of {guides.length} guides fetched
                 {p.package && `, about ${plainName(p.package)}`}
               </p>
-              <p className="text-gray-500">
+              <p className="text-muted-foreground">
                 {isBusy(p)
                   ? "Phantom is working on it now..."
                   : p.looked_at
@@ -298,9 +285,9 @@ export default function Projects({ changed }: { changed: () => void }) {
                     : "Not looked yet."}
                 {p.not_followed > 0 && ` ${p.not_followed} more guides are not followed.`}
               </p>
-              {p.note && <p className="text-amber-700">{p.note}</p>}
+              {p.note && <p className="text-unsure">{p.note}</p>}
               {notes.map((g) => (
-                <p key={g.path} className="text-amber-700">
+                <p key={g.path} className="text-unsure">
                   {g.path}: {g.note}
                 </p>
               ))}

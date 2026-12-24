@@ -63,7 +63,7 @@ export default function ResearchTrace({
 }) {
   const agents = Object.keys(team.researchers).sort();
   return (
-    <details open={live} className="mb-2 text-xs text-gray-600">
+    <details open={live} className="mb-2 text-xs text-muted-foreground">
       <summary className="cursor-pointer">
         Research team ({agents.length || team.plan.length} researchers)
       </summary>
@@ -83,18 +83,18 @@ export default function ResearchTrace({
                     </div>
                   )}
                   {step.observation && (
-                    <div className={step.ok === false ? "text-red-600" : "text-gray-500"}>
+                    <div className={step.ok === false ? "text-wrong" : "text-muted-foreground"}>
                       {step.observation}
                     </div>
                   )}
                 </div>
               ))}
               {r?.done && (
-                <div className={r.ok === false ? "text-red-600" : "text-green-700"}>
+                <div className={r.ok === false ? "text-wrong" : "text-foreground"}>
                   {r.ok === false ? "Research failed" : "Notes ready"}
                 </div>
               )}
-              {r && !r.done && live && <div className="text-gray-400">researching...</div>}
+              {r && !r.done && live && <div className="text-muted-foreground">researching...</div>}
             </li>
           );
         })}
@@ -109,7 +109,7 @@ export default function ResearchTrace({
               ? "asked for a revision"
               : "could not check this answer"}
           {team.critique.issues.length > 0 && (
-            <ul className="list-disc pl-5 text-gray-500">
+            <ul className="list-disc pl-5 text-muted-foreground">
               {team.critique.issues.map((issue, i) => (
                 <li key={i}>{issue}</li>
               ))}
@@ -118,7 +118,7 @@ export default function ResearchTrace({
         </div>
       )}
       {live && team.stage && STAGE_LABEL[team.stage] && (
-        <div className="mt-1 text-gray-400">{STAGE_LABEL[team.stage]}</div>
+        <div className="mt-1 text-muted-foreground">{STAGE_LABEL[team.stage]}</div>
       )}
     </details>
   );

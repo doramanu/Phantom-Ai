@@ -27,30 +27,30 @@ export function TestOutcome({ test }: { test: ReleaseTest }) {
   const { outcome, unclear_between: skipped } = test;
   return (
     <div className="text-xs">
-      {outcome === null && <p className="text-gray-500">Test written, not run yet.</p>}
+      {outcome === null && <p className="text-muted-foreground">Test written, not run yet.</p>}
       {outcome === "changed" && (
-        <p className="font-medium text-red-700">
+        <p className="font-medium text-wrong">
           A test agrees: right in {test.last_true}, wrong in {test.first_wrong}.
           {!!skipped &&
             ` The ${skipped} releases in between gave no clear answer.`}
         </p>
       )}
       {outcome === "still_true" && (
-        <p className="text-green-700">
+        <p className="text-foreground">
           Maybe a false alarm: in a test, the newer release still behaved the old way.
         </p>
       )}
       {outcome === "inconclusive" && (
-        <p className="text-gray-500">Tested, but without a clear answer.</p>
+        <p className="text-muted-foreground">Tested, but without a clear answer.</p>
       )}
       {outcome === "untestable" && (
-        <p className="text-gray-500">Phantom could not write a test for this.</p>
+        <p className="text-muted-foreground">Phantom could not write a test for this.</p>
       )}
       {test.code && (
         <details>
-          <summary className="cursor-pointer text-gray-500">Show the test</summary>
+          <summary className="cursor-pointer text-muted-foreground">Show the test</summary>
           {test.why && <p className="break-words">Result: {test.why}</p>}
-          <pre className="overflow-x-auto rounded bg-gray-100 p-2">{test.code}</pre>
+          <pre className="overflow-x-auto rounded bg-muted p-2">{test.code}</pre>
         </details>
       )}
     </div>
@@ -87,13 +87,13 @@ export function ReleaseForm({
   return (
     <div className="space-y-2 rounded border p-3">
       <h3 className="text-sm font-medium">Since which release?</h3>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-muted-foreground">
         For Python and JavaScript packages. Phantom writes a small test for each alarm,
         runs it on old and new releases, and finds the first one where the claim is wrong. Takes
         a few minutes.
       </p>
       {!available && (
-        <p className="text-xs text-amber-700">
+        <p className="text-xs text-unsure">
           Running tests is not set up yet. It needs a GitHub token in the API settings.
         </p>
       )}
@@ -138,20 +138,20 @@ export function ReleaseForm({
         </button>
       </form>
       {working && (
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-muted-foreground">
           {tests.length < alarms
             ? `Writing tests: ${tests.length} of ${alarms}.`
             : "Running the tests on GitHub's computers."}
         </p>
       )}
       {run?.status === "ready" && (
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-muted-foreground">
           {plainName(run.package)} {run.old_release} to {run.new_release}: {confirmed} of{" "}
           {tests.length} confirmed by a test.
         </p>
       )}
       {run?.status === "failed" && (
-        <p className="text-xs text-amber-700">
+        <p className="text-xs text-unsure">
           {run.note}{" "}
           <button onClick={resume} disabled={busy} className="underline">
             Continue

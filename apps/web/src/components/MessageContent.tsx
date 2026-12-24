@@ -11,7 +11,7 @@ const components: Components = {
 
     if (!match) {
       return (
-        <code className="bg-gray-200 rounded px-1 py-0.5 text-sm font-mono">
+        <code className="bg-muted rounded px-1 py-0.5 text-sm font-mono">
           {children}
         </code>
       );
@@ -47,7 +47,7 @@ const components: Components = {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="underline text-blue-600"
+        className="underline text-fix"
       >
         {children}
       </a>

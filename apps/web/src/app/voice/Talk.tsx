@@ -3,7 +3,7 @@
 import { ArrowUp, Mic, Square } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { supabase } from "@/lib/supabase";
+import { api } from "@/lib/api";
 import LivingOrb from "@/components/LivingOrb";
 import ReleaseLine from "@/components/ReleaseLine";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ import {
 type Item = { job_id: string; statement_id: string };
 type Shown = {
   document_id: string;
+  check_id: string;
   filename: string;
   statement: string | null;
   cited: string | null;
@@ -51,22 +52,8 @@ const useCan = (check: () => boolean) => useSyncExternalStore(never, check, () =
 const canListen = () =>
   "SpeechRecognition" in window || "webkitSpeechRecognition" in window;
 
-async function askPhantom(question: string, item: Item | null): Promise<Answer> {
-  const { data } = await supabase.auth.getSession();
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/voice`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${data.session?.access_token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ question, item }),
-  });
-  if (!res.ok) throw new Error("I could not reach the report. Please try again.");
-  return res.json();
-}
-
 /** The saved evidence for what was just said. */
-function Evidence({ shown }: { shown: Shown }) {
+function Evidence({ shown, sentence }: { shown: Shown; sentence?: string }) {
   return (
     <div className="mt-4 space-y-4 rounded-3xl border bg-card p-6 text-sm leading-relaxed break-words">
       <p>
@@ -90,7 +77,10 @@ function Evidence({ shown }: { shown: Shown }) {
         </p>
       )}
       <p className="flex gap-3 text-xs">
-        <Link href={`/documents/${shown.document_id}`} className="underline">
+        <Link
+          href={`/documents/${shown.document_id}?check=${shown.check_id}${sentence ? `&sentence=${sentence}` : ""}`}
+          className="underline"
+        >
           Open {shown.filename}
         </Link>
         {shown.pr_url && (
@@ -164,7 +154,10 @@ export function Talk() {
       const finish = (more: Partial<Line>) =>
         setLines((all) => all.map((l) => (l.id === mine ? { ...l, ...more } : l)));
       try {
-        const answer = await askPhantom(question, item.current);
+        const answer: Answer = await api("/api/voice", "POST", {
+          question,
+          item: item.current,
+        });
         finish({ answer });
         if (mine !== turn.current) return;
         item.current = answer.item;
@@ -273,7 +266,10 @@ export function Talk() {
                   </p>
                 )}
                 {line.answer?.shown && hasCard(line, i) && (
-                  <Evidence shown={line.answer.shown} />
+                  <Evidence
+                    shown={line.answer.shown}
+                    sentence={line.answer.item?.statement_id}
+                  />
                 )}
                 {line.error && (
                   <p role="alert" className="text-wrong">

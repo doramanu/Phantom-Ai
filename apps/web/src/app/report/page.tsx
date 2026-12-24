@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { api } from "@/lib/api";
 import { plainName } from "@/lib/packages";
-import { supabase } from "@/lib/supabase";
-import Sidebar from "@/components/Sidebar";
+import AppShell from "@/components/AppShell";
 
 type Job = {
   id: string;
   document_id: string;
+  check_id: string;
   package: string;
   old_release: string;
   new_release: string;
@@ -43,28 +44,20 @@ const DOING = {
 const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 const alarms = (job: Job) => (job.summary?.wrong ?? 0) + (job.summary?.unsure ?? 0);
 
-async function request(path: string, method = "GET") {
-  const { data } = await supabase.auth.getSession();
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/report${path}`, {
-    method,
-    headers: { Authorization: `Bearer ${data.session?.access_token}` },
-  });
-  const body = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(body?.detail ?? "Something went wrong.");
-  return body;
-}
-
 function JobCard({ job, act }: { job: Job; act: (path: string) => void }) {
   const { summary: s } = job;
   const open = job.status === "waiting" || job.status === "working";
   return (
     <li className="space-y-1 rounded border p-3 text-sm break-words">
       <p className="font-medium">
-        <Link href={`/documents/${job.document_id}`} className="underline">
+        <Link
+          href={`/documents/${job.document_id}?check=${job.check_id}`}
+          className="underline"
+        >
           {job.documents?.filename ?? "Document"}
         </Link>
       </p>
-      <p className="text-gray-500">
+      <p className="text-muted-foreground">
         {plainName(job.package)} {job.old_release} to {job.new_release}
         {job.finished_at && `, ${new Date(job.finished_at).toLocaleString()}`}
       </p>
@@ -81,7 +74,7 @@ function JobCard({ job, act }: { job: Job; act: (path: string) => void }) {
             </p>
           )}
           {s.untested && (
-            <p className="text-amber-700">The alarms were not tested. {s.untested}</p>
+            <p className="text-unsure">The alarms were not tested. {s.untested}</p>
           )}
         </>
       )}
@@ -96,17 +89,17 @@ function JobCard({ job, act }: { job: Job; act: (path: string) => void }) {
         </p>
       )}
       {s?.cut && (
-        <p className="text-amber-700">
+        <p className="text-unsure">
           The release note is very long. Only its first 20,000 characters were read.
         </p>
       )}
       {s && job.without_note > 0 && (
-        <p className="text-amber-700">
+        <p className="text-unsure">
           {job.without_note} of {job.releases} releases have no note on GitHub, so what
           they changed was not checked.
         </p>
       )}
-      {job.note && <p className="text-amber-700">{job.note}</p>}
+      {job.note && <p className="text-unsure">{job.note}</p>}
       <div className="flex gap-3 text-xs">
         {job.status === "failed" && (
           <button onClick={() => act(`/${job.id}/retry`)} className="underline">
@@ -124,16 +117,17 @@ function JobCard({ job, act }: { job: Job; act: (path: string) => void }) {
 }
 
 export default function ReportPage() {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
   const [jobs, setJobs] = useState<Job[] | null>(null);
   const [byItself, setByItself] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const body = await request("");
+      const body = await api("/api/report");
       setJobs(body.jobs);
       setByItself(body.by_itself);
+      setError(null);
     } catch (e) {
       setError((e as Error).message);
     }
@@ -153,23 +147,12 @@ export default function ReportPage() {
   const act = async (path: string) => {
     setError(null);
     try {
-      await request(path, "POST");
+      await api(`/api/report${path}`, "POST");
       await load();
     } catch (e) {
       setError((e as Error).message);
     }
   };
-
-  if (loading) return <main className="p-8">Loading...</main>;
-  if (!user) {
-    return (
-      <main className="flex min-h-screen items-center justify-center">
-        <p>
-          Please <a href="/login" className="underline">log in</a>.
-        </p>
-      </main>
-    );
-  }
 
   const all = jobs ?? [];
   const open = all.filter((j) => j.status === "waiting" || j.status === "working");
@@ -183,57 +166,54 @@ export default function ReportPage() {
   ];
 
   return (
-    <div className="flex h-screen">
-      <Sidebar />
-      <main className="min-w-0 flex-1 overflow-y-auto">
-        <header className="border-b p-4">
-          <h1 className="text-xl font-bold">Report</h1>
-          <p className="text-sm text-gray-500">
-            What Phantom did by itself. Nothing is published without your approval.
+    <AppShell>
+      <header className="border-b p-4">
+        <h1 className="text-xl font-bold">Report</h1>
+        <p className="text-sm text-muted-foreground">
+          What Phantom did by itself. Nothing is published without your approval.
+        </p>
+      </header>
+      <div className="max-w-3xl space-y-6 p-4">
+        {error && (
+          <p role="alert" className="text-sm text-wrong">
+            {error}
           </p>
-        </header>
-        <div className="max-w-3xl space-y-6 p-4">
-          {error && (
-            <p role="alert" className="text-sm text-red-600">
-              {error}
-            </p>
-          )}
-          {!jobs && !error && <p className="text-sm text-gray-400">Loading...</p>}
-          {jobs && (
-            <p>
-              {needsYou.length > 0
-                ? `${many(needsYou.length, "guide needs", "guides need")} you.`
-                : "Nothing needs you right now."}
-            </p>
-          )}
-          {jobs && !byItself && (
-            <p className="text-sm text-amber-700">
-              Phantom does not work by itself yet (NIGHT_WORK is off in the API settings).
-            </p>
-          )}
-          {jobs?.length === 0 && (
-            <p className="text-sm text-gray-500">
-              No work yet. Open a <Link href="/documents" className="underline">document</Link>{" "}
-              and choose a package to watch.
-            </p>
-          )}
-          {groups.map(
-            (g) =>
-              g.jobs.length > 0 && (
-                <section key={g.title} className="space-y-2">
-                  <h2 className="font-bold">
-                    {g.title} ({g.jobs.length})
-                  </h2>
-                  <ul className="space-y-2">
-                    {g.jobs.map((j) => (
-                      <JobCard key={j.id} job={j} act={act} />
-                    ))}
-                  </ul>
-                </section>
-              )
-          )}
-        </div>
-      </main>
-    </div>
+        )}
+        {!jobs && !error && <p className="text-sm text-muted-foreground">Loading...</p>}
+        {jobs && (
+          <p>
+            {needsYou.length > 0
+              ? `${many(needsYou.length, "guide needs", "guides need")} you.`
+              : "Nothing needs you right now."}
+          </p>
+        )}
+        {jobs && !byItself && (
+          <p className="text-sm text-unsure">
+            Phantom does not work by itself yet (NIGHT_WORK is off in the API settings).
+          </p>
+        )}
+        {jobs?.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            No work yet. Open a <Link href="/documents" className="underline">document</Link>{" "}
+            and choose a package to watch.
+          </p>
+        )}
+        {groups.map(
+          (g) =>
+            g.jobs.length > 0 && (
+              <section key={g.title} className="space-y-2">
+                <h2 className="font-bold">
+                  {g.title} ({g.jobs.length})
+                </h2>
+                <ul className="space-y-2">
+                  {g.jobs.map((j) => (
+                    <JobCard key={j.id} job={j} act={act} />
+                  ))}
+                </ul>
+              </section>
+            )
+        )}
+      </div>
+    </AppShell>
   );
 }
