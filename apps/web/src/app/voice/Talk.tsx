@@ -224,19 +224,30 @@ export function Talk() {
   const hasCard = (line: Line, i: number) =>
     !lines.slice(i + 1).some((later) => about(later) === about(line));
   return (
-    <div className="stars flex min-h-0 flex-1 flex-col text-foreground">
+    <div
+      className={cn(
+        "stars flex min-h-0 flex-1 flex-col text-foreground",
+        !started && "overflow-y-auto"
+      )}
+    >
       <div
         className={cn(
           "flex flex-col items-center px-5 text-center",
-          started ? "shrink-0 pt-3 pb-4" : "min-h-0 flex-1 justify-center overflow-y-auto py-4"
+          started ? "shrink-0 pt-3 pb-4" : "flex-[1_0_auto] justify-center py-4"
         )}
       >
         <LivingOrb
           mood={state === "idle" ? "calm" : state}
-          className={cn("shrink-0", started ? "w-32 sm:w-44" : "w-[min(80vw,30dvh)] sm:w-[44dvh]")}
+          // Smaller in a low window, so that the question, the answer and the text box still fit.
+          className={cn(
+            "shrink-0",
+            started
+              ? "w-32 sm:w-[clamp(4rem,calc(100dvh-33rem),11rem)]"
+              : "w-[min(80vw,30dvh)] sm:w-[clamp(6rem,calc(100dvh-29rem),44dvh)]"
+          )}
         />
         {!started && (
-          <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em] text-balance sm:text-6xl">
+          <h1 className="mt-2 text-4xl font-semibold tracking-[-0.04em] text-balance sm:text-[clamp(2.25rem,7dvh,3.75rem)] sm:leading-[1.1]">
             What do you want to know?
           </h1>
         )}
@@ -282,7 +293,7 @@ export function Talk() {
           </div>
         </div>
       )}
-      <div className="mx-auto w-full max-w-3xl space-y-4 px-5 pt-3 pb-6">
+      <div className="mx-auto w-full max-w-3xl shrink-0 space-y-4 px-5 pt-3 pb-6">
         {problem && (
           <p role="alert" className="text-center text-sm text-wrong">
             {problem}
