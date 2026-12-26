@@ -118,7 +118,7 @@ def git(repo: Path, *args: str) -> str:
     return done.stdout
 
 
-def look(folder: Path, project: str) -> dict:
+def look(folder: Path, project: str, notes: str | None = None) -> dict:
     """Every feature release of a project, and why it may or may not be used."""
     repo = folder / project
     listed = git(
@@ -128,7 +128,7 @@ def look(folder: Path, project: str) -> dict:
         "--format=%(refname:short) %(creatordate:short)",
     )
     releases = feature_releases([tuple(row.split(" ")) for row in listed.splitlines()])
-    text = git(repo, "show", f"HEAD:{PROJECTS[project][1]}")
+    text = git(repo, "show", f"HEAD:{notes or PROJECTS[project][1]}")
     usable, left_out = [], {}
     for release in releases:
         version = ".".join(n or "0" for n in _TAG.match(release["new"]).groups())
