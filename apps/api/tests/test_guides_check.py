@@ -6,8 +6,9 @@ import pytest
 from app.routes import checks as routes
 from app.routes import documents
 from app.services.guides import check as module
+from app.services.guides import read_back
 from app.services.guides.check import describe_changes, run_check, statements_to_check
-from app.services.guides.check_store import CheckRunning
+from app.services.guides.check_store import CheckRunning, is_alarm
 from app.services.guides.compare import Passage, compare
 from app.services.guides.judge import Verdict
 from app.services.llm.factory import get_router
@@ -232,6 +233,70 @@ def test_check_refused_for_bad_input_limits_and_double_clicks(client, api):
     guides.list_statements.return_value = [statement("gone", 1, 1)]
     assert status({"text": "New"}) == 409
     assert jobs == []
+
+
+# ---------- false alarms ----------
+
+ALARM = "66666666-6666-6666-6666-666666666666"
+FINE = "77777777-7777-7777-7777-777777777777"
+OPINION = f"{URL}/{CHECK}/alarms/{ALARM}"
+
+
+@pytest.fixture
+def judged(api, monkeypatch):
+    """(check store, fixes of the check, checks that were counted again)"""
+    _, checks, _ = api
+    fixes, counted = [], []
+    checks.get_check.return_value = {"status": "ready"}
+    checks.list_results.return_value = [
+        {"statement_id": ALARM, "verdict": "wrong"},
+        {"statement_id": FINE, "verdict": "true"},
+    ]
+
+    async def count(*args):
+        counted.append(args)
+
+    monkeypatch.setattr(routes.fix_store, "list_for_check", lambda *_: fixes)
+    monkeypatch.setattr(routes, "count_again", count)
+    return checks, fixes, counted
+
+
+@pytest.mark.parametrize("dismissed", [True, False])
+def test_the_user_can_dismiss_an_alarm_and_take_it_back(client, judged, dismissed):
+    checks, _, counted = judged
+    res = client.put(OPINION, json={"dismissed": dismissed})
+    assert res.status_code == 204
+    checks.dismiss.assert_called_once_with(CHECK, USER, ALARM, dismissed)
+    assert counted == [(CHECK, USER)]
+
+
+def test_only_alarms_of_an_own_finished_check_can_be_dismissed(client, judged):
+    checks, _, _ = judged
+    body = {"dismissed": True}
+    other = f"{URL}/{CHECK}/alarms/{FINE}"
+    assert client.put(other, json=body).status_code == 404
+    checks.get_check.return_value = {"status": "working"}
+    assert client.put(OPINION, json=body).status_code == 409
+    checks.get_check.return_value = None
+    assert client.put(OPINION, json=body).status_code == 404
+    checks.dismiss.assert_not_called()
+
+
+def test_an_open_pull_request_is_closed_before_the_alarm_is_dismissed(client, judged):
+    checks, fixes, _ = judged
+    fix = {"statement_id": ALARM, "status": "opened", "note": None}
+    fixes.append(fix)
+    assert client.put(OPINION, json={"dismissed": True}).status_code == 409
+    assert client.put(OPINION, json={"dismissed": False}).status_code == 204
+    fix["note"] = read_back.CLOSED
+    assert client.put(OPINION, json={"dismissed": True}).status_code == 204
+    assert checks.dismiss.call_count == 2
+
+
+def test_what_counts_as_an_alarm():
+    assert is_alarm({"verdict": "unsure", "dismissed_at": None})
+    assert not is_alarm({"verdict": "wrong", "dismissed_at": "2026-12-26"})
+    assert not is_alarm({"verdict": "true"})
 
 
 def test_continue_runs_once_and_delete_works(client, api):

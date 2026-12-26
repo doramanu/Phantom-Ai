@@ -30,7 +30,8 @@ NOTHING = "Nothing needs you right now."
 
 # The first match counts.
 INTENTS = [
-    ("action", r"approve|accept|reject|publish|delete|merge|apply|send (it|this|that)"
+    ("action", r"approve|accept|reject|dismiss|ignore|publish|delete|merge|apply"
+               r"|send (it|this|that)"
                r"|(open|create|make) (a|the|this|that) .*pull request"),
     ("help", r"help|what can (i|you)|how does this work"),
     ("summary", r"how many|summary"),
@@ -277,7 +278,9 @@ def _problems(job: dict, user_id: str) -> list[dict]:
     if job["status"] != "done" or not check_id or not _alarms(job):
         return []
     found = [
-        r for r in check_store.list_results(check_id, user_id) if r["verdict"] != "true"
+        r
+        for r in check_store.list_results(check_id, user_id)
+        if check_store.is_alarm(r)
     ]
     if not found:
         return []

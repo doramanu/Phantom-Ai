@@ -22,7 +22,8 @@ OUTCOMES = {"changed", "still_true", "inconclusive"}
 
 def alarms(results: list[dict]) -> list[dict]:
     """What is worth testing, the most alarming first."""
-    order = [r for v in ("wrong", "unsure") for r in results if r["verdict"] == v]
+    real = [r for r in results if check_store.is_alarm(r)]
+    order = [r for v in ("wrong", "unsure") for r in real if r["verdict"] == v]
     return order[: settings.MAX_RELEASE_TESTS_PER_RUN]
 
 
@@ -162,7 +163,7 @@ async def _run(
             else:
                 await save(statement_id, code=None, outcome="untestable")
         for statement_id, outcome in outcomes.items():
-            if outcome["outcome"] == "inconclusive":
+            if outcome["outcome"] == "inconclusive" and statement_id in claims:
                 problem = (waiting[statement_id], outcome["why"] or "no answer")
                 if code := await write(statement_id, problem):
                     second[statement_id] = code

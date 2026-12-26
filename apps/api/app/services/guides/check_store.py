@@ -128,7 +128,8 @@ def list_results(check_id: str, user_id: str) -> list[dict]:
     return (
         _table("guide_check_results")
         .select(
-            "statement_id, verdict, quote, reason, statements(content, cited, page)"
+            "statement_id, verdict, quote, reason, dismissed_at, "
+            "statements(content, cited, page)"
         )
         .eq("check_id", check_id)
         .eq("user_id", user_id)
@@ -136,6 +137,17 @@ def list_results(check_id: str, user_id: str) -> list[dict]:
         .execute()
         .data
     )
+
+
+def is_alarm(result: dict) -> bool:
+    """False if nothing was found, or if the user said that the alarm was false."""
+    return result["verdict"] != "true" and not result.get("dismissed_at")
+
+
+def dismiss(check_id: str, user_id: str, statement_id: str, dismissed: bool) -> None:
+    """The alarm itself is kept, so this can be undone."""
+    now = datetime.now(UTC).isoformat() if dismissed else None
+    update_result(check_id, user_id, statement_id, dismissed_at=now)
 
 
 def save_results(check_id: str, user_id: str, rows: list[dict]) -> None:

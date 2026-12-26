@@ -9,8 +9,8 @@ import pytest
 
 from app.routes import checks as check_routes
 from app.routes import fixes as routes
+from app.services.guides import check_store, github_pr
 from app.services.guides import fix as module
-from app.services.guides import github_pr
 from app.services.guides.compare import Passage
 from app.services.guides.fix import FixError, parse_fix, write_fix
 from app.services.guides.github_pr import PullError, replace_once
@@ -439,6 +439,7 @@ def api(monkeypatch):
     checks.list_results.return_value = [
         {"statement_id": STMT, "verdict": "wrong", "statements": {"cited": OLD}}
     ]
+    checks.is_alarm = check_store.is_alarm
     fixes.replace.return_value = {"id": FIX}
     fixes.get.return_value = {
         "check_id": CHECK,
@@ -478,6 +479,10 @@ def test_suggest_only_for_an_alarm(client, api):
     fixes.replace.assert_called_once_with(CHECK, STMT, USER, OLD)
     assert len(jobs) == 1
     assert client.post(URL, json={"statement_id": DOC}).status_code == 404
+    [alarm] = checks.list_results.return_value
+    alarm["dismissed_at"] = "2026-12-26"
+    assert client.post(URL, json={"statement_id": STMT}).status_code == 404
+    alarm["dismissed_at"] = None
     fixes.replace.return_value = None
     assert client.post(URL, json={"statement_id": STMT}).status_code == 409
 

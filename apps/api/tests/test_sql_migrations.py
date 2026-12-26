@@ -554,6 +554,12 @@ def test_check_rules(conn):
     with pytest.raises(psycopg.errors.UniqueViolation):
         add_result(conn, check, verdict="true")
 
+    dismissed = conn.execute(
+        "update public.guide_check_results set dismissed_at = now()"
+        " returning verdict, quote"
+    ).fetchone()
+    assert dismissed == ("wrong", "now 5 times")  # the alarm itself is kept
+
     conn.execute("delete from public.documents where id = %s", (doc,))
     for table in ("guide_checks", "guide_check_results"):
         count = conn.execute(f"select count(*) from public.{table}").fetchone()[0]

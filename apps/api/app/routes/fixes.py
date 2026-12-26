@@ -73,7 +73,7 @@ def suggest_fix(
         (
             r
             for r in check_store.list_results(str(check_id), user_id)
-            if r["statement_id"] == str(body.statement_id) and r["verdict"] != "true"
+            if r["statement_id"] == str(body.statement_id) and check_store.is_alarm(r)
         ),
         None,
     )
