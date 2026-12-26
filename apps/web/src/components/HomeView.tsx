@@ -131,7 +131,11 @@ function ProblemRow({ problem: p }: { problem: Problem }) {
         <span className="min-w-0 flex-1 space-y-1">
           <Verdict verdict={p.verdict} />
           <span className="line-clamp-3 block font-medium">
-            <Sentence>{p.sentence}</Sentence>
+            {p.sentence.startsWith(">>> ") ? (
+              <Example>{p.sentence}</Example>
+            ) : (
+              <Sentence>{p.sentence}</Sentence>
+            )}
           </span>
           <span className="block text-sm break-all text-muted-foreground">
             {p.guide}

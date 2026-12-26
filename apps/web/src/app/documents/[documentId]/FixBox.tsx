@@ -51,7 +51,7 @@ export function FixBox({
   repos: string[];
   source: { repo: string; path: string } | null;
   busy: boolean;
-  suggest: () => void;
+  suggest: () => Promise<unknown>;
   approve: (fix: Fix, repo: string, path: string) => void;
   reject: (fix: Fix) => void;
   readBack: (fix: Fix) => void;
@@ -61,8 +61,14 @@ export function FixBox({
   const [repo, setRepo] = useState(fix?.repo ?? home ?? "");
   const [path, setPath] = useState(fix?.path ?? (home && source?.path) ?? "");
   const [copied, setCopied] = useState(false);
+  const [starting, setStarting] = useState(false);
   const { ask, dialog } = useConfirm();
   const target = repo || repos[0] || "";
+  const write = async () => {
+    setStarting(true);
+    await suggest();
+    setStarting(false);
+  };
   const row = "flex flex-wrap items-center gap-x-4 gap-y-3 border-t pt-6";
 
   if (fix?.status === "writing") {
@@ -98,8 +104,8 @@ export function FixBox({
   if (!fix || fix.status === "failed" || fix.status === "rejected") {
     return (
       <div className={row}>
-        <button onClick={suggest} disabled={busy} className={button.soft}>
-          {fix ? "Write another correction" : "Write a correction"}
+        <button onClick={write} disabled={busy} className={button.soft}>
+          {starting ? "Starting..." : fix ? "Write another correction" : "Write a correction"}
         </button>
         {fix?.status === "failed" && <span className="text-sm text-unsure">{fix.note}.</span>}
       </div>
@@ -179,8 +185,8 @@ export function FixBox({
         >
           {copied ? "Copied" : "Copy the new text"}
         </button>
-        <button onClick={suggest} disabled={busy || opening} className={button.text}>
-          Write it again
+        <button onClick={write} disabled={busy || opening} className={button.text}>
+          {starting ? "Starting..." : "Write it again"}
         </button>
         <button onClick={() => reject(fix)} disabled={busy || opening} className={button.text}>
           Reject

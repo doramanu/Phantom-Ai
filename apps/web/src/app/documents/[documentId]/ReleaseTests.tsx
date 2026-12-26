@@ -75,14 +75,21 @@ export function ReleaseForm({
   alarms: number;
   available: boolean;
   busy: boolean;
-  start: (body: object) => void;
-  resume: () => void;
+  start: (body: object) => Promise<unknown>;
+  resume: () => Promise<unknown>;
 }) {
   const [registry, setRegistry] = useState(registryOf(run?.package ?? ""));
   const [name, setName] = useState(plainName(run?.package ?? ""));
   const [before, setBefore] = useState(run?.old_release ?? "");
   const [after, setAfter] = useState(run?.new_release ?? "");
   const [asking, setAsking] = useState(false);
+  const [starting, setStarting] = useState(false);
+
+  const begin = async (work: Promise<unknown>) => {
+    setStarting(true);
+    await work;
+    setStarting(false);
+  };
   const working = run?.status === "working";
   const confirmed = tests.filter((t) => t.outcome === "changed").length;
   return (
@@ -107,7 +114,7 @@ export function ReleaseForm({
         </div>
         {available && !working && !asking && (
           <button onClick={() => setAsking(true)} disabled={busy} className={button.soft}>
-            {run ? "Test again" : `Test ${many(alarms, "alarm")}`}
+            {starting ? "Starting..." : run ? "Test again" : `Test ${many(alarms, "alarm")}`}
           </button>
         )}
       </div>
@@ -127,11 +134,13 @@ export function ReleaseForm({
           onSubmit={(e) => {
             e.preventDefault();
             setAsking(false);
-            start({
-              package: fullName(registry, name),
-              old_release: before.trim(),
-              new_release: after.trim(),
-            });
+            begin(
+              start({
+                package: fullName(registry, name),
+                old_release: before.trim(),
+                new_release: after.trim(),
+              })
+            );
           }}
         >
           <PackageName
@@ -174,8 +183,8 @@ export function ReleaseForm({
       {run?.status === "failed" && (
         <div className="space-y-3">
           <Notice kind="unsure">{run.note ?? "The tests stopped early."}</Notice>
-          <button onClick={resume} disabled={busy} className={button.soft}>
-            Continue
+          <button onClick={() => begin(resume())} disabled={busy} className={button.soft}>
+            {starting ? "Starting..." : "Continue"}
           </button>
         </div>
       )}
