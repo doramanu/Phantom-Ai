@@ -11,6 +11,7 @@ from app.services.guides.judge import (
     split_change,
 )
 from app.services.guides.model import ask
+from app.services.guides.renames import doubt_about, find_renames, still_uses
 from app.services.llm.router import LLMRouter
 
 logger = logging.getLogger(__name__)
@@ -65,6 +66,7 @@ async def run_check(
         todo = [s for s in statements if s["id"] not in known]
         total, done = len(statements), len(statements) - len(todo)
         parts = split_change(check["change_text"])
+        renames = find_renames(check["change_text"])
 
         for start in range(0, len(todo), STATEMENTS_PER_CALL):
             batch = todo[start : start + STATEMENTS_PER_CALL]
@@ -73,15 +75,13 @@ async def run_check(
                 [s["content"] for s in batch],
                 parts,
             )
-            saved = [
-                {
-                    "statement_id": s["id"],
-                    "verdict": v.verdict,
-                    "quote": v.quote,
-                    "reason": v.reason,
-                }
-                for s, v in zip(batch, verdicts, strict=True)
-            ]
+            saved = []
+            for s, v in zip(batch, verdicts, strict=True):
+                answer = {"verdict": v.verdict, "quote": v.quote, "reason": v.reason}
+                # The model can pass over one line of a long list.
+                if v.verdict == "true" and (old := still_uses(s, renames)):
+                    answer = doubt_about(old)
+                saved.append({"statement_id": s["id"], **answer})
             since = await asyncio.to_thread(check_store.update_run, check_id, since)
             if not since:
                 return

@@ -156,6 +156,14 @@ async def compare(router, statements: list[dict], changes, say, found: list) -> 
         split_change,
     )
     from app.services.guides.model import ask
+    from app.services.guides.renames import doubt_about, find_renames, still_uses
+
+    # Without a model first, so it is there even when a limit stops the rest.
+    for name, text in changes:
+        renames = find_renames(text)
+        for s in statements:
+            if old := still_uses(s, renames):
+                found.append(Finding(s, **doubt_about(old), since=name))
 
     open_ones = list(statements)
     for name, text in changes:
@@ -202,7 +210,11 @@ async def changes_of(package: str, since: str, until: str | None, say) -> list:
 def report(found: list[Finding], text: str, name: str, package: str | None) -> str:
     wrong = [f for f in found if f.verdict == "wrong"]
     known = [f.statement for f in wrong]
-    unsure = [f for f in found if f.verdict != "wrong" and f.statement not in known]
+    unsure = []
+    for f in found:
+        if f.verdict != "wrong" and f.statement not in known:
+            unsure.append(f)
+            known.append(f.statement)  # once is enough
     lines = []
     for title, group in (("WRONG", wrong), ("NEEDS A LOOK", unsure)):
         for f in group:

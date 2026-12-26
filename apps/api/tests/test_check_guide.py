@@ -257,3 +257,28 @@ def test_shows_what_it_has_when_it_is_stopped(tmp_path, monkeypatch, judged, cap
     with pytest.raises(asyncio.CancelledError):
         start(tmp_path, monkeypatch, Stopped())
     assert "1 wrong" in capsys.readouterr().out
+
+
+def test_a_renamed_name_is_found_without_the_model(
+    tmp_path, monkeypatch, judged, capsys
+):
+    note = "`follows redirects` is gone. `five seconds` stays."
+    releases(monkeypatch, ("0.20.0", "- Renamed the `timeout` option to `deadline`."))
+    monkeypatch.setattr(
+        check_guide,
+        "read_guide",
+        _fixed(
+            [{"content": note, "cited": "Set `timeout` to wait longer.", "page": None}]
+        ),
+    )
+    with pytest.raises(Stop, match="not complete"):
+        start(tmp_path, monkeypatch, Judging(fail_after=0))
+    out = capsys.readouterr().out
+    assert "NEEDS A LOOK" in out and "calls renamed to `deadline`" in out
+
+
+def _fixed(statements):
+    async def read_guide(router, batches, say):
+        return statements
+
+    return read_guide

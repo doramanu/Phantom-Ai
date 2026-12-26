@@ -35,6 +35,16 @@ works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md
    hidden mistakes are. An alarm needs a quote that code finds in the change, and a second,
    sceptical question must agree. The rest is *Needs a look* or *No problem found*. A check
    that stops at a free-tier limit keeps its results and can be continued.
+
+   One thing is also searched without a model: names that the note itself calls renamed
+   ("`a` → `b`", "renamed `a` to `b`"). A model that reads a long list can pass over one
+   line. A statement that still uses the old name, and that the model called fine, becomes
+   *Needs a look* with that line as the proof. It is not *Wrong*, because many projects keep
+   the old name for a while. In the README of Chalk 4 this finds 4 outdated places of the
+   release note of 5.0.0, all correct, among them one the model had missed. On the pilot and
+   practice releases it finds 2 statements, both outdated, and no others. "`a` instead of
+   `b`" is not read: it is mostly about behaviour. The studies measured Phantom without
+   this search ([renames.py](../apps/api/app/services/guides/renames.py)).
 6. **Find the release** (packages on PyPI and npm): a model writes a small test for each alarm,
    with one function for the old behaviour and one for the new. An alarm is *confirmed* only
    if the old release shows the first and the new release the second; a crash proves nothing.
@@ -182,6 +192,7 @@ A sentence that one release made wrong is not compared with later ones, so the f
 is named. `--until` stops at a release. `--note FILE` reads your own text instead, for example
 the draft of your next release note.
 
+- Names that a release note calls renamed are searched first, without a model.
 - It saves nothing and needs no database. The text of the guide goes to the AI provider whose
   key you use (Groq, Google, or both).
 - It does **not** run the software, so an alarm is a suspicion with a quote, not a proof. The
