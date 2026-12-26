@@ -32,6 +32,19 @@ def trouble(note: str | None) -> str | None:
     return note if state(note) == "wrong" else None
 
 
+def in_review(fix: dict | None) -> bool:
+    """If a pull request with this correction is still open, as far as Phantom saw."""
+    opened = bool(fix) and fix["status"] == "opened"
+    return opened and state(fix["note"]) not in ("merged", "closed")
+
+
+def needs_user(fix: dict | None) -> bool:
+    """False if a pull request takes care of the sentence. One that was closed without
+    merging does not: the sentence is still wrong."""
+    opened = bool(fix) and fix["status"] == "opened"
+    return not opened or state(fix["note"]) == "closed"
+
+
 async def _look(client, repo: str, number: str, path: str, old: str, new: str) -> str:
     base = f"/repos/{repo}"
     pull = (await _call(client, "GET", f"{base}/pulls/{number}")).json()

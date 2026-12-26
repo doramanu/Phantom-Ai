@@ -12,7 +12,7 @@ from app.services.guides import check_store, fix_store, night_store, release_sto
 from app.services.guides.examples import CLAIM, PART
 from app.services.guides.packages import plain
 from app.services.guides.problems import open_problems
-from app.services.guides.read_back import CLOSED, MERGED, trouble
+from app.services.guides.read_back import CLOSED, MERGED, needs_user, trouble
 from app.services.guides.rst import is_block, word_changes
 
 MAX_SPOKEN = 300  # longer texts are shown, not read out
@@ -126,13 +126,14 @@ def _by_hand(jobs: list[dict], user_id: str) -> list[dict]:
     for check_id, rows in checks.items():
         check = rows[0]["guide_checks"]
         # As on the home page: what waits in a pull request does not need the user here.
-        left = [r for r in rows if (r["fix"] or {}).get("status") != "opened"]
+        left = [r for r in rows if needs_user(r["fix"])]
         verdicts = [r["verdict"] for r in left]
         found.append(
             {
                 "id": check_id,
                 "by_hand": True,
-                "rows": rows,
+                # "First problem" means one that the user can do something about.
+                "rows": sorted(rows, key=lambda r: not needs_user(r["fix"])),
                 "document_id": check["document_id"],
                 "check_id": check_id,
                 "new_release": check["title"],
@@ -212,7 +213,7 @@ def _job_line(job: dict) -> str:
         if s.get("fixes"):
             line += f" {_many(s['fixes'], 'fix is', 'fixes are')} ready to read."
     elif job.get("by_hand"):
-        line = f"{where}: every correction waits in a pull request."
+        line = f"{where}: every correction is in a pull request."
     else:
         line = f"{where}: {checked} checked, no problem found."
     if job.get("without_note"):
@@ -294,7 +295,7 @@ def _problems(job: dict, user_id: str) -> list[dict]:
         }
         for r in found
     ]
-    return sorted(rows, key=_rank)
+    return sorted(rows, key=lambda r: (not needs_user(r["fix"]), _rank(r)))
 
 
 def _walk(jobs: list[dict], user_id: str) -> Iterator[dict]:
@@ -354,11 +355,13 @@ def _say_problem(problem: dict) -> str:
         if problem["verdict"] == "wrong"
         else "I am not sure that it is still right."
     )
-    fix = (problem["fix"] or {}).get("status")
+    fix = problem["fix"] or {}
     more = {
         "ready": " A corrected text is ready. Ask: what is the fix?",
         "opened": " A draft pull request is already open.",
-    }.get(fix, "")
+    }.get(fix.get("status"), "")
+    if more and fix["note"] in (MERGED, CLOSED):
+        more = f" {fix['note']}."
     guide = _guide(problem["job"])
     text = (problem["statements"] or {}).get("content")
     said = _said(f"{guide} says", text, f"The sentence from {guide}")

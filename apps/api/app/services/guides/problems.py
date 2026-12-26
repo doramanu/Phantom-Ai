@@ -4,7 +4,7 @@ Only saved rows are read and no model is asked. A sentence that was changed sinc
 check is left out, because the check says nothing about the new one."""
 
 from app.core.config import settings
-from app.services.guides.read_back import trouble
+from app.services.guides.read_back import in_review, needs_user, trouble
 from app.services.guides.rst import word_changes
 from app.services.guides.store import _table
 from app.services.rag import store as documents
@@ -225,8 +225,7 @@ def overview(user_id: str) -> dict:
     )
     read = {j["check_id"] for j in jobs if j["read_at"]}
     unread = [p for p in found if p["check_id"] not in read]
-    in_review = [p for p in unread if (p["fix"] or {}).get("status") == "opened"]
-    needs_you = [p for p in unread if p not in in_review]
+    needs_you = [p for p in unread if needs_user(p["fix"])]
     looks = _own("guide_watches", "looked_at", user_id)
     return {
         "problems": [_card(p) for p in needs_you[:MAX_CARDS]],
@@ -238,8 +237,8 @@ def overview(user_id: str) -> dict:
                 "url": url,
                 "trouble": trouble(p["fix"]["note"]),
             }
-            for p in in_review
-            if (url := p["fix"]["pr_url"])
+            for p in unread
+            if in_review(p["fix"]) and (url := p["fix"]["pr_url"])
         ],
         "guides": list_guides(user_id, found),
         "working": sum(j["status"] in ("waiting", "working") for j in jobs),
