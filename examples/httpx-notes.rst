@@ -23,7 +23,7 @@ To stop at the first answer, pass ``allow_redirects=False``:
 
 .. code-block:: pycon
 
-    >>> r = httpx.get("http://github.com/", allow_redirects=False)
+    >>> r = httpx.get("http://github.com/")
     >>> r.status_code
     301
 
