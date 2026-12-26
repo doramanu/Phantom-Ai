@@ -39,6 +39,8 @@ def db(monkeypatch):
     fake.list_results.side_effect = lambda *_: list(saved)
     fake.save_results.side_effect = lambda _check, _user, rows: saved.extend(rows)
     fake.saved = saved
+    fake.running_since.return_value = "run 1"
+    fake.update_run.return_value = "run 1"
     monkeypatch.setattr(module, "check_store", fake)
     monkeypatch.setattr(module, "store", MagicMock())
     module.store.list_statements.return_value = [statement(f"s{n}") for n in range(10)]
@@ -64,20 +66,32 @@ def test_every_statement_is_judged_in_small_batches(db, monkeypatch):
     asyncio.run(run_check(CHECK, DOC, USER, None))
     assert [len(c) for c in calls] == [8, 2]
     assert [r["statement_id"] for r in db.saved] == [f"s{n}" for n in range(10)]
-    db.update_check.assert_called_once_with(CHECK, status="ready", note=None)
+    db.update_run.assert_called_with(CHECK, "run 1", status="ready", note=None)
 
 
 def test_a_stopped_check_keeps_its_results_and_continues(db, monkeypatch):
     judge_with(monkeypatch, fail_on_call=2)
     asyncio.run(run_check(CHECK, DOC, USER, None))
-    fields = db.update_check.call_args.kwargs
+    fields = db.update_run.call_args.kwargs
     assert fields["status"] == "failed" and "8 of 10" in fields["note"]
 
     calls = judge_with(monkeypatch)
     asyncio.run(run_check(CHECK, DOC, USER, None))
     assert calls == [["Statement s8.", "Statement s9."]]
     assert len({r["statement_id"] for r in db.saved}) == len(db.saved) == 10
-    assert db.update_check.call_args.kwargs["status"] == "ready"
+    assert db.update_run.call_args.kwargs["status"] == "ready"
+
+
+def test_a_check_that_the_user_stopped_saves_nothing_more(db, monkeypatch):
+    calls = judge_with(monkeypatch)
+    db.update_run.side_effect = ["run 1", None]  # stopped during the second batch
+    asyncio.run(run_check(CHECK, DOC, USER, None))
+    assert len(calls) == 2 and len(db.saved) == 8
+    assert all("status" not in c.kwargs for c in db.update_run.call_args_list)
+
+    db.running_since.return_value = None  # stopped before the job began
+    asyncio.run(run_check(CHECK, DOC, USER, None))
+    assert len(calls) == 2
 
 
 def test_a_deleted_check_does_nothing(db, monkeypatch):
@@ -143,6 +157,7 @@ def api(monkeypatch):
         ("POST", URL, {"text": "New"}),
         ("GET", f"{URL}/{CHECK}", None),
         ("POST", f"{URL}/{CHECK}/continue", None),
+        ("POST", f"{URL}/{CHECK}/stop", None),
         ("DELETE", f"{URL}/{CHECK}", None),
     ],
 )
@@ -307,3 +322,11 @@ def test_continue_runs_once_and_delete_works(client, api):
     assert jobs == [(CHECK, DOC, USER, "router")]
     assert client.delete(f"{URL}/{CHECK}").status_code == 204
     checks.delete_check.assert_called_once_with(CHECK, DOC, USER)
+
+
+def test_only_a_running_check_can_be_stopped(client, api):
+    _, checks, _ = api
+    assert client.post(f"{URL}/{CHECK}/stop").status_code == 204
+    checks.stop_check.assert_called_once_with(CHECK, USER)
+    checks.stop_check.return_value = False
+    assert client.post(f"{URL}/{CHECK}/stop").status_code == 409

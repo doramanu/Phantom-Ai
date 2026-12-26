@@ -30,6 +30,7 @@ def api(monkeypatch):
     async def run_once(*args, **kwargs):
         state.jobs.append((args[1:], kwargs))
 
+    monkeypatch.setattr(routes.problems, "track_record", lambda user_id: {user_id: 1})
     state.store.list_jobs.return_value = [{"id": JOB}]
     state.store.retry.return_value = DOC
     state.documents = guides
@@ -65,7 +66,8 @@ def test_only_real_packages_are_watched(client, api):
 
 
 def test_report_read_and_retry(client, api):
-    assert client.get("/api/report").json()["jobs"] == [{"id": JOB}]
+    report = client.get("/api/report").json()
+    assert report["jobs"] == [{"id": JOB}] and report["decided"] == {USER: 1}
     api.store.list_jobs.assert_called_once_with(USER)
     assert client.post(f"/api/report/{JOB}/read").status_code == 204
     assert client.post(f"/api/report/{JOB}/retry").status_code == 202

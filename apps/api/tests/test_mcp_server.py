@@ -161,6 +161,19 @@ def test_a_dismissed_alarm_is_left_out(rows):
     assert problems.open_problems(ME) == []
 
 
+def test_only_decided_alarms_count_for_how_often_phantom_was_right(rows):
+    count = lambda: problems.track_record(ME)  # noqa: E731
+    assert count() == {"right": 0, "false": 0}  # a correction nobody approved yet
+    rows["guide_check_results"].append(result("s2", dismissed_at="2026-12-26"))
+    rows["guide_fixes"][0]["status"] = "opened"
+    assert count() == {"right": 1, "false": 1}
+    rows["guide_fixes"][0]["note"] = read_back.CLOSED  # without merging
+    assert count() == {"right": 0, "false": 1}
+    rows["guide_fixes"][0]["note"] = read_back.MERGED
+    rows["guide_check_results"][0]["dismissed_at"] = "2026-12-26"  # the last word
+    assert count() == {"right": 0, "false": 2}
+
+
 def test_a_version_that_was_not_compared_yet_hides_nothing(rows):
     document = rows["guide_check_results"][0]["guide_checks"]["documents"]
     document |= {"current_version": 2, "statements_followed": 1}

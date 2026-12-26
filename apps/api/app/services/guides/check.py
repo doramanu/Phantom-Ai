@@ -45,9 +45,14 @@ async def run_check(
     check_id: str, document_id: str, user_id: str, router: LLMRouter
 ) -> None:
     """Background job; can be started again and continues where it stopped. Never
-    raises: the outcome is shown on the check."""
+    raises: the outcome is shown on the check. Saves nothing more once the user stopped
+    it, or another job took over."""
     done = total = 0
+    since = None
     try:
+        since = await asyncio.to_thread(check_store.running_since, check_id, user_id)
+        if not since:
+            return
         check = await asyncio.to_thread(
             check_store.get_check, check_id, document_id, user_id
         )
@@ -77,6 +82,9 @@ async def run_check(
                 }
                 for s, v in zip(batch, verdicts, strict=True)
             ]
+            since = await asyncio.to_thread(check_store.update_run, check_id, since)
+            if not since:
+                return
             await asyncio.to_thread(check_store.save_results, check_id, user_id, saved)
             done += len(batch)
         fields = {"status": "ready", "note": None}
@@ -84,7 +92,9 @@ async def run_check(
         logger.warning("Check %s stopped", check_id, exc_info=True)
         note = f"Stopped after {done} of {total} statements. Continue to finish."
         fields = {"status": "failed", "note": note}
+    if not since:
+        return
     try:
-        await asyncio.to_thread(check_store.update_check, check_id, **fields)
+        await asyncio.to_thread(check_store.update_run, check_id, since, **fields)
     except Exception:
         logger.exception("Could not save the outcome of check %s", check_id)

@@ -184,6 +184,16 @@ def continue_check(
     return {"status": "working"}
 
 
+@router.post("/{check_id}/stop", status_code=204)
+def stop_check(
+    document_id: UUID, check_id: UUID, user: dict = Depends(get_current_user)
+):
+    """Keeps what was already judged, so the check can be continued."""
+    _own_check(document_id, check_id, user["sub"])
+    if not check_store.stop_check(str(check_id), user["sub"]):
+        raise HTTPException(status_code=409, detail="This check is not running")
+
+
 @router.delete("/{check_id}", status_code=204)
 def delete_check(
     document_id: UUID, check_id: UUID, user: dict = Depends(get_current_user)

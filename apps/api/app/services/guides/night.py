@@ -145,6 +145,8 @@ async def _check(job: dict, router: LLMRouter) -> None:
     check = await asyncio.to_thread(*find)
     if not check:
         raise GiveUp("The check was deleted")
+    if check["note"] == check_store.STOPPED_BY_USER:
+        raise GiveUp("You stopped this check")
     if check["status"] != "ready":
         raise NotNow((check["note"] or "The check stopped").split(". ")[0])
 
