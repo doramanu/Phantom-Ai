@@ -28,3 +28,23 @@ def test_no_project_was_used_before():
     assert not used & {repo.split("/")[1] for repo, _ in second.PROJECTS.values()}
     assert not set(second.NEW_PROJECTS) & set(candidates.PROJECTS)
     assert len(second.PROJECTS) == 45
+
+
+def test_cases_are_taken_in_rounds_until_enough_are_wrong(monkeypatch):
+    monkeypatch.setattr(second, "ENOUGH", 3)
+    order = {n: {"usable": [{"new": v} for v in "abc"]} for n in ("one", "two")}
+
+    def case(project, new, wrong):
+        facts = [{"stale": None}, {"stale": False}, {"stale": wrong}]
+        return {"id": project + new, "project": project, "new": new, "facts": facts}
+
+    built = [
+        case("one", "c", True),  # the third release, but the second suitable one
+        case("one", "a", True),
+        case("two", "a", False),
+        case("two", "b", True),
+        case("two", "c", True),
+    ]
+    assert second.members(built, order) == ["onea", "twoa", "onec", "twob"]
+    monkeypatch.setattr(second, "AT_MOST", 2)
+    assert second.members(built, order) == ["onea", "twoa"]

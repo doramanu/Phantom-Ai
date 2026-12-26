@@ -47,8 +47,9 @@ VERSIONS = {
     "pytest-warnings-now-errors": (["pytest==7.4.4"], ["pytest==8.0.0"]),
     "pytest-collection-order": (["pytest==7.4.4"], ["pytest==8.0.0"]),
 }
-for _group in ("practice", "exam"):  # newer cases name their packages themselves
-    for _path in sorted(GROUPS[_group].glob("*.json")):
+# Newer cases name their packages themselves. The second study has its own folder.
+for _folder in (GROUPS["practice"], GROUPS["exam"], DATA_DIR / "second"):
+    for _path in sorted(_folder.glob("*.json")):
         _case = json.loads(_path.read_text(encoding="utf-8"))
         VERSIONS[_case["id"]] = (_case["packages"]["old"], _case["packages"]["new"])
 # Behaviour that only exists on one operating system.
@@ -59,14 +60,14 @@ def check_file(case_id):
     return HERE / "checks" / f"{case_id.replace('-', '_')}.py"
 
 
-def run_version(case_id, packages):
+def run_version(case_id, packages, checks=None):
     with_args = [arg for p in packages for arg in ("--with", p)]
     command = ["uv", "run", "--no-project", "--isolated", "--python", "3.12"]
     command += [
         *with_args,
         "python",
         str(HERE / "harness.py"),
-        str(check_file(case_id)),
+        str(checks or check_file(case_id)),
     ]
     done = subprocess.run(command, capture_output=True, text=True, timeout=900)
     for line in done.stdout.splitlines():

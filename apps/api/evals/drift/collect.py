@@ -69,8 +69,8 @@ def file_at(repo: Path, tag: str, path: str) -> str:
     return git(repo, "show", f"{tag}:{path}")
 
 
-def changes_of(case: dict, folder: Path) -> list[dict]:
-    repo, notes = folder / case["project"], PROJECTS[case["project"]][1]
+def changes_of(case: dict, folder: Path, projects: dict = PROJECTS) -> list[dict]:
+    repo, notes = folder / case["project"], projects[case["project"]][1]
     version = case["new"].split("-")[-1].removeprefix("v")
     note = note_of(git(repo, "show", f"HEAD:{notes}"), version)
     if not note:

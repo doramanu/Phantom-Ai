@@ -2,6 +2,8 @@
 
     uv run python -m evals.drift.second FOLDER_WITH_CLONES             # draw the order
     uv run python -m evals.drift.second FOLDER --note PROJECT VERSION  # read one note
+    uv run python -m evals.drift.second FOLDER --try DRAFT.json        # test one draft
+    uv run python -m evals.drift.second FOLDER --collect               # add the changes
 
 Nothing of the first study is changed by this file, so the first exam stays as it was."""
 
@@ -11,13 +13,18 @@ import random
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from evals.drift import candidates
+from evals.drift import candidates, collect
+from evals.drift.cases import DATA_DIR
+from evals.drift.oracle import __main__ as oracle
 
 HERE = Path(__file__).parent
 OUT = HERE / "second_order.json"
+CASES = DATA_DIR / "second"
 SEED = 20261226
 MODEL_KNOWS_UNTIL = "2026-03-31"
 PER_PROJECT = 3
+ENOUGH = 40  # releases with at least one wrong statement
+AT_MOST = 110
 
 # Drawn for the first exam, but it was full before any of their releases was read.
 NEVER_READ = (
@@ -93,11 +100,85 @@ def arrange(found: dict[str, dict], seed: int = SEED) -> dict[str, dict]:
     }
 
 
+def members(built: list[dict], order: dict[str, dict]) -> list[str]:
+    """The cases of the study: in rounds through the projects, until ENOUGH of them hold
+    a wrong statement. Which ones a method finds plays no part."""
+    position = {
+        (name, release["new"]): i
+        for name, project in order.items()
+        for i, release in enumerate(project["usable"])
+    }
+    per_project: dict[str, list[dict]] = {}
+    for case in sorted(built, key=lambda c: position[c["project"], c["new"]]):
+        per_project.setdefault(case["project"], []).append(case)
+    taken, with_wrong = [], 0
+    for turn in range(PER_PROJECT):
+        for name in order:
+            if len(cases := per_project.get(name, [])) <= turn:
+                continue
+            if with_wrong == ENOUGH or len(taken) == AT_MOST:
+                return taken
+            taken.append(cases[turn]["id"])
+            with_wrong += any(f["stale"] for f in cases[turn]["facts"])
+    return taken
+
+
+def try_draft(draft: Path, folder: Path) -> list[str]:
+    """What is wrong with a draft (NAME.json with NAME.py next to it), and what its
+    checks say on both versions. It never says whether a quoted passage was edited:
+    that is the result of a method."""
+    case, lines = json.loads(draft.read_text(encoding="utf-8")), []
+    if case["id"] != draft.stem:
+        lines.append(f"The id is {case['id']}, the file is {draft.stem}")
+    for fact in case["facts"]:
+        text = collect.file_at(folder / case["project"], case["old"], fact["path"])
+        try:
+            collect.passage_with(text, fact["cited"])
+        except collect.QuoteError as exc:
+            lines.append(f"QUOTE {fact['id']}: {exc}")
+    old, new = (
+        oracle.run_version(case["id"], packages, draft.with_suffix(".py").resolve())
+        for packages in (case["packages"]["old"], case["packages"]["new"])
+    )
+    ids = {f["id"] for f in case["facts"]}
+    lines += [f"NO CHECK {i}" for i in sorted(ids - set(old))]
+    lines += [f"NO STATEMENT {i}" for i in sorted(set(old) - ids)]
+    for fact_id in old:
+        answer, why = oracle.verdict(old[fact_id], new[fact_id])
+        lines.append(f"{answer:8} {fact_id} {why or ''}".rstrip())
+    return lines
+
+
+def add_changes(folder: Path) -> list[str]:
+    """Fills in the release note and the edits. Prints only problems, for the same
+    reason as above."""
+    problems = []
+    for path in sorted(CASES.glob("*.json")):
+        case = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            case["changes"] = collect.changes_of(case, folder, PROJECTS)
+        except collect.QuoteError as exc:
+            problems.append(f"{case['id']}: {exc}")
+            continue
+        text = json.dumps(case, indent=2, ensure_ascii=False) + "\n"
+        path.write_text(text, encoding="utf-8", newline="\n")
+    return problems
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path, help="holds one git clone per project")
     parser.add_argument("--note", nargs=2, metavar=("PROJECT", "VERSION"))
+    parser.add_argument("--try", dest="draft", type=Path)
+    parser.add_argument("--collect", action="store_true")
     args = parser.parse_args()
+    if args.draft:
+        print("\n".join(try_draft(args.draft, args.folder)))
+        return
+    if args.collect:
+        problems = add_changes(args.folder)
+        print("\n".join(problems) or "Every case has its changes.")
+        return
     if args.note:
         project, version = args.note
         file = PROJECTS[project][1]
