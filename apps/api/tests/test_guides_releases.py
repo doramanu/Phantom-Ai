@@ -203,7 +203,7 @@ def github(monkeypatch):
         path = request.url.path
         if path.endswith(state.get("lost", "-")) and state["losses"]:
             state["losses"] -= 1
-            raise httpx.RemoteProtocolError("Server disconnected")
+            raise state.get("error", httpx.RemoteProtocolError("Server disconnected"))
         if path.endswith("/dispatches"):
             state["name"] = json.loads(request.content)["inputs"]["id"]
             return httpx.Response(state["dispatch"])
@@ -262,7 +262,7 @@ def test_job_is_started_followed_and_its_result_fetched(github):
 def test_a_lost_connection_is_tried_again_but_a_run_is_started_once(github):
     github |= {"lost": "/runs/7", "losses": 2}
     assert asyncio.run(runner.run_on_github({}, alive)) == {"tests": {}}
-    github["losses"] = 3
+    github["losses"] = 4
     with pytest.raises(RunnerError, match="could not be reached"):
         asyncio.run(runner.run_on_github({}, alive))
 
@@ -270,6 +270,19 @@ def test_a_lost_connection_is_tried_again_but_a_run_is_started_once(github):
     with pytest.raises(RunnerError, match="could not be reached"):
         asyncio.run(runner.run_on_github({}, alive))
     assert len(github["requests"]) == 1
+
+
+def test_a_run_that_was_never_sent_is_sent_again(github):
+    github |= {"lost": "/dispatches", "losses": 2}
+    github["error"] = httpx.ConnectTimeout("no connection")
+    assert asyncio.run(runner.run_on_github({}, alive)) == {"tests": {}}
+
+
+def test_a_lost_database_does_not_stop_the_waiting(github):
+    async def lost():
+        raise httpx.ReadTimeout("lost")
+
+    assert asyncio.run(runner.run_on_github({}, lost)) == {"tests": {}}
 
 
 def test_github_problems_are_explained(github):
