@@ -239,7 +239,10 @@ function Results({
           }))}
         />
       </header>
-      <Notice>{error}</Notice>
+      {/* The button that was pressed can be far down the page. */}
+      <div className="sticky top-4 z-20 empty:hidden">
+        <Notice>{error}</Notice>
+      </div>
       {check.status === "ready" && alarms > 0 && (
         <ReleaseForm
           run={run}
@@ -295,6 +298,7 @@ function Results({
                 const id = r.statement_id;
                 const fix = details.fixes.find((f) => f.statement_id === id);
                 const written = fix && ["ready", "opening", "opened"].includes(fix.status);
+                const lastFile = details.fixes.find((f) => f.path)?.path;
                 return (
                   <Alarm
                     key={id}
@@ -309,6 +313,7 @@ function Results({
                         fix={fix}
                         repos={details.pr_repos}
                         source={details.source}
+                        lastFile={lastFile}
                         busy={busy}
                         suggest={() => test("fixes", { statement_id: id })}
                         approve={(fix, repo, path) =>

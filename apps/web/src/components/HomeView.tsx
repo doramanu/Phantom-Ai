@@ -297,11 +297,21 @@ export default function HomeView({ data }: { data: HomeData }) {
             )}
           </div>
           {data.count > SHOWN && (
-            <p>
-              <Link href="/report" className={link}>
-                See the other {data.count - SHOWN} in the report
-              </Link>
-            </p>
+            <details>
+              <summary className={`w-fit cursor-pointer ${link}`}>
+                {data.count - SHOWN} more
+              </summary>
+              <ul className={`mt-4 ${rows}`}>
+                {problems.slice(SHOWN).map((p) => (
+                  <ProblemRow key={p.id} problem={p} />
+                ))}
+              </ul>
+              {data.count > problems.length && (
+                <p className="mt-4 text-sm text-muted-foreground">
+                  The other {data.count - problems.length} are on the pages of your guides.
+                </p>
+              )}
+            </details>
           )}
         </section>
       )}
