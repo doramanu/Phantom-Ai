@@ -27,6 +27,7 @@ RESULTS = {
     "doubted-corrections": ("refused", []),
     "code-examples": ("code_examples", []),
     "size-of-a-study": ("power", []),
+    "still-wrong-today": ("today", []),
 }
 
 

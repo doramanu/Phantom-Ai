@@ -1,0 +1,458 @@
+{
+  "looked_on": "2026-12-26",
+  "commits": {
+    "Kludex/uvicorn": "2a9369d442e16d565f51f70d3520dfd7cfcbc87b",
+    "PyCQA/isort": "39cbc1ddfde67f09eef04e56c65e9363a4da697a",
+    "Python-Markdown/markdown": "53dec7a62b2f6ef6d7714fc76a63f9b8f341779e",
+    "Textualize/rich": "7d1483398facc2a90e7dd247cf5a355980fb2d97",
+    "Textualize/textual": "f69e7d783f28bea326823a6a8d03ac7c2f4e6a18",
+    "agronholm/apscheduler": "9877a0335cd61b9407638a00e4ba1cb92bf12ea1",
+    "arrow-py/arrow": "2224255c4acc594d734cef0bbc83360452a67983",
+    "astral-sh/uv": "26bb5c78b06c26b55bf29f766eeb5ab703ad0f1d",
+    "encode/httpcore": "10a658221deb38a4c5b16db55ab554b0bf731707",
+    "encode/httpx": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+    "encode/starlette": "a82d6354056b4a4e6454d95868677077b7fbb60d",
+    "executablebooks/markdown-it-py": "08b742a244a729969f627d749039567b9f5789ed",
+    "fastapi/typer": "371946b2e2de36f765b4ba0d55191ede39b95be0",
+    "getsentry/responses": "4aa6ed215dd31386a3dc131410bab779d9b80983",
+    "giampaolo/psutil": "6cd3813ef66d6f71b7cad24f8d2a731b5a2ee50c",
+    "hynek/argon2-cffi": "5faaa4c335704e1323754db03ff447825007d092",
+    "hynek/svcs": "bbd38a7e3611d68b3240073e70dc3a46bca425af",
+    "lepture/mistune": "f7ec702edfc1ad5579a76f881238841af266d93c",
+    "marshmallow-code/apispec": "8b7c769163702480f46d2aa8964c604d828a13a5",
+    "marshmallow-code/webargs": "40fc5f2754983c021d99a1da667a32115ba05423",
+    "more-itertools/more-itertools": "dee080e17b6f9130c3e381f49578caa258e08a36",
+    "pallets-eco/blinker": "c3364059663df1ddce32799d6b1922af89a345f6",
+    "pallets/click": "fb0a8e1a6283e5267478120a6cc0a01909fff3b0",
+    "pallets/flask": "49943b5a94413a530761350f04e896f76e8d620e",
+    "pallets/jinja": "b09c8735acaa4c2672efd24a254c417c161c0ded",
+    "pallets/quart": "f60ff61dfa6011e2a43e3693256d737ffae6cfba",
+    "pallets/werkzeug": "48d43973bb934b4dd918a071f88c59deea84fdf0",
+    "pgjones/hypercorn": "0eca90f2ca825a74632a46b9bc060a203c387c71",
+    "psf/black": "f958484d6643629abad0bed06a971d19e323ad3e",
+    "psf/requests": "411597aec6a58dd07c89e27edfd3c092fc5a9cb8",
+    "pydantic/pydantic": "99d50aabed934136152734be418fe238c6448fa9",
+    "pygments/pygments": "63828af2ac2abb79f64e0d2b1626cd7a25968016",
+    "pypa/packaging": "219904a1428b96bf7031d11738dc45b42c241b2b",
+    "pypa/virtualenv": "63129fe2c1a9afa0d84cca0aa991a803ff9d19ce",
+    "pyparsing/pyparsing": "0c614e2d8a1d0d15e7b88b577dc71d0280210b0e",
+    "pytest-dev/pluggy": "0484f3b0ac17c056a1ddcb0edf1cde924146b63f",
+    "pytest-dev/pytest": "b252dc21da10c669486b2ace7b052a6b049b7e4b",
+    "pytest-dev/pytest-asyncio": "693a4584d97f56c8fa942318bbf38ed2fa65c677",
+    "pytest-dev/pytest-cov": "a8cb1260170754f2aff9022cfd252c488098e813",
+    "python-attrs/attrs": "bc28ba9b990378ae74de9243aba5adcad562f9f7",
+    "python-attrs/cattrs": "150d96fa9ed27bafd5e7be744e236e6e1efc214d",
+    "python-hyper/h2": "caff98003483e6cda7fa1e728d0016e56092c0ed",
+    "python-websockets/websockets": "52b100c233e58fd063a744d3eb0ad642ed2c10cc",
+    "theskumar/python-dotenv": "3343253353f8a1a3acef6b2563c8f9a5d3206a4c",
+    "tkem/cachetools": "e1d6511a04d61a819c61691965b5bbdc7511418c",
+    "tox-dev/filelock": "0abb92cf9e7529e9fce6d876fbe94ee08f680cac",
+    "tox-dev/platformdirs": "17cc55352f7b0392be5ef000e87e70afb51692fb",
+    "tox-dev/tox": "9b921f9cf49d0760f2b0281d2c639dd11ae9b79d",
+    "urllib3/urllib3": "31cfc875c52eafbbebc467673c4945fc5381d1db",
+    "wntrblm/nox": "b3689f1eb44a10b092bb97edf1ff3c0096d7fd7d"
+  },
+  "statements": {
+    "pilot": 29,
+    "practice": 23,
+    "exam": 17,
+    "second": 71
+  },
+  "standing": [
+    {
+      "group": "pilot",
+      "case": "flask-old-settings-removed",
+      "fact": "blinker-listed",
+      "repo": "pallets/flask",
+      "since": null,
+      "files": [
+        "docs/installation.rst"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "pilot",
+      "case": "httpx-default-encoding",
+      "fact": "auto-detect",
+      "repo": "encode/httpx",
+      "since": null,
+      "files": [
+        "docs/quickstart.md"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "pilot",
+      "case": "httpx-default-encoding",
+      "fact": "encoding-none",
+      "repo": "encode/httpx",
+      "since": null,
+      "files": [
+        "docs/quickstart.md"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "exam",
+      "case": "attrs-hash-argument-stays",
+      "fact": "hash-warning",
+      "repo": "python-attrs/attrs",
+      "since": "2024-08-06",
+      "files": [
+        "src/attr/_next_gen.py"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "exam",
+      "case": "jinja-deprecated-code-removed",
+      "fact": "with-extension",
+      "repo": "pallets/jinja",
+      "since": "2022-03-24",
+      "files": [
+        "docs/extensions.rst"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "exam",
+      "case": "jinja-deprecated-code-removed",
+      "fact": "autoescape-extension",
+      "repo": "pallets/jinja",
+      "since": "2022-03-24",
+      "files": [
+        "docs/extensions.rst"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "exam",
+      "case": "jinja-deprecated-code-removed",
+      "fact": "groupby-groups",
+      "repo": "pallets/jinja",
+      "since": "2022-03-24",
+      "files": [
+        "src/jinja2/filters.py"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "exam",
+      "case": "rich-text-tab-size",
+      "fact": "expand-default",
+      "repo": "Textualize/rich",
+      "since": "2023-07-29",
+      "files": [
+        "rich/text.py"
+      ],
+      "newest": "true again"
+    },
+    {
+      "group": "exam",
+      "case": "starlette-gzip-in-thread",
+      "fact": "only-options",
+      "repo": "encode/starlette",
+      "since": "2026-08-05",
+      "files": [
+        "docs/middleware.md"
+      ],
+      "newest": "unclear"
+    },
+    {
+      "group": "second",
+      "case": "apispec-default-metadata",
+      "fact": "get-ref",
+      "repo": "marshmallow-code/apispec",
+      "since": "2021-07-29",
+      "files": [
+        "src/apispec/core.py"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "arrow-zoneinfo-timezones",
+      "fact": "utc-tzinfo",
+      "repo": "arrow-py/arrow",
+      "since": "2025-10-18",
+      "files": [
+        "docs/guide.rst"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "arrow-zoneinfo-timezones",
+      "fact": "names-from-dateutil",
+      "repo": "arrow-py/arrow",
+      "since": "2025-10-18",
+      "files": [
+        "docs/guide.rst"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "h2-flow-control-and-headers",
+      "fact": "flow-control-error",
+      "repo": "python-hyper/h2",
+      "since": "2026-07-23",
+      "files": [
+        "src/h2/connection.py"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "httpcore-async-optional",
+      "fact": "both-interfaces",
+      "repo": "encode/httpcore",
+      "since": "2023-10-06",
+      "files": [
+        "docs/index.md",
+        "README.md"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "httpcore-async-optional",
+      "fact": "anyio-backend-asyncio",
+      "repo": "encode/httpcore",
+      "since": "2023-10-06",
+      "files": [
+        "docs/network-backends.md"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "httpcore-async-optional",
+      "fact": "pool-task-safe",
+      "repo": "encode/httpcore",
+      "since": "2023-10-06",
+      "files": [
+        "docs/connection-pools.md"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "httpcore-async-optional",
+      "fact": "async-pool-aclose",
+      "repo": "encode/httpcore",
+      "since": "2023-10-06",
+      "files": [
+        "docs/async.md"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "hypercorn-wsgi-and-asgi2",
+      "fact": "asgi2-supported",
+      "repo": "pgjones/hypercorn",
+      "since": "2022-08-29",
+      "files": [
+        "docs/index.rst"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "mistune-v3-redesign",
+      "fact": "link-method",
+      "repo": "lepture/mistune",
+      "since": "2023-06-08",
+      "files": [
+        "docs/upgrade.rst"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "pygments-html-quotes-literal",
+      "fact": "html-quot",
+      "repo": "pygments/pygments",
+      "since": "2026-08-17",
+      "files": [
+        "doc/docs/quickstart.rst"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "pygments-html-wrap-method",
+      "fact": "default-wrap",
+      "repo": "pygments/pygments",
+      "since": "2022-04-24",
+      "files": [
+        "pygments/formatters/html.py"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "pygments-html-wrap-method",
+      "fact": "custom-wrap",
+      "repo": "pygments/pygments",
+      "since": "2022-04-24",
+      "files": [
+        "pygments/formatters/html.py"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "pyparsing-legacy-name-warnings",
+      "fact": "warnings-off-switch",
+      "repo": "pyparsing/pyparsing",
+      "since": "2025-12-22",
+      "files": [
+        "docs/HowToUsePyparsing.rst"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "pyparsing-parse-errors-and-testing",
+      "fact": "line-numbers-match-debug",
+      "repo": "pyparsing/pyparsing",
+      "since": "2024-10-13",
+      "files": [
+        "docs/HowToUsePyparsing.rst"
+      ],
+      "newest": "true again"
+    },
+    {
+      "group": "second",
+      "case": "python-dotenv-list-format",
+      "fact": "list-output",
+      "repo": "theskumar/python-dotenv",
+      "since": "2022-09-03",
+      "files": [
+        "README.md"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "quart-werkzeug-exceptions-flashes",
+      "fact": "flashes-popped",
+      "repo": "pallets/quart",
+      "since": "2021-05-11",
+      "files": [
+        "src/quart/helpers.py"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "requests-chardet-prepared-proxies",
+      "fact": "prepared-ignores-environment",
+      "repo": "psf/requests",
+      "since": "2021-07-13",
+      "files": [
+        "docs/user/advanced.rst"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "tox-missing-interpreter-default",
+      "fact": "not-installed-skipped",
+      "repo": "tox-dev/tox",
+      "since": "2026-06-23",
+      "files": [
+        "docs/explanation.rst"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "uvicorn-websockets-default",
+      "fact": "ws-default-implementation",
+      "repo": "Kludex/uvicorn",
+      "since": "2026-07-04",
+      "files": [
+        "docs/concepts/websockets.md"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "virtualenv-xonsh-activator",
+      "fact": "linux-activators",
+      "repo": "pypa/virtualenv",
+      "since": "2026-04-27",
+      "files": [
+        "docs/plugin/tutorial.rst",
+        "docs/tutorial/getting-started.rst"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "webargs-argument-passing",
+      "fact": "kwargs-same-parameters",
+      "repo": "marshmallow-code/webargs",
+      "since": "2023-07-11",
+      "files": [
+        "src/webargs/core.py"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "webargs-argument-passing",
+      "fact": "argmap-types",
+      "repo": "marshmallow-code/webargs",
+      "since": "2023-07-11",
+      "files": [
+        "src/webargs/core.py"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "webargs-async-decorators",
+      "fact": "aiohttp-generator-coroutines",
+      "repo": "marshmallow-code/webargs",
+      "since": "2022-07-11",
+      "files": [
+        "docs/framework_support.rst"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "werkzeug-form-limit-cache-control",
+      "fact": "pbkdf2-default",
+      "repo": "pallets/werkzeug",
+      "since": "2024-10-31",
+      "files": [
+        "src/werkzeug/security.py"
+      ],
+      "newest": "wrong"
+    },
+    {
+      "group": "second",
+      "case": "werkzeug-json-cookies-auth",
+      "fact": "dump-cookie-path",
+      "repo": "pallets/werkzeug",
+      "since": "2023-04-25",
+      "files": [
+        "src/werkzeug/sansio/response.py"
+      ],
+      "newest": "true again"
+    }
+  ],
+  "left_out": {
+    "flask-old-settings-removed/blinker-listed": "The same words now stand in the list of required packages, where they are right",
+    "attrs-hash-argument-stays/hash-warning": "The sentence only says \"deprecated\", which is still so. The warning it stood for is gone",
+    "apispec-default-metadata/get-ref": "The text moved along with the function and is right there",
+    "mistune-v3-redesign/link-method": "It shows the old version on purpose, in a guide for upgrading",
+    "virtualenv-xonsh-activator/linux-activators": "An example of an output, which shows its old versions itself",
+    "jinja-deprecated-code-removed/groupby-groups": "The same text explains the exception further down"
+  }
+}

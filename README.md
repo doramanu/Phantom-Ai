@@ -24,6 +24,10 @@ sentence that becomes wrong **although nobody touched the text it came from**:
 Watching the original text for edits misses this, because that text did not change. In a
 small test on 12 real software changes, it missed 9 of 29 wrong statements.
 
+Such mistakes stay for years. Of 140 guide sentences that a release had made wrong, 25 still
+stand word for word in today's guides of 15 well-known projects, and are still wrong. The
+middle one is 3 years old ([how this was counted](docs/STILL_WRONG_TODAY.md)).
+
 ## What Phantom does
 
 ```mermaid
@@ -114,6 +118,7 @@ statements, it is **not proven** that Phantom finds more than watching the cited
 [Practice results](docs/PRACTICE_RESULTS.md) ·
 [Pilot results](docs/PILOT_RESULTS.md) ·
 [How the true answers were made](docs/DRIFT_ANSWERS.md) ·
+[Wrong sentences that still stand today](docs/STILL_WRONG_TODAY.md) ·
 [Closest related work](docs/ROADMAP.md#closest-work-to-read-before-claiming-anything-is-new)
 
 ## How it is built
