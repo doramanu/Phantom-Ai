@@ -4,6 +4,7 @@ user filters on user_id)."""
 from datetime import UTC, datetime
 
 from app.services.guides.check_store import CheckRunning, _write
+from app.services.guides.read_back import CLOSED
 from app.services.guides.store import _stuck_before, _table
 
 FIELDS = (
@@ -44,7 +45,8 @@ def get(fix_id: str, user_id: str) -> dict | None:
 
 
 def replace(check_id: str, statement_id: str, user_id: str, old: str) -> dict | None:
-    """A new fix in place of a finished one. None if one is busy or already opened."""
+    """A new fix in place of a finished one, or of one whose pull request was closed.
+    None if one is busy or in a pull request."""
     (
         _table("guide_fixes")
         .delete()
@@ -53,6 +55,7 @@ def replace(check_id: str, statement_id: str, user_id: str, old: str) -> dict | 
         .eq("user_id", user_id)
         .or_(
             "status.in.(ready,rejected,failed),"
+            f'and(status.eq.opened,note.eq."{CLOSED}"),'
             f'and(status.eq.writing,started_at.lt."{_stuck_before()}")'
         )
         .execute()

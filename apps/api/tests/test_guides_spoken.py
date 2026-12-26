@@ -180,7 +180,24 @@ def test_what_waits_in_a_pull_request_needs_nobody(report):
     report.jobs, report.by_hand = [], by_hand(report, fix="opened")[:1]
     said = ask("what changed")["say"]
     assert said.startswith("Nothing needs you right now.")
-    assert "every correction waits in a pull request" in said
+    assert "every correction is in a pull request" in said
+
+
+def test_a_closed_pull_request_needs_the_user_again(report):
+    report.fix["note"] = spoken.CLOSED
+    report.jobs, report.by_hand = [], by_hand(report, fix="opened")[:1]
+    assert ask("what changed")["say"].startswith("1 report needs you.")
+    said = ask("read the first problem")["say"]
+    assert said.endswith("This pull request was closed without merging.")
+
+
+@pytest.mark.parametrize("night", [True, False])
+def test_the_first_problem_is_one_that_still_needs_the_user(report, night):
+    if night:
+        report.fix["status"] = "opened"
+    else:
+        report.jobs, report.by_hand = [], by_hand(report, fix="opened")
+    assert "Untested." in ask("read the first problem")["say"]
 
 
 def test_guides_of_both_kinds_are_told_one_after_the_other(report):
@@ -270,7 +287,8 @@ def test_follow_up_questions(report):
 )
 def test_the_state_of_a_fix_is_said(report, change, said):
     report.fix |= change
-    assert said in ask("what is the fix")["say"]
+    item = {"job_id": JOB, "statement_id": THREE}
+    assert said in ask("what is the fix", item)["say"]
 
 
 def test_nothing_can_be_approved_by_voice(report):

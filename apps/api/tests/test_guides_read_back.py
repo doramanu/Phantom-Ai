@@ -12,7 +12,13 @@ import pytest
 
 from app.routes import checks as check_routes
 from app.routes import fixes as routes
-from app.services.guides import github_pr, problems, read_back
+from app.services.guides import (
+    fix_store,
+    github_api,
+    github_pr,
+    problems,
+    read_back,
+)
 from app.services.guides.github_pr import PullError
 
 USER = "11111111-1111-1111-1111-111111111111"
@@ -98,6 +104,7 @@ class GitHub:
 def github(monkeypatch):
     hub, client = GitHub(), httpx.AsyncClient
     monkeypatch.setattr(read_back, "AGAIN_AFTER_S", 0)
+    monkeypatch.setattr(github_api, "PAUSES_S", (0, 0, 0))
     monkeypatch.setattr(github_pr.settings, "GITHUB_PR_TOKEN", "secret")
     monkeypatch.setattr(github_pr.settings, "GITHUB_PR_REPOS", "me/docs")
     monkeypatch.setattr(github_pr.settings, "OWNER_EMAIL", "tester@example.com")
@@ -123,6 +130,56 @@ def test_an_untouched_pull_request_is_right_and_only_read(github):
     assert look(url) == read_back.ARRIVED
     assert read_back.state(look(url)) == "right"
     assert {r.method for r in github.requests} == {"GET"}
+
+
+def test_a_short_problem_at_github_is_waited_out(github, monkeypatch):
+    real, left = github.reply, [2]
+
+    def shaky(request):
+        if request.method == "GET" and left[0]:
+            left[0] -= 1
+            return httpx.Response(502)
+        return real(request)
+
+    monkeypatch.setattr(github, "reply", shaky)
+    assert open_it().endswith("/pull/1") and left == [0]
+
+
+def test_writing_is_never_repeated_when_it_may_have_worked(github, monkeypatch):
+    real, posts = github.reply, []
+
+    def lost(request):
+        if request.method == "POST" and request.url.path.endswith("/pulls"):
+            posts.append(request)
+            raise httpx.ReadTimeout("lost")
+        return real(request)
+
+    monkeypatch.setattr(github, "reply", lost)
+    with pytest.raises(PullError, match="could not be reached"):
+        open_it()
+    assert len(posts) == 1
+
+
+def test_who_has_to_do_something():
+    def fix(status, note=None):
+        return {"status": status, "note": note}
+
+    waits = [fix("opened", n) for n in (None, read_back.ARRIVED, "It is wrong")]
+    assert all(read_back.in_review(f) and not read_back.needs_user(f) for f in waits)
+    closed, merged = fix("opened", read_back.CLOSED), fix("opened", read_back.MERGED)
+    assert read_back.needs_user(closed) and not read_back.in_review(closed)
+    assert not read_back.needs_user(merged) and not read_back.in_review(merged)
+    assert read_back.needs_user(None) and read_back.needs_user(fix("ready"))
+
+
+def test_after_a_closed_pull_request_another_correction_can_be_written(monkeypatch):
+    table = MagicMock()
+    monkeypatch.setattr(fix_store, "_table", lambda _name: table)
+    fix_store.replace(CHECK, "s", USER, OLD)
+    query = table.delete.return_value.eq.return_value.eq.return_value.eq.return_value
+    (condition,) = query.or_.call_args.args
+    assert f'and(status.eq.opened,note.eq."{read_back.CLOSED}")' in condition
+    assert "opened" not in condition.replace("status.eq.opened,note", "")
 
 
 def test_later_work_on_the_main_branch_does_not_matter(github):

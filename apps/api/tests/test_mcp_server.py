@@ -10,7 +10,7 @@ import pytest
 from mcp import Client
 
 from app import mcp_server
-from app.services.guides import problems
+from app.services.guides import problems, read_back
 from app.services.rag.embeddings import EmbeddingError
 from app.services.rag.retrieval import Hit
 
@@ -240,6 +240,14 @@ def test_what_was_read_or_waits_for_review_is_not_asked_again(rows, jobs):
             "trouble": None,
         }
     ]
+
+
+def test_a_closed_pull_request_is_a_problem_again_and_a_merged_one_is_not(rows, jobs):
+    rows["guide_watches"][0]["looked_at"] = None
+    for note, count in ((read_back.CLOSED, 1), (read_back.MERGED, 0)):
+        rows["guide_fixes"] = [fixed(status="opened", pr_url="u", note=note)]
+        home = problems.overview(ME)
+        assert (home["count"], home["in_review"]) == (count, [])
 
 
 def test_the_home_page_needs_a_login(anon_client):
