@@ -1,0 +1,92 @@
+{
+  "id": "werkzeug-json-cookies-auth",
+  "source": "https://github.com/pallets/werkzeug/compare/2.2.3...2.3.0",
+  "license": "BSD-3-Clause, Copyright 2007 Pallets",
+  "project": "werkzeug",
+  "old": "2.2.3",
+  "new": "2.3.0",
+  "released": "2023-04-25",
+  "packages": {
+    "old": [
+      "werkzeug==2.2.3"
+    ],
+    "new": [
+      "werkzeug==2.3.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "Version 2.3.0\n-------------\n\nReleased 2023-04-25\n\n-   Drop support for Python 3.7. :pr:`2648`\n-   Remove previously deprecated code. :pr:`2592`\n-   Passing bytes where strings are expected is deprecated, as well as the ``charset``\n    and ``errors`` parameters in many places. Anywhere that was annotated, documented,\n    or tested to accept bytes shows a warning. Removing this artifact of the transition\n    from Python 2 to 3 removes a significant amount of overhead in instance checks and\n    encoding cycles. In general, always work with UTF-8, the modern HTML, URL, and HTTP\n    standards all strongly recommend this. :issue:`2602`\n-   Deprecate the ``werkzeug.urls`` module, except for the ``uri_to_iri`` and\n    ``iri_to_uri`` functions. Use the ``urllib.parse`` library instead. :issue:`2600`\n-   Update which characters are considered safe when using percent encoding in URLs,\n    based on the WhatWG URL Standard. :issue:`2601`\n-   Update which characters are considered safe when using percent encoding for Unicode\n    filenames in downloads. :issue:`2598`\n-   Deprecate the ``safe_conversion`` parameter of ``iri_to_uri``. The ``Location``\n    header is converted to IRI using the same process as everywhere else. :issue:`2609`\n-   Deprecate ``werkzeug.wsgi.make_line_iter`` and ``make_chunk_iter``. :pr:`2613`\n-   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.\n    :pr:`2574`\n-   ``Request.get_json()`` will raise a ``415 Unsupported Media Type`` error if the\n    ``Content-Type`` header is not ``application/json``, instead of a generic 400.\n    :issue:`2550`\n-   A URL converter's ``part_isolating`` defaults to ``False`` if its ``regex`` contains\n    a ``/``. :issue:`2582`\n-   A custom converter's regex can have capturing groups without breaking the router.\n    :pr:`2596`\n-   The reloader can pick up arguments to ``python`` like ``-X dev``, and does not\n    require heuristics to determine how to reload the command. Only available\n    on Python >= 3.10. :issue:`2589`\n-   The Watchdog reloader ignores file opened events. Bump the minimum version of\n    Watchdog to 2.3.0. :issue:`2603`\n-   When using a Unix socket for the development server, the path can start with a dot.\n    :issue:`2595`\n-   Increase default work factor for PBKDF2 to 600,000 iterations. :issue:`2611`\n-   ``parse_options_header`` is 2-3 times faster. It conforms to :rfc:`9110`, some\n    invalid parts that were previously accepted are now ignored. :issue:`1628`\n-   The ``is_filename`` parameter to ``unquote_header_value`` is deprecated. :pr:`2614`\n-   Deprecate the ``extra_chars`` parameter and passing bytes to ``quote_header_value``,\n    the ``allow_token`` parameter to ``dump_header``, and the ``cls`` parameter and\n    passing bytes to ``parse_dict_header``. :pr:`2618`\n-   Improve ``parse_accept_header`` implementation. Parse according to :rfc:`9110`.\n    Discard items with invalid ``q`` values. :issue:`1623`\n-   ``quote_header_value`` quotes the empty string. :pr:`2618`\n-   ``dump_options_header`` skips ``None`` values rather than using a bare key.\n    :pr:`2618`\n-   ``dump_header`` and ``dump_options_header`` will not quote a value if the key ends\n    with an asterisk ``*``.\n-   ``parse_dict_header`` will decode values with charsets. :pr:`2618`\n-   Refactor the ``Authorization`` and ``WWWAuthenticate`` header data structures.\n    :issue:`1769`, :pr:`2619`\n\n    -   Both classes have ``type``, ``parameters``, and ``token`` attributes. The\n        ``token`` attribute supports auth schemes that use a single opaque token rather\n        than ``key=value`` parameters, such as ``Bearer``.\n    -   Neither class is a ``dict`` anymore, although they still implement getting,\n        setting, and deleting ``auth[key]`` and ``auth.key`` syntax, as well as\n        ``auth.get(key)`` and ``key in auth``.\n    -   Both classes have a ``from_header`` class method. ``parse_authorization_header``\n        and ``parse_www_authenticate_header`` are deprecated.\n    -   The methods ``WWWAuthenticate.set_basic`` and ``set_digest`` are deprecated.\n        Instead, an instance should be created and assigned to\n        ``response.www_authenticate``.\n    -   A list of instances can be assigned to ``response.www_authenticate`` to set\n        multiple header values. However, accessing the property only returns the first\n        instance.\n\n-   Refactor ``parse_cookie`` and ``dump_cookie``. :pr:`2637`\n\n    -   ``parse_cookie`` is up to 40% faster, ``dump_cookie`` is up to 60% faster.\n    -   Passing bytes to ``parse_cookie`` and ``dump_cookie`` is deprecated. The\n        ``dump_cookie`` ``charset`` parameter is deprecated.\n    -   ``dump_cookie`` allows ``domain`` values that do not include a dot ``.``, and\n        strips off a leading dot.\n    -   ``dump_cookie`` does not set ``path=\"/\"`` unnecessarily by default.\n\n-   Refactor the test client cookie implementation. :issue:`1060, 1680`\n\n    -   The ``cookie_jar`` attribute is deprecated. ``http.cookiejar`` is no longer used\n        for storage.\n    -   Domain and path matching is used when sending cookies in requests. The\n        ``domain`` and ``path`` parameters default to ``localhost`` and ``/``.\n    -   Added a ``get_cookie`` method to inspect cookies.\n    -   Cookies have ``decoded_key`` and ``decoded_value`` attributes to match what the\n        app sees rather than the encoded values a client would see.\n    -   The first positional ``server_name`` parameter to ``set_cookie`` and\n        ``delete_cookie`` is deprecated. Use the ``domain`` parameter instead.\n    -   Other parameters to ``delete_cookie`` besides ``domain``, ``path``, and\n        ``value`` are deprecated.\n\n-   If ``request.max_content_length`` is set, it is checked immediately when accessing\n    the stream, and while reading from the stream in general, rather than only during\n    form parsing. :issue:`1513`\n-   The development server, which must not be used in production, will exhaust the\n    request stream up to 10GB or 1000 reads. This allows clients to see a 413 error if\n    ``max_content_length`` is exceeded, instead of a \"connection reset\" failure.\n    :pr:`2620`\n-   The development server discards header keys that contain underscores ``_``, as they\n    are ambiguous with dashes ``-`` in WSGI. :pr:`2622`\n-   ``secure_filename`` looks for more Windows reserved file names. :pr:`2623`\n-   Update type annotation for ``best_match`` to make ``default`` parameter clearer.\n    :issue:`2625`\n-   Multipart parser handles empty fields correctly. :issue:`2632`\n-   The ``Map`` ``charset`` parameter and ``Request.url_charset`` property are\n    deprecated. Percent encoding in URLs must always represent UTF-8 bytes. Invalid\n    bytes are left percent encoded rather than replaced. :issue:`2602`\n-   The ``Request.charset``, ``Request.encoding_errors``, ``Response.charset``, and\n    ``Client.charset`` attributes are deprecated. Request and response data must always\n    use UTF-8. :issue:`2602`\n-   Header values that have charset information only allow ASCII, UTF-8, and ISO-8859-1.\n    :pr:`2614, 2641`\n-   Update type annotation for ``ProfilerMiddleware`` ``stream`` parameter.\n    :issue:`2642`\n-   Use postponed evaluation of annotations. :pr:`2644`\n-   The development server escapes ASCII control characters in decoded URLs before\n    logging the request to the terminal. :pr:`2652`\n-   The ``FormDataParser`` ``parse_functions`` attribute and ``get_parse_func`` method,\n    and the invalid ``application/x-url-encoded`` content type, are deprecated.\n    :pr:`2653`\n-   ``generate_password_hash`` supports scrypt. Plain hash methods are deprecated, only\n    scrypt and pbkdf2 are supported. :issue:`2654`"
+    },
+    {
+      "path": "src/werkzeug/wrappers/request.py",
+      "before": "        If the request content type is not ``application/json``, this\n        will raise a 400 Bad Request error.",
+      "after": "        If the request content type is not ``application/json``, this\n        will raise a 415 Unsupported Media Type error."
+    },
+    {
+      "path": "src/werkzeug/test.py",
+      "before": "    def set_cookie(\n        self,\n        server_name: str,\n        key: str,\n        value: str = \"\",\n        max_age: t.Optional[t.Union[timedelta, int]] = None,\n        expires: t.Optional[t.Union[str, datetime, int, float]] = None,\n        path: str = \"/\",\n        domain: t.Optional[str] = None,\n        secure: bool = False,\n        httponly: bool = False,\n        samesite: t.Optional[str] = None,\n        charset: str = \"utf-8\",\n    ) -> None:\n        \"\"\"Sets a cookie in the client's cookie jar.  The server name\n        is required and has to match the one that is also passed to\n        the open call.\n        \"\"\"\n        assert self.cookie_jar is not None, \"cookies disabled\"\n        header = dump_cookie(\n            key,\n            value,\n            max_age,\n            expires,\n            path,\n            domain,\n            secure,\n            httponly,\n            charset,\n            samesite=samesite,\n        )\n        environ = create_environ(path, base_url=f\"http://{server_name}\")\n        headers = [(\"Set-Cookie\", header)]\n        self.cookie_jar.extract_wsgi(environ, headers)",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "json-content-type",
+      "text": "Reading Request.json raises a 400 Bad Request error if the request content type is not application/json.",
+      "path": "src/werkzeug/wrappers/request.py",
+      "cited": "If the request content type is not ``application/json``, this will raise a 400 Bad Request error.",
+      "stale": true
+    },
+    {
+      "id": "dump-cookie-path",
+      "text": "By default, a cookie made with dump_cookie spans the whole domain.",
+      "path": "src/werkzeug/http.py",
+      "cited": ":param path: limits the cookie to a given path, per default it will span the whole domain.",
+      "stale": true
+    },
+    {
+      "id": "client-cookie-server",
+      "text": "The test client's set_cookie method requires a server name.",
+      "path": "src/werkzeug/test.py",
+      "cited": "Sets a cookie in the client's cookie jar.  The server name is required and has to match the one that is also passed to the open call.",
+      "stale": true
+    },
+    {
+      "id": "set-basic-auth",
+      "text": "Calling response.www_authenticate.set_basic(\"My protected resource\") sets the WWW-Authenticate header to Basic realm=\"My protected resource\".",
+      "path": "docs/quickstart.rst",
+      "cited": ">>> response.www_authenticate.set_basic(\"My protected resource\") >>> response.headers['www-authenticate'] 'Basic realm=\"My protected resource\"'",
+      "stale": false
+    },
+    {
+      "id": "json-force",
+      "text": "With force=True, Request.get_json ignores the mimetype and always tries to parse JSON.",
+      "path": "src/werkzeug/wrappers/request.py",
+      "cited": ":param force: Ignore the mimetype and always try to parse JSON.",
+      "stale": false
+    },
+    {
+      "id": "json-silent",
+      "text": "With silent=True, Request.get_json returns None instead of raising mimetype and parsing errors.",
+      "path": "src/werkzeug/wrappers/request.py",
+      "cited": ":param silent: Silence mimetype and parsing errors, and return ``None`` instead.",
+      "stale": false
+    },
+    {
+      "id": "cookie-sync-expires",
+      "text": "dump_cookie automatically sets expires if max_age is defined but expires is not.",
+      "path": "src/werkzeug/http.py",
+      "cited": ":param sync_expires: automatically set expires if max_age is defined but expires not.",
+      "stale": false
+    },
+    {
+      "id": "parse-cookie-repeated",
+      "text": "If parse_cookie finds the same key several times, the resulting MultiDict has the first value first, and all values can be retrieved with getlist.",
+      "path": "src/werkzeug/http.py",
+      "cited": "The same key can be provided multiple times, the values are stored in-order. The default :class:`MultiDict` will have the first value first, and all values can be retrieved with :meth:`MultiDict.getlist`.",
+      "stale": false
+    }
+  ]
+}

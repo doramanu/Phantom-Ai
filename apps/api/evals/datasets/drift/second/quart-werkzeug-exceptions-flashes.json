@@ -1,0 +1,102 @@
+{
+  "id": "quart-werkzeug-exceptions-flashes",
+  "source": "https://github.com/pallets/quart/compare/0.14.1...0.15.0",
+  "license": "MIT, Copyright P G Jones 2017",
+  "project": "quart",
+  "old": "0.14.1",
+  "new": "0.15.0",
+  "released": "2021-05-11",
+  "packages": {
+    "old": [
+      "quart==0.14.1",
+      "werkzeug==2.0.3",
+      "jinja2==3.0.3",
+      "itsdangerous==2.0.1",
+      "click==8.0.4",
+      "hypercorn==0.11.2"
+    ],
+    "new": [
+      "quart==0.15.0",
+      "werkzeug==2.0.3",
+      "jinja2==3.0.3",
+      "itsdangerous==2.0.1",
+      "click==8.0.4",
+      "hypercorn==0.11.2"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.md",
+      "before": "",
+      "after": "## Version 0.15.0\n\nReleased 2021-05-11\n\n- Add the `quart routes` to output the routes in the app.\n- Add the ability to close websocket connections with a reason if supported by\n  the server.\n- Revert `AppContext` lifespan interaction change in 0.14. It is not possible to\n  introduce this and match Flask's `g` usage.\n- Add syntactic sugar for route registration allowing `app.get`, `app.post`,\n  etc. for app and blueprint instances.\n- Support handlers returning a Werkzeug `Response`.\n- Remove Quart's exceptions and use Werkzeug's. This may cause incompatibility\n  to fix import from `werkzeug.exceptions` instead of `quart.exceptions`.\n- Switch to Werkzeug's locals and Sans-IO wrappers.\n- Allow for files to be sent via test client, via a `files` argument.\n- Make the `NoAppException` clearer.\n- Support nested blueprints.\n- Support `while_serving` functionality.\n- Correct routing host case matching.\n- Cache flashed message on `request.flashes`.\n- Fix debug defaults and overrides using `run`.\n- Adopt Werkzeug's timestamp parsing.\n- Only show the traceback response if propagating exceptions.\n- Fix unhandled exception handling.\n- Support `url_for` in websocket contexts.\n- Fix cookie jar handling in test client.\n- Support `SERVER_NAME` configuration for the `run` method.\n- Correctly support `root_paths`.\n- Support str and bytes streamed responses.\n- Match Flask and consume the raw data when form parsing."
+    },
+    {
+      "path": "src/quart/exceptions.py",
+      "before": "    This can be used either with a status code (with optional\n    description and name) or with a Response object. The latter allows\n    for an abort (after response functions etc aren't called) with a\n    custom response.",
+      "after": ""
+    },
+    {
+      "path": "docs/how_to_guides/startup_shutdown.rst",
+      "before": "Quart's test client works on a request lifespan and hence does not\ncall ``before_serving`` or ``after_serving`` functions. Instead\nQuart's test app can be used, for example",
+      "after": "Quart's test client works on a request lifespan and hence does not\ncall ``before_serving``, or ``after_serving`` functions, nor advance\nthe ``while_sering`` generator. Instead Quart's test app can be used,\nfor example"
+    }
+  ],
+  "facts": [
+    {
+      "id": "abort-name",
+      "text": "abort can be used with a status code together with an optional description and an optional name, or with a Response object.",
+      "path": "src/quart/exceptions.py",
+      "cited": "This can be used either with a status code (with optional description and name) or with a Response object.",
+      "stale": true
+    },
+    {
+      "id": "flashes-popped",
+      "text": "get_flashed_messages pops all messages even when category_filter is used, but returns only those that match the filter.",
+      "path": "src/quart/helpers.py",
+      "cited": "Note that caution is required for usage of ``category_filter`` as all messages will be popped, but only those matching the filter returned.",
+      "stale": true
+    },
+    {
+      "id": "serving-app-context",
+      "text": "The functions decorated with before_serving and after_serving are called within the app context, so current_app and g can be used in them.",
+      "path": "docs/how_to_guides/startup_shutdown.rst",
+      "cited": "The decorated functions are all called within the app context, allowing ``current_app`` and ``g`` to be used.",
+      "stale": false
+    },
+    {
+      "id": "host-matching",
+      "text": "With host matching enabled, a route with an explicit host only matches requests whose host header matches, and other requests get a 404.",
+      "path": "docs/how_to_guides/routing.rst",
+      "cited": "This results in the routes only matching if the host header matches, for example ``host='quart.com'`` will allow the route to match any request with a host header of ``quart.com`` and otherwise 404.",
+      "stale": false
+    },
+    {
+      "id": "websocket-only-400",
+      "text": "If only a websocket route is defined for a path, Quart answers an HTTP request to it with 400 Bad Request rather than 404.",
+      "path": "docs/how_to_guides/websockets.rst",
+      "cited": "If the http definition is absent Quart will respond with a 400, Bad Request, response for requests to the missing route (rather than a 404).",
+      "stale": false
+    },
+    {
+      "id": "websocket-response-raised",
+      "text": "If a websocket route returns a response, the test client raises a WebsocketResponse exception that has a response attribute.",
+      "path": "docs/how_to_guides/websockets.rst",
+      "cited": "If the websocket route returns a response the test_client will raise a :class:`~quart.testing.WebsocketResponse` exception with a :attr:`~quart.testing.WebsocketResponse.response` attribute.",
+      "stale": false
+    },
+    {
+      "id": "test-client-no-lifespan",
+      "text": "The test client does not call before_serving or after_serving functions, but the test app can be used for that.",
+      "path": "docs/how_to_guides/startup_shutdown.rst",
+      "cited": "Quart's test client works on a request lifespan and hence does not call ``before_serving`` or ``after_serving`` functions. Instead Quart's test app can be used, for example",
+      "stale": false
+    },
+    {
+      "id": "dict-is-json",
+      "text": "A route that returns only a dict produces an application/json response.",
+      "path": "docs/reference/response_values.rst",
+      "cited": "A solitary dict return indicates that you intend to return json, ``application/json``.",
+      "stale": false
+    }
+  ]
+}

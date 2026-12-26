@@ -1,0 +1,75 @@
+{
+  "id": "itsdangerous-lazy-sha1",
+  "source": "https://github.com/pallets/itsdangerous/compare/2.1.2...2.2.0",
+  "license": "BSD-3-Clause, Copyright 2011 Pallets",
+  "project": "itsdangerous",
+  "old": "2.1.2",
+  "new": "2.2.0",
+  "released": "2024-04-16",
+  "packages": {
+    "old": [
+      "itsdangerous==2.1.2"
+    ],
+    "new": [
+      "itsdangerous==2.2.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "Version 2.2.0\n-------------\n\nReleased 2024-04-16\n\n-   Drop support for Python 3.7. :pr:`372`\n-   Use modern packaging metadata with ``pyproject.toml`` instead of ``setup.cfg``.\n    :pr:`326`\n-   Use ``flit_core`` instead of ``setuptools`` as build backend.\n-   Deprecate the ``__version__`` attribute. Use feature detection, or\n    ``importlib.metadata.version(\"itsdangerous\")``, instead. :issue:`371`\n-   ``Serializer`` and the return type of ``dumps`` is generic for type checking.\n    By default it is ``Serializer[str]`` and ``dumps`` returns a ``str``. If a\n    different ``serializer`` argument is given, it will try to infer the return\n    type of its ``dumps`` method. :issue:`347`\n-   The default ``hashlib.sha1`` may not be available in FIPS builds. Don't\n    access it at import time so the developer has time to change the default.\n    :issue:`375`"
+    }
+  ],
+  "facts": [
+    {
+      "id": "default-digest",
+      "text": "The default digest method of a signer is `hashlib.sha1`.",
+      "path": "docs/concepts.rst",
+      "cited": "A signer is configured with a ``digest_method``, a hash function that is used as an intermediate step when generating the HMAC signature. The default method is :func:`hashlib.sha1`.",
+      "stale": false
+    },
+    {
+      "id": "dumps-type",
+      "text": "`Serializer.dumps` returns bytes or text, depending on what the internal serializer produces.",
+      "path": "src/itsdangerous/serializer.py",
+      "cited": "The return value can be either a byte or unicode string depending on the format of the internal serializer.",
+      "stale": false
+    },
+    {
+      "id": "other-serializer",
+      "text": "The `serializer` argument of `Serializer` takes an object with `dumps` and `loads` methods, and the default is `json`.",
+      "path": "src/itsdangerous/serializer.py",
+      "cited": ":param serializer: An object that provides ``dumps`` and ``loads`` methods for serializing data to a string. Defaults to :attr:`default_serializer`, which defaults to :mod:`json`.",
+      "stale": false
+    },
+    {
+      "id": "fallback-sha1",
+      "text": "A serializer that signs with SHA-512 and has a fallback signer for SHA-1 accepts signatures made with either of them.",
+      "path": "docs/serializer.rst",
+      "cited": "For example, this is a serializer that signs using SHA-512, but will unsign using either SHA-512 or SHA-1:",
+      "stale": false
+    },
+    {
+      "id": "key-rotation",
+      "text": "If you pass a list of keys, the last one is used for signing, and all of them are tried when a signature is checked.",
+      "path": "docs/concepts.rst",
+      "cited": "Instead of passing a single key, you can pass a list of keys, oldest to newest. When signing the last (newest) key will be used, and when validating each key will be tried from newest to oldest before raising a validation error.",
+      "stale": false
+    },
+    {
+      "id": "salt-contexts",
+      "text": "Only a serializer with the same salt can load the data.",
+      "path": "docs/concepts.rst",
+      "cited": "Only the serializer with the same salt can load the data.",
+      "stale": false
+    },
+    {
+      "id": "loads-unsafe",
+      "text": "`loads_unsafe` returns a tuple whose first item is a boolean that tells whether the signature was correct.",
+      "path": "docs/serializer.rst",
+      "cited": "The first item in the returned tuple is a boolean that indicates if the signature was correct.",
+      "stale": false
+    }
+  ]
+}

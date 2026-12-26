@@ -72,7 +72,9 @@ def file_at(repo: Path, tag: str, path: str) -> str:
 def changes_of(case: dict, folder: Path, projects: dict = PROJECTS) -> list[dict]:
     repo, notes = folder / case["project"], projects[case["project"]][1]
     version = case["new"].split("-")[-1].removeprefix("v")
-    note = note_of(git(repo, "show", f"HEAD:{notes}"), version)
+    text = git(repo, "show", f"HEAD:{notes}")
+    # A tag 3.7 may have the heading 3.7.0.
+    note = note_of(text, version) or note_of(text, f"{version}.0")
     if not note:
         raise QuoteError(f"{case['id']}: no release note")
     changes = [{"path": notes, "before": "", "after": note}]

@@ -1,0 +1,97 @@
+{
+  "id": "requests-chardet-prepared-proxies",
+  "source": "https://github.com/psf/requests/compare/v2.25.1...v2.26.0",
+  "license": "Apache-2.0, Copyright 2019 Kenneth Reitz",
+  "project": "requests",
+  "old": "v2.25.1",
+  "new": "v2.26.0",
+  "released": "2021-07-13",
+  "packages": {
+    "old": [
+      "requests==2.25.1"
+    ],
+    "new": [
+      "requests==2.26.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "HISTORY.md",
+      "before": "",
+      "after": "2.26.0 (2021-07-13)\n-------------------\n\n**Improvements**\n\n- Requests now supports Brotli compression, if either the `brotli` or\n  `brotlicffi` package is installed. (#5783)\n\n- `Session.send` now correctly resolves proxy configurations from both\n  the Session and Request. Behavior now matches `Session.request`. (#5681)\n\n**Bugfixes**\n\n- Fixed a race condition in zip extraction when using Requests in parallel\n  from zip archive. (#5707)\n\n**Dependencies**\n\n- Instead of `chardet`, use the MIT-licensed `charset_normalizer` for Python3\n  to remove license ambiguity for projects bundling requests. If `chardet`\n  is already installed on your machine it will be used instead of `charset_normalizer`\n  to keep backwards compatibility. (#5797)\n\n  You can also install `chardet` while installing requests by\n  specifying `[use_chardet_on_py3]` extra as follows:\n\n    ```shell\n    pip install \"requests[use_chardet_on_py3]\"\n    ```\n\n  Python2 still depends upon the `chardet` module.\n\n- Requests now supports `idna` 3.x on Python 3. `idna` 2.x will continue to\n  be used on Python 2 installations. (#5711)\n\n**Deprecations**\n\n- The `requests[security]` extra has been converted to a no-op install.\n  PyOpenSSL is no longer the recommended secure option for Requests. (#5867)\n\n- Requests has officially dropped support for Python 3.5. (#5867)"
+    },
+    {
+      "path": "docs/user/advanced.rst",
+      "before": "When you receive a response, Requests makes a guess at the encoding to\nuse for decoding the response when you access the :attr:`Response.text\n<requests.Response.text>` attribute. Requests will first check for an\nencoding in the HTTP header, and if none is present, will use `chardet\n<https://pypi.org/project/chardet/>`_ to attempt to guess the encoding.",
+      "after": "When you receive a response, Requests makes a guess at the encoding to\nuse for decoding the response when you access the :attr:`Response.text\n<requests.Response.text>` attribute. Requests will first check for an\nencoding in the HTTP header, and if none is present, will use\n`charset_normalizer <https://pypi.org/project/charset_normalizer/>`_\nor `chardet <https://github.com/chardet/chardet>`_ to attempt to\nguess the encoding."
+    },
+    {
+      "path": "docs/user/advanced.rst",
+      "before": "The only time Requests will not do this is if no explicit charset\nis present in the HTTP headers **and** the ``Content-Type``\nheader contains ``text``. In this situation, `RFC 2616\n<https://www.w3.org/Protocols/rfc2616/rfc2616-sec3.html#sec3.7.1>`_ specifies\nthat the default charset must be ``ISO-8859-1``. Requests follows the\nspecification in this case. If you require a different encoding, you can\nmanually set the :attr:`Response.encoding <requests.Response.encoding>`\nproperty, or use the raw :attr:`Response.content <requests.Response.content>`.",
+      "after": "The only time Requests will not guess the encoding is if no explicit charset\nis present in the HTTP headers **and** the ``Content-Type``\nheader contains ``text``. In this situation, `RFC 2616\n<https://www.w3.org/Protocols/rfc2616/rfc2616-sec3.html#sec3.7.1>`_ specifies\nthat the default charset must be ``ISO-8859-1``. Requests follows the\nspecification in this case. If you require a different encoding, you can\nmanually set the :attr:`Response.encoding <requests.Response.encoding>`\nproperty, or use the raw :attr:`Response.content <requests.Response.content>`."
+    },
+    {
+      "path": "docs/user/quickstart.rst",
+      "before": "In case the JSON decoding fails, ``r.json()`` raises an exception. For example, if\nthe response gets a 204 (No Content), or if the response contains invalid JSON,\nattempting ``r.json()`` raises ``ValueError: No JSON object could be decoded``.",
+      "after": "In case the JSON decoding fails, ``r.json()`` raises an exception. For example, if\nthe response gets a 204 (No Content), or if the response contains invalid JSON,\nattempting ``r.json()`` raises ``simplejson.JSONDecodeError`` if simplejson is\ninstalled or raises ``ValueError: No JSON object could be decoded`` on Python 2 or\n``json.JSONDecodeError`` on Python 3."
+    }
+  ],
+  "facts": [
+    {
+      "id": "guess-by-chardet",
+      "text": "If the HTTP header has no encoding, Requests uses `chardet` to attempt to guess the encoding of `Response.text`.",
+      "path": "docs/user/advanced.rst",
+      "cited": "Requests will first check for an encoding in the HTTP header, and if none is present, will use `chardet <https://pypi.org/project/chardet/>`_ to attempt to guess the encoding.",
+      "stale": true
+    },
+    {
+      "id": "prepared-ignores-environment",
+      "text": "The prepared request flow does not take the environment into account.",
+      "path": "docs/user/advanced.rst",
+      "cited": "When you are using the prepared request flow, keep in mind that it does not take into account the environment.",
+      "stale": true
+    },
+    {
+      "id": "prepared-ignores-ca-bundle",
+      "text": "In the prepared request flow, self-signed SSL certificates specified in `REQUESTS_CA_BUNDLE` are not taken into account, so `CERTIFICATE_VERIFY_FAILED` is thrown.",
+      "path": "docs/user/advanced.rst",
+      "cited": "For example: Self-signed SSL certificates specified in ``REQUESTS_CA_BUNDLE`` will not be taken into account. As a result an ``SSL: CERTIFICATE_VERIFY_FAILED`` is thrown.",
+      "stale": false
+    },
+    {
+      "id": "gzip-deflate-decoded",
+      "text": "The `gzip` and `deflate` transfer-encodings are decoded automatically.",
+      "path": "docs/user/quickstart.rst",
+      "cited": "The ``gzip`` and ``deflate`` transfer-encodings are automatically decoded for you.",
+      "stale": false
+    },
+    {
+      "id": "raw-not-transformed",
+      "text": "`Response.raw` is a raw stream of bytes that does not transform the response content.",
+      "path": "docs/user/quickstart.rst",
+      "cited": "``Response.raw`` is a raw stream of bytes -- it does not transform the response content.",
+      "stale": false
+    },
+    {
+      "id": "text-default-latin-1",
+      "text": "If the HTTP headers name no charset and the `Content-Type` contains `text`, Requests takes `ISO-8859-1` instead of guessing the encoding.",
+      "path": "docs/user/advanced.rst",
+      "cited": "The only time Requests will not do this is if no explicit charset is present in the HTTP headers **and** the ``Content-Type`` header contains ``text``. In this situation, `RFC 2616 <https://www.w3.org/Protocols/rfc2616/rfc2616-sec3.html#sec3.7.1>`_ specifies that the default charset must be ``ISO-8859-1``. Requests follows the specification in this case.",
+      "stale": false
+    },
+    {
+      "id": "json-raises-value-error",
+      "text": "`r.json()` raises a `ValueError` if the response is a 204 (No Content) or contains invalid JSON.",
+      "path": "docs/user/quickstart.rst",
+      "cited": "For example, if the response gets a 204 (No Content), or if the response contains invalid JSON, attempting ``r.json()`` raises ``ValueError: No JSON object could be decoded``.",
+      "stale": false
+    },
+    {
+      "id": "encoding-can-be-changed",
+      "text": "If you change `r.encoding`, Requests uses the new value whenever you call `r.text`.",
+      "path": "docs/user/quickstart.rst",
+      "cited": "If you change the encoding, Requests will use the new value of ``r.encoding`` whenever you call ``r.text``.",
+      "stale": false
+    }
+  ]
+}

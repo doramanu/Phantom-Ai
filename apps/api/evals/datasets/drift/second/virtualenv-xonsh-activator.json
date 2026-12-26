@@ -1,0 +1,82 @@
+{
+  "id": "virtualenv-xonsh-activator",
+  "source": "https://github.com/pypa/virtualenv/compare/21.2.4...21.3.0",
+  "license": "MIT, Copyright 2020 The virtualenv developers",
+  "project": "virtualenv",
+  "old": "21.2.4",
+  "new": "21.3.0",
+  "released": "2026-04-27",
+  "packages": {
+    "old": [
+      "virtualenv==21.2.4"
+    ],
+    "new": [
+      "virtualenv==21.3.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changelog.rst",
+      "before": "",
+      "after": "v21.3.0 (2026-04-27)\n**********************\n\n.. _release-21-3-0-added:\n\nAdded\n-----\n\n- Re-introduce ``xonsh`` shell activator (``activate.xsh``) previously removed in 20.7.0, and make the plugin loader\n  prefer virtualenv's built-in entry points so a third-party package cannot override them by registering a duplicate\n  name. (:issue:`3003`) - by :user:`anki-code`.\n\n.. _release-21-3-0-packaging:\n\nPackaging\n---------\n\n- Upgrade embedded wheels:\n\n  - pip to ``26.1`` (:pr:`3132`) - by :user:`gaborbernat`.\n\n.. _release-21-2-4:\n\n**********************"
+    }
+  ],
+  "facts": [
+    {
+      "id": "linux-activators",
+      "text": "On Linux, `virtualenv myproject` creates the environment with the activators Bash, CShell, Fish, Nushell, PowerShell and Python.",
+      "path": "docs/tutorial/getting-started.rst",
+      "cited": "activators BashActivator,CShellActivator,FishActivator,NushellActivator,PowerShellActivator,PythonActivator",
+      "stale": true
+    },
+    {
+      "id": "shell-list",
+      "text": "virtualenv provides activation scripts for Bash, Fish, Csh/Tcsh, PowerShell, Windows Batch, Nushell and Python.",
+      "path": "docs/explanation.rst",
+      "cited": "virtualenv provides activation scripts for multiple shells: - `Bash <https://www.gnu.org/software/bash/>`_ (``activate``) - `Fish <https://fishshell.com/>`_ (``activate.fish``) - `Csh/Tcsh <https://www.tcsh.org/>`_ (``activate.csh``) - `PowerShell <https://learn.microsoft.com/en-us/powershell/>`_ (``activate.ps1``) - `Windows Batch <https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cmd>`_ (``activate.bat``) - `Nushell <https://www.nushell.sh/>`_ (``activate.nu``) - Python (``activate_this.py``)",
+      "stale": false
+    },
+    {
+      "id": "plugin-available",
+      "text": "Virtualenv plugins of a package that is installed in the same environment as virtualenv are available immediately, without additional configuration.",
+      "path": "docs/plugin/architecture.rst",
+      "cited": "When a package with virtualenv plugins is installed in the same environment as virtualenv, the plugins become immediately available without additional configuration.",
+      "stale": false
+    },
+    {
+      "id": "seed-defaults",
+      "text": "By default `pip` is always installed into a new environment, while `setuptools` is left out on Python 3.12 and later and `wheel` is only installed on Python 3.8.",
+      "path": "docs/explanation.rst",
+      "cited": "- ``pip`` - The package installer for Python (always installed). - ``setuptools`` - Package development and installation library (disabled by default on Python 3.12+). - ``wheel`` - Support for the wheel binary package format (only installed by default on Python 3.8).",
+      "stale": false
+    },
+    {
+      "id": "several-activators",
+      "text": "Several activators can be selected at the same time.",
+      "path": "docs/plugin/architecture.rst",
+      "cited": "Multiple activators can be selected simultaneously.",
+      "stale": false
+    },
+    {
+      "id": "activate-this",
+      "text": "Running `activate_this.py` changes `sys.path` and environment variables of the current process, so that later imports come from the virtual environment.",
+      "path": "docs/how-to/usage.rst",
+      "cited": "This modifies ``sys.path`` and environment variables in the current process so that subsequent imports resolve from the virtual environment.",
+      "stale": false
+    },
+    {
+      "id": "session-only-describes",
+      "text": "`session_via_cli` describes a virtual environment without creating it.",
+      "path": "docs/how-to/usage.rst",
+      "cited": "Use ``session_via_cli`` to describe the environment without creating it:",
+      "stale": false
+    },
+    {
+      "id": "ignore-file",
+      "text": "virtualenv creates a `.gitignore` file in the new environment, which `--no-vcs-ignore` skips.",
+      "path": "docs/explanation.rst",
+      "cited": "Create VCS ignore files (currently Git's ``.gitignore``, skip with ``--no-vcs-ignore``)",
+      "stale": false
+    }
+  ]
+}

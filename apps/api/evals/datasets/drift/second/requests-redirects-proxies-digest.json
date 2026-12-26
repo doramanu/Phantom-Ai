@@ -1,0 +1,82 @@
+{
+  "id": "requests-redirects-proxies-digest",
+  "source": "https://github.com/psf/requests/compare/v2.33.1...v2.34.0",
+  "license": "Apache-2.0, Copyright 2019 Kenneth Reitz",
+  "project": "requests",
+  "old": "v2.33.1",
+  "new": "v2.34.0",
+  "released": "2026-05-11",
+  "packages": {
+    "old": [
+      "requests==2.33.1"
+    ],
+    "new": [
+      "requests==2.34.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "HISTORY.md",
+      "before": "",
+      "after": "2.34.0 (2026-05-11)\n-------------------\n\n**Announcements**\n- Requests 2.34.0 introduces inline types, replacing those provided by\n  typeshed. Public API types should be fully compatible with mypy, pyright,\n  and ty. We believe types are comprehensive but if you find issues, please\n  report them to the pinned tracking issue.\n\n  Special thanks to @bastimeyer, @cthoyt, @edgarrmondragon, and @srittau for\n  helping review and test the types ahead of the release. (#7272)\n\n**Improvements**\n- Digest Auth hashing algorithms have added `usedforsecurity=False` to clarify\n  security considerations. (#7310)\n- Requests added support for Python 3.15 based on beta1. Downstream projects\n  should be able to start testing prior to its release in October. (#7422)\n- Requests added support for Python 3.14t. (#7419)\n\n**Bugfixes**\n- ``Response.history`` no longer contains a reference to itself, preventing\n  accidental looping when traversing the history list. (#7328)\n- Requests no longer performs greedy matching on no_proxy domains. The\n  proxy_bypass implementation has been updated with CPython's fix from\n  bpo-39057. (#7427)\n- Requests no longer incorrectly strips duplicate leading slashes in\n  URI paths. This should address user issues with specific presigned\n  URLs. Note the full fix requires urllib3 2.7.0+. (#7315)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "history-order",
+      "text": "`Response.history` contains the `Response` objects that were created in order to complete the request, sorted from the oldest to the most recent.",
+      "path": "docs/user/quickstart.rst",
+      "cited": "The :attr:`Response.history <requests.Response.history>` list contains the :class:`Response <requests.Response>` objects that were created in order to complete the request. The list is sorted from the oldest to the most recent response.",
+      "stale": false
+    },
+    {
+      "id": "proxy-environment",
+      "text": "When the proxies are not given per request, Requests uses the environment variables `http_proxy`, `https_proxy`, `no_proxy` and `all_proxy`.",
+      "path": "docs/user/advanced.rst",
+      "cited": "When the proxies configuration is not overridden per request as shown above, Requests relies on the proxy configuration defined by standard environment variables ``http_proxy``, ``https_proxy``, ``no_proxy``, and ``all_proxy``.",
+      "stale": false
+    },
+    {
+      "id": "digest-auth",
+      "text": "Requests supports Digest Authentication out of the box.",
+      "path": "docs/user/authentication.rst",
+      "cited": "Another very popular form of HTTP Authentication is Digest Authentication, and Requests supports this out of the box as well::",
+      "stale": false
+    },
+    {
+      "id": "too-many-redirects",
+      "text": "A request that exceeds the configured maximum number of redirections raises `TooManyRedirects`.",
+      "path": "docs/user/quickstart.rst",
+      "cited": "If a request exceeds the configured number of maximum redirections, a :exc:`~requests.exceptions.TooManyRedirects` exception is raised.",
+      "stale": false
+    },
+    {
+      "id": "head-not-redirected",
+      "text": "By default, Requests follows redirects for all verbs except HEAD.",
+      "path": "docs/user/quickstart.rst",
+      "cited": "By default Requests will perform location redirection for all verbs except HEAD.",
+      "stale": false
+    },
+    {
+      "id": "proxy-scheme-host-key",
+      "text": "A `scheme://hostname` key in `proxies` matches any request to that scheme and that exact hostname.",
+      "path": "docs/user/advanced.rst",
+      "cited": "To give a proxy for a specific scheme and host, use the `scheme://hostname` form for the key. This will match for any request to the given scheme and exact hostname.",
+      "stale": false
+    },
+    {
+      "id": "proxies-argument",
+      "text": "The `proxies` argument of a request method configures the proxy for an individual request.",
+      "path": "docs/user/advanced.rst",
+      "cited": "If you need to use a proxy, you can configure individual requests with the ``proxies`` argument to any request method::",
+      "stale": false
+    },
+    {
+      "id": "params-not-persisted",
+      "text": "Method-level parameters are not persisted across requests, even when a session is used.",
+      "path": "docs/user/advanced.rst",
+      "cited": "Note, however, that method-level parameters will *not* be persisted across requests, even if using a session.",
+      "stale": false
+    }
+  ]
+}

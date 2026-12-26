@@ -6,6 +6,7 @@ import pytest
 from evals.drift.__main__ import load_judgements, recorded_judge, run
 from evals.drift.cases import GROUPS, load_cases
 from evals.drift.oracle.__main__ import RESULTS, check_file, differences, verdict
+from evals.drift.second import CASES as SECOND
 
 
 def seen(holds=None, instead=None, error=None):
@@ -34,7 +35,8 @@ def test_only_clear_evidence_gives_an_answer(old, new, answer):
     assert verdict(old, new)[0] == answer
 
 
-ALL_CASES = [case for folder in GROUPS.values() for case in load_cases(folder)]
+FOLDERS = [*GROUPS.values(), SECOND]
+ALL_CASES = [case for folder in FOLDERS for case in load_cases(folder)]
 
 
 def test_every_statement_has_a_check_or_a_reason_to_leave_it_out():

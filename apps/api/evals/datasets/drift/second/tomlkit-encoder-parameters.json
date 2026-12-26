@@ -1,0 +1,87 @@
+{
+  "id": "tomlkit-encoder-parameters",
+  "source": "https://github.com/python-poetry/tomlkit/compare/0.13.3...0.14.0",
+  "license": "MIT, Copyright 2018 Sébastien Eustace",
+  "project": "tomlkit",
+  "old": "0.13.3",
+  "new": "0.14.0",
+  "released": "2026-01-13",
+  "packages": {
+    "old": [
+      "tomlkit==0.13.3"
+    ],
+    "new": [
+      "tomlkit==0.14.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [0.14.0] - 2026-01-13\n\n### Changed\n\n- Drop support for Python older than 3.9. Remove 3.8 from the CI matrix.\n\n### Added\n\n- Custom encoders can now receive `_parent` and `_sort_keys` parameters to enable proper encoding of nested structures. ([#429](https://github.com/python-poetry/tomlkit/issues/429))\n- Add `String.type` property to get the string type. ([#443](https://github.com/python-poetry/tomlkit/issues/443))\n\n## Fixed\n\n- Fixed `tomlkit.boolean()` API to correctly handle boolean inputs. ([#442](https://github.com/python-poetry/tomlkit/issues/442))"
+    },
+    {
+      "path": "tomlkit/api.py",
+      "before": "def register_encoder(encoder: E) -> E:\n    \"\"\"Add a custom encoder, which should be a function that will be called\n    if the value can't otherwise be converted. It should takes a single value\n    and return a TOMLKit item or raise a ``ConvertError``.\n    \"\"\"\n    CUSTOM_ENCODERS.append(encoder)\n    return encoder",
+      "after": "def register_encoder(encoder: E) -> E:\n    \"\"\"Add a custom encoder, which should be a function that will be called\n    if the value can't otherwise be converted."
+    }
+  ],
+  "facts": [
+    {
+      "id": "encoder-single-value",
+      "text": "A custom encoder for tomlkit is a function that takes a single value and returns a TOMLKit item or raises a ConvertError.",
+      "path": "tomlkit/api.py",
+      "cited": "It should takes a single value and return a TOMLKit item or raise a ``ConvertError``.",
+      "stale": false
+    },
+    {
+      "id": "encoder-last-resort",
+      "text": "A custom encoder that was added with tomlkit.register_encoder() is called if the value can't otherwise be converted.",
+      "path": "tomlkit/api.py",
+      "cited": "Add a custom encoder, which should be a function that will be called if the value can't otherwise be converted.",
+      "stale": false
+    },
+    {
+      "id": "boolean-item",
+      "text": "tomlkit.boolean() turns `true` or `false` into a boolean item.",
+      "path": "tomlkit/api.py",
+      "cited": "Turn `true` or `false` into a boolean item.",
+      "stale": false
+    },
+    {
+      "id": "string-kinds",
+      "text": "tomlkit.string() creates single line basic strings by default, and other kinds with the flags literal=True and multiline=True.",
+      "path": "tomlkit/api.py",
+      "cited": "By default, this function will create *single line basic* strings, but boolean flags (e.g. ``literal=True`` and/or ``multiline=True``) can be used for personalization.",
+      "stale": false
+    },
+    {
+      "id": "string-escape",
+      "text": "tomlkit.string() applies the common escaping rules to basic strings, unless escape=False is set.",
+      "path": "tomlkit/api.py",
+      "cited": "Common escaping rules will be applied for basic strings. This can be controlled by explicitly setting ``escape=False``.",
+      "stale": false
+    },
+    {
+      "id": "dump-sort-keys",
+      "text": "With sort_keys=True, tomlkit.dump() sorts the keys in alphabetic order.",
+      "path": "tomlkit/api.py",
+      "cited": ":param sort_keys: if true, sort the keys in alphabetic order",
+      "stale": false
+    },
+    {
+      "id": "dotted-key",
+      "text": "When tomlkit.key() is given a list of strings, it creates a dotted key.",
+      "path": "tomlkit/api.py",
+      "cited": "Create a key from a string. When a list of string is given, it will create a dotted key.",
+      "stale": false
+    },
+    {
+      "id": "array-multiline",
+      "text": "The multiline() method of an array item switches its display between multiline and not multiline.",
+      "path": "tomlkit/items.py",
+      "cited": "Change the array to display in multiline or not.",
+      "stale": false
+    }
+  ]
+}

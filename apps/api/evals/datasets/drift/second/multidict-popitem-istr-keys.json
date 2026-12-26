@@ -1,0 +1,82 @@
+{
+  "id": "multidict-popitem-istr-keys",
+  "source": "https://github.com/aio-libs/multidict/compare/v6.2.0...v6.3.0",
+  "license": "Apache-2.0, Copyright aio-libs contributors",
+  "project": "multidict",
+  "old": "v6.2.0",
+  "new": "v6.3.0",
+  "released": "2025-03-31",
+  "packages": {
+    "old": [
+      "multidict==6.2.0"
+    ],
+    "new": [
+      "multidict==6.3.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "6.3.0\n=====\n\n*(2025-03-31)*\n\n\nBug fixes\n---------\n\n- Set operations for ``KeysView`` and ``ItemsView`` of case-insensitive multidicts and their proxies are processed in case-insensitive manner.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`965`.\n\n- Rewrote :class:`multidict.CIMultiDict` and it proxy to always return\n  :class:`multidict.istr` keys. ``istr`` is derived from :class:`str`,\n  thus the change is backward compatible.\n\n  The performance boost is about 15% for some operations for C Extension,\n  pure Python implementation have got a visible (15% - 230%) speedup as well.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1097`.\n\n- Fixed a crash when extending a multidict from multidict proxy if C Extensions were used.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1100`.\n\n\nFeatures\n--------\n\n- Implemented a custom parser for ``METH_FASTCALL | METH_KEYWORDS`` protocol\n  -- by :user:`asvetlov`.\n\n  The patch re-enables fast call protocol in the :py:mod:`multidict` C Extension.\n\n  Speedup is about 25%-30% for the library benchmarks for Python 3.12+.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1070`.\n\n- The C-extension no longer pre-allocates a Python exception object in\n  lookup-related methods of :py:class:`~multidict.MultiDict` when the\n  passed-in *key* is not found but *default* value is provided.\n\n  Namely, this affects :py:meth:`MultiDict.getone()\n  <multidict.MultiDict.getone>`, :py:meth:`MultiDict.getall()\n  <multidict.MultiDict.getall>`, :py:meth:`MultiDict.get()\n  <multidict.MultiDict.get>`, :py:meth:`MultiDict.pop()\n  <multidict.MultiDict.pop>`, :py:meth:`MultiDict.popone()\n  <multidict.MultiDict.popone>`, and :py:meth:`MultiDict.popall()\n  <multidict.MultiDict.popall>`.\n\n  Additionally, the :py:class:`~multidict.MultiDict` comparison with\n  regular :py:class:`dict`\\ ionaries is now about 60% faster\n  on Python 3.13+ in the fallback-to-default case.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1078`.\n\n- Implemented ``__repr__()`` for C Extension classes in C.\n\n  The speedup is about 2.5 times.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1081`.\n\n- Made C version of :class:`multidict.istr` pickleable.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1098`.\n\n- Optimized multidict creation and extending / updating if C Extensions are used.\n\n  The speedup is between 25% and 70% depending on the usage scenario.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1101`.\n\n- :meth:`multidict.MultiDict.popitem` is changed to remove\n  the latest entry instead of the first.\n\n  It gives O(1) amortized complexity.\n\n  The standard :meth:`dict.popitem` removes the last entry also.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1105`.\n\n\nContributor-facing changes\n--------------------------\n\n- Started running benchmarks for the pure Python implementation in addition to the C implementation -- by :user:`bdraco`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1092`.\n\n- The the project-wide Codecov_ metric is no longer reported\n  via GitHub Checks API. The combined value is not very useful\n  because one of the sources (MyPy) cannot reach 100% with the\n  current state of the ecosystem. We may want to reconsider in\n  the future. Instead, we now have two separate\n  “runtime coverage” metrics for library code and tests.\n  They are to be kept at 100% at all times.\n  And the “type coverage” metric will remain advisory, at a\n  lower threshold.\n\n  The default patch metric check is renamed to “runtime”\n  to better reflect its semantics. This one will also require\n  100% coverage.\n  Another “typing” patch coverage metric is now reported\n  alongside it. It's considered advisory, just like its\n  project counterpart.\n\n  When looking at Codecov_, one will likely want to look at\n  MyPy and pytest flags separately. It is usually best to\n  avoid looking at the PR pages that sometimes display\n  combined coverage incorrectly.\n\n  The change additionally disables the deprecated GitHub\n  Annotations integration in Codecov_.\n\n  Finally, the badge coloring range now starts at 100%.\n\n\n  .. image:: https://codecov.io/gh/aio-libs/multidict/branch/master/graph/badge.svg?flag=pytest\n     :target: https://codecov.io/gh/aio-libs/multidict?flags[]=pytest\n     :alt: Coverage metrics\n\n\n  -- by :user:`webknjaz`\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1093`.\n\n\nMiscellaneous internal changes\n------------------------------\n\n- Synchronized :file:`pythoncapi_compat.h` with the latest available version.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1063`.\n\n- Moved registering ABCs for C Extension classes from C to Python.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1083`.\n\n- Refactored the internal ``pair_list`` implementation.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1084`.\n\n- Implemented views comparison and disjoints in C instead of Python helpers.\n\n  The performance boost is about 40%.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1096`.\n\n\n----"
+    }
+  ],
+  "facts": [
+    {
+      "id": "popitem-empty",
+      "text": "MultiDict.popitem can be used to iterate destructively over a multidict, and it raises a KeyError when the multidict is empty.",
+      "path": "docs/multidict.rst",
+      "cited": ":meth:`popitem` is useful to destructively iterate over a dictionary, as often used in set algorithms. If the dictionary is empty, calling :meth:`popitem` raises a :exc:`KeyError`.",
+      "stale": false
+    },
+    {
+      "id": "ci-comparisons",
+      "text": "CIMultiDict behaves the same as MultiDict except that its key comparisons are case insensitive.",
+      "path": "docs/multidict.rst",
+      "cited": "The behavior is the same as of :class:`MultiDict` but key comparisons are case insensitive, e.g.::",
+      "stale": false
+    },
+    {
+      "id": "keys-are-strings",
+      "text": "The keys of a multidict are always of type str or of a class derived from str.",
+      "path": "docs/multidict.rst",
+      "cited": "The type of multidict keys is always :class:`str` or a class derived from a string.",
+      "stale": false
+    },
+    {
+      "id": "keys-with-duplicates",
+      "text": "The view returned by MultiDict.keys() contains all keys, possibly with duplicates.",
+      "path": "docs/multidict.rst",
+      "cited": "Return a new view of the dictionary's keys. View contains all keys, possibly with duplicates.",
+      "stale": false
+    },
+    {
+      "id": "proxy-dynamic",
+      "text": "A MultiDictProxy is a dynamic view on the multidict's entries, so it reflects later changes of the multidict.",
+      "path": "docs/multidict.rst",
+      "cited": "It provides a dynamic view on the multidict’s entries, which means that when the multidict changes, the view reflects these changes.",
+      "stale": false
+    },
+    {
+      "id": "setitem-replaces",
+      "text": "Setting d[key] replaces all items with that key by a single item.",
+      "path": "docs/multidict.rst",
+      "cited": "Replace all items where key is equal to *key* with single item ``(key, value)``.",
+      "stale": false
+    },
+    {
+      "id": "proxy-type-error",
+      "text": "CIMultiDictProxy raises a TypeError if its argument is not a CIMultiDict instance.",
+      "path": "docs/multidict.rst",
+      "cited": "Raises :exc:`TypeError` if *multidict* is not :class:`CIMultiDict` instance.",
+      "stale": false
+    },
+    {
+      "id": "popall-order",
+      "text": "MultiDict.popall removes all occurrences of a key and returns a list of all their values in corresponding order.",
+      "path": "docs/multidict.rst",
+      "cited": "If *key* is in the dictionary, remove all occurrences and return a :class:`list` of all values in corresponding order (as :meth:`getall` does).",
+      "stale": false
+    }
+  ]
+}

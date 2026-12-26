@@ -1,0 +1,101 @@
+{
+  "id": "responses-retry-and-json-lists",
+  "source": "https://github.com/getsentry/responses/compare/0.21.0...0.22.0",
+  "license": "Apache-2.0, Copyright David Cramer and the responses contributors",
+  "project": "responses",
+  "old": "0.21.0",
+  "new": "0.22.0",
+  "released": "2022-09-28",
+  "packages": {
+    "old": [
+      "responses==0.21.0",
+      "requests==2.31.0",
+      "urllib3==1.26.18"
+    ],
+    "new": [
+      "responses==0.22.0",
+      "requests==2.31.0",
+      "urllib3==1.26.18"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES",
+      "before": "",
+      "after": "0.22.0\n------\n\n* Update `requests` dependency to the version of 2.22.0 or higher. See #584.\n* [BETA] Added possibility to record responses to TOML files via `@_recorder.record(file_path=\"out.toml\")` decorator.\n* [BETA] Added possibility to replay responses (populate registry) from TOML files\n  via `responses._add_from_file(file_path=\"out.toml\")` method.\n* Fix type for the `mock`'s patcher object. See #556\n* Fix type annotation for `CallList`\n* Add `passthrough` argument to `BaseResponse` object. See #557\n* Fix `registries` leak. See #563\n* `OriginalResponseShim` is removed. See #585\n* Add support for the `loose` version of `json_params_matcher` via named argument `strict_match`. See #551\n* Add lists support as JSON objects in `json_params_matcher`. See #559\n* Added project links to pypi listing.\n* `delete`, `get`, `head`, `options`, `patch`, `post`, `put` shortcuts are now implemented using `functools.partialmethod`.\n* Fix `MaxRetryError` exception. Replace exception by `RetryError` according to `requests` implementation. See #572.\n* Adjust error message when `Retry` is exhausted. See #580."
+    },
+    {
+      "path": "README.rst",
+      "before": "    Responses requires Python 3.7 or newer, and requests >= 2.0",
+      "after": "    Responses requires Python 3.7 or newer, and requests >= 2.22.0"
+    },
+    {
+      "path": "README.rst",
+      "before": "Lastly, you can use the ``response.passthrough`` attribute on ``BaseResponse`` or\nuse ``PassthroughResponse`` to enable a response to behave as a pass through.",
+      "after": "Lastly, you can use the ``passthrough`` argument of the ``Response`` object\nto force a response to behave as a pass through."
+    },
+    {
+      "path": "README.rst",
+      "before": "    # Enable passthrough for a single response\n    response = Response(responses.GET, \"http://example.com\", body=\"not used\")\n    response.passthrough = True\n    responses.add(response)",
+      "after": "    # Enable passthrough for a single response\n    response = Response(\n        responses.GET,\n        \"http://example.com\",\n        body=\"not used\",\n        passthrough=True,\n    )\n    responses.add(response)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "requests-minimum",
+      "text": "Responses requires requests 2.0 or newer.",
+      "path": "README.rst",
+      "cited": "Responses requires Python 3.7 or newer, and requests >= 2.0",
+      "stale": true
+    },
+    {
+      "id": "retry-ordered",
+      "text": "Retry limits set with urllib3's `Retry` can be tested with `responses`, best with an ordered registry.",
+      "path": "README.rst",
+      "cited": "If you are using the ``Retry`` features of ``urllib3`` and want to cover scenarios that test your retry limits, you can test those scenarios with ``responses`` as well. The best approach will be to use an `Ordered Registry`_",
+      "stale": false
+    },
+    {
+      "id": "json-matcher",
+      "text": "JSON encoded request data can be matched with `matchers.json_params_matcher()`.",
+      "path": "README.rst",
+      "cited": "Matching JSON encoded data can be done with ``matchers.json_params_matcher()``.",
+      "stale": false
+    },
+    {
+      "id": "registry-after-test",
+      "text": "After a function decorated with `@responses.activate(registry=CustomRegistry)` has run, `responses.mock.get_registry()` returns a `FirstMatchRegistry` object.",
+      "path": "README.rst",
+      "cited": "print(\"After test:\", responses.mock.get_registry()) \"\"\" After test: <responses.registries.FirstMatchRegistry object> \"\"\"",
+      "stale": false
+    },
+    {
+      "id": "passthrough-response",
+      "text": "A `PassthroughResponse` lets the request pass through to the real server.",
+      "path": "README.rst",
+      "cited": "Lastly, you can use the ``response.passthrough`` attribute on ``BaseResponse`` or use ``PassthroughResponse`` to enable a response to behave as a pass through.",
+      "stale": false
+    },
+    {
+      "id": "passthrough-attribute",
+      "text": "Setting `response.passthrough = True` on a `Response` object enables passthrough for that single response.",
+      "path": "README.rst",
+      "cited": "# Enable passthrough for a single response response = Response(responses.GET, \"http://example.com\", body=\"not used\") response.passthrough = True",
+      "stale": false
+    },
+    {
+      "id": "no-match-error",
+      "text": "Fetching a URL that does not hit a match raises a `ConnectionError`.",
+      "path": "README.rst",
+      "cited": "If you attempt to fetch a url which doesn't hit a match, ``responses`` will raise a ``ConnectionError``:",
+      "stale": false
+    },
+    {
+      "id": "call-count",
+      "text": "Each `Response` object has a `call_count` attribute that shows how many times it was matched.",
+      "path": "README.rst",
+      "cited": "Each ``Response`` object has ``call_count`` attribute that could be inspected to check how many times each request was matched.",
+      "stale": false
+    }
+  ]
+}

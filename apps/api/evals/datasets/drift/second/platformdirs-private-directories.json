@@ -1,0 +1,75 @@
+{
+  "id": "platformdirs-private-directories",
+  "source": "https://github.com/tox-dev/platformdirs/compare/4.11.15...4.12.0",
+  "license": "MIT, Copyright 2010-202x The platformdirs developers",
+  "project": "platformdirs",
+  "old": "4.11.15",
+  "new": "4.12.0",
+  "released": "2026-09-26",
+  "packages": {
+    "old": [
+      "platformdirs==4.11.15"
+    ],
+    "new": [
+      "platformdirs==4.12.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changelog.rst",
+      "before": "",
+      "after": "4.12.0 (2026-09-26)\n*********************\n\n.. _release-4-12-0-added:\n\nAdded\n=====\n\n- Add ``place_*_file`` methods that return a file path under a user directory and create its missing parents with mode\n  ``0o700``. :pr:`585` - by :user:`gaborbernat`.\n- Add ``find_<kind>_file`` and ``find_<kind>_files`` to look up an existing file across the user and site directories of\n  each kind that has an ``iter_<kind>_paths`` method. :pr:`586` - by :user:`gaborbernat`.\n- Add :func:`platformdirs.testing.isolated_dirs` and the ``platformdirs_isolated`` pytest fixture to resolve every\n  directory under one test root. :pr:`590` - by :user:`gaborbernat`.\n- Emit :class:`~platformdirs.RuntimeDirWarning` when the Unix :func:`~platformdirs.user_runtime_dir` falls back from\n  ``XDG_RUNTIME_DIR``. :pr:`599` - by :user:`gaborbernat`.\n- Read ``user_templates_dir``, ``user_publicshare_dir`` and ``user_bin_dir`` on Windows from their known folders.\n  :pr:`587` - by :user:`gaborbernat`.\n- Use the app container layout on iOS, such as ``~/Library/Application Support`` for data. :pr:`600` - by\n  :user:`gaborbernat`.\n\n.. _release-4-12-0-fixed:\n\nFixed\n=====\n\n- Raise ``RuntimeError`` for a Unix or macOS directory under the home when no home resolves, and read the password\n  database for an empty ``HOME``. :pr:`589` - by :user:`gaborbernat`.\n\n.. _release-4-12-0-documentation:\n\nDocumentation\n=============\n\n- Document that a Homebrew Python puts the Homebrew prefix first in the macOS shared directories, with or without\n  ``multipath``. :pr:`591` - by :user:`gaborbernat`.\n- Document that the macOS media directories honor the ``XDG_*_DIR`` variables. :pr:`592` - by :user:`gaborbernat`.\n- Document the ``WIN_PD_OVERRIDE_COMMON_PROGRAMS`` variable. :pr:`593` - by :user:`gaborbernat`.\n- Document ``/usr/local/share/applications`` as the Linux ``site_applications_dir`` default. :pr:`594` - by\n  :user:`gaborbernat`.\n- Correct the BSD ``user_runtime_dir`` defaults and describe the temporary directory fallback. :pr:`595` - by\n  :user:`gaborbernat`.\n- Describe how platformdirs detects Android, finds the app folder and places the shared folders. :pr:`596` - by\n  :user:`gaborbernat`.\n- Document that Microsoft Store Python redirects only new files and folders under ``AppData``. :pr:`597` - by\n  :user:`gaborbernat`.\n- Show how to load a font on Windows after copying it into ``user_fonts_dir``. :pr:`598` - by :user:`gaborbernat`.\n\n.. _release-4-12-0-security:\n\nSecurity\n========\n\n- Create missing user app directories and their parents with mode ``0700`` under ``ensure_exists`` on POSIX platforms.\n  :pr:`588` - by :user:`gaborbernat`.\n- Skip an ``XDG_RUNTIME_DIR`` or ``/run/user/<uid>`` that is not a private directory of the user, and reject a symlink\n  or file as the ``runtime-<uid>`` fallback. :pr:`599` - by :user:`gaborbernat`.\n\n.. _release-4-11-15:\n\n**********************"
+    }
+  ],
+  "facts": [
+    {
+      "id": "creates-parents",
+      "text": "With ensure_exists set to True, platformdirs creates the directory that a property returns, together with any missing parent directories, each time the property is read; by default it does not.",
+      "path": "docs/parameters.rst",
+      "cited": "When ``True``, platformdirs creates the directory a property returns, with any missing parents, each time you read it.\nDefaults to ``False``.",
+      "stale": false
+    },
+    {
+      "id": "no-home-raises",
+      "text": "If no home directory can be found, ensure_exists raises RuntimeError for a path that would start with a tilde.",
+      "path": "docs/parameters.rst",
+      "cited": "Without a resolvable home directory, ``ensure_exists`` raises ``RuntimeError`` for a path that would start with ``~``.",
+      "stale": false
+    },
+    {
+      "id": "public-is-machine-wide",
+      "text": "On Windows, user_publicshare_dir is the machine-wide folder C:\\Users\\Public, which all local accounts share, and not a per-user directory.",
+      "path": "docs/platforms.rst",
+      "cited": "On Windows, this is the machine-wide ``C:\\Users\\Public`` (``%PUBLIC%``), shared across all local accounts — not a\nper-user directory.",
+      "stale": false
+    },
+    {
+      "id": "user-directory-first",
+      "text": "The iterator iter_config_paths yields the user's directory first.",
+      "path": "docs/howto.rst",
+      "cited": "# The iterators yield the user directory first, so apply them in reverse to let it win\n    for config_dir in reversed(list(dirs.iter_config_paths())):",
+      "stale": false
+    },
+    {
+      "id": "defaults-not-created",
+      "text": "ensure_exists never creates platform defaults such as ~/Documents, nor the fonts, bin and applications directories.",
+      "path": "docs/parameters.rst",
+      "cited": "It never creates platform defaults such\nas ``~/Documents``, or the fonts, bin and applications directories, because the desktop session or the system owns them.",
+      "stale": false
+    },
+    {
+      "id": "override-variable",
+      "text": "On Windows, setting WIN_PD_OVERRIDE_LOCAL_APPDATA to X:\\appdata makes user_cache_dir('MyApp', 'Acme') return X:\\appdata\\Acme\\MyApp\\Cache.",
+      "path": "docs/howto.rst",
+      "cited": "> set WIN_PD_OVERRIDE_LOCAL_APPDATA=X:\\appdata\n    > python -c \"from platformdirs import user_cache_dir; print(user_cache_dir('MyApp', 'Acme'))\"\n    X:\\appdata\\Acme\\MyApp\\Cache",
+      "stale": false
+    },
+    {
+      "id": "override-incomplete",
+      "text": "platformdirs ignores a WIN_PD_OVERRIDE variable whose value is blank or lacks a drive or a root, such as \\shared or D:appdata.",
+      "path": "docs/explanation.rst",
+      "cited": "``platformdirs`` ignores a blank value or one without both a drive and a root, such as ``\\shared`` or ``D:appdata``.",
+      "stale": false
+    }
+  ]
+}

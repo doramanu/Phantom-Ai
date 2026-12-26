@@ -1,0 +1,92 @@
+{
+  "id": "nox-parallel-and-discovery",
+  "source": "https://github.com/wntrblm/nox/compare/2026.07.11...2026.08.10",
+  "license": "Apache-2.0, Copyright 2016 Alethea Katherine Flowers",
+  "project": "nox",
+  "old": "2026.07.11",
+  "new": "2026.08.10",
+  "released": "2026-08-10",
+  "packages": {
+    "old": [
+      "nox==2026.07.11"
+    ],
+    "new": [
+      "nox==2026.08.10"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## 2026.08.10\n\nThis release can run sessions in parallel with `--parallel`/`-j` (experimental\nfor now, report any bugs!). Requires session opt-in, or use `--allow-parallel`.\nInterpreter discovery now uses the `python-discovery` package, which should be\nbetter at finding Python and supports version specifier sets. Using this,\nscript mode reads `requires-python`. Many bugs were fixed, mostly in Python\nversion handling, conda version specifiers, and option precedence. Unrecognized\nglobal options are now an error.\n\nWe'd like to thank the following folks who contributed to this release:\n\n* @henryiii\n* @Himanshuagrawal4\n* @chuenchen309 (first contribution)\n* @ColumbusLabs (first contribution)\n* @deepakganesh78 (first contribution)\n* @espressolee (first contribution)\n* @Sanjays2402 (first contribution)\n* @uttam12331 (first contribution)\n* @yangfan-yf-yf (first contribution)\n\n\nFeatures:\n\n* Run sessions in parallel with `--parallel`/`-j` by @henryiii in https://github.com/wntrblm/nox/pull/1131\n* Use `python-discovery` for interpreter discovery by @henryiii in https://github.com/wntrblm/nox/pull/1086\n* Support `requires-python` in script mode by @henryiii in https://github.com/wntrblm/nox/pull/1142\n* Sort classifier-derived Python versions by @Himanshuagrawal4 in https://github.com/wntrblm/nox/pull/1100\n\nFixes:\n\n* Isolate script mode from inherited `PYTHONPATH` by @yangfan-yf-yf in https://github.com/wntrblm/nox/pull/1157\n* Require virtualenv 21+ on Python 3.15 by @henryiii in https://github.com/wntrblm/nox/pull/1158\n* Correct conda version constraints on Windows by @deepakganesh78 in https://github.com/wntrblm/nox/pull/1146\n* Make explicit command-line options beat noxfile and alias values by @henryiii in https://github.com/wntrblm/nox/pull/1145\n* Translate PEP 440 range interpreters to conda version specs by @henryiii in https://github.com/wntrblm/nox/pull/1150\n* Download upper-bound-only Python ranges by @henryiii in https://github.com/wntrblm/nox/pull/1148\n* Do not write `~/.local/bin` shims when provisioning with uv by @henryiii in https://github.com/wntrblm/nox/pull/1149\n* Don't crash `python_versions()` on a major-only `max_version` by @chuenchen309 in https://github.com/wntrblm/nox/pull/1140\n* Correct `python_versions()` minimum for major-only and multiple lower bounds by @Sanjays2402 in https://github.com/wntrblm/nox/pull/1127\n* Don't crash building the manifest when a python-matrix session has an empty parametrize by @chuenchen309 in https://github.com/wntrblm/nox/pull/1141\n* Keep an empty inner `@parametrize` from being dropped when stacked by @chuenchen309 in https://github.com/wntrblm/nox/pull/1138\n\nDocumentation:\n\n* Add a multi-version pytest coverage recipe by @ColumbusLabs in https://github.com/wntrblm/nox/pull/1143\n* Fix broken examples, stale versions, and typos by @henryiii in https://github.com/wntrblm/nox/pull/1154\n\nInternal changes:\n\n* Statically-typed option model as the single source of truth by @henryiii in https://github.com/wntrblm/nox/pull/1144\n* Fix flake8-lazy merge by @henryiii in https://github.com/wntrblm/nox/pull/1147\n* Drop stale type ignores for argcomplete 3.7.2 by @henryiii in https://github.com/wntrblm/nox/pull/1155\n* Make `test_download_python_failed_install` pass without uv installed by @uttam12331 in https://github.com/wntrblm/nox/pull/1137\n* Make the remaining uv download tests pass without uv installed by @espressolee in https://github.com/wntrblm/nox/pull/1153\n* Update the auto-release recipe to bump-my-version by @ColumbusLabs in https://github.com/wntrblm/nox/pull/1136\n* Bump the github-actions group with 5 updates by @dependabot in https://github.com/wntrblm/nox/pull/1151\n* Bump the pre-commit group with 6 updates by @dependabot in https://github.com/wntrblm/nox/pull/1152"
+    },
+    {
+      "path": "docs/config.rst",
+      "before": "    The Python binaries on Windows are found via the Python `Launcher`_ for\n    Windows (``py``). For example, Python 3.10 can be found by determining which\n    executable is invoked by ``py -3.10``. If a given test needs to use the 32-bit\n    version of a given Python, then ``X.Y-32`` should be used as the version.",
+      "after": "    Interpreters are located with the `python-discovery`_ library, which searches\n    ``PATH``, version managers (pyenv, mise, asdf, uv), and, on Windows, the\n    registry (`PEP 514`_) and the Python `Launcher`_. If a given test needs to use\n    the 32-bit version of a given Python on Windows, then ``X.Y-32`` should be used\n    as the version."
+    },
+    {
+      "path": "docs/tutorial.rst",
+      "before": "If this comment block is present, nox will also read it, and run a custom\nenvironment (``_nox_script_mode``) if the dependencies are not met in the\ncurrent environment. This allows you to specify dependencies for your noxfile\nor a minimum version of nox here (``requires-python`` version setting not\nsupported yet, but planned). You can control this with\n``--script-mode``/``NOX_SCRIPT_MODE``; ``none`` will deactivate it, and\n``fresh`` will rebuild it; the default is ``reuse``. You can also set\n``--script-venv-backend``/``tool.nox.script-venv-backend``/``NOX_SCRIPT_VENV_BACKEND``\nto control the backend used; the default is ``\"uv|virtualenv\"``.",
+      "after": "If this comment block is present, nox will also read it, and run a custom\nenvironment (``_nox_script_mode``) if the dependencies or ``requires-python``\nare not met in the current environment. This allows you to specify\ndependencies for your noxfile, a minimum version of nox, or a Python version\nrequirement here. If the running interpreter does not satisfy\n``requires-python``, nox will find or download a matching Python for the\nenvironment (controlled by ``--download-python``, ``NOX_SCRIPT_DOWNLOAD_PYTHON``,\nor ``tool.nox.script-download-python``), and a reused environment is rebuilt\nif its Python no longer qualifies. The ``none`` script backend cannot switch\ninterpreters, so a mismatch there is an error. If only ``requires-python``\nis given, nox itself is the implied dependency. You can control this with\n``--script-mode``/``NOX_SCRIPT_MODE``; ``none`` will deactivate it, and\n``fresh`` will rebuild it; the default is ``reuse``. You can also set\n``--script-venv-backend``/``tool.nox.script-venv-backend``/``NOX_SCRIPT_VENV_BACKEND``\nto control the backend used; the default is ``\"uv|virtualenv\"``."
+    }
+  ],
+  "facts": [
+    {
+      "id": "windows-launcher",
+      "text": "On Windows, Nox finds the Python binaries through the Python Launcher for Windows (py).",
+      "path": "docs/config.rst",
+      "cited": "The Python binaries on Windows are found via the Python `Launcher`_ for Windows (``py``). For example, Python 3.10 can be found by determining which executable is invoked by ``py -3.10``.",
+      "stale": true
+    },
+    {
+      "id": "script-requires-python",
+      "text": "When a Noxfile is run as a script with a script comment block, the requires-python setting in that block is not supported.",
+      "path": "docs/tutorial.rst",
+      "cited": "This allows you to specify dependencies for your noxfile or a minimum version of nox here (``requires-python`` version setting not supported yet, but planned).",
+      "stale": true
+    },
+    {
+      "id": "python-versions",
+      "text": "nox.project.python_versions() reads the trove classifiers; with max_version, it instead uses requires-python for the lower bound and max_version as the upper bound.",
+      "path": "nox/project.py",
+      "cited": "Read a list of supported Python versions. Without ``max_version``, this will read the trove classifiers (recommended). With a ``max_version``, it will read the requires-python setting for a lower bound, and will use the value of ``max_version`` as the upper bound.",
+      "stale": false
+    },
+    {
+      "id": "no-stop-on-first-error",
+      "text": "If the Noxfile sets nox.options.stop_on_first_error, the command line option --no-stop-on-first-error overrides that setting.",
+      "path": "docs/usage.rst",
+      "cited": "If the Noxfile sets ``nox.options.stop_on_first_error``, you can override the Noxfile setting from the command line by using ``--no-stop-on-first-error``.",
+      "stale": false
+    },
+    {
+      "id": "script-mode-none",
+      "text": "The script mode, which runs a Noxfile in its own environment when its dependencies are not met, can be deactivated with --script-mode none or NOX_SCRIPT_MODE=none.",
+      "path": "docs/tutorial.rst",
+      "cited": "You can control this with ``--script-mode``/``NOX_SCRIPT_MODE``; ``none`` will deactivate it, and ``fresh`` will rebuild it; the default is ``reuse``.",
+      "stale": false
+    },
+    {
+      "id": "stacked-parametrize",
+      "text": "Stacking the nox.parametrize decorator produces sessions that are a combination of the arguments.",
+      "path": "docs/config.rst",
+      "cited": "You can also stack the decorator to produce sessions that are a combination of the arguments, for example:",
+      "stale": false
+    },
+    {
+      "id": "default-false",
+      "text": "Passing default=False to the nox.session decorator removes that session from the sessions that run by default.",
+      "path": "docs/config.rst",
+      "cited": "By default, all sessions will be run if no sessions are specified. You can remove sessions from this default list by passing ``default=False`` in the ``@nox.session(...)`` decorator.",
+      "stale": false
+    },
+    {
+      "id": "usage-docstring",
+      "text": "nox --list shows the first line of a session's docstring, and nox --usage shows the full docstring.",
+      "path": "docs/config.rst",
+      "cited": "The ``--list`` command shows the first line of the docstring as the session's description. You can also show the full docstring of a session using the ``--usage`` option, especially if it has multiple lines.",
+      "stale": false
+    }
+  ]
+}

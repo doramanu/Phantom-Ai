@@ -1,0 +1,109 @@
+{
+  "id": "pytest-asyncio-event-loop-mark",
+  "source": "https://github.com/pytest-dev/pytest-asyncio/compare/v0.21.1...v0.22.0",
+  "license": "Apache-2.0, Copyright the pytest-asyncio contributors",
+  "project": "pytest-asyncio",
+  "old": "v0.21.1",
+  "new": "v0.22.0",
+  "released": "2023-10-31",
+  "packages": {
+    "old": [
+      "pytest-asyncio==0.21.1",
+      "pytest==7.4.4"
+    ],
+    "new": [
+      "pytest-asyncio==0.22.0",
+      "pytest==7.4.4"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/reference/changelog.rst",
+      "before": "",
+      "after": "0.22.0 (2023-10-31)\n===================\nThis release has been yanked from PyPI due to fundamental issues with the _asyncio_event_loop_ mark.\n\n- Class-scoped and module-scoped event loops can be requested\n  via the _asyncio_event_loop_ mark. `#620 <https://github.com/pytest-dev/pytest-asyncio/pull/620>`_\n- Deprecate redefinition of the `event_loop` fixture. `#587 <https://github.com/pytest-dev/pytest-asyncio/issues/531>`_\n  Users requiring a class-scoped or module-scoped asyncio event loop for their tests\n  should mark the corresponding class or module with `asyncio_event_loop`.\n- Test items based on asynchronous generators always exit with *xfail* status and emit a warning during the collection phase. This behavior is consistent with synchronous yield tests. `#642 <https://github.com/pytest-dev/pytest-asyncio/issues/642>`__\n- Remove support for Python 3.7\n- Declare support for Python 3.12"
+    },
+    {
+      "path": "docs/source/reference/decorators.rst",
+      "before": "All scopes are supported, but if you use a non-function scope you will need\nto redefine the ``event_loop`` fixture to have the same or broader scope.\nAsync fixtures need the event loop, and so must have the same or narrower scope\nthan the ``event_loop`` fixture.",
+      "after": ""
+    },
+    {
+      "path": "docs/source/reference/fixtures.rst",
+      "before": "The ``event_loop`` fixture can be overridden in any of the standard pytest locations,\ne.g. directly in the test file, or in ``conftest.py``. This allows redefining the\nfixture scope, for example:",
+      "after": ""
+    },
+    {
+      "path": "docs/source/reference/markers.rst",
+      "before": "``pytest.mark.asyncio``\n=======================\nA coroutine or async generator with this marker will be treated as a test function by pytest. The marked function will be executed as an\nasyncio task in the event loop provided by the ``event_loop`` fixture.",
+      "after": ""
+    },
+    {
+      "path": "docs/source/reference/fixtures.rst",
+      "before": "event_loop\n==========\nCreates a new asyncio event loop based on the current event loop policy. The new loop\nis available as the return value of this fixture or via `asyncio.get_running_loop <https://docs.python.org/3/library/asyncio-eventloop.html#asyncio.get_running_loop>`__.\nThe event loop is closed when the fixture scope ends. The fixture scope defaults\nto ``function`` scope.",
+      "after": ""
+    },
+    {
+      "path": "docs/source/reference/fixtures.rst",
+      "before": "unused_tcp_port_factory\n=======================\nA callable which returns a different unused TCP port each invocation. Useful\nwhen several unused TCP ports are required in a test.",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "wider-scope-needs-loop",
+      "text": "To use an async fixture with a non-function scope, you need to redefine the event_loop fixture with the same or a broader scope.",
+      "path": "docs/source/reference/decorators.rst",
+      "cited": "All scopes are supported, but if you use a non-function scope you will need to redefine the ``event_loop`` fixture to have the same or broader scope.",
+      "stale": true
+    },
+    {
+      "id": "override-event-loop",
+      "text": "The event_loop fixture can be overridden in the test file or in conftest.py, which allows its fixture scope to be redefined.",
+      "path": "docs/source/reference/fixtures.rst",
+      "cited": "The ``event_loop`` fixture can be overridden in any of the standard pytest locations, e.g. directly in the test file, or in ``conftest.py``. This allows redefining the fixture scope, for example:",
+      "stale": false
+    },
+    {
+      "id": "coroutine-as-task",
+      "text": "A coroutine with the asyncio marker is treated as a test function and executed as an asyncio task in the event loop provided by the event_loop fixture.",
+      "path": "docs/source/reference/markers.rst",
+      "cited": "A coroutine or async generator with this marker will be treated as a test function by pytest. The marked function will be executed as an asyncio task in the event loop provided by the ``event_loop`` fixture.",
+      "stale": false
+    },
+    {
+      "id": "own-loop-per-test",
+      "text": "pytest-asyncio runs each test item in its own asyncio event loop.",
+      "path": "docs/source/concepts.rst",
+      "cited": "pytest-asyncio runs each test item in its own asyncio event loop.",
+      "stale": false
+    },
+    {
+      "id": "option-precedence",
+      "text": "If the asyncio mode is set in both the pytest configuration file and the command-line option, the command-line option takes precedence.",
+      "path": "docs/source/reference/configuration.rst",
+      "cited": "If the asyncio mode is set in both the pytest configuration file and the command-line option, the command-line option takes precedence.",
+      "stale": false
+    },
+    {
+      "id": "strict-default",
+      "text": "If no asyncio mode is specified, the mode defaults to strict.",
+      "path": "docs/source/reference/configuration.rst",
+      "cited": "If no asyncio mode is specified, the mode defaults to `strict`.",
+      "stale": false
+    },
+    {
+      "id": "loop-closed-at-end",
+      "text": "The event loop of the event_loop fixture is closed when the fixture scope ends.",
+      "path": "docs/source/reference/fixtures.rst",
+      "cited": "The event loop is closed when the fixture scope ends. The fixture scope defaults to ``function`` scope.",
+      "stale": false
+    },
+    {
+      "id": "different-ports",
+      "text": "unused_tcp_port_factory is a callable that returns a different unused TCP port on each invocation.",
+      "path": "docs/source/reference/fixtures.rst",
+      "cited": "A callable which returns a different unused TCP port each invocation.",
+      "stale": false
+    }
+  ]
+}

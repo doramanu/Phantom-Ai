@@ -1,0 +1,82 @@
+{
+  "id": "pyparsing-legacy-name-warnings",
+  "source": "https://github.com/pyparsing/pyparsing/compare/3.2.5...3.3.0",
+  "license": "MIT, Copyright (c) Paul McGuire",
+  "project": "pyparsing",
+  "old": "3.2.5",
+  "new": "3.3.0",
+  "released": "2025-12-22",
+  "packages": {
+    "old": [
+      "pyparsing==3.2.5"
+    ],
+    "new": [
+      "pyparsing==3.3.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES",
+      "before": "",
+      "after": "Version 3.3.0 - December, 2025\n------------------------------\n===========================================================================================\n The version 3.3.0 release will begin emitting `DeprecationWarnings` for pyparsing methods\n that have been renamed to PEP8-compliant names (introduced in pyparsing 3.0.0, in August,\n 2021, with legacy names retained as aliases). In preparation, I added in pyparsing\n 3.2.2 a utility for finding and replacing the legacy method names with the new names.\n This utility is located at `pyparsing/tools/cvt_pep8_names.py`. This script will scan all\n Python files specified on the command line, and if the `-u` option is selected, will\n replace all occurrences of the old method names with the new PEP8-compliant names,\n updating the files in place.\n\n Here is an example that converts all the files in the pyparsing `/examples` directory:\n\n      python -m pyparsing.tools.cvt_pyparsing_pep8_names -u examples/*.py\n\n The new names are compatible with pyparsing versions 3.0.0 and later.\n===========================================================================================\n\n- Deprecated `indentedBlock`, when converted using the `cvt_pyparsing_pep8_names`\n  utility, will emit `UserWarnings` that additional code changes will be required.\n  This is because the new `IndentedBlock` class no longer requires the calling code\n  to supply an indent stack, while adding support for nested indentation levels\n  and grouping.\n\n- Deprecated `locatedExpr`, when converted using the `cvt_pyparsing_pep8_names`\n  utility, will emit `UserWarnings` that additional code changes may be required.\n  The new `Located` class removes the extra grouping level of the parsed values.\n  (If the original `locatedExpr` parser was defined with a results name, then\n  the extra grouping is retained, so that the results name nesting works properly;\n  in this case, no code changes would be required.)\n\n- Updated all examples and test cases to use PEP8 names (unless the test case is specifically\n  designed to test behavior of a legacy method). Added railroad diagrams for some examples.\n\n- Added exception handling when calling `formatted_message()`, so that `str(exception)`\n  always returns at least _something_.\n\n- All unit tests pass with Python 3.14, including 3.14t. This does _not_ necessarily\n  mean that pyparsing is now thread-safe, just that when run in the free-threaded\n  interpreter, there were no errors. None of the unit tests try to do any parsing\n  with multiple threads - they test the basic functionality of the library, under various\n  versions of packrat and left-recursive parsing.\n\n- Added AI instructions so that AI agents can be prompted with best practices\n  for generating parsers using pyparsing code. These instructions are in the\n  `ai/best_practices.md` file, and can be accessed programmatically by calling\n  `pyparsing.show_best_practices()` or running `python -m pyparsing.ai.show_best_practices`\n  from the command line, after installing the `pyparsing` package.\n\n- Implemented a TINY language parser/interpreter using pyparsing, in the `examples/tiny`\n  directory. This is a little tutorial language that I used to demonstrate how to use pyparsing to\n  build a simple interpreter, following a recommended parser+AST+engine+run structure.\n  The `docs` sub-directory also includes transcripts of the AI session used to create the\n  parser and the interpreter. The `samples` sub-directory includes a few sample TINY programs.\n\n- Fixed minor formatting bugs in `pyparsing.testing.with_line_numbers`, found during development\n  of the TINY language example.\n\n- Added test in `DelimitedList` and `nested_expr` which auto-suppress delimiting commas to\n  avoid wrapping in a `Suppress` if delimiter is already a `Suppress`.\n\n- Added performance benchmarking tools and documentation:\n  - `tests/perf_pyparsing.py` runs a series of benchmark parsing tests, exercising different\n    aspects of the pyparsing package. For cross-version analysis, this script can export\n    results as CSV and append to a consolidated data file.\n  - Runner scripts `run_perf_all_tags.bat` (Windows) and `run_perf_all_tags.sh` (Ubuntu/bash)\n    execute the benchmark across multiple Python versions (3.9–3.14) and pyparsing versions\n    (3.1.1 through 3.3.0), aggregating results into `perf_pyparsing.csv` at the repo root.\n  - See `tests/README.md` for usage instructions.\n\n- Used performance benchmarking to identify and revert an inefficient utility method used in\n  `transform_string` (introduced in pyparsing 3.2.0b2)."
+    }
+  ],
+  "facts": [
+    {
+      "id": "warnings-off-switch",
+      "text": "When Python runs with `-Wd`, adding `-Wi:::pyparsing` disables the pyparsing warnings.",
+      "path": "docs/HowToUsePyparsing.rst",
+      "cited": "(If using ``-Wd`` for testing, but wishing to disable pyparsing warnings, add ``-Wi:::pyparsing``.)",
+      "stale": true
+    },
+    {
+      "id": "legacy-names-work",
+      "text": "Parsers written with the old camelCase names and arguments run without change.",
+      "path": "docs/whats_new_in_3_0_0.rst",
+      "cited": "Backward-compatibility synonyms for all names and arguments have been included, to allow parsers written using the old names to run without change.",
+      "stale": false
+    },
+    {
+      "id": "custom-exception-message",
+      "text": "Overriding `formatted_message` on an exception class customizes the text of pyparsing's exception messages.",
+      "path": "pyparsing/exceptions.py",
+      "cited": "Output the formatted exception message. Can be overridden to customize the message formatting or contents.",
+      "stale": false
+    },
+    {
+      "id": "delimited-list-suppresses",
+      "text": "`DelimitedList` returns a list of tokens without the delimiters, or with `combine=True` one string that includes the delimiters.",
+      "path": "pyparsing/core.py",
+      "cited": "If ``combine`` is set to ``True``, the matching tokens are returned as a single token string, with the delimiters included; otherwise, the matching tokens are returned as a list of tokens, with the delimiters suppressed.",
+      "stale": false
+    },
+    {
+      "id": "nested-expr-default-content",
+      "text": "Without a `content` expression, `nested_expr` captures all whitespace-delimited content between the delimiters as a list of separate values.",
+      "path": "docs/HowToUsePyparsing.rst",
+      "cited": "If an expression is not provided for the content argument, the nested expression will capture all whitespace-delimited content between delimiters as a list of separate values.",
+      "stale": false
+    },
+    {
+      "id": "indented-block-own-stack",
+      "text": "`IndentedBlock` keeps track of the indentation by itself, so no separate `indentStack` variable has to be passed.",
+      "path": "docs/whats_new_in_3_0_0.rst",
+      "cited": "Using ``IndentedBlock``, the expression instance itself keeps track of the indent stack, so a separate external ``indentStack`` variable is no longer required.",
+      "stale": false
+    },
+    {
+      "id": "located-no-extra-level",
+      "text": "`Located` keeps the parsed values separate in its second value and puts no extra grouping level around the whole result.",
+      "path": "docs/whats_new_in_3_0_0.rst",
+      "cited": "With ``Located``, the parsed expression values and results names are kept separate in the second parsed value, and there is no extra grouping level on the whole result.",
+      "stale": false
+    },
+    {
+      "id": "line-numbers-indent",
+      "text": "The `indent` argument of `with_line_numbers` takes a string to indent the output with, or a number of spaces.",
+      "path": "pyparsing/testing.py",
+      "cited": ":param indent: string to indent with line and column numbers; if an int is passed, converted to ``\" \" * indent``",
+      "stale": false
+    }
+  ]
+}

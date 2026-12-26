@@ -1,0 +1,80 @@
+{
+  "id": "trio-channel-close",
+  "source": "https://github.com/python-trio/trio/compare/v0.17.0...v0.18.0",
+  "license": "MIT OR Apache-2.0, Copyright Contributors to the Trio project",
+  "project": "trio",
+  "old": "v0.17.0",
+  "new": "v0.18.0",
+  "released": "2021-01-11",
+  "packages": {
+    "old": [
+      "trio==0.17.0"
+    ],
+    "new": [
+      "trio==0.18.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/source/history.rst",
+      "before": "",
+      "after": "Trio 0.18.0 (2021-01-11)\n------------------------\n\nFeatures\n~~~~~~~~\n\n- Add synchronous ``.close()`` methods and context manager (``with x``) support\n  for `.MemorySendChannel` and `.MemoryReceiveChannel`. (`#1797 <https://github.com/python-trio/trio/issues/1797>`__)\n\n\nBugfixes\n~~~~~~~~\n\n- Previously, on Windows, Trio programs using thousands of sockets at the same time could trigger extreme slowdowns in the Windows kernel. Now, Trio works around this issue, so you should be able to use as many sockets as you want. (`#1280 <https://github.com/python-trio/trio/issues/1280>`__)\n- :func:`trio.from_thread.run` no longer crashes the Trio run if it is\n  executed after the system nursery has been closed but before the run\n  has finished. Calls made at this time will now raise\n  `trio.RunFinishedError`.  This fixes a regression introduced in\n  Trio 0.17.0.  The window in question is only one scheduler tick long in\n  most cases, but may be longer if async generators need to be cleaned up. (`#1738 <https://github.com/python-trio/trio/issues/1738>`__)\n- Fix a crash in pypy-3.7 (`#1765 <https://github.com/python-trio/trio/issues/1765>`__)\n- Trio now avoids creating cyclic garbage as often. This should have a\n  minimal impact on most programs, but can slightly reduce how often the\n  cycle collector GC runs on CPython, which can reduce latency spikes. (`#1770 <https://github.com/python-trio/trio/issues/1770>`__)\n\n\nDeprecations and removals\n~~~~~~~~~~~~~~~~~~~~~~~~~\n\n- Remove deprecated ``max_refill_bytes`` from :class:`SSLStream`. (`#959 <https://github.com/python-trio/trio/issues/959>`__)\n- Remove the deprecated ``tiebreaker`` argument to `trio.testing.wait_all_tasks_blocked`. (`#1558 <https://github.com/python-trio/trio/issues/1558>`__)\n- Remove the deprecated ``trio.hazmat`` module. (`#1722 <https://github.com/python-trio/trio/issues/1722>`__)\n- Stop allowing subclassing public classes. This behavior was deprecated in 0.15.0. (`#1726 <https://github.com/python-trio/trio/issues/1726>`__)"
+    },
+    {
+      "path": "trio/_threads.py",
+      "before": "    Raises:\n        RunFinishedError: if the corresponding call to :func:`trio.run` has\n            already completed.\n        Cancelled: if the corresponding call to :func:`trio.run` completes\n            while ``afn(*args)`` is running, then ``afn`` is likely to raise\n            :exc:`trio.Cancelled`, and this will propagate out into\n        RuntimeError: if you try calling this from inside the Trio thread,\n            which would otherwise cause a deadlock.\n        AttributeError: if no ``trio_token`` was provided, and we can't infer\n            one from context.\n        TypeError: if ``afn`` is not an asynchronous function.",
+      "after": "    Raises:\n        RunFinishedError: if the corresponding call to :func:`trio.run` has\n            already completed, or if the run has started its final cleanup phase\n            and can no longer spawn new system tasks.\n        Cancelled: if the corresponding call to :func:`trio.run` completes\n            while ``afn(*args)`` is running, then ``afn`` is likely to raise\n            :exc:`trio.Cancelled`, and this will propagate out into\n        RuntimeError: if you try calling this from inside the Trio thread,\n            which would otherwise cause a deadlock.\n        AttributeError: if no ``trio_token`` was provided, and we can't infer\n            one from context.\n        TypeError: if ``afn`` is not an asynchronous function."
+    }
+  ],
+  "facts": [
+    {
+      "id": "channel-close",
+      "text": "The channel objects that trio.open_memory_channel() returns can be closed by calling aclose() or by using async with.",
+      "path": "trio/_channel.py",
+      "cited": "Channel objects can be closed by calling `~trio.abc.AsyncResource.aclose` or using ``async with``.",
+      "stale": false
+    },
+    {
+      "id": "not-on-collect",
+      "text": "Memory channel objects are not closed automatically when they are garbage collected.",
+      "path": "trio/_channel.py",
+      "cited": "They are *not* automatically closed when garbage collected.",
+      "stale": false
+    },
+    {
+      "id": "clones",
+      "text": "Closing one of several clones of a memory send channel does not close the others, and receivers do not get EndOfChannel until all clones have been closed.",
+      "path": "trio/_channel.py",
+      "cited": "However, closing one of the objects does not close the other, and receivers don't get `EndOfChannel` until *all* clones have been closed.",
+      "stale": false
+    },
+    {
+      "id": "run-finished",
+      "text": "trio.from_thread.run() raises RunFinishedError if the corresponding call to trio.run() has already completed.",
+      "path": "trio/_threads.py",
+      "cited": "RunFinishedError: if the corresponding call to :func:`trio.run` has already completed. Cancelled: if the corresponding call to :func:`trio.run` completes while ``afn(*args)`` is running,",
+      "stale": false
+    },
+    {
+      "id": "consumer-closed",
+      "text": "If the consumer closes its receive channel, the producer gets a BrokenResourceError when it sends.",
+      "path": "docs/source/reference-core.rst",
+      "cited": "But, if the consumer closes its ``receive_channel``, then the producer will get a :exc:`BrokenResourceError` to alert it that it should stop sending messages because no-one is listening.",
+      "stale": false
+    },
+    {
+      "id": "no-buffer",
+      "text": "With open_memory_channel(0), a task that calls send() waits until another task calls receive(), and the other way round.",
+      "path": "docs/source/reference-core.rst",
+      "cited": "In that case any task that calls :meth:`~trio.abc.SendChannel.send` will wait until another task calls :meth:`~trio.abc.ReceiveChannel.receive`, and vice versa.",
+      "stale": false
+    },
+    {
+      "id": "unbounded-buffer",
+      "text": "With open_memory_channel(math.inf), the buffer is unbounded and send() always returns immediately.",
+      "path": "docs/source/reference-core.rst",
+      "cited": "At the other extreme, you can make the buffer unbounded by using ``open_memory_channel(math.inf)``. In this case, :meth:`~trio.abc.SendChannel.send` *always* returns immediately.",
+      "stale": false
+    }
+  ]
+}

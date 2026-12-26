@@ -1,0 +1,82 @@
+{
+  "id": "pygments-html-quotes-literal",
+  "source": "https://github.com/pygments/pygments/compare/2.20.0...2.21.0",
+  "license": "BSD-2-Clause, Copyright 2006-2022 the Pygments authors",
+  "project": "pygments",
+  "old": "2.20.0",
+  "new": "2.21.0",
+  "released": "2026-08-17",
+  "packages": {
+    "old": [
+      "pygments==2.20.0"
+    ],
+    "new": [
+      "pygments==2.21.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES",
+      "before": "",
+      "after": "Version 2.21.0\n--------------\n(released August 17th, 2026)\n\n- New lexers:\n\n  * BitBake (#3103)\n  * Caddyfile (#3225)\n  * CEL (#3048)\n  * PureScript (#1077, #3054)\n\n- Updated lexers:\n\n  * Bash: Fix coloured keyword at the beginning of a name (#2926)\n  * Boogie: Add missing Boogie and Civl Verifier keywords (#3156)\n  * C#: Recognize interpolated verbatim strings with either ``$@`` or\n    ``@$`` prefixes (#2685)\n  * C#: Support dollar-prefixed and multi-quote raw strings (#3129, #2897)\n  * C#: Recognize ``union`` (#3182)\n  * C/C++: Add C23/C++26 attributes (#3084)\n  * C: Add more C2Y keywords (#3092)\n  * C/C++: Highlight a function following a namespace body (#2928)\n  * Fix C/C++ lexer support for multiline pre-processor comments (#3051)\n  * C++: Add ``.ipp`` as a file extension (#3141, #1008)\n  * Clojure: Recognize named, octal and unicode character literals such as\n    ``\\space`` and ``\\o377`` as a single token (#979)\n  * Csound: Add missing opcode parameter type letter (#3161)\n  * CUDA: Derive from the C++ lexer instead of C to highlight C++\n    constructs such as ``template``, ``class`` and ``namespace`` (#3127)\n  * D: Allow non-ASCII (Unicode) identifiers (#1088)\n  * Fish: Fix single quote backslash escape (#3138, #2821)\n  * Go: Various lexer improvements (#3199)\n  * GoogleSQL: Require a word break after ``SET`` (#3167)\n  * Hexdump: Only match valid digits (#3200, #2847)\n  * JavaScript: Highlight the ``arguments`` object (#3146)\n  * Jsonnet: Recognize colons in array slice expressions (#2828)\n  * JSX: Allow apostrophes in element text (#2816)\n  * Julia: Fix rstrings backslash (#3140, #2537)\n  * Kotlin: Support companion objects without an explicit name (#2525)\n  * Kotlin: Don't let a nullable type marker (``?``) consume the following\n    character, so ``Foo?,`` and ``a?:b`` tokenize correctly (#2964)\n  * Kusto: Recognize member-access dots in dynamic objects (#2779)\n  * Lua: Various improvements (#3143)\n  * Macaulay2: Update symbols to 1.26.05 (#3120)\n  * Markdown: Highlight bold-italics (``***...***`` and ``___...___``) (#3067)\n  * Markdown: Fix mention regex to support hyphens in usernames (#3139, #3135)\n  * Markdown, reStructuredText, TiddlyWiki5: Fix wrong token offsets for\n    embedded code blocks (#3133)\n  * Mathematica: Recognize ``\\[Name]`` named-character escapes such as\n    ``\\[Nu]`` instead of emitting an ``Error`` token (#3097)\n  * MATLAB, Octave, Scilab: Allow ``...`` line continuations in function\n    definition signatures (#659)\n  * MySQL: Require a word break after ``SET`` (#3110)\n  * PostgreSQL: Add more keywords (#3066)\n  * Python: Recognize ``sentinel`` (#3114), ``frozendict`` (#3119), and\n    lazy imports (#3115)\n  * reStructuredText: Allow ``.`` and ``+`` in directive/role names (#3085)\n  * Ruby: Don't duplicate the body of an unterminated heredoc (#2998)\n  * Ruby: Treat ``<<`` after ``)``, ``]`` or ``}`` as the shift operator\n    rather than the start of a heredoc (#760)\n  * SCSS: Recognize variable references in property values (#2818)\n  * Shell: Recognize chevron prompts (#3096)\n  * Smithy: Fix text blocks and add missing syntax (#3168)\n  * Swift: Keep ``func`` a keyword in ``class func`` type methods (#1125)\n  * Tcl: Stop ``$name`` variable references at a dash (#1720)\n  * TeX: Recognize LaTeX math environments as math (#3034)\n  * Twig: Allow uppercase letters at the start of identifiers (#3159, #2965)\n  * TypeScript: Only treat ``module`` as a keyword when followed by\n    whitespace, so identifiers like ``modules`` and ``module.exports``\n    are highlighted correctly (#2823)\n  * Vala: Recognize verbatim strings before ordinary quoted strings (#2861)\n  * Vala: Recognize conditional compilation directives (#2858)\n  * Vim: Bump the syntax file to vim 9.2 (#3183, #3174)\n  * Vim: Small improvements to the VimScript lexer (#3173)\n  * YAML: Add ``yml`` alias (#3169), recognize non-breaking spaces as valid\n    scalar content (#2827)\n  * WebAssembly: Recognize sign-extension operators (#2991, #3160)\n  * XML: Mark SVG files as XML (#3093)\n\n- New styles:\n\n  * Night Owl (#3132)\n\n- Fix catastrophic backtracking in ``looks_like_xml`` (#2931, #3112)\n- Improve monokai theme colors (#3100)\n- Improve handling of non-string types in ``html_escape`` to fix broken clients (#3090, #3086)\n- LaTeX formatter: honor the wrapped lexer's ``stripnl`` and other input\n  options when ``escapeinside`` is set, so blank lines are no longer stripped\n  under ``stripnl=false`` (#2975)\n- RawTokenFormatter: fix a crash when ``error_color`` is set (#3215)\n- Groff formatter: don't duplicate a character when word-wrapping (``wrap``)\n  a token that is not at the end of a line (#3201)\n- Add support for Python 3.15 (#3099)\n- Fix invalid ``-L`` values report success (#3217)\n- Allow ``transparent`` as a color style definition (#3180, #3170)\n- HtmlFormatter: ``\"`` and ``'`` now render literally (#3185)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "html-quot",
+      "text": "Highlighting the Python code `print \"Hello World\"` with `HtmlFormatter` prints the quotes around Hello World as `&quot;`.",
+      "path": "doc/docs/quickstart.rst",
+      "cited": "which prints something like this: .. sourcecode:: html <div class=\"highlight\"> <pre><span class=\"k\">print</span> <span class=\"s\">&quot;Hello World&quot;</span></pre> </div>",
+      "stale": true
+    },
+    {
+      "id": "bg-transparent",
+      "text": "In a style definition, `bg:` gives a transparent background.",
+      "path": "doc/docs/styledevelopment.rst",
+      "cited": "``bg:`` transparent background",
+      "stale": false
+    },
+    {
+      "id": "list-one-category",
+      "text": "`pygmentize -L filters` lists only the installed filters.",
+      "path": "doc/docs/cmdline.rst",
+      "cited": "If you want to see only one category, give it as an argument:: $ pygmentize -L filters will list only all installed filters.",
+      "stale": false
+    },
+    {
+      "id": "stripnl",
+      "text": "The lexer option `stripnl` strips leading and trailing newlines from the input and is on by default.",
+      "path": "doc/docs/lexers.rst",
+      "cited": "`stripnl` Strip leading and trailing newlines from the input (default: ``True``)",
+      "stale": false
+    },
+    {
+      "id": "css-classes-default",
+      "text": "By default, Pygments uses CSS classes instead of inline styles in its HTML output.",
+      "path": "doc/docs/quickstart.rst",
+      "cited": "As you can see, Pygments uses CSS classes (by default, but you can change that) instead of inline styles in order to avoid outputting redundant style information over and over.",
+      "stale": false
+    },
+    {
+      "id": "name-for-filename",
+      "text": "`pygmentize -N setup.py` prints `python`.",
+      "path": "doc/docs/cmdline.rst",
+      "cited": "The ``-N`` option guesses a lexer name for a given filename, so that :: $ pygmentize -N setup.py will print out ``python``.",
+      "stale": false
+    },
+    {
+      "id": "styles-as-json",
+      "text": "`pygmentize -L styles --json` prints all the installed styles and their descriptions in JSON.",
+      "path": "doc/docs/cmdline.rst",
+      "cited": "Thus, to print all the installed styles and their description in JSON, use the command:: $ pygmentize -L styles --json",
+      "stale": false
+    },
+    {
+      "id": "big-p-option",
+      "text": "The `-P` option can pass one option per `-P`, whose value can contain all characters, such as commas.",
+      "path": "doc/docs/cmdline.rst",
+      "cited": "Therefore, an option ``-P`` is provided (as of Pygments 0.9) that works like ``-O`` but can only pass one option per ``-P``. Its value can then contain all characters::",
+      "stale": false
+    }
+  ]
+}

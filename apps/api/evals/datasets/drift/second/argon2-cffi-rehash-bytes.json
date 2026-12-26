@@ -1,0 +1,85 @@
+{
+  "id": "argon2-cffi-rehash-bytes",
+  "source": "https://github.com/hynek/argon2-cffi/compare/23.1.0...25.1.0",
+  "license": "MIT, Copyright 2015 Hynek Schlawack and the argon2-cffi contributors",
+  "project": "argon2-cffi",
+  "old": "23.1.0",
+  "new": "25.1.0",
+  "released": "2025-06-03",
+  "packages": {
+    "old": [
+      "argon2-cffi==23.1.0"
+    ],
+    "new": [
+      "argon2-cffi==25.1.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [25.1.0](https://github.com/hynek/argon2-cffi/compare/23.1.0...25.1.0) - 2025-06-03\n\n### Added\n\n- Official support for Python 3.13 and 3.14.\n  No code changes were necessary.\n\n\n### Removed\n\n- Python 3.7 is not supported anymore.\n  [#186](https://github.com/hynek/argon2-cffi/pull/186)\n\n\n### Changed\n\n- `argon2.PasswordHasher.check_needs_rehash()` now also accepts bytes like the rest of the API.\n  [#174](https://github.com/hynek/argon2-cffi/pull/174)\n\n- Improved parameter compatibility handling for Pyodide / WebAssembly environments.\n  [#190](https://github.com/hynek/argon2-cffi/pull/190)"
+    },
+    {
+      "path": "src/argon2/_password_hasher.py",
+      "before": "        :param hash: An encoded hash as returned from\n            :meth:`PasswordHasher.hash`.\n        :type hash: ``bytes`` or ``str``",
+      "after": "        Args:\n            hash: An encoded hash as returned from :meth:`PasswordHasher.hash`."
+    },
+    {
+      "path": "docs/api.rst",
+      "before": "They are taken from :data:`argon2.profiles.RFC_9106_LOW_MEMORY`.",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "needs-rehash",
+      "text": "PasswordHasher.check_needs_rehash() checks whether a hash was created using the instance's parameters.",
+      "path": "src/argon2/_password_hasher.py",
+      "cited": "Check whether *hash* was created using the instance's parameters.",
+      "stale": false
+    },
+    {
+      "id": "verify-bytes-or-str",
+      "text": "The hash that is passed to PasswordHasher.verify() can be bytes or str.",
+      "path": "src/argon2/_password_hasher.py",
+      "cited": ":param hash: An encoded hash as returned from :meth:`PasswordHasher.hash`. :type hash: ``bytes`` or ``str``",
+      "stale": false
+    },
+    {
+      "id": "default-parameters",
+      "text": "If no parameters are specified, PasswordHasher uses constants that are taken from argon2.profiles.RFC_9106_LOW_MEMORY.",
+      "path": "docs/api.rst",
+      "cited": "They are taken from :data:`argon2.profiles.RFC_9106_LOW_MEMORY`.",
+      "stale": false
+    },
+    {
+      "id": "encoding",
+      "text": "If PasswordHasher's hash() or verify() is passed a str, it is encoded with the encoding given to the PasswordHasher.",
+      "path": "src/argon2/_password_hasher.py",
+      "cited": "So if :meth:`hash` or :meth:`verify` are passed a ``str``, it will be encoded using this encoding.",
+      "stale": false
+    },
+    {
+      "id": "random-salt",
+      "text": "If no salt is passed to PasswordHasher.hash(), a random salt is created.",
+      "path": "src/argon2/_password_hasher.py",
+      "cited": "salt: If None, a random salt is securely created.",
+      "stale": false
+    },
+    {
+      "id": "verify-any-type",
+      "text": "A PasswordHasher can verify hashes of any type of Argon2, as long as the hash is correctly encoded.",
+      "path": "src/argon2/_password_hasher.py",
+      "cited": "But it can verify any type of Argon2 as long as the hash is correctly encoded.",
+      "stale": false
+    },
+    {
+      "id": "cli-profile",
+      "text": "When `python -m argon2` is given --profile with the name of a profile, the other hashing parameters on the command line are ignored.",
+      "path": "docs/cli.md",
+      "cited": "Either by setting them one by one (`-t` for time, `-m` for memory, `-p` for parallelism, `-l` for hash length), or by passing `--profile` followed by one of the names from {mod}`argon2.profiles`. In that case, the other parameters are ignored.",
+      "stale": false
+    }
+  ]
+}

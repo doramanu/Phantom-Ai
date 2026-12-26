@@ -1,0 +1,80 @@
+{
+  "id": "stamina-testing-mode-added",
+  "source": "https://github.com/hynek/stamina/compare/24.2.0...24.3.0",
+  "license": "MIT, Copyright 2022 Hynek Schlawack and the stamina contributors",
+  "project": "stamina",
+  "old": "24.2.0",
+  "new": "24.3.0",
+  "released": "2024-08-27",
+  "packages": {
+    "old": [
+      "stamina==24.2.0"
+    ],
+    "new": [
+      "stamina==24.3.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [24.3.0](https://github.com/hynek/stamina/compare/24.2.0...24.3.0) - 2024-08-27\n\n### Added\n\n- The *on* argument in all retry functions now can be a callable that takes an exception and returns a bool which decides whether or not a retry should be scheduled.\n  [#70](https://github.com/hynek/stamina/pull/70)\n\n- `stamina.Attempt` now has a `next_wait` attribute that contains the time the *next* backoff will wait, if the *current* attempt fails (sans jitter).\n  [#72](https://github.com/hynek/stamina/pull/72)\n\n- It is now possible to switch *stamina* into a testing mode using `stamina.set_testing()`.\n  It disables backoffs and caps the number of retries.\n  [#73](https://github.com/hynek/stamina/pull/73)"
+    },
+    {
+      "path": "docs/tutorial.md",
+      "before": "Occasionally, turning off retries globally is handy -- for instance, in tests.\n*stamina* has two helpers for controlling and inspecting whether retrying is active:\n{func}`stamina.is_active()` and {func}`stamina.set_active()` (it's idempotent: you can call `set_active(True)` as many times as you want in a row).\nFor example, here's a *pytest* fixture that automatically turns off retries at the beginning of a test run:",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "on-exceptions",
+      "text": "The `on` argument of `stamina.retry` takes an exception or a tuple of exceptions on which the decorated callable is retried.",
+      "path": "src/stamina/_core.py",
+      "cited": "An Exception or a tuple of Exceptions on which the decorated callable will be retried.",
+      "stale": false
+    },
+    {
+      "id": "on-required",
+      "text": "The `on` argument of `stamina.retry` has no default, you must pass it explicitly.",
+      "path": "src/stamina/_core.py",
+      "cited": "There is no default -- you *must* pass this explicitly.",
+      "stale": false
+    },
+    {
+      "id": "set-active",
+      "text": "`stamina.set_active` turns retries off globally, `stamina.is_active` tells whether they are active, and calling `set_active(True)` several times in a row is fine.",
+      "path": "docs/tutorial.md",
+      "cited": "*stamina* has two helpers for controlling and inspecting whether retrying is active: {func}`stamina.is_active()` and {func}`stamina.set_active()` (it's idempotent: you can call `set_active(True)` as many times as you want in a row).",
+      "stale": false
+    },
+    {
+      "id": "attempts-maximum",
+      "text": "`attempts` is the maximum total number of attempts, and it can be combined with `timeout`.",
+      "path": "src/stamina/_core.py",
+      "cited": "Maximum total number of attempts. Can be combined with *timeout*.",
+      "stale": false
+    },
+    {
+      "id": "backoff-formula",
+      "text": "The backoff for a retry attempt is the smaller of `wait_max` and `wait_initial * wait_exp_base^(attempt - 1)` plus a random number between 0 and `wait_jitter`.",
+      "path": "src/stamina/_core.py",
+      "cited": "min(wait\\_max, wait\\_initial * wait\\_exp\\_base^{attempt - 1} + random(0, wait\\_jitter))",
+      "stale": false
+    },
+    {
+      "id": "bound-caller",
+      "text": "`RetryingCaller.on` gives you a caller with a pre-bound exception type, which runs the function with the same arguments and retries on that exception.",
+      "path": "docs/tutorial.md",
+      "cited": "You can also create a caller with a pre-bound exception type:",
+      "stale": false
+    },
+    {
+      "id": "block-context",
+      "text": "`stamina.retry_context` is an iterator that yields context managers, with which a block of code is retried.",
+      "path": "docs/tutorial.md",
+      "cited": "*stamina* gives you the {func}`stamina.retry_context()` iterator which yields the necessary context managers:",
+      "stale": false
+    }
+  ]
+}

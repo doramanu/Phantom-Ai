@@ -1,0 +1,86 @@
+{
+  "id": "arrow-zoneinfo-timezones",
+  "source": "https://github.com/arrow-py/arrow/compare/1.3.0...1.4.0",
+  "license": "Apache-2.0, Copyright 2023 Chris Smith",
+  "project": "arrow",
+  "old": "1.3.0",
+  "new": "1.4.0",
+  "released": "2025-10-18",
+  "packages": {
+    "old": [
+      "arrow==1.3.0",
+      "pytz==2025.2",
+      "tzdata==2025.2"
+    ],
+    "new": [
+      "arrow==1.4.0",
+      "pytz==2025.2",
+      "tzdata==2025.2"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "1.4.0 (2025-10-18)\n------------------\n\n- [ADDED] Added ``week_start`` parameter to ``floor()`` and ``ceil()`` methods. `PR #1222 <https://github.com/arrow-py/arrow/pull/1222>`_\n- [ADDED] Added ``FORMAT_RFC3339_STRICT`` with a T separator. `PR #1201 <https://github.com/arrow-py/arrow/pull/1201>`_\n- [ADDED] Added Macedonian in Latin locale support. `PR #1200 <https://github.com/arrow-py/arrow/pull/1200>`_\n- [ADDED] Added Persian/Farsi locale support. `PR #1190 <https://github.com/arrow-py/arrow/pull/1190>`_\n- [ADDED] Added week and weeks to Thai locale timeframes. `PR #1218 <https://github.com/arrow-py/arrow/pull/1218>`_\n- [ADDED] Added weeks to Catalan locale. `PR #1189 <https://github.com/arrow-py/arrow/pull/1189>`_\n- [ADDED] Added Persian names of months, month-abbreviations and day-abbreviations in Gregorian calendar. `PR #1172 <https://github.com/arrow-py/arrow/pull/1172>`_\n- [CHANGED] Migrated Arrow to use ZoneInfo for timezones instead of pytz. `PR #1217 <https://github.com/arrow-py/arrow/pull/1217>`_\n- [FIXED] Fixed humanize month limits. `PR #1224 <https://github.com/arrow-py/arrow/pull/1224>`_\n- [FIXED] Fixed type hint of ``Arrow.__getattr__``. `PR #1171 <https://github.com/arrow-py/arrow/pull/1171>`_\n- [FIXED] Fixed spelling and removed poorly used expressions in Korean locale. `PR #1181 <https://github.com/arrow-py/arrow/pull/1181>`_\n- [FIXED] Updated ``shift()`` method for issue #1145. `PR #1194 <https://github.com/arrow-py/arrow/pull/1194>`_\n- [FIXED] Improved Greek locale translations (seconds, days, \"ago\", and month typo). `PR #1184 <https://github.com/arrow-py/arrow/pull/1184>`_, `PR #1186 <https://github.com/arrow-py/arrow/pull/1186>`_\n- [FIXED] Addressed ``datetime.utcnow`` deprecation warning. `PR #1182 <https://github.com/arrow-py/arrow/pull/1182>`_\n- [INTERNAL] Added codecov test results. `PR #1223 <https://github.com/arrow-py/arrow/pull/1223>`_\n- [INTERNAL] Updated CI dependencies (actions/setup-python, actions/checkout, codecov/codecov-action, actions/cache).\n- [INTERNAL] Added docstrings to parser.py. `PR #1010 <https://github.com/arrow-py/arrow/pull/1010>`_\n- [INTERNAL] Updated Python versions support and bumped CI dependencies. `PR #1177 <https://github.com/arrow-py/arrow/pull/1177>`_\n- [INTERNAL] Added dependabot for GitHub actions. `PR #1193 <https://github.com/arrow-py/arrow/pull/1193>`_\n- [INTERNAL] Moved dateutil types to test requirements. `PR #1183 <https://github.com/arrow-py/arrow/pull/1183>`_\n- [INTERNAL] Added documentation link for ``arrow.format``. `PR #1180 <https://github.com/arrow-py/arrow/pull/1180>`_"
+    }
+  ],
+  "facts": [
+    {
+      "id": "utc-tzinfo",
+      "text": "The tzinfo of an Arrow object made with arrow.utcnow() is shown as tzutc().",
+      "path": "docs/guide.rst",
+      "cited": ">>> a.tzinfo tzutc()",
+      "stale": true
+    },
+    {
+      "id": "names-from-dateutil",
+      "text": "The time zones that Arrow makes from time zone names come from the dateutil package.",
+      "path": "docs/guide.rst",
+      "cited": "timezone names from `tz database <https://www.iana.org/time-zones>`_ provided via dateutil package,",
+      "stale": true
+    },
+    {
+      "id": "tzinfo-objects",
+      "text": "Arrow supports tzinfo objects from dateutil, pytz and ZoneInfo.",
+      "path": "README.rst",
+      "cited": "Support for ``dateutil``, ``pytz``, and ``ZoneInfo`` tzinfo objects",
+      "stale": false
+    },
+    {
+      "id": "ambiguous-fold",
+      "text": "For an ambiguous time such as 2019-10-27 02:00 in Europe/Paris, replace(fold=1) moves from the earlier moment to the later one.",
+      "path": "docs/guide.rst",
+      "cited": "Move between the earlier and later moments of an ambiguous time:",
+      "stale": false
+    },
+    {
+      "id": "humanize-granularity",
+      "text": "With granularity=[\"hour\", \"minute\"], a time 66 minutes ahead is humanized as \"in an hour and 6 minutes\".",
+      "path": "docs/guide.rst",
+      "cited": ">>> future.humanize(present, granularity=[\"hour\", \"minute\"]) 'in an hour and 6 minutes'",
+      "stale": false
+    },
+    {
+      "id": "dehumanize-days",
+      "text": "arw.dehumanize(\"2 days ago\") returns the time two days before arw.",
+      "path": "docs/guide.rst",
+      "cited": ">>> earlier = arw.dehumanize(\"2 days ago\") >>> earlier <Arrow [2021-04-18T22:27:34.787885+00:00]>",
+      "stale": false
+    },
+    {
+      "id": "rfc3339-format",
+      "text": "Formatting with arrow.FORMAT_RFC3339 gives text like 2020-05-27 10:30:35+00:00.",
+      "path": "docs/guide.rst",
+      "cited": ">>> arw.format(arrow.FORMAT_RFC3339) '2020-05-27 10:30:35+00:00'",
+      "stale": false
+    },
+    {
+      "id": "replace-timezone",
+      "text": "replace(tzinfo='US/Pacific') changes the time zone of an Arrow object without altering its other attributes.",
+      "path": "docs/guide.rst",
+      "cited": "Even replace the timezone without altering other attributes:",
+      "stale": false
+    }
+  ]
+}

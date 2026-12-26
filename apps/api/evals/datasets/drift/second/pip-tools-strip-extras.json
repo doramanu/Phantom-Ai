@@ -1,0 +1,97 @@
+{
+  "id": "pip-tools-strip-extras",
+  "source": "https://github.com/jazzband/pip-tools/compare/7.2.0...7.3.0",
+  "license": "BSD-3-Clause, Copyright (c) the pip-tools authors",
+  "project": "pip-tools",
+  "old": "7.2.0",
+  "new": "7.3.0",
+  "released": "2023-08-09",
+  "packages": {
+    "old": [
+      "pip-tools==7.2.0",
+      "pip==23.2.1",
+      "setuptools==68.2.2",
+      "wheel==0.41.2",
+      "build==0.10.0",
+      "click==8.1.7"
+    ],
+    "new": [
+      "pip-tools==7.3.0",
+      "pip==23.2.1",
+      "setuptools==68.2.2",
+      "wheel==0.41.2",
+      "build==0.10.0",
+      "click==8.1.7"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## v7.3.0\n\n*09 Aug 2023*\n\n### Features\n\n- Add `--no-strip-extras` and warn about strip extras by default ({pr}`1954`)\n  -- by {user}`ryanhiebert`.\n\n### Bug Fixes\n\n- Fix revealed default config in header if requirements in subfolder ({pr}`1904`)\n  -- by {user}`atugushev`.\n- Direct references show extra requirements in .txt files ({pr}`1582`)\n  -- by {user}`FlorentJeannot`.\n\n### Other Changes\n\n- Document how to run under `pipx run` ({pr}`1951`)\n  -- by {user}`brettcannon`.\n- Document that the backtracking resolver is the current default ({pr}`1948`)\n  -- by {user}`jeffwidman`."
+    },
+    {
+      "path": "README.md",
+      "before": "You can choose from either the legacy or the backtracking resolver.\nThe backtracking resolver is recommended, and will become the default\nwith the 7.0 release.",
+      "after": "You can choose from either default backtracking resolver or the deprecated legacy resolver."
+    }
+  ],
+  "facts": [
+    {
+      "id": "config-next-to-input",
+      "text": "Defaults for `pip-compile` can be written to a configuration file in the same directory as the requirements input files.",
+      "path": "README.md",
+      "cited": "You can define project-level defaults for `pip-compile` and `pip-sync` by writing them to a configuration file in the same directory as your requirements input files (or the current working directory if piping input from stdin).",
+      "stale": null
+    },
+    {
+      "id": "config-file-order",
+      "text": "By default, `pip-compile` looks for its configuration first in a `.pip-tools.toml` file and then in `pyproject.toml`.",
+      "path": "README.md",
+      "cited": "By default, both `pip-compile` and `pip-sync` will look first for a `.pip-tools.toml` file and then in your `pyproject.toml`.",
+      "stale": false
+    },
+    {
+      "id": "config-underscores",
+      "text": "Keys in the configuration file may be written with underscores instead of dashes.",
+      "path": "README.md",
+      "cited": "Configuration keys may contain underscores instead of dashes, so the above could also be specified in this format:",
+      "stale": false
+    },
+    {
+      "id": "config-lists",
+      "text": "`pip-compile` options that may be given more than once must be written as lists in the configuration file, even for a single value.",
+      "path": "README.md",
+      "cited": "Options to `pip-compile` and `pip-sync` that may be used more than once must be defined as lists in a configuration file, even if they only have one value.",
+      "stale": false
+    },
+    {
+      "id": "custom-command",
+      "text": "Setting the `CUSTOM_COMPILE_COMMAND` environment variable replaces the update command that is written at the top of generated requirements files.",
+      "path": "README.md",
+      "cited": "To avoid confusing consumers of your custom script you can override the update command generated at the top of requirements files by setting the `CUSTOM_COMPILE_COMMAND` environment variable.",
+      "stale": false
+    },
+    {
+      "id": "two-resolvers",
+      "text": "Either the legacy or the backtracking resolver can be chosen.",
+      "path": "README.md",
+      "cited": "You can choose from either the legacy or the backtracking resolver.",
+      "stale": false
+    },
+    {
+      "id": "existing-pins-kept",
+      "text": "If an existing `requirements.txt` already fulfils the dependencies, `pip-compile` leaves the pinned versions alone even if updates are available.",
+      "path": "README.md",
+      "cited": "If `pip-compile` finds an existing `requirements.txt` file that fulfils the dependencies then no changes will be made, even if updates are available.",
+      "stale": false
+    },
+    {
+      "id": "layered-constraints",
+      "text": "A line `-c requirements.txt` at the top of `dev-requirements.in` limits the development requirements to the versions already chosen in `requirements.txt`.",
+      "path": "README.md",
+      "cited": "At the top of the development requirements `dev-requirements.in` you use `-c requirements.txt` to constrain the dev requirements to packages already selected for production in `requirements.txt`.",
+      "stale": false
+    }
+  ]
+}

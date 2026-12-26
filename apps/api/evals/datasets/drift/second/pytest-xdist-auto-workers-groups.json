@@ -1,0 +1,91 @@
+{
+  "id": "pytest-xdist-auto-workers-groups",
+  "source": "https://github.com/pytest-dev/pytest-xdist/compare/v3.8.0...v3.9.0",
+  "license": "MIT, Copyright 2010 Holger Krekel and contributors",
+  "project": "pytest-xdist",
+  "old": "v3.8.0",
+  "new": "v3.9.0",
+  "released": "2026-12-11",
+  "packages": {
+    "old": [
+      "pytest-xdist==3.8.0",
+      "pytest==8.4.2",
+      "psutil==7.0.0"
+    ],
+    "new": [
+      "pytest-xdist==3.9.0",
+      "pytest==8.4.2",
+      "psutil==7.0.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "pytest-xdist 3.9.0 (2026-12-08)\n===============================\n\nFeatures\n--------\n\n- `#1219 <https://github.com/pytest-dev/pytest-xdist/issues/1219>`_: Added ``--ramp`` to stagger when workers begin executing tests, while still\n  allowing workers to start and collect tests normally.\n\n- `#1252 <https://github.com/pytest-dev/pytest-xdist/issues/1252>`_: Python 3.14 is now tested and supported.\n\n- `#1296 <https://github.com/pytest-dev/pytest-xdist/issues/1296>`_: ``-n auto`` and ``-n logical`` now support the ``PYTHON_CPU_COUNT``\n  environment variable and the ``-X cpu_count`` option from Python 3.13 (but\n  on all supported Python versions) to override the auto-detected CPU count.\n  The ``PYTEST_XDIST_AUTO_NUM_WORKERS`` environment variable has precedence\n  over these.\n\n- `#1416 <https://github.com/pytest-dev/pytest-xdist/issues/1416>`_: Added support for Python 3.15.\n\n\nBug Fixes\n---------\n\n- `#1069 <https://github.com/pytest-dev/pytest-xdist/issues/1069>`_: Respect an explicitly configured ``execmodel`` in ``--tx`` specifications instead\n  of failing with a duplicate-key error. Workers without an explicit execution\n  model continue to use ``main_thread_only``.\n\n- `#109 <https://github.com/pytest-dev/pytest-xdist/issues/109>`_: Preserve worker usage-error messages and exit code 4 instead of reporting an\n  internal error, including when strict marker expressions contain unknown markers.\n  Hook wrappers require pluggy 1.2 or newer.\n\n- `#1323 <https://github.com/pytest-dev/pytest-xdist/issues/1323>`_, `#1327 <https://github.com/pytest-dev/pytest-xdist/issues/1327>`_: Fix hang with `--dist=loadgroup` if a crashed worker is replaced.\n\n- `#1386 <https://github.com/pytest-dev/pytest-xdist/issues/1386>`_: Fix ``--dist=loadgroup`` with pytest main, whose structured node IDs no longer honor writes to ``_nodeid``.\n\n- `#1399 <https://github.com/pytest-dev/pytest-xdist/issues/1399>`_: Fix ``--dist=loadgroup`` failing with an ``INTERNALERROR``, or giving tests the wrong group, when a later ``pytest_collection_modifyitems`` hook (such as one with ``trylast=True``) deselects or reorders tests.\n\n- `#1425 <https://github.com/pytest-dev/pytest-xdist/issues/1425>`_: Fix ``KeyError`` with ``--dist=loadscope``, ``loadfile`` and ``loadgroup`` when a crashed worker's replacement is still collecting.\n  A replacement that collects different tests is now reported as a collection error instead of hanging the session.\n\n- `#958 <https://github.com/pytest-dev/pytest-xdist/issues/958>`_: Honor ``--no-header`` when displaying worker startup, collection status, and scheduling information.\n\n\nRemovals\n--------\n\n- `#1410 <https://github.com/pytest-dev/pytest-xdist/issues/1410>`_: Dropped Python 3.9 from supported list.\n\n\nImproved Documentation\n----------------------\n\n- `#1208 <https://github.com/pytest-dev/pytest-xdist/issues/1208>`_: Document that workers run with replaced standard streams and a default terminal size, so tests asserting on width-dependent output may need to monkeypatch the expected width.\n\n- `#1440 <https://github.com/pytest-dev/pytest-xdist/issues/1440>`_: Clarify that ``--maxprocesses`` also caps explicit worker counts set with ``-n``.\n\n\nTrivial Changes\n---------------\n\n- `#1261 <https://github.com/pytest-dev/pytest-xdist/issues/1261>`_: Update a few links in code comments.\n\n- `#1263 <https://github.com/pytest-dev/pytest-xdist/issues/1263>`_: Remove unused `py` imports"
+    },
+    {
+      "path": "docs/distribution.rst",
+      "before": "If both the hook and environment variable are specified, the hook takes\npriority.",
+      "after": "If both the hook and overrides are specified, the hook takes priority over\nthe ``PYTEST_XDIST_AUTO_NUM_WORKERS`` environment variable, which in turn\ntakes priority over the ``-X cpu_count`` option, which in turn takes\npriority over the ``PYTHON_CPU_COUNT`` environment variable."
+    }
+  ],
+  "facts": [
+    {
+      "id": "auto-physical-cores",
+      "text": "With -n auto, pytest-xdist uses as many processes as the computer has physical CPU cores.",
+      "path": "docs/distribution.rst",
+      "cited": "With ``-n auto``, pytest-xdist will use as many processes as your computer has physical CPU cores.",
+      "stale": false
+    },
+    {
+      "id": "hook-over-variable",
+      "text": "If the pytest_xdist_auto_num_workers hook and the PYTEST_XDIST_AUTO_NUM_WORKERS environment variable are both specified, the hook takes priority.",
+      "path": "docs/distribution.rst",
+      "cited": "If both the hook and environment variable are specified, the hook takes priority.",
+      "stale": false
+    },
+    {
+      "id": "loadgroup-joined",
+      "text": "With --dist loadgroup, all tests with the same xdist_group name run in the same worker, and several groups on one test are joined into a new group regardless of the order of the marks.",
+      "path": "docs/distribution.rst",
+      "cited": "This guarantees that all tests with same ``xdist_group`` name run in the same worker. If a test has multiple groups, they will be joined together into a new group, the order of the marks doesn't matter.",
+      "stale": false
+    },
+    {
+      "id": "crash-restart",
+      "text": "If a test crashes a worker, pytest-xdist reports the test as failed and restarts the worker, and --max-worker-restart 0 disables restarting.",
+      "path": "docs/crash.rst",
+      "cited": "If a test crashes a worker, pytest-xdist will automatically restart that worker and report the test’s failure. You can use the ``--max-worker-restart`` option to limit the number of worker restarts that are allowed, or disable restarting altogether using ``--max-worker-restart 0``.",
+      "stale": false
+    },
+    {
+      "id": "loadfile-same-worker",
+      "text": "With --dist loadfile, all tests in a file run in the same worker.",
+      "path": "docs/distribution.rst",
+      "cited": "Tests are grouped by their containing file. Groups are distributed to available workers as whole units. This guarantees that all tests in a file run in the same worker.",
+      "stale": false
+    },
+    {
+      "id": "worker-id-master",
+      "text": "When xdist is disabled, for example with -n0, the worker_id fixture returns \"master\".",
+      "path": "docs/how-to.rst",
+      "cited": "When ``xdist`` is disabled (running with ``-n0`` for example), then ``worker_id`` will return ``\"master\"``.",
+      "stale": false
+    },
+    {
+      "id": "worker-count-variable",
+      "text": "Worker processes have an environment variable PYTEST_XDIST_WORKER_COUNT with the total number of workers in the session.",
+      "path": "docs/how-to.rst",
+      "cited": "The total number of workers in this session, e.g., ``\"4\"`` when ``-n 4`` is given in the command-line.",
+      "stale": false
+    },
+    {
+      "id": "same-collection-needed",
+      "text": "If the workers do not all collect the same tests in the same order, the run stops with an error.",
+      "path": "docs/how-it-works.rst",
+      "cited": "At this point the **controller** performs some sanity check to ensure that all **workers** collected the same tests (including order), bailing out otherwise.",
+      "stale": false
+    }
+  ]
+}

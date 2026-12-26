@@ -1,0 +1,75 @@
+{
+  "id": "markdown-inline-search-resumes",
+  "source": "https://github.com/Python-Markdown/markdown/compare/3.10.3...3.11.0",
+  "license": "BSD-3-Clause, Copyright The Python Markdown Project",
+  "project": "markdown",
+  "old": "3.10.3",
+  "new": "3.11.0",
+  "released": "2026-09-25",
+  "packages": {
+    "old": [
+      "markdown==3.10.3"
+    ],
+    "new": [
+      "markdown==3.11.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changelog.md",
+      "before": "",
+      "after": "## [3.11.0] - 2026-09-25\n\n### Changed\n\n* Inline processors now resume searching after the previous match, improving\n  performance for repeated inline patterns (#1619).\n* Officially support Python 3.15 and drop support for Python 3.10\n* Walk backtick runs in `BacktickInlineProcessor` without a regex (#1620).\n* Switch static site generator for documentation from MkDocs to Zensical\n  (#1627, #1635, #1637, and #1638).\n\n### Fixed\n\n* Ensure removing Abbreviations does not raise an error (#1634).\n* Fix an issue with excessive backtracking when matching inline code blocks (#1617).\n* `md_in_html` now honors tags added to `Markdown.block_level_elements` after\n  the extension is loaded (#1246).\n* Fix quadratic-time regex backtracking in `ReferenceProcessor` when a link\n  reference definition has no URL, e.g. a line consisting only of `[id]:`\n  followed by many trailing spaces (#798).\n* Document `attr_list` usage for `def_list` (#1123)."
+    }
+  ],
+  "facts": [
+    {
+      "id": "abbr-turn-off",
+      "text": "An abbreviation that comes from the `glossary` option can be turned off by setting it to `''` or `\"\"`.",
+      "path": "docs/extensions/abbreviations.md",
+      "cited": "When using the `glossary` option, there may be times when you need to turn off a specific abbreviation. To do this, set the abbreviation to `''` or `\"\"`.",
+      "stale": false
+    },
+    {
+      "id": "second-call-data",
+      "text": "In the `--strike--` example, on the second call to `handleMatch` the `data` string is the whole block, with the first match replaced by the placeholder `klzzwxh:0000`.",
+      "path": "docs/extensions/api.md",
+      "cited": "`data` will be the string `First line of the block.\\nThis is \u0002klzzwxh:0000\u0003.\\nThis is --strike two--.\\nEnd of the block.`",
+      "stale": false
+    },
+    {
+      "id": "none-boundaries",
+      "text": "If the `handleMatch` method of an inline processor returns the boundaries as `None`, the match counts as not having taken place and nothing is altered in `data`.",
+      "path": "docs/extensions/api.md",
+      "cited": "If the boundaries are returned as `None`, it is assumed that the match did not take place, and nothing will be altered in `data`.",
+      "stale": false
+    },
+    {
+      "id": "block-level-list",
+      "text": "The HTML tags in the `block_level_elements` list of a `Markdown` object get treated as block-level elements.",
+      "path": "markdown/core.py",
+      "cited": "Markdown.block_level_elements (list[str]): List of HTML tags which get treated as block-level elements.",
+      "stale": null
+    },
+    {
+      "id": "abbr-backslash",
+      "text": "An abbreviation definition with a backslash between the square brackets is not recognized as an abbreviation definition.",
+      "path": "docs/extensions/abbreviations.md",
+      "cited": "The backslash (`\\`) is not permitted in an abbreviation. Any abbreviation definitions which include one or more backslashes between the square brackets will not be recognized as an abbreviation definition.",
+      "stale": false
+    },
+    {
+      "id": "nested-without-attribute",
+      "text": "With the `md_in_html` extension, everything inside a block-level element that has no `markdown` attribute is ignored, including child elements that have a `markdown` attribute.",
+      "path": "docs/extensions/md_in_html.md",
+      "cited": "For any block-level element which does not have a `markdown` attribute, everything inside that element is ignored, including child elements with `markdown` attributes.",
+      "stale": false
+    },
+    {
+      "id": "key-value-overrides",
+      "text": "In an attribute list, the dot syntax adds to the classes of an element, while a key/value pair always overrides the attribute defined before it.",
+      "path": "docs/extensions/attr_list.md",
+      "cited": "Be aware that while the dot syntax will add to a class, using key/value pairs will always override the previously defined attribute.",
+      "stale": false
+    }
+  ]
+}

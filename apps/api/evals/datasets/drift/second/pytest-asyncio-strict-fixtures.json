@@ -1,0 +1,82 @@
+{
+  "id": "pytest-asyncio-strict-fixtures",
+  "source": "https://github.com/pytest-dev/pytest-asyncio/compare/v0.24.0...v0.25.0",
+  "license": "Apache-2.0, Copyright the pytest-asyncio contributors",
+  "project": "pytest-asyncio",
+  "old": "v0.24.0",
+  "new": "v0.25.0",
+  "released": "2024-12-13",
+  "packages": {
+    "old": [
+      "pytest-asyncio==0.24.0"
+    ],
+    "new": [
+      "pytest-asyncio==0.25.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/reference/changelog.rst",
+      "before": "",
+      "after": "0.25.0 (2024-12-13)\n===================\n- Deprecated: Added warning when asyncio test requests async ``@pytest.fixture`` in strict mode. This will become an error in a future version of pytest-asyncio. `#979 <https://github.com/pytest-dev/pytest-asyncio/pull/979>`_\n- Updates the error message about `pytest.mark.asyncio`'s `scope` keyword argument to say `loop_scope` instead. `#1004 <https://github.com/pytest-dev/pytest-asyncio/pull/1004>`_\n- Verbose log displays correct parameter name: asyncio_default_fixture_loop_scope `#990 <https://github.com/pytest-dev/pytest-asyncio/pull/990>`_\n- Propagates `contextvars` set in async fixtures to other fixtures and tests on Python 3.11 and above. `#1008 <https://github.com/pytest-dev/pytest-asyncio/pull/1008>`_\n- Remove support for Python 3.8 (`#968 <https://github.com/pytest-dev/pytest-asyncio/issues/968>`_)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "strict-only-own",
+      "text": "In strict mode pytest-asyncio only evaluates async fixtures decorated with @pytest_asyncio.fixture and does not handle async fixtures without that decorator.",
+      "path": "docs/concepts.rst",
+      "cited": "In strict mode pytest-asyncio will only run tests that have the *asyncio* marker and will only evaluate async fixtures decorated with ``@pytest_asyncio.fixture``. Test functions and fixtures without these markers and decorators will not be handled by pytest-asyncio.",
+      "stale": false
+    },
+    {
+      "id": "mark-scope-deprecated",
+      "text": "Using the scope argument of the asyncio marker gives a deprecation warning, and changing it to loop_scope addresses that warning.",
+      "path": "docs/how-to-guides/migrate_from_0_23.rst",
+      "cited": "Change all occurrences of ``pytest.mark.asyncio(scope=\"…\")`` to ``pytest.mark.asyncio(loop_scope=\"…\")`` to address the deprecation warning about the *scope* argument to the *asyncio* marker.",
+      "stale": false
+    },
+    {
+      "id": "default-fixture-scope",
+      "text": "When asyncio_default_fixture_loop_scope is unset, the event loop scope of an asynchronous fixture defaults to the fixture's scope.",
+      "path": "docs/reference/configuration.rst",
+      "cited": "Determines the default event loop scope of asynchronous fixtures. When this configuration option is unset, it defaults to the fixture scope.",
+      "stale": false
+    },
+    {
+      "id": "runs-as-task",
+      "text": "A coroutine with the asyncio marker is executed as an asyncio task in the event loop provided by pytest-asyncio.",
+      "path": "docs/reference/markers/index.rst",
+      "cited": "A coroutine or async generator with this marker is treated as a test function by pytest. The marked function is executed as an asyncio task in the event loop provided by pytest-asyncio.",
+      "stale": false
+    },
+    {
+      "id": "policy-per-parameter",
+      "text": "All tests managed by pytest-asyncio run once for each parameter of the event_loop_policy fixture.",
+      "path": "docs/reference/fixtures/index.rst",
+      "cited": "The fixture is automatically applied to all pytest-asyncio tests. Therefore, all tests managed by pytest-asyncio are run once for each fixture parameter.",
+      "stale": false
+    },
+    {
+      "id": "subpackages-own-loop",
+      "text": "With package-scoped loops, subpackages do not share the event loop with their parent package.",
+      "path": "docs/reference/markers/index.rst",
+      "cited": "Subpackages do not share the loop with their parent package.",
+      "stale": false
+    },
+    {
+      "id": "auto-converts",
+      "text": "Auto mode automatically converts coroutines and async generator functions declared with the standard @pytest.fixture decorator to pytest-asyncio fixtures.",
+      "path": "docs/reference/decorators/index.rst",
+      "cited": "*auto* mode automatically converts coroutines and async generator functions declared with the standard ``@pytest.fixture`` decorator to pytest-asyncio fixtures.",
+      "stale": false
+    },
+    {
+      "id": "cached-same-loop",
+      "text": "An async fixture can be evaluated several times within the same event loop, because its loop_scope can be chosen independently from its caching scope as long as the loop scope is the same or larger.",
+      "path": "docs/reference/decorators/index.rst",
+      "cited": "The *loop_scope* of a fixture can be chosen independently from its caching *scope*. However, the event loop scope must be larger or the same as the fixture's caching scope. In other words, it's possible to reevaluate an async fixture multiple times within the same event loop, but it's not possible to switch out the running event loop in an async fixture.",
+      "stale": false
+    }
+  ]
+}

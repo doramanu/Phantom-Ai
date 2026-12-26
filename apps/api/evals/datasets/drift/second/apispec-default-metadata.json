@@ -1,0 +1,89 @@
+{
+  "id": "apispec-default-metadata",
+  "source": "https://github.com/marshmallow-code/apispec/compare/4.7.1...5.0.0",
+  "license": "MIT, Copyright 2015-2020 Steven Loria, Jérôme Lafréchoux, and contributors",
+  "project": "apispec",
+  "old": "4.7.1",
+  "new": "5.0.0",
+  "released": "2021-07-29",
+  "packages": {
+    "old": [
+      "apispec==4.7.1",
+      "marshmallow==3.18.0",
+      "setuptools==69.0.3"
+    ],
+    "new": [
+      "apispec==5.0.0",
+      "marshmallow==3.18.0",
+      "setuptools==69.0.3"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "5.0.0 (2021-07-29)\n******************\n\nFeatures:\n\n- Rename ``doc_default`` to ``default``. Since schema metadata is namespaced in\n  a single ``metadata`` parameter, there is no name collision with ``default``\n  parameter anymore (:issue:`687`).\n- Don't build schema component reference in\n  ``OpenAPIConverter.resolve_nested_schema``. This is done later in\n  ``Components`` (:pr:`700`).\n- ``MarshmallowPlugin``: resolve schemas in ``allOf``, ``oneOf``, ``anyOf`` and\n  ``not`` (:pr:`701`). Thanks :user:`stefanv` for the initial work on this.\n\nOther changes:\n\n- Refactor ``Components`` methods to make them consistent. Use ``component_id``\n  rather than ``name``, remove ``**kwargs`` when unused. (:pr:`696`)\n\n5.0.0b1 (2021-07-22)\n********************\n\nFeatures:\n\n- Resolve all component references in paths and components. All references must\n  be passed as strings, not as a ``{$ref: '...'}}`` dict (:pr:`671`).\n\nOther changes:\n\n- Don't use deprecated ``missing`` marshmallow field attribute but use\n  ``load_default`` instead (:pr:`692`).\n- Refactor references resolution. ``get_ref`` method is moved from ``APISpec``\n  to ``Components`` (:pr:`655`). ``APISpec.clean_parameters`` and\n  ``APISpec.clean_parameters`` are now private methods (:pr:`695`).\n- Drop support for marshmallow < 3.13.0 (:pr:`692`)."
+    },
+    {
+      "path": "src/apispec/ext/marshmallow/__init__.py",
+      "before": "    ``MarshmallowPlugin`` infers the ``default`` property from the ``missing``\n    attribute of the ``Field`` (unless ``missing`` is a callable).\n    In marshmallow 3, default values are entered in deserialized form,\n    so the value is serialized by the ``Field`` instance.\n    This may lead to inaccurate documentation in very specific cases.\n    The default value to display in the documentation can be\n    specified explicitly by passing ``doc_default`` as metadata.",
+      "after": "    ``MarshmallowPlugin`` infers the ``default`` property from the\n    ``load_default`` attribute of the ``Field`` (unless ``load_default`` is a\n    callable). Since default values are entered in deserialized form,\n    the value displayed in the doc is serialized by the ``Field`` instance.\n    This may lead to inaccurate documentation in very specific cases.\n    The default value to display in the documentation can be\n    specified explicitly by passing ``default`` as field metadata."
+    },
+    {
+      "path": "src/apispec/core.py",
+      "before": "        :param str name: identifier by which schema may be referenced.\n        :param dict component: schema definition.",
+      "after": "        :param str component_id: identifier by which schema may be referenced.\n        :param dict component: schema definition.\n        :param kwargs: plugin-specific arguments"
+    }
+  ],
+  "facts": [
+    {
+      "id": "doc-default",
+      "text": "You can set the default value that `MarshmallowPlugin` shows in the documentation by passing `doc_default` as metadata of the field.",
+      "path": "src/apispec/ext/marshmallow/__init__.py",
+      "cited": "The default value to display in the documentation can be specified explicitly by passing ``doc_default`` as metadata.",
+      "stale": true
+    },
+    {
+      "id": "default-from-missing",
+      "text": "`MarshmallowPlugin` takes the `default` property from the `missing` attribute of the field, unless `missing` is a callable.",
+      "path": "src/apispec/ext/marshmallow/__init__.py",
+      "cited": "``MarshmallowPlugin`` infers the ``default`` property from the ``missing`` attribute of the ``Field`` (unless ``missing`` is a callable).",
+      "stale": false
+    },
+    {
+      "id": "get-ref",
+      "text": "`APISpec.get_ref` returns a dictionary as it is, and turns a name given as a string into the matching `$ref`.",
+      "path": "src/apispec/core.py",
+      "cited": "If obj is a dict, it is assumed to be a complete description and it is returned as is. Otherwise, it is assumed to be a reference name as string and the corresponding $ref string is returned.",
+      "stale": true
+    },
+    {
+      "id": "schema-name",
+      "text": "The `name` parameter of `spec.components.schema` is the identifier by which the schema may be referenced.",
+      "path": "src/apispec/core.py",
+      "cited": ":param str name: identifier by which schema may be referenced.",
+      "stale": true
+    },
+    {
+      "id": "component-merged",
+      "text": "With `MarshmallowPlugin`, the properties passed as `component` to `spec.components.schema` are merged with the properties generated from the schema.",
+      "path": "docs/special_topics.rst",
+      "cited": "If your'e using ``MarshmallowPlugin``, the ``component`` properties will get merged with the autogenerated properties.",
+      "stale": false
+    },
+    {
+      "id": "resolver-inline",
+      "text": "If the `schema_name_resolver` function returns a value that counts as false, the nested schema is not added to the spec but defined in-line.",
+      "path": "docs/using_plugins.rst",
+      "cited": "If the `schema_name_resolver` function returns a value that evaluates to `False` in a boolean context the nested schema will not be added to the spec and instead defined in-line.",
+      "stale": false
+    },
+    {
+      "id": "custom-field-mapping",
+      "text": "A custom field that subclasses a standard marshmallow field class inherits the default mapping of that class to an OpenAPI type and format.",
+      "path": "docs/using_plugins.rst",
+      "cited": "If your custom field subclasses a standard marshmallow `Field` class then it will inherit the default mapping.",
+      "stale": false
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "tomlkit-custom-encoders",
+  "source": "https://github.com/python-poetry/tomlkit/compare/0.11.8...0.12.0",
+  "license": "MIT, Copyright 2018 Sébastien Eustace",
+  "project": "tomlkit",
+  "old": "0.11.8",
+  "new": "0.12.0",
+  "released": "2023-07-27",
+  "packages": {
+    "old": [
+      "tomlkit==0.11.8"
+    ],
+    "new": [
+      "tomlkit==0.12.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [0.12.0] - 2023-07-27\n\n### Added\n\n- Allow users to specify encoders for custom types. ([#296](https://github.com/sdispater/tomlkit/issues/296))\n\n### Fixed\n\n- Fix the incorrect sort when building a table with dotted keys.\n- Complete the methods required for integer and float items. ([#307](https://github.com/sdispater/tomlkit/issues/307))\n- Replace the deprecated usage of `datetime.utcnow()`. ([#308](https://github.com/sdispater/tomlkit/issues/308))\n- Minor performance improvements when iterating over the escape sequences. ([#304](https://github.com/sdispater/tomlkit/issues/304))"
+    }
+  ],
+  "facts": [
+    {
+      "id": "item-from-python",
+      "text": "tomlkit.item() creates a TOML item from a Python object such as a number, a list or a dictionary.",
+      "path": "tomlkit/items.py",
+      "cited": "Create a TOML item from a Python object. :Example: >>> item(42) 42 >>> item([1, 2, 3]) [1, 2, 3] >>> item({'a': 1, 'b': 2}) a = 1 b = 2",
+      "stale": false
+    },
+    {
+      "id": "dump-sort-keys",
+      "text": "With sort_keys=True, tomlkit.dump() sorts the keys in alphabetic order.",
+      "path": "tomlkit/api.py",
+      "cited": ":param sort_keys: if true, sort the keys in alphabetic order",
+      "stale": false
+    },
+    {
+      "id": "dotted-key",
+      "text": "When tomlkit.key() is given a list of strings, it creates a dotted key.",
+      "path": "tomlkit/api.py",
+      "cited": "Create a key from a string. When a list of string is given, it will create a dotted key.",
+      "stale": false
+    },
+    {
+      "id": "integer-item",
+      "text": "tomlkit.integer() creates an integer item from a number or a string.",
+      "path": "tomlkit/api.py",
+      "cited": "Create an integer item from a number or string.",
+      "stale": false
+    },
+    {
+      "id": "float-item",
+      "text": "tomlkit.float_() creates a float item from a number or a string.",
+      "path": "tomlkit/api.py",
+      "cited": "Create an float item from a number or string.",
+      "stale": false
+    },
+    {
+      "id": "super-table",
+      "text": "A super table, the intermediate parent of a nested table, does not appear in the TOML representation.",
+      "path": "tomlkit/items.py",
+      "cited": "A super table is the intermediate parent of a nested table as in [a.b.c]. If true, it won't appear in the TOML representation.",
+      "stale": false
+    },
+    {
+      "id": "array-add-line",
+      "text": "Array.add_line() adds several items in one line, with \", \" added between the values automatically.",
+      "path": "tomlkit/items.py",
+      "cited": "Add multiple items in a line to control the format precisely. When add_comma is True, only accept actual values and \", \" will be added between values automatically.",
+      "stale": false
+    },
+    {
+      "id": "style-kept",
+      "text": "TOML Kit's parser preserves all comments, indentations, whitespace and the internal ordering of elements.",
+      "path": "README.md",
+      "cited": "It includes a parser that preserves all comments, indentations, whitespace and internal element ordering, and makes them accessible and editable via an intuitive API.",
+      "stale": false
+    }
+  ]
+}

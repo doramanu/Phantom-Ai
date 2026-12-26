@@ -1,0 +1,89 @@
+{
+  "id": "tox-missing-interpreter-default",
+  "source": "https://github.com/tox-dev/tox/compare/4.55.1...4.56.0",
+  "license": "MIT, the tox contributors",
+  "project": "tox",
+  "old": "4.55.1",
+  "new": "4.56.0",
+  "released": "2026-06-23",
+  "packages": {
+    "old": [
+      "tox==4.55.1",
+      "virtualenv==21.19.0"
+    ],
+    "new": [
+      "tox==4.56.0",
+      "virtualenv==21.19.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changelog.rst",
+      "before": "",
+      "after": "4.56.0 (2026-06-23)\n*********************\n\n.. _release-4-56-0-added:\n\nAdded\n-----\n\n- Derive :ref:`virtualenv_spec` automatically: when an environment targets a Python version the installed\n  :pypi:`virtualenv` can no longer create (e.g. ``py38`` with virtualenv ``21.5+``), tox now pins the newest virtualenv\n  that still supports it and bootstraps it for that environment only. The downgrade happens only when every\n  ``base_python`` candidate is unsupported, so environments targeting current interpreters are unaffected. This fixes\n  ``py38`` (and other end-of-life interpreters) being silently skipped after a virtualenv upgrade - by\n  :user:`gaborbernat`. (:issue:`3965`) (:issue:`3965`)\n\n.. _release-4-56-0-fixed:\n\nFixed\n-----\n\n- The default value of ``skip_missing_interpreters`` changed from ``True`` to ``False`` — missing interpreters now fail\n  the run by default, matching tox 3 behavior. The tox 4 rewrite unintentionally changed this default. To restore the\n  previous (incorrect) behavior, set ``skip_missing_interpreters = true`` in your tox configuration or pass\n  ``--skip-missing-interpreters`` on the command line. (:issue:`3965`)\n\n.. _release-4-56-0-documentation:\n\nDocumentation\n-------------\n\n- Fix nested list items being rendered with continued numbering instead of as sub-items in ``development.rst``,\n  ``onboarding.rst`` and ``explanation.rst``. (:issue:`3960`)\n- Replace stale ``http://tox.readthedocs.org`` URL with ``https://tox.wiki`` in ``pyproject.toml`` (``Homepage``),\n  ``.github/CONTRIBUTING.md``, and ``.github/PULL_REQUEST_TEMPLATE.md``. (:issue:`3963`)\n\n.. _release-4-55-1:\n\n*********************"
+    },
+    {
+      "path": "docs/explanation.rst",
+      "before": "When ``virtualenv_spec`` is empty (the default), tox uses the imported virtualenv with zero overhead -- the subprocess\npath only activates when explicitly configured. The spec is included in the environment cache key, so changing it\ntriggers automatic recreation.",
+      "after": "When ``virtualenv_spec`` resolves to empty, tox uses the imported virtualenv with zero overhead -- the subprocess path\nonly activates for a non-empty spec. The spec is included in the environment cache key, so changing it (or a virtualenv\nupgrade that changes the derived value) triggers automatic recreation."
+    }
+  ],
+  "facts": [
+    {
+      "id": "not-installed-skipped",
+      "text": "tox environments that need a Python interpreter which is not installed on the system are skipped.",
+      "path": "docs/explanation.rst",
+      "cited": "Environments for interpreters not installed on the system are\nnaturally skipped by the :ref:`skip_missing_interpreters` setting.",
+      "stale": true
+    },
+    {
+      "id": "setting-true",
+      "text": "Setting skip_missing_interpreters to true makes tox return success even if some of the specified environments were missing.",
+      "path": "docs/reference/config.rst",
+      "cited": "Setting this to ``true`` will force ``tox`` to return success even if some of the specified environments were\n    missing.",
+      "stale": false
+    },
+    {
+      "id": "switch-overrides",
+      "text": "The command line switch for skipping missing interpreters always overrides the skip_missing_interpreters setting.",
+      "path": "docs/reference/config.rst",
+      "cited": "As expected,\n    the command line switch always overrides this setting if passed on the invocation.",
+      "stale": false
+    },
+    {
+      "id": "spec-only-when-configured",
+      "text": "The virtualenv_spec setting is empty by default, so tox uses the virtualenv it imports, and a different virtualenv is run as a subprocess only when that is explicitly configured.",
+      "path": "docs/explanation.rst",
+      "cited": "When ``virtualenv_spec`` is empty (the default), tox uses the imported virtualenv with zero overhead -- the subprocess\npath only activates when explicitly configured.",
+      "stale": true
+    },
+    {
+      "id": "skip-env-variable",
+      "text": "The environments that a tox invocation runs can be filtered with a regular expression in the TOX_SKIP_ENV environment variable; those that match it are not run.",
+      "path": "docs/reference/config.rst",
+      "cited": "Which tox environments are run during the tox invocation can be further filtered via the operating system\n       environment variable ``TOX_SKIP_ENV`` regular expression (e.g. ``py27.*`` means **don't** evaluate environments\n       that start with the key ``py27``).",
+      "stale": false
+    },
+    {
+      "id": "first-found-wins",
+      "text": "The default_base_python setting accepts a list of Python specifications, and the first one that is found is used.",
+      "path": "docs/reference/config.rst",
+      "cited": "Accepts a list of specifications -- the first one found wins.",
+      "stale": false
+    },
+    {
+      "id": "same-python-as-tox",
+      "text": "If the name of an environment matches no Python naming pattern, tox uses the same Python as the one it is installed into.",
+      "path": "docs/tutorial/getting-started.rst",
+      "cited": "If the name doesn't match any pattern, tox uses the same Python as the one tox is installed into (this is the case for\n``lint`` in our example).",
+      "stale": false
+    },
+    {
+      "id": "other-platform-skipped",
+      "text": "If the platform setting of an environment is not empty and does not match sys.platform, the whole environment is skipped and none of its commands are executed.",
+      "path": "docs/reference/config.rst",
+      "cited": "If a non-empty expression is defined\n    and does not match against the ``sys.platform`` string the entire test environment will be skipped and none of the\n    commands will be executed.",
+      "stale": false
+    }
+  ]
+}

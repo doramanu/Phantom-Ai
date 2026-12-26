@@ -1,0 +1,87 @@
+{
+  "id": "arrow-timestamp-now-method",
+  "source": "https://github.com/arrow-py/arrow/compare/0.17.0...1.0.0",
+  "license": "Apache-2.0, Copyright 2019 Chris Smith",
+  "project": "arrow",
+  "old": "0.17.0",
+  "new": "1.0.0",
+  "released": "2021-02-26",
+  "packages": {
+    "old": [
+      "arrow==0.17.0"
+    ],
+    "new": [
+      "arrow==1.0.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "1.0.0 (2021-02-26)\n------------------\n\nAfter 8 years we're pleased to announce Arrow v1.0. Thanks to the entire Python community for helping make Arrow the amazing package it is today!\n\n- [CHANGE] Arrow has **dropped support** for Python 2.7 and 3.5.\n- [CHANGE] There are multiple **breaking changes** with this release, please see the `migration guide <https://github.com/arrow-py/arrow/issues/832>`_ for a complete overview.\n- [CHANGE] Arrow is now following `semantic versioning <https://semver.org/>`_.\n- [CHANGE] Made ``humanize`` granularity=\"auto\" limits more accurate to reduce strange results.\n- [NEW] Added support for Python 3.9.\n- [NEW] Added a new keyword argument \"exact\" to ``span``, ``span_range`` and ``interval`` methods. This makes timespans begin at the start time given and not extend beyond the end time given, for example:\n\n.. code-block:: python\n\n    >>> start = Arrow(2021, 2, 5, 12, 30)\n    >>> end = Arrow(2021, 2, 5, 17, 15)\n    >>> for r in arrow.Arrow.span_range('hour', start, end, exact=True):\n    ...     print(r)\n    ...\n    (<Arrow [2021-02-05T12:30:00+00:00]>, <Arrow [2021-02-05T13:29:59.999999+00:00]>)\n    (<Arrow [2021-02-05T13:30:00+00:00]>, <Arrow [2021-02-05T14:29:59.999999+00:00]>)\n    (<Arrow [2021-02-05T14:30:00+00:00]>, <Arrow [2021-02-05T15:29:59.999999+00:00]>)\n    (<Arrow [2021-02-05T15:30:00+00:00]>, <Arrow [2021-02-05T16:29:59.999999+00:00]>)\n    (<Arrow [2021-02-05T16:30:00+00:00]>, <Arrow [2021-02-05T17:14:59.999999+00:00]>)\n\n- [NEW] Arrow now natively supports PEP 484-style type annotations.\n- [FIX] Fixed handling of maximum permitted timestamp on Windows systems.\n- [FIX] Corrections to French, German, Japanese and Norwegian locales.\n- [INTERNAL] Raise more appropriate errors when string parsing fails to match."
+    },
+    {
+      "path": "README.rst",
+      "before": "- Fully-implemented, drop-in replacement for datetime\n- Supports Python 2.7, 3.5, 3.6, 3.7, 3.8 and 3.9\n- Timezone-aware and UTC by default\n- Provides super-simple creation options for many common input scenarios\n- :code:`shift` method with support for relative offsets, including weeks\n- Formats and parses strings automatically\n- Wide support for ISO 8601\n- Timezone conversion\n- Timestamp available as a property\n- Generates time spans, ranges, floors and ceilings for time frames ranging from microsecond to year\n- Humanizes and supports a growing list of contributed locales\n- Extensible for your own Arrow-derived types",
+      "after": "- Fully-implemented, drop-in replacement for datetime\n- Support for Python 3.6+\n- Timezone-aware and UTC by default\n- Super-simple creation options for many common input scenarios\n- ``shift`` method with support for relative offsets, including weeks\n- Format and parse strings automatically\n- Wide support for the `ISO 8601 <https://en.wikipedia.org/wiki/ISO_8601>`_ standard\n- Timezone conversion\n- Support for ``dateutil``, ``pytz``, and ``ZoneInfo`` tzinfo objects\n- Generates time spans, ranges, floors and ceilings for time frames ranging from microsecond to year\n- Humanize dates and times with a growing list of contributed locales\n- Extensible for your own Arrow-derived types"
+    }
+  ],
+  "facts": [
+    {
+      "id": "timestamp-property",
+      "text": "The timestamp of an Arrow object is available as a property.",
+      "path": "README.rst",
+      "cited": "Timestamp available as a property",
+      "stale": true
+    },
+    {
+      "id": "span-range-end",
+      "text": "Unlike with Python's range, end is always included in the iterator of timespans returned by Arrow.span_range.",
+      "path": "arrow/arrow.py",
+      "cited": "Unlike Python's ``range``, ``end`` will *always* be included in the returned iterator of timespans.",
+      "stale": false
+    },
+    {
+      "id": "humanize-hour",
+      "text": "An Arrow object shifted one hour back from now is humanized as \"an hour ago\".",
+      "path": "docs/index.rst",
+      "cited": ">>> past = arrow.utcnow().shift(hours=-1) >>> past.humanize() 'an hour ago'",
+      "stale": false
+    },
+    {
+      "id": "interval-two-hours",
+      "text": "Arrow.interval('hour', start, end, 2) from 12:30 to 17:15 returns three spans of two hours, the first starting at 12:00 and the last ending just before 18:00.",
+      "path": "arrow/arrow.py",
+      "cited": "(<Arrow [2013-05-05T12:00:00+00:00]>, <Arrow [2013-05-05T13:59:59.999999+00:00]>) (<Arrow [2013-05-05T14:00:00+00:00]>, <Arrow [2013-05-05T15:59:59.999999+00:00]>) (<Arrow [2013-05-05T16:00:00+00:00]>, <Arrow [2013-05-05T17:59:59.999999+00:0]>)",
+      "stale": false
+    },
+    {
+      "id": "shift-weekday",
+      "text": "When shift is given a weekday number, the returned date is always greater than or equal to the starting date.",
+      "path": "arrow/arrow.py",
+      "cited": "When using weekday numbers, the returned date will always be greater than or equal to the starting date.",
+      "stale": false
+    },
+    {
+      "id": "is-between-default",
+      "text": "If no bounds are given, is_between excludes both the start and the end.",
+      "path": "arrow/arrow.py",
+      "cited": "'(' excludes the start, '[' includes the start, ')' excludes the end, and ']' includes the end. If the bounds are not specified, the default bound '()' is used.",
+      "stale": false
+    },
+    {
+      "id": "get-iso-tuple",
+      "text": "arrow.get turns an ISO calendar tuple such as (2013, 18, 7) into that week date in UTC.",
+      "path": "arrow/factory.py",
+      "cited": "**One** iso calendar ``tuple``, to get that week date in UTC:: >>> arrow.get((2013, 18, 7)) <Arrow [2013-05-05T00:00:00+00:00]>",
+      "stale": false
+    },
+    {
+      "id": "timestamp-string",
+      "text": "Arrow.fromtimestamp accepts an int, a float, or a str that converts to either.",
+      "path": "arrow/arrow.py",
+      "cited": ":param timestamp: an ``int`` or ``float`` timestamp, or a ``str`` that converts to either.",
+      "stale": false
+    }
+  ]
+}

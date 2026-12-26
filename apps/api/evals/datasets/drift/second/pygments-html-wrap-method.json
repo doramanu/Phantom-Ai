@@ -1,0 +1,82 @@
+{
+  "id": "pygments-html-wrap-method",
+  "source": "https://github.com/pygments/pygments/compare/2.11.2...2.12.0",
+  "license": "BSD-2-Clause, Copyright 2006-2021 the Pygments authors",
+  "project": "pygments",
+  "old": "2.11.2",
+  "new": "2.12.0",
+  "released": "2022-04-24",
+  "packages": {
+    "old": [
+      "pygments==2.11.2"
+    ],
+    "new": [
+      "pygments==2.12.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES",
+      "before": "",
+      "after": "Version 2.12.0\n--------------\n(released April 24th, 2022)\n\n- Added lexers:\n\n  * Berry (#2070)\n  * Cplint (#2045)\n  * Macaulay2 (#1791)\n  * MCFunction (#2107)\n  * Minecraft (#2107)\n  * Qlik (#1925)\n  * ``UnixConfigLexer`` for \"colon-separated\" config files, like ``/etc/passwd`` (#2112)\n  * Uxntal (#2086)\n  * K and Q (#2073)\n\n- Updated lexers:\n\n  * Agda: Update keyword list (#2017)\n  * C family: Fix identifiers after ``case`` statements (#2084)\n  * Clojure: Highlight ratios (#2042)\n  * Csound: Update to 6.17 (#2064)\n  * CSS: Update the list of properties (#2113)\n  * Elpi:\n\n    - Fix catastrophic backtracking (#2053, #2061)\n    - Fix handling of ``->`` (#2028)\n\n  * Futhark: Add missing tokens (#2118)\n  * Gherkin: Add ``But`` (#2046)\n  * Inform6: Update to 6.36 (#2050)\n  * Jinja2: add ``.xxx.j2`` and ``.xxx.jinja2`` to relevant lexers\n    (for ``xxx`` = ``html``, ``xml``, etc.) (#2103)\n  * JSON: Support C comments in JSON (#2049). Note: This doesn't mean the JSON parser now supports JSONC or JSON5 proper, just that it doesn't error out when seeing a ``/* */`` or ``//`` style comment. If you need proper comment handling, consider using the ``JavaScript`` lexer.\n  * LilyPond:\n\n    - Fix incorrect lexing of names containing a built-in (#2071)\n    - Fix properties containing dashes (#2099)\n\n  * PHP: Update builtin function and keyword list (#2054, #2056)\n  * Python: highlight ``EncodingWarning`` (#2106)\n  * Savi: fix highlighting for underscore/private identifiers,\n    add string interpolation (#2102); fix nested type name highlighting\n    (#2110)\n  * Scheme: Various improvements (#2060)\n  * Spice: Update the keyword list, add new types (#2063, #2067)\n  * Terraform:\n\n    - Support non-idiomatic comments (#2065, #2066)\n    - Fix class name lexing (#2097)\n\n- Add ``plugins`` argument to ``get_all_lexers()``.\n- Bump minimal Python version to 3.6 (#2059)\n- Fix multiple lexers marking whitespace as ``Text`` (#2025)\n- Remove various redundant uses of ``re.UNICODE`` (#2058)\n- Associate ``.resource`` with the Robot framework (#2047)\n- Associate ``.cljc`` with Clojure (#2043)\n- Associate ``.tpp`` with C++ (#2031)\n- Remove traces of Python 2 from the documentation (#2039)\n- The ``native`` style was updated to meet the WCAG AAA contrast guidelines (#2038)\n- Fix various typos (#2030)\n- Fix ``Groff`` formatter not inheriting token styles correctly (#2024)\n- Various improvements to the CI (#2036)\n- The Ada lexer has been moved to a separate file (#2117)\n- When ``linenos=table`` is used, the ``<table>`` itself is now wrapped with a ``<div class=\"highlight\">`` tag instead of placing it inside the ``<td class=\"code\">`` cell (#632.) With this change, the output matches the documented behavior.\n\n.. note::\n\n  If you have subclassed ``HtmlFormatter.wrap``, you may have to adjust the logic."
+    }
+  ],
+  "facts": [
+    {
+      "id": "default-wrap",
+      "text": "The default `wrap()` implementation of `HtmlFormatter` adds a `<div>` and a `<pre>` tag.",
+      "path": "pygments/formatters/html.py",
+      "cited": "The default `wrap()` implementation adds a ``<div>`` and a ``<pre>`` tag.",
+      "stale": true
+    },
+    {
+      "id": "custom-wrap",
+      "text": "An `HtmlFormatter` subclass that defines `wrap(self, source, outfile)` as in the guide's example wraps the formatted lines with a `<code>` tag, with the source lines broken by `<br>` tags.",
+      "path": "pygments/formatters/html.py",
+      "cited": "This results in wrapping the formatted lines with a ``<code>`` tag, where the source lines are broken using ``<br>`` tags.",
+      "stale": true
+    },
+    {
+      "id": "linenos-table-cells",
+      "text": "With the `linenos` option set to `\"table\"`, the `<pre>` is wrapped inside a `<table>` with one row and two cells, one with the line numbers and one with the code.",
+      "path": "pygments/formatters/html.py",
+      "cited": "If the `linenos` option is set to ``\"table\"``, the ``<pre>`` is additionally wrapped inside a ``<table>`` which has one row and two cells: one containing the line numbers and one containing the code.",
+      "stale": false
+    },
+    {
+      "id": "all-lexers-tuples",
+      "text": "`get_all_lexers()` returns an iterable over all registered lexers that yields tuples of long name, aliases, filename patterns and mimetypes.",
+      "path": "doc/docs/api.rst",
+      "cited": "Return an iterable over all registered lexers, yielding tuples in the format:: (longname, tuple of aliases, tuple of filename patterns, tuple of mimetypes)",
+      "stale": false
+    },
+    {
+      "id": "table-class",
+      "text": "With `'table'` line numbers, the wrapping table has the `cssclass` plus `'table'` as its CSS class, so `'highlighttable'` by default.",
+      "path": "pygments/formatters/html.py",
+      "cited": "If you select the ``'table'`` line numbers, the wrapping table will have a CSS class of this string plus ``'table'``, the default is accordingly ``'highlighttable'``.",
+      "stale": false
+    },
+    {
+      "id": "filename-row",
+      "text": "If `linenos` is set to `'table'`, the `filename` is rendered in an initial row with a single `<th>` that spans both columns.",
+      "path": "pygments/formatters/html.py",
+      "cited": "If `linenos` is set to ``'table'`` then the filename will be rendered in an initial row containing a single `<th>` which spans both columns.",
+      "stale": false
+    },
+    {
+      "id": "nowrap",
+      "text": "With `nowrap` set to `True`, the tokens are not wrapped at all, not even inside a `<pre>` tag.",
+      "path": "pygments/formatters/html.py",
+      "cited": "If set to ``True``, don't wrap the tokens at all, not even inside a ``<pre>`` tag.",
+      "stale": false
+    },
+    {
+      "id": "wrapcode",
+      "text": "The `wrapcode` option wraps the code inside `<pre>` blocks using `<code>`.",
+      "path": "pygments/formatters/html.py",
+      "cited": "Wrap the code inside ``<pre>`` blocks using ``<code>``, as recommended by the HTML5 specification.",
+      "stale": false
+    }
+  ]
+}

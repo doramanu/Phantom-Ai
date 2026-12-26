@@ -1,0 +1,89 @@
+{
+  "id": "httpcore-https-proxies",
+  "source": "https://github.com/encode/httpcore/compare/0.17.3...0.18.0",
+  "license": "BSD-3-Clause, Copyright 2020 Encode OSS Ltd",
+  "project": "httpcore",
+  "old": "0.17.3",
+  "new": "0.18.0",
+  "released": "2023-09-08",
+  "packages": {
+    "old": [
+      "httpcore==0.17.3",
+      "h2==4.1.0"
+    ],
+    "new": [
+      "httpcore==0.18.0",
+      "h2==4.1.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## 0.18.0 (September 8th, 2023)\n\n- Add support for HTTPS proxies. (#745, #786)\n- Drop Python 3.7 support. (#727)\n- Handle `sni_hostname` extension with SOCKS proxy. (#774)\n- Handle HTTP/1.1 half-closed connections gracefully. (#641)\n- Change the type of `Extensions` from `Mapping[Str, Any]` to `MutableMapping[Str, Any]`. (#762)"
+    },
+    {
+      "path": "docs/proxies.md",
+      "before": "Proxy support currently only allows for HTTP/1.1 connections to the proxy,\nand does not currently support SSL proxy connections, which require HTTPS-in-HTTPS,",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "proxy-only-http11",
+      "text": "Proxy support only allows for HTTP/1.1 connections to the proxy.",
+      "path": "docs/proxies.md",
+      "cited": "Proxy support currently only allows for HTTP/1.1 connections to the proxy,",
+      "stale": false
+    },
+    {
+      "id": "sni-hostname",
+      "text": "The `\"sni_hostname\"` request extension is the server's hostname, which is used to confirm the hostname supplied by the SSL certificate.",
+      "path": "docs/extensions.md",
+      "cited": "The server's hostname, which is used to confirm the hostname supplied by the SSL certificate.",
+      "stale": false
+    },
+    {
+      "id": "write-error",
+      "text": "`httpcore.WriteError` is one of the exceptions that may be raised when sending a request.",
+      "path": "docs/exceptions.md",
+      "cited": "The following exceptions may be raised when sending a request: * `httpcore.TimeoutException` * `httpcore.PoolTimeout` * `httpcore.ConnectTimeout` * `httpcore.ReadTimeout` * `httpcore.WriteTimeout` * `httpcore.NetworkError` * `httpcore.ConnectError` * `httpcore.ReadError` * `httpcore.WriteError`",
+      "stale": false
+    },
+    {
+      "id": "proxy-ssl-context",
+      "text": "If no `ssl_context` is given to `httpcore.HTTPProxy`, the default `httpcore.default_ssl_context()` is used to verify connections.",
+      "path": "httpcore/_sync/http_proxy.py",
+      "cited": "ssl_context: An SSL context to use for verifying connections. If not specified, the default `httpcore.default_ssl_context()` will be used.",
+      "stale": false
+    },
+    {
+      "id": "forward-or-tunnel",
+      "text": "Requests through a proxy automatically use forwarding or tunnelling, depending on whether the scheme is `http` or `https`.",
+      "path": "docs/proxies.md",
+      "cited": "Requests will automatically use either forwarding or tunnelling, depending on if the scheme is `http` or `https`.",
+      "stale": false
+    },
+    {
+      "id": "proxy-auth-header",
+      "text": "With `proxy_auth`, a `Proxy-Authorization` header is included on the initial proxy connection.",
+      "path": "docs/proxies.md",
+      "cited": "# A `Proxy-Authorization` header will be included on the initial proxy connection.",
+      "stale": false
+    },
+    {
+      "id": "http2-off-by-default",
+      "text": "HTTP/2 support is not enabled by default in the `httpcore` client.",
+      "path": "docs/http2.md",
+      "cited": "When using the `httpcore` client, HTTP/2 support is not enabled by default,",
+      "stale": false
+    },
+    {
+      "id": "reason-phrase-bytes",
+      "text": "The `\"reason_phrase\"` response extension holds the reason phrase of the HTTP response as bytes.",
+      "path": "docs/extensions.md",
+      "cited": "The reason-phrase of the HTTP response, as bytes. For example `b\"OK\"`.",
+      "stale": false
+    }
+  ]
+}

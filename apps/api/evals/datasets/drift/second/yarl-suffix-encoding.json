@@ -1,0 +1,75 @@
+{
+  "id": "yarl-suffix-encoding",
+  "source": "https://github.com/aio-libs/yarl/compare/v1.18.3...v1.19.0",
+  "license": "Apache-2.0, Copyright 2016-2021 Andrew Svetlov and aio-libs team",
+  "project": "yarl",
+  "old": "v1.18.3",
+  "new": "v1.19.0",
+  "released": "2025-04-05",
+  "packages": {
+    "old": [
+      "yarl==1.18.3"
+    ],
+    "new": [
+      "yarl==1.19.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "1.19.0\n======\n\n*(2025-04-05)*\n\n\nBug fixes\n---------\n\n- Fixed entire name being re-encoded when using :py:meth:`yarl.URL.with_suffix` -- by :user:`NTFSvolume`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1468`.\n\n\nFeatures\n--------\n\n- Started building armv7l wheels for manylinux -- by :user:`bdraco`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1495`.\n\n\nContributor-facing changes\n--------------------------\n\n- GitHub Actions CI/CD is now configured to manage caching pip-ecosystem\n  dependencies using `re-actors/cache-python-deps`_ -- an action by\n  :user:`webknjaz` that takes into account ABI stability and the exact\n  version of Python runtime.\n\n  .. _`re-actors/cache-python-deps`:\n     https://github.com/marketplace/actions/cache-python-deps\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1471`.\n\n- Increased minimum `propcache`_ version to 0.2.1 to fix failing tests -- by :user:`bdraco`.\n\n  .. _`propcache`:\n     https://github.com/aio-libs/propcache\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1479`.\n\n- Added all hidden folders to pytest's ``norecursedirs`` to prevent it\n  from trying to collect tests there -- by :user:`lysnikolaou`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1480`.\n\n\nMiscellaneous internal changes\n------------------------------\n\n- Improved accuracy of type annotations -- by :user:`Dreamsorcerer`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1484`.\n\n- Improved performance of parsing query strings -- by :user:`bdraco`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1493`, :issue:`1497`.\n\n- Improved performance of the C unquoter -- by :user:`bdraco`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1496`, :issue:`1498`.\n\n\n----"
+    }
+  ],
+  "facts": [
+    {
+      "id": "suffix-replaced",
+      "text": "URL.with_suffix() returns a new URL in which the file extension of the last path part is replaced and the query and fragment are removed.",
+      "path": "docs/api.rst",
+      "cited": "Return a new URL with *suffix* (file extension of *name*) replaced and cleaned up *query* and *fragment* parts.",
+      "stale": false
+    },
+    {
+      "id": "suffix-encoded",
+      "text": "URL.with_suffix() percent-encodes the name when that is needed, for example when the new file extension has non-ASCII letters.",
+      "path": "docs/api.rst",
+      "cited": "Return a new URL with *suffix* (file extension of *name*) replaced and cleaned up *query* and *fragment* parts. Name is encoded if needed.",
+      "stale": false
+    },
+    {
+      "id": "suffix-keep",
+      "text": "URL.with_suffix() keeps the existing query if keep_query=True is passed and the existing fragment if keep_fragment=True is passed.",
+      "path": "docs/api.rst",
+      "cited": "Return a new URL with *suffix* (file extension of *name*) replaced and cleaned up *query* and *fragment* parts. Name is encoded if needed. If ``keep_query=True`` or ``keep_fragment=True`` it retains the existing query or fragment in the URL.",
+      "stale": false
+    },
+    {
+      "id": "query-decoded",
+      "text": "URL.query is a multidict.MultiDictProxy that holds the parsed query parameters in decoded form, and it is empty if the URL has no query part.",
+      "path": "docs/api.rst",
+      "cited": "A :class:`multidict.MultiDictProxy` representing parsed *query* parameters in decoded representation.  Empty value if URL has no *query* part.",
+      "stale": false
+    },
+    {
+      "id": "name-replaced",
+      "text": "URL.with_name() returns a new URL in which the last part of the path is replaced and the query and fragment are removed.",
+      "path": "docs/api.rst",
+      "cited": "Return a new URL with *name* (last part of *path*) replaced and cleaned up *query* and *fragment* parts.",
+      "stale": false
+    },
+    {
+      "id": "joinpath-encoded",
+      "text": "Passing encoded=True to URL.joinpath() prevents the added path elements from being encoded automatically.",
+      "path": "docs/api.rst",
+      "cited": "Passing ``encoded=True`` parameter prevents path element auto-encoding, the caller is responsible for taking care of URL correctness.",
+      "stale": false
+    },
+    {
+      "id": "without-params",
+      "text": "URL.without_query_params() changes nothing if none of the given parameters are present in the query.",
+      "path": "docs/api.rst",
+      "cited": "It does nothing if none of specified ``query_params`` are present in the query.",
+      "stale": false
+    }
+  ]
+}

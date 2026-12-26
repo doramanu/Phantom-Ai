@@ -1,0 +1,80 @@
+{
+  "id": "markdown-abbr-tree-processor",
+  "source": "https://github.com/Python-Markdown/markdown/compare/3.6...3.7",
+  "license": "BSD-3-Clause, Copyright The Python Markdown Project",
+  "project": "markdown",
+  "old": "3.6",
+  "new": "3.7",
+  "released": "2024-08-16",
+  "packages": {
+    "old": [
+      "markdown==3.6"
+    ],
+    "new": [
+      "markdown==3.7"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changelog.md",
+      "before": "",
+      "after": "## [3.7.0] - 2024-08-16\n\n### Changed\n\n* Refactor `abbr` Extension\n\n    A new `AbbrTreeprocessor` has been introduced, which replaces the now deprecated\n    `AbbrInlineProcessor`. Abbreviation processing now happens after Attribute Lists,\n    avoiding a conflict between the two extensions (#1460).\n\n    The `AbbrPreprocessor` class has been renamed to `AbbrBlockprocessor`, which\n    better reflects what it is. `AbbrPreprocessor` has been deprecated.\n\n    A call to `Markdown.reset()` now clears all previously defined abbreviations.\n\n    Abbreviations are now sorted by length before executing `AbbrTreeprocessor`\n    to ensure that multi-word abbreviations are implemented even if an abbreviation\n    exists for one of those component words. (#1465)\n\n    Abbreviations without a definition are now ignored. This avoids applying\n    abbr tags to text without a title value.\n\n    Added an optional `glossary` configuration option to the abbreviations extension.\n    This provides a simple and efficient way to apply a dictionary of abbreviations\n    to every page.\n\n    Abbreviations can now be disabled by setting their definition to `\"\"` or `''`.\n    This can be useful when using the `glossary` option.\n\n### Fixed\n\n* Fixed links to source code on GitHub from the documentation (#1453)."
+    },
+    {
+      "path": "docs/extensions/abbreviations.md",
+      "before": "See [Extensions](index.md) for general extension usage. Use `abbr` as the name\nof the extension.\n\nThis extension does not accept any special configuration options.",
+      "after": "Usage\n-----\n\nSee [Extensions](index.md) for general extension usage. Use `abbr` as the name\nof the extension."
+    }
+  ],
+  "facts": [
+    {
+      "id": "abbr-no-options",
+      "text": "The Abbreviations extension does not accept any special configuration options.",
+      "path": "docs/extensions/abbreviations.md",
+      "cited": "See [Extensions](index.md) for general extension usage. Use `abbr` as the name of the extension.\n\nThis extension does not accept any special configuration options.",
+      "stale": true
+    },
+    {
+      "id": "abbr-inline-class",
+      "text": "The inline processor class `AbbrInlineProcessor` applies the tag to the abbreviations that the preprocessor registered.",
+      "path": "docs/extensions/api.md",
+      "cited": "[`AbbrInlineProcessor`][i6]      | extension | Apply tag to abbreviation registered by preprocessor",
+      "stale": true
+    },
+    {
+      "id": "abbr-wrapped",
+      "text": "With the Abbreviations extension, any defined abbreviation is wrapped in an `<abbr>` tag.",
+      "path": "docs/extensions/abbreviations.md",
+      "cited": "The Abbreviations extension adds the ability to define abbreviations. Specifically, any defined abbreviation is wrapped in  an `<abbr>` tag.",
+      "stale": null
+    },
+    {
+      "id": "reset-registered",
+      "text": "Each time `reset` is called on a `Markdown` object, the `reset` method of each registered extension is called as well.",
+      "path": "docs/extensions/api.md",
+      "cited": "Then, each time `reset` is called on the `markdown.Markdown` instance, the `reset` method of each registered extension will be called as well.",
+      "stale": false
+    },
+    {
+      "id": "footnotes-without-reset",
+      "text": "If `reset` is not called between two documents, the footnote definitions of the first document are inserted into the second document.",
+      "path": "docs/extensions/api.md",
+      "cited": "Without calling `reset`, the footnote definitions from the first document will be inserted into the second document as they are still stored within the class instance.",
+      "stale": false
+    },
+    {
+      "id": "attr-inline",
+      "text": "An attribute list that directly follows an inline element, with no white space between them, sets attributes on that element.",
+      "path": "docs/extensions/attr_list.md",
+      "cited": "To define attributes on inline elements, the attribute list should be defined immediately after the inline element with no white space.",
+      "stale": false
+    },
+    {
+      "id": "extra-nested-options",
+      "text": "Options for an extension that is included with Extra must be passed to Extra, under the name of that extension.",
+      "path": "docs/extensions/extra.md",
+      "cited": "To pass configuration options to the extensions included with Extra, they must be passed to Extra, with the underlying extension identified as well.",
+      "stale": false
+    }
+  ]
+}

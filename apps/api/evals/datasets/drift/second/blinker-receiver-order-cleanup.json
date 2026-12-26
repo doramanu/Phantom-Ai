@@ -1,0 +1,75 @@
+{
+  "id": "blinker-receiver-order-cleanup",
+  "source": "https://github.com/pallets-eco/blinker/compare/1.6.3...1.7.0",
+  "license": "MIT, Copyright 2010 Jason Kirtland",
+  "project": "blinker",
+  "old": "1.6.3",
+  "new": "1.7.0",
+  "released": "2023-11-01",
+  "packages": {
+    "old": [
+      "blinker==1.6.3"
+    ],
+    "new": [
+      "blinker==1.7.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "Version 1.7.0\n-------------\n\nReleased 2023-11-01\n\n-   Fixed messages printed to standard error about unraisable exceptions during\n    signal cleanup, typically during interpreter shutdown. :pr:`123`\n-   Allow the Signal ``set_class`` to be customised, to allow calling of\n    receivers in registration order. :pr:`116`.\n-   Drop Python 3.7 and support Python 3.12. :pr:`126`"
+    }
+  ],
+  "facts": [
+    {
+      "id": "order-undefined",
+      "text": "The order in which `Signal.send()` notifies the receivers is undefined.",
+      "path": "src/blinker/base.py",
+      "cited": "The ordering of receiver notification is undefined.",
+      "stale": false
+    },
+    {
+      "id": "weak-by-default",
+      "text": "By default, a signal holds only a weak reference to a receiver and disconnects it automatically when the receiver goes out of scope or is garbage collected.",
+      "path": "src/blinker/base.py",
+      "cited": ":param weak: If true, the Signal will hold a weakref to *receiver* and automatically disconnect when *receiver* goes out of scope or is garbage collected. Defaults to True.",
+      "stale": false
+    },
+    {
+      "id": "disconnected-only-explicit",
+      "text": "The `receiver_disconnected` signal is emitted only when `disconnect()` is called explicitly.",
+      "path": "src/blinker/base.py",
+      "cited": "Note, this signal is emitted **only** when :meth:`disconnect` is called explicitly.",
+      "stale": false
+    },
+    {
+      "id": "async-receivers",
+      "text": "Receivers can be coroutine functions, which are called and awaited via the `send_async()` method.",
+      "path": "docs/index.rst",
+      "cited": "Receivers can be coroutine functions which can be called and awaited via the :meth:`~Signal.send_async` method:",
+      "stale": false
+    },
+    {
+      "id": "connect-via-strong",
+      "text": "`connect_via()` does not hold the function by a weak reference by default, unlike `connect()`.",
+      "path": "src/blinker/base.py",
+      "cited": ":param weak: If true, the Signal will hold a weakref to the decorated function and automatically disconnect when *receiver* goes out of scope or is garbage collected. Unlike :meth:`connect`, this defaults to False.",
+      "stale": false
+    },
+    {
+      "id": "same-named-signal",
+      "text": "Every call to `signal('name')` returns the same signal object.",
+      "path": "docs/index.rst",
+      "cited": "Every call to ``signal('name')`` returns the same signal object, allowing unconnected parts of code (different modules, plugins, anything) to all use the same signal without requiring any code sharing or special imports.",
+      "stale": false
+    },
+    {
+      "id": "send-returns-pairs",
+      "text": "`Signal.send()` returns the return values of the connected functions as a list of (receiver function, return value) pairs.",
+      "path": "docs/index.rst",
+      "cited": "The return value of :meth:`~Signal.send` collects the return values of each connected function as a list of (``receiver function``, ``return value``) pairs:",
+      "stale": false
+    }
+  ]
+}

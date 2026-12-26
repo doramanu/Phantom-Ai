@@ -1,0 +1,91 @@
+{
+  "id": "apscheduler-jitter-later-only",
+  "source": "https://github.com/agronholm/apscheduler/compare/v3.6.3...v3.7.0",
+  "license": "MIT, Copyright Alex Grönholm",
+  "project": "apscheduler",
+  "old": "v3.6.3",
+  "new": "v3.7.0",
+  "released": "2021-01-19",
+  "packages": {
+    "old": [
+      "apscheduler==3.6.3",
+      "tzlocal==2.1",
+      "setuptools==75.8.0"
+    ],
+    "new": [
+      "apscheduler==3.7.0",
+      "tzlocal==2.1",
+      "setuptools==75.8.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/versionhistory.rst",
+      "before": "",
+      "after": "**3.7.0**\n\n- Dropped support for Python 3.4\n- Added PySide2 support (PR by Abdulla Ibrahim)\n- Pinned ``tzlocal`` to a version compatible with pytz\n- Ensured that jitter is always non-negative to prevent triggers from firing more often than\n  intended\n- Changed ``AsyncIOScheduler`` to obtain the event loop in ``start()`` instead of ``__init__()``,\n  to prevent situations where the scheduler won't run because it's using a different event loop\n  than then one currently running\n- Made it possible to create weak references to ``Job`` instances\n- Made the schedulers explicitly raise a descriptive ``TypeError`` when serialization is attempted\n- Fixed Zookeeper job store using backslashes instead of forward slashes for paths\n  on Windows (PR by Laurel-rao)\n- Fixed deprecation warnings on the MongoDB job store and increased the minimum PyMongo\n  version to 3.0\n- Fixed ``BlockingScheduler`` and ``BackgroundScheduler`` shutdown hanging after the user has\n  erroneously tried to start it twice\n- Fixed memory leak when coroutine jobs raise exceptions (due to reference cycles in tracebacks)\n- Fixed inability to schedule wrapped functions with extra arguments when the wrapped function\n  cannot accept them but the wrapper can (original PR by Egor Malykh)\n- Fixed potential ``where`` clause error in the SQLAlchemy job store when a subclass uses more than\n  one search condition\n- Fixed a problem where bound methods added as jobs via textual references were called with an\n  unwanted extra ``self`` argument (PR by Pengjie Song)\n- Fixed ``BrokenPoolError`` in ``ProcessPoolExecutor`` so that it will automatically replace the\n  broken pool with a fresh instance"
+    },
+    {
+      "path": "apscheduler/triggers/cron/__init__.py",
+      "before": "    :param int|str year: 4-digit year\n    :param int|str month: month (1-12)\n    :param int|str day: day of the (1-31)\n    :param int|str week: ISO week (1-53)\n    :param int|str day_of_week: number or name of weekday (0-6 or mon,tue,wed,thu,fri,sat,sun)\n    :param int|str hour: hour (0-23)\n    :param int|str minute: minute (0-59)\n    :param int|str second: second (0-59)\n    :param datetime|str start_date: earliest possible date/time to trigger on (inclusive)\n    :param datetime|str end_date: latest possible date/time to trigger on (inclusive)\n    :param datetime.tzinfo|str timezone: time zone to use for the date/time calculations (defaults\n        to scheduler timezone)\n    :param int|None jitter: advance or delay the job execution by ``jitter`` seconds at most.",
+      "after": "    :param int|str year: 4-digit year\n    :param int|str month: month (1-12)\n    :param int|str day: day of month (1-31)\n    :param int|str week: ISO week (1-53)\n    :param int|str day_of_week: number or name of weekday (0-6 or mon,tue,wed,thu,fri,sat,sun)\n    :param int|str hour: hour (0-23)\n    :param int|str minute: minute (0-59)\n    :param int|str second: second (0-59)\n    :param datetime|str start_date: earliest possible date/time to trigger on (inclusive)\n    :param datetime|str end_date: latest possible date/time to trigger on (inclusive)\n    :param datetime.tzinfo|str timezone: time zone to use for the date/time calculations (defaults\n        to scheduler timezone)\n    :param int|None jitter: delay the job execution by ``jitter`` seconds at most"
+    }
+  ],
+  "facts": [
+    {
+      "id": "interval-jitter",
+      "text": "A job added with the interval trigger, hours=1 and jitter=120 runs every hour with an extra delay picked at random between -120 and +120 seconds.",
+      "path": "docs/modules/triggers/interval.rst",
+      "cited": "# Run the `job_function` every hour with an extra-delay picked randomly in a [-120,+120] seconds window.",
+      "stale": true
+    },
+    {
+      "id": "cron-jitter",
+      "text": "The jitter parameter of CronTrigger moves the job execution to an earlier or a later time, by at most that many seconds.",
+      "path": "apscheduler/triggers/cron/__init__.py",
+      "cited": ":param int|None jitter: advance or delay the job execution by ``jitter`` seconds at most.",
+      "stale": true
+    },
+    {
+      "id": "asyncio-loop",
+      "text": "AsyncIOScheduler takes the event loop to use in its event_loop option and uses the global event loop if that option is not given.",
+      "path": "apscheduler/schedulers/asyncio.py",
+      "cited": "``event_loop`` AsyncIO event loop to use (defaults to the global event loop)",
+      "stale": false
+    },
+    {
+      "id": "shutdown-waits",
+      "text": "By default, shutting down the scheduler waits until all currently executing jobs are finished.",
+      "path": "docs/userguide.rst",
+      "cited": "By default, the scheduler shuts down its job stores and executors and waits until all currently executing jobs are finished.",
+      "stale": false
+    },
+    {
+      "id": "no-changes-after-start",
+      "text": "The settings of a scheduler can no longer be changed after it has been started.",
+      "path": "docs/userguide.rst",
+      "cited": "After the scheduler has been started, you can no longer alter its settings.",
+      "stale": false
+    },
+    {
+      "id": "tentative-job",
+      "text": "If a job is added while the scheduler is not running yet, its first run time is only computed when the scheduler starts.",
+      "path": "docs/userguide.rst",
+      "cited": "If the scheduler is not yet running when the job is added, the job will be scheduled *tentatively* and its first run time will only be computed when the scheduler starts.",
+      "stale": false
+    },
+    {
+      "id": "past-start-date",
+      "text": "If the start date of an interval trigger is in the past, the trigger does not fire many times for the missed times but calculates the next run time from the current time, based on the start date.",
+      "path": "docs/modules/triggers/interval.rst",
+      "cited": "If the start date is in the past, the trigger will not fire many times retroactively but instead calculates the next run time from the current time, based on the past start time.",
+      "stale": false
+    },
+    {
+      "id": "coroutine-jobs",
+      "text": "The default executor of AsyncIOScheduler can run jobs that are native coroutine functions (async def).",
+      "path": "apscheduler/schedulers/asyncio.py",
+      "cited": "The default executor can run jobs based on native coroutines (``async def``).",
+      "stale": false
+    }
+  ]
+}

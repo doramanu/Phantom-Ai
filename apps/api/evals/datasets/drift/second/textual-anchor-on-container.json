@@ -1,0 +1,94 @@
+{
+  "id": "textual-anchor-on-container",
+  "source": "https://github.com/Textualize/textual/compare/v3.7.1...v4.0.0",
+  "license": "MIT, Copyright 2021 Will McGugan",
+  "project": "textual",
+  "old": "v3.7.1",
+  "new": "v4.0.0",
+  "released": "2025-07-12",
+  "packages": {
+    "old": [
+      "textual==3.7.1",
+      "rich==14.0.0"
+    ],
+    "new": [
+      "textual==4.0.0",
+      "rich==14.0.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [4.0.0] - 2025-07-12\n\n### Fixed\n\n- Fixed `query_one` and `query_exactly_one` not raising documented `WrongType` exception. https://github.com/Textualize/textual/pull/5945\n- Fixed logging to a file on Windows https://github.com/Textualize/textual/issues/5941\n- Fixed eight bit colors crashing when applying dim style https://github.com/Textualize/textual/pull/5957\n\n### Changed\n\n- Breaking change: `Widget.anchor` now has different semantics. It should be applied to a container and anchors to the bottom of the scroll position. https://github.com/Textualize/textual/pull/5950\n\n### Added\n\n- Added `Markdown.append` https://github.com/Textualize/textual/pull/5950\n- Added `Widget.release_anchor` https://github.com/Textualize/textual/pull/5950\n- Added `compact` parameter to `MaskedInput` https://github.com/Textualize/textual/pull/5952"
+    },
+    {
+      "path": "src/textual/widget.py",
+      "before": "    def anchor(self, *, animate: bool = False) -> None:\n        \"\"\"Anchor the widget, which scrolls it into view (like [scroll_visible][textual.widget.Widget.scroll_visible]),\n        but also keeps it in view if the widget's size changes, or the size of its container changes.",
+      "after": ""
+    },
+    {
+      "path": "src/textual/widget.py",
+      "before": "    def clear_anchor(self) -> None:\n        \"\"\"Stop anchoring this widget (a no-op if this widget is not anchored).\"\"\"\n        if (\n            self._parent is not None\n            and isinstance(self._parent, Widget)\n            and self._parent._anchored is self\n        ):\n            self._parent._anchored = None",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "anchor-in-view",
+      "text": "Calling `anchor()` on a widget scrolls that widget into view and keeps it in view if its size or the size of its container changes.",
+      "path": "src/textual/widget.py",
+      "cited": "Anchor the widget, which scrolls it into view (like [scroll_visible][textual.widget.Widget.scroll_visible]), but also keeps it in view if the widget's size changes, or the size of its container changes.",
+      "stale": true
+    },
+    {
+      "id": "clear-anchor",
+      "text": "`clear_anchor()` stops anchoring a widget and does nothing if the widget is not anchored.",
+      "path": "src/textual/widget.py",
+      "cited": "Stop anchoring this widget (a no-op if this widget is not anchored).",
+      "stale": true
+    },
+    {
+      "id": "expected-type",
+      "text": "A second parameter of `query_one` for the expected type ensures that you get a widget of that type.",
+      "path": "docs/guide/queries.md",
+      "cited": "You can also add a second parameter for the expected type, which will ensure that you get the type you are expecting.",
+      "stale": false
+    },
+    {
+      "id": "exactly-one",
+      "text": "`query_exactly_one` is like `query_one`, except that it raises `TooManyMatches` if there is more than one match.",
+      "path": "src/textual/dom.py",
+      "cited": "This method is similar to [query_one][textual.dom.DOMNode.query_one]. The only difference is that it will raise `TooManyMatches` if there is more than a single match.",
+      "stale": false
+    },
+    {
+      "id": "no-matches",
+      "text": "`query_one` raises a `NoMatches` exception if there are no matching widgets.",
+      "path": "docs/guide/queries.md",
+      "cited": "If there are no matching widgets, Textual will raise a [NoMatches][textual.css.query.NoMatches] exception.",
+      "stale": false
+    },
+    {
+      "id": "last-wrong-type",
+      "text": "`last(Button)` on a query raises a `WrongType` exception if the last widget is not a button.",
+      "path": "docs/guide/queries.md",
+      "cited": "If the last widget is *not* a button, Textual will raise a [WrongType][textual.css.query.WrongType] exception.",
+      "stale": false
+    },
+    {
+      "id": "mask-length",
+      "text": "The length of a `MaskedInput` template defines the maximum length of the input value.",
+      "path": "docs/widgets/masked_input.md",
+      "cited": "A `MaskedInput` template length defines the maximum length of the input value.",
+      "stale": false
+    },
+    {
+      "id": "mask-uppercase",
+      "text": "In a `MaskedInput` template, `>` converts all following user input to uppercase.",
+      "path": "docs/widgets/masked_input.md",
+      "cited": "There are some special characters that can be used to control automatic case conversion during user input: `>` converts all subsequent user input to uppercase; `<` to lowercase; `!` disables automatic case conversion.",
+      "stale": false
+    }
+  ]
+}

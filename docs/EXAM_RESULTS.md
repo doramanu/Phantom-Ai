@@ -75,7 +75,8 @@ much the scores profit from the model having read about the older releases.
 
 ## How it ran
 
-- **Version:** commit `91c598e`, frozen on 23 December 2026. The exam only opens when every
+- **Version:** commit `dd22280` (named `91c598e` before old settings were taken out of
+  the history on 26 December), frozen on 23 December 2026. The exam only opens when every
   frozen file is unchanged (`evals/drift/study/frozen.json`).
 - **Model:** `gemini-flash-lite-latest` stood for `gemini-3.5-flash-lite`, the same as on the
   day of freezing. This was checked with one question right before the start.

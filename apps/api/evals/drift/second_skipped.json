@@ -1,0 +1,167 @@
+[
+  {
+    "project": "argon2-cffi",
+    "release": "21.1.0",
+    "why": "The note says that no code changed; it only drops Python 2.7 and builds the binary packages differently, so nothing in the old guides about what a user sees is touched."
+  },
+  {
+    "project": "blinker",
+    "release": "1.8.0",
+    "why": "Not judged: only its release note was read, because two suitable releases earlier in the order had already been taken."
+  },
+  {
+    "project": "filelock",
+    "release": "3.4.0",
+    "why": "Not judged: only its release note was read, because two suitable releases earlier in the order had already been taken."
+  },
+  {
+    "project": "frozenlist",
+    "release": "1.8.0",
+    "why": "The note names only changes to the project's own build and test workflow, so nothing changes for a user of the library."
+  },
+  {
+    "project": "frozenlist",
+    "release": "1.3.0",
+    "why": "The old version 1.2.0 does not install with Python 3.12 on Windows without a C compiler, and the note names only packaging and the end of Python 3.6 support."
+  },
+  {
+    "project": "frozenlist",
+    "release": "1.6.0",
+    "why": "The note names only support for free-threaded Python builds, packaging and workflow changes, none of which the guides talk about."
+  },
+  {
+    "project": "frozenlist",
+    "release": "1.4.0",
+    "why": "The note names only a removed unused import, the source package for Python 3.12 and the end of Python 3.7 support, which cannot be tested with Python 3.12."
+  },
+  {
+    "project": "frozenlist",
+    "release": "1.2.0",
+    "why": "Neither the old version 1.1.1 nor 1.2.0 installs with Python 3.12 on Windows without a C compiler."
+  },
+  {
+    "project": "frozenlist",
+    "release": "1.5.0",
+    "why": "The note names a corrected method signature for Python 3.8 and older plus documentation links and packaging, none of which shows with Python 3.12."
+  },
+  {
+    "project": "h2",
+    "release": "v4.2.0",
+    "why": "The old guides say nothing about the removed internal attribute or about sending cookies separately, and the rest of the note is about supported Pythons, packaging and examples."
+  },
+  {
+    "project": "httpcore",
+    "release": "0.14.0",
+    "why": "Not judged: only its release note was read, because two suitable releases earlier in the order had already been taken."
+  },
+  {
+    "project": "httpcore",
+    "release": "0.13.0",
+    "why": "Not judged: only its release note was read, because two suitable releases earlier in the order had already been taken."
+  },
+  {
+    "project": "hypercorn",
+    "release": "0.12.0",
+    "why": "Its note was read, but two releases earlier in the order (0.14.0 and 0.13.0) had already been taken."
+  },
+  {
+    "project": "hypercorn",
+    "release": "0.18.0",
+    "why": "Its note was read, but two releases earlier in the order (0.14.0 and 0.13.0) had already been taken."
+  },
+  {
+    "project": "janus",
+    "release": "2.1.0",
+    "why": "The guides never mention what the note changes, which is only supported Python versions and development tooling."
+  },
+  {
+    "project": "msgspec",
+    "release": "0.15.0",
+    "why": "The old version 0.14.2 and the new version have no ready-made package for Python 3.12 and do not build on this computer."
+  },
+  {
+    "project": "msgspec",
+    "release": "0.10.0",
+    "why": "The old version 0.9.1 and the new version have no ready-made package for Python 3.12 and do not build on this computer."
+  },
+  {
+    "project": "multidict",
+    "release": "6.1.0",
+    "why": "The note only names supported Python versions, test coverage and build changes, so nothing the old guides describe changes for a user."
+  },
+  {
+    "project": "multidict",
+    "release": "6.5.0",
+    "why": "The note only names a new internal storage with other speeds and new builds, and the old guides say nothing about that which code could test reliably."
+  },
+  {
+    "project": "multidict",
+    "release": "6.6.0",
+    "why": "The only change a user sees is the new method merge(), which the old guides do not talk about; the rest is speed, documentation and builds."
+  },
+  {
+    "project": "multidict",
+    "release": "6.0.0",
+    "why": "The old version 5.2.0 and the new version have no ready-made package for Python 3.12 and do not build on this computer."
+  },
+  {
+    "project": "pip-tools",
+    "release": "6.13.0",
+    "why": "The old version does not work on Python 3.12: the pip versions it supports do not start there, and it crashes with newer ones."
+  },
+  {
+    "project": "pygments",
+    "release": "2.20.0",
+    "why": "Not judged: only its release note was read, because two suitable releases earlier in the order had already been taken."
+  },
+  {
+    "project": "python-dotenv",
+    "release": "0.19.0",
+    "why": "Its note was read, but two releases earlier in the order (1.1.0 and 0.21.0) had already been taken."
+  },
+  {
+    "project": "requests",
+    "release": "2.33.0",
+    "why": "Not judged: only its release note was read, because two suitable releases earlier in the order had already been taken."
+  },
+  {
+    "project": "requests",
+    "release": "2.28.0",
+    "why": "Not judged: only its release note was read, because two suitable releases earlier in the order had already been taken."
+  },
+  {
+    "project": "requests",
+    "release": "2.27.0",
+    "why": "Not judged: only its release note was read, because two suitable releases earlier in the order had already been taken."
+  },
+  {
+    "project": "webargs",
+    "release": "8.1.0",
+    "why": "The note is about type hints, packaging, tests and one export list, and the old guides say nothing about any of these that a user could see change."
+  },
+  {
+    "project": "yarl",
+    "release": "1.25.0",
+    "why": "This version was never published on PyPI (1.24.5 is followed by 1.25.1), so it cannot be installed."
+  },
+  {
+    "project": "yarl",
+    "release": "1.11.0",
+    "why": "The note only adds the new method extend_query and speedups, so nothing the old guides describe changes for a user."
+  },
+  {
+    "project": "yarl",
+    "release": "1.21.0",
+    "why": "The note only lists build and CI changes for contributors."
+  },
+  {
+    "project": "yarl",
+    "release": "1.8.0",
+    "why": "The old version 1.7.2 has no ready-made package for Python 3.12 and needs a C compiler that this computer lacks."
+  },
+  {
+    "project": "yarl",
+    "release": "1.14.0",
+    "why": "The note only lists a packaging change, new contributor tests and speedups, nothing a user sees."
+  }
+]

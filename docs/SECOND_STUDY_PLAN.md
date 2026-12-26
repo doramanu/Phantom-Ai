@@ -84,4 +84,24 @@ Also reported, but they decide nothing:
 
 ## Changes to this plan
 
-None so far.
+All of these were written down on 26 December 2026, **before** any method ran.
+
+1. **The statements were not chosen blind.** For most releases, the code changes were seen
+   before the statements were picked, sometimes also new docstrings, a trial run of both versions
+   or a later guide of the same project. The plan did not promise otherwise, but it matters:
+   statements close to the change are more likely than in a random sample of a guide. It affects
+   all five methods, because they answer the same statements.
+2. **Statements left out in the review.** Five were taken out because it was not clear enough what
+   they claim, or because the new text of the very same passage had been seen first. Each has its
+   reason in its check file. Three releases lost their only wrong statement this way. A sixth was
+   left out because it did not hold on the old version either.
+3. **How strictly a sentence is read.** "Supported are A, B and C" counts as wrong when D is added,
+   and "you need to" counts as wrong when it is no longer needed. The same rule was used everywhere.
+4. **86 releases were prepared, 80 are in the study.** The rule above stops at the 40th release
+   with a wrong statement. The other six are not used and not in the repository.
+5. **Everything was measured on Windows with Python 3.12.** A few statements are about Windows
+   only. Old versions that do not run there were passed over, with the reason recorded.
+6. **One look at an edit.** After all answers were fixed, a file listing showed for one release
+   (`janus-close-and-join`) which of its passages had been edited. Nothing was changed after that.
+
+Passed-over releases: [`second_skipped.json`](../apps/api/evals/drift/second_skipped.json).

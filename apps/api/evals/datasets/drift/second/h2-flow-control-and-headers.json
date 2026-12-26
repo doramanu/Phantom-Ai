@@ -1,0 +1,86 @@
+{
+  "id": "h2-flow-control-and-headers",
+  "source": "https://github.com/python-hyper/h2/compare/v4.3.0...v4.4.0",
+  "license": "MIT, Copyright (c) 2015-2020 Cory Benfield and contributors",
+  "project": "h2",
+  "old": "v4.3.0",
+  "new": "v4.4.0",
+  "released": "2026-07-23",
+  "packages": {
+    "old": [
+      "h2==4.3.0",
+      "hpack==4.2.0",
+      "hyperframe==6.1.0"
+    ],
+    "new": [
+      "h2==4.4.0",
+      "hpack==4.2.0",
+      "hyperframe==6.1.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "4.4.0 (2026-07-23)\n------------------\n\n**API Changes (Backward Incompatible)**\n\n- Support for Python 3.9 has been removed.\n- Support for PyPy 3.9 has been removed.\n- `Stream.end_stream()` now raises `NoSuchStreamError` or `StreamClosedError` exceptions, instead of a generic `KeyError`.\n- Duplicate ``content-length`` headers with different values now raise ``ProtocolError``.\n  Previously, the first ``content-length`` header was accepted and later conflicting values were ignored. Thanks to Harshal Parekh for the report.\n- Parse ``content-length`` headers according to RFC9110 grammar for numbers (1*DIGIT). Thanks to Arkadiusz Marta for the report.\n- **backfill from v4.3.0** Convert emitted events into Python `dataclass`, which introduces new constructors with required arguments.\n  Instantiating these events without arguments, as previously commonly used API pattern, will no longer work.\n\n**API Changes (Backward Compatible)**\n\n- Support for Python 3.14 has been added.\n- ``H2Connection.receive_data`` now accepts any byte-like object that\n  implements the buffer protocol, such as ``bytes``, ``bytearray``, and\n  ``memoryview``. Existing ``bytes`` callers are unaffected.\n- Align CONNECT pseudo-header validation with RFC 9113 s8.3 and RFC 8441 s4.\n  Ordinary CONNECT now requires ``:method=CONNECT`` and ``:authority``, and\n  forbids ``:scheme``/``:path``. Extended CONNECT (e.g., WebSocket) requires\n  ``:scheme``, ``:path``, ``:authority`` plus ``:protocol``. (PR #1309)\n- Fix incorrect substring matching of secure header in ``cookie`` and ``:method``.\n\n**Bugfixes**\n\n- Fix to allow sending 0 bytes on a stream even if the flow control window is negative.\n- Reject non-zero ``SETTINGS_ENABLE_PUSH`` values received from servers."
+    }
+  ],
+  "facts": [
+    {
+      "id": "flow-control-error",
+      "text": "`send_data` raises a `FlowControlError` whenever the data is larger than the value that `local_flow_control_window` returns for the stream.",
+      "path": "src/h2/connection.py",
+      "cited": "if the data is larger than the value returned by :meth:`local_flow_control_window <h2.connection.H2Connection.local_flow_control_window>` for this stream then a :class:`FlowControlError <h2.exceptions.FlowControlError>` will be raised.",
+      "stale": true
+    },
+    {
+      "id": "end-stream-empty-frame",
+      "text": "`end_stream` ends a stream by sending an empty DATA frame with the `END_STREAM` flag set.",
+      "path": "src/h2/connection.py",
+      "cited": "This method ends a stream by sending an empty DATA frame on that stream with the ``END_STREAM`` flag set.",
+      "stale": false
+    },
+    {
+      "id": "body-length-error",
+      "text": "`InvalidBodyLengthError` is raised when the remote peer sent more or less data than the Content-Length header said.",
+      "path": "src/h2/exceptions.py",
+      "cited": "The remote peer sent more or less data that the Content-Length header indicated.",
+      "stale": false
+    },
+    {
+      "id": "outbound-validation-switch",
+      "text": "Turning off `validate_outbound_headers` skips the validation of outbound headers, so that illegal headers can be sent.",
+      "path": "src/h2/config.py",
+      "cited": "Disabling this setting will cause outbound header validation to be skipped, and allow the object to emit headers that may be illegal according to RFC 7540.",
+      "stale": false
+    },
+    {
+      "id": "never-indexed-headers",
+      "text": "Header fields can be sent as HPACK \"never indexed\" fields by passing them as `NeverIndexedHeaderTuple` objects.",
+      "path": "src/h2/connection.py",
+      "cited": "If it is important to send HPACK \"never indexed\" header fields (as defined in `RFC 7451 Section 7.1.3 <https://tools.ietf.org/html/rfc7541#section-7.1.3>`_), the user may instead provide headers using the HPACK library's :class:`HeaderTuple <hpack:hpack.HeaderTuple>` and :class:`NeverIndexedHeaderTuple <hpack:hpack.NeverIndexedHeaderTuple>` objects.",
+      "stale": false
+    },
+    {
+      "id": "settings-acknowledged-automatically",
+      "text": "h2 automatically acknowledges settings changes of the remote peer.",
+      "path": "src/h2/events.py",
+      "cited": "In HTTP/2, settings changes need to be acknowledged. h2 automatically acknowledges settings changes for efficiency.",
+      "stale": false
+    },
+    {
+      "id": "window-is-the-smaller-one",
+      "text": "`local_flow_control_window` never returns more than what can be sent on the whole connection, even if the stream itself allows more.",
+      "path": "src/h2/connection.py",
+      "cited": "This value will never be larger than the total data that can be sent on the connection: even if the given stream allows more data, the connection window provides a logical maximum to the amount of data that can be sent.",
+      "stale": false
+    },
+    {
+      "id": "stream-ended-related-event",
+      "text": "Events that are attached to another event as its \"related events\" are always emitted in the event stream as well.",
+      "path": "docs/source/advanced-usage.rst",
+      "cited": "Therefore, it will always emit \"related events\" in the event stream.",
+      "stale": false
+    }
+  ]
+}

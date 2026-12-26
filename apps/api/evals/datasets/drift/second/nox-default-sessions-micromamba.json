@@ -1,0 +1,87 @@
+{
+  "id": "nox-default-sessions-micromamba",
+  "source": "https://github.com/wntrblm/nox/compare/2024.03.02...2024.04.15",
+  "license": "Apache-2.0, Copyright 2016 Alethea Katherine Flowers",
+  "project": "nox",
+  "old": "2024.03.02",
+  "new": "2024.04.15",
+  "released": "2024-04-15",
+  "packages": {
+    "old": [
+      "nox==2024.3.2"
+    ],
+    "new": [
+      "nox==2024.4.15"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## 2024.04.15\n\nWe'd like to thank the following folks who contributed to this release:\n- @cjolowicz\n- @henryiii\n- @mayeut\n\nNew features:\n* Added support for [PEP 723](https://peps.python.org/pep-0723/) (inline script metadata) with `nox.project.load_toml` by @henryiii in https://github.com/wntrblm/nox/pull/811\n* Added support for `micromamba` by @henryiii in https://github.com/wntrblm/nox/pull/807\n* Added `venv_backend` property to sessions by @henryiii in https://github.com/wntrblm/nox/pull/798\n* Added the ability to use `None` to remove environment variables by @henryiii in https://github.com/wntrblm/nox/pull/812\n* Added support for skipping sessions by default using `default=False` by @henryiii in https://github.com/wntrblm/nox/pull/810\n\nBugfixes:\n* Use static arguments instead of `**kwargs` by @henryiii in https://github.com/wntrblm/nox/pull/815\n* Do not depend on `pipx` in Nox GitHub action by @mayeut in https://github.com/wntrblm/nox/pull/768\n* Disallow `UV_SYSTEM_PYTHON` by @henryiii in https://github.com/wntrblm/nox/pull/817\n* Ensure 'uv' always works in a uv venv by @henryiii in https://github.com/wntrblm/nox/pull/818\n* Look for `uv` next to `python` if it's not on `PATH` by @cjolowicz in https://github.com/wntrblm/nox/pull/795\n* Fixed missing f-string in `--help` message by @cjolowicz in https://github.com/wntrblm/nox/pull/790\n* Don't error if not installing to passthrough by @henryiii in https://github.com/wntrblm/nox/pull/809\n* Avoid mixing `venv` and `conda` from environment by @henryiii in https://github.com/wntrblm/nox/pull/804\n* Skip test for conda env when `conda` isn't installed by @cjolowicz in https://github.com/wntrblm/nox/pull/794"
+    },
+    {
+      "path": "docs/usage.rst",
+      "before": "You might work in a different environment than a project's default continuous integration settings, and might wish to get a quick way to execute the same tasks but on a different venv backend. For this purpose, you can temporarily force the backend used by **all** sessions in the current Nox execution by using ``-fb <backend>`` or ``--force-venv-backend <backend>``. No exceptions are made, the backend will be forced for all sessions run whatever the other options values and Noxfile configuration. Supported names are ``('none', 'uv', 'virtualenv', 'conda', 'mamba', 'venv')``.",
+      "after": "You might work in a different environment than a project's default continuous integration settings, and might wish to get a quick way to execute the same tasks but on a different venv backend. For this purpose, you can temporarily force the backend used by **all** sessions in the current Nox execution by using ``-fb <backend>`` or ``--force-venv-backend <backend>``. No exceptions are made, the backend will be forced for all sessions run whatever the other options values and Noxfile configuration. Supported names are ``('none', 'uv', 'virtualenv', 'conda', 'mamba', 'micromamba', 'venv')``."
+    }
+  ],
+  "facts": [
+    {
+      "id": "backend-names",
+      "text": "The names that --force-venv-backend supports are none, uv, virtualenv, conda, mamba and venv.",
+      "path": "docs/usage.rst",
+      "cited": "No exceptions are made, the backend will be forced for all sessions run whatever the other options values and Noxfile configuration. Supported names are ``('none', 'uv', 'virtualenv', 'conda', 'mamba', 'venv')``.",
+      "stale": true
+    },
+    {
+      "id": "all-sessions-by-default",
+      "text": "By default Nox runs all sessions defined in the Noxfile.",
+      "path": "docs/usage.rst",
+      "cited": "By default Nox will run all sessions defined in the Noxfile.",
+      "stale": false
+    },
+    {
+      "id": "install-without-venv",
+      "text": "Running session.install() in a session without a virtual environment is not supported.",
+      "path": "nox/sessions.py",
+      "cited": "Running ``session.install`` without a virtual environment is no longer supported.",
+      "stale": false
+    },
+    {
+      "id": "run-env",
+      "text": "The env argument of session.run() exposes environment variables to the command, and by default all environment variables are passed.",
+      "path": "nox/sessions.py",
+      "cited": ":param env: A dictionary of environment variables to expose to the command. By default, all environment variables are passed.",
+      "stale": false
+    },
+    {
+      "id": "run-silent",
+      "text": "With silent=True, session.run() captures the output of a command that would otherwise be shown to the user.",
+      "path": "nox/sessions.py",
+      "cited": "If you pass ``silent=True``, you can capture the output of a command that would otherwise be shown to the user.",
+      "stale": false
+    },
+    {
+      "id": "run-success-codes",
+      "text": "session.run() can treat non-zero exit codes as success through success_codes.",
+      "path": "nox/sessions.py",
+      "cited": "You can also tell Nox to treat non-zero exit codes as success using ``success_codes``.",
+      "stale": false
+    },
+    {
+      "id": "notify-once",
+      "text": "session.notify() places a session at the end of the queue, and several notifications to the same session have no further effect.",
+      "path": "nox/sessions.py",
+      "cited": "Place the given session at the end of the queue. This method is idempotent; multiple notifications to the same session have no effect.",
+      "stale": false
+    },
+    {
+      "id": "no-stop-on-first-error",
+      "text": "If the Noxfile sets nox.options.stop_on_first_error, the command line option --no-stop-on-first-error overrides that setting.",
+      "path": "docs/usage.rst",
+      "cited": "If the Noxfile sets ``nox.options.stop_on_first_error``, you can override the Noxfile setting from the command line by using ``--no-stop-on-first-error``.",
+      "stale": false
+    }
+  ]
+}

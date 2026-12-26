@@ -1,0 +1,79 @@
+{
+  "id": "pytest-cov-json-report",
+  "source": "https://github.com/pytest-dev/pytest-cov/compare/v4.0.0...v4.1.0",
+  "license": "MIT, Copyright 2010 Meme Dough",
+  "project": "pytest-cov",
+  "old": "v4.0.0",
+  "new": "v4.1.0",
+  "released": "2023-05-24",
+  "packages": {
+    "old": [
+      "pytest-cov==4.0.0",
+      "pytest==7.3.1",
+      "coverage==7.2.5",
+      "pytest-xdist==3.3.1"
+    ],
+    "new": [
+      "pytest-cov==4.1.0",
+      "pytest==7.3.1",
+      "coverage==7.2.5",
+      "pytest-xdist==3.3.1"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "4.1.0 (2023-05-24)\n------------------\n\n* Updated CI with new Pythons and dependencies.\n* Removed rsyncdir support. This makes pytest-cov compatible with xdist 3.0.\n  Contributed by Sorin Sbarnea in `#558 <https://github.com/pytest-dev/pytest-cov/pull/558>`_.\n* Optimized summary generation to not be performed if no reporting is active (for example,\n  when ``--cov-report=''`` is used without ``--cov-fail-under``).\n  Contributed by Jonathan Stewmon in `#589 <https://github.com/pytest-dev/pytest-cov/pull/589>`_.\n* Added support for JSON reporting.\n  Contributed by Matthew Gamble in `#582 <https://github.com/pytest-dev/pytest-cov/pull/582>`_.\n* Refactored code to use f-strings.\n  Contributed by Mark Mayo in `#572 <https://github.com/pytest-dev/pytest-cov/pull/572>`_.\n* Fixed a skip in the test suite for some old xdist.\n  Contributed by a bunch of people in `#565 <https://github.com/pytest-dev/pytest-cov/pull/565>`_.\n* Dropped support for Python 3.6."
+    },
+    {
+      "path": "docs/reporting.rst",
+      "before": "The available reports are terminal (with or without missing line numbers shown), HTML, XML, LCOV and\nannotated source code.",
+      "after": "The available reports are terminal (with or without missing line numbers shown), HTML, XML, JSON, LCOV and\nannotated source code."
+    }
+  ],
+  "facts": [
+    {
+      "id": "available-reports",
+      "text": "The reports available in pytest-cov are the terminal report (with or without missing line numbers), HTML, XML, LCOV and annotated source code.",
+      "path": "docs/reporting.rst",
+      "cited": "The available reports are terminal (with or without missing line numbers shown), HTML, XML, LCOV and annotated source code.",
+      "stale": true
+    },
+    {
+      "id": "empty-report",
+      "text": "The option --cov-report= (with nothing after the equals sign) suppresses printing the report to the terminal.",
+      "path": "docs/reporting.rst",
+      "cited": "The final report option can also suppress printing to the terminal::",
+      "stale": false
+    },
+    {
+      "id": "fail-under",
+      "text": "With --cov-fail-under=MIN the test run fails if the total coverage is less than MIN.",
+      "path": "docs/config.rst",
+      "cited": "--cov-fail-under=MIN  Fail if the total coverage is less than MIN.",
+      "stale": false
+    },
+    {
+      "id": "xdist-load",
+      "text": "With pytest-xdist and dist mode \"load\", pytest-cov reports the combined coverage of all workers.",
+      "path": "docs/xdist.rst",
+      "cited": "Distributed testing with dist mode set to \"load\" will report on the combined coverage of all workers.",
+      "stale": false
+    },
+    {
+      "id": "data-file",
+      "text": "The coverage data file is erased at the beginning of each test run, and the option --cov-append adds the new coverage data to that of earlier runs instead.",
+      "path": "README.rst",
+      "cited": "The data file is erased at the beginning of testing to ensure clean data for each test run. If you need to combine the coverage of several test runs you can use the ``--cov-append`` option to append this coverage data to coverage data from previous test runs.",
+      "stale": false
+    },
+    {
+      "id": "no-cov",
+      "text": "The --no-cov option disables coverage completely, also when the pytest configuration file turns coverage on.",
+      "path": "docs/debuggers.rst",
+      "cited": "Since it is common practice to have coverage configuration in the pytest.ini file and pytest does not support removeopts or similar the `--no-cov` flag can disable coverage completely.",
+      "stale": false
+    }
+  ]
+}

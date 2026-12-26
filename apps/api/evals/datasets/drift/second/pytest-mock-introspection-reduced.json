@@ -1,0 +1,80 @@
+{
+  "id": "pytest-mock-introspection-reduced",
+  "source": "https://github.com/pytest-dev/pytest-mock/compare/v3.16.1...v3.17.0",
+  "license": "MIT, Copyright 2016 Bruno Oliveira",
+  "project": "pytest-mock",
+  "old": "v3.16.1",
+  "new": "v3.17.0",
+  "released": "2026-10-17",
+  "packages": {
+    "old": [
+      "pytest-mock==3.16.1"
+    ],
+    "new": [
+      "pytest-mock==3.17.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "3.17.0\n------\n\n*2026-10-17*\n\n* `#641 <https://github.com/pytest-dev/pytest-mock/pull/641>`_: Failures of mock assertions such as ``assert_called_with`` are again reported only once, instead of two or three times with the original error from the ``mock`` module chained before them.\n* `#642 <https://github.com/pytest-dev/pytest-mock/pull/642>`_: Mock assertion failures no longer show misleading introspection when they are not about the arguments of the last call: ``assert_called``, ``assert_called_once``, ``assert_not_called``, ``assert_any_call``, their ``await`` counterparts, and ``assert_called_once_with``/``assert_awaited_once_with`` when the mock was not called (awaited) exactly once. The introspection also no longer reports arguments passed by position versus by keyword as different for autospecced mocks, and no longer shows empty ``Args:``/``Kwargs:`` sections when assertion rewriting is not available.\n* `#643 <https://github.com/pytest-dev/pytest-mock/pull/643>`_: ``assert_has_calls`` and ``assert_has_awaits`` failures no longer show pytest introspection, which compared the expected and actual calls position by position and so reported differences between unrelated calls. The mock's own message, listing the expected and actual calls, is still shown."
+    },
+    {
+      "path": "docs/configuration.rst",
+      "before": "It also adds introspection information on differing call arguments when\ncalling the helper methods. This features catches `AssertionError` raised in\nthe method, and uses pytest's own `advanced assertions`_ to return a better\ndiff::",
+      "after": "It also adds introspection information on differing call arguments when\n``assert_called_with``, ``assert_called_once_with``, ``assert_awaited_with`` or\n``assert_awaited_once_with`` fail because of the arguments of the last call. This\nfeature catches the `AssertionError` raised in the method, and uses pytest's own\n`advanced assertions`_ to return a better diff::"
+    }
+  ],
+  "facts": [
+    {
+      "id": "introspection",
+      "text": "When a mock call assertion such as assert_called_once_with() fails, pytest-mock adds introspection information on the differing call arguments.",
+      "path": "docs/configuration.rst",
+      "cited": "It also adds introspection information on differing call arguments when calling the helper methods.",
+      "stale": false
+    },
+    {
+      "id": "introspection-off",
+      "text": "pytest-mock's improved reporting of mock call assertion errors can be disabled with mock_traceback_monkeypatch = false in pytest.ini.",
+      "path": "docs/configuration.rst",
+      "cited": "This feature is probably safe, but if you encounter any problems it can be disabled in your ``pytest.ini`` file: .. code-block:: ini [pytest] mock_traceback_monkeypatch = false",
+      "stale": false
+    },
+    {
+      "id": "introspection-native",
+      "text": "pytest-mock's improved reporting of mock call assertion errors is automatically disabled with the --tb=native option.",
+      "path": "docs/configuration.rst",
+      "cited": "Note that this feature is automatically disabled with the ``--tb=native`` option.",
+      "stale": false
+    },
+    {
+      "id": "spy-attributes-reset",
+      "text": "mocker.resetall() sets the extra attributes of a spy, such as spy_return and spy_exception, back to their initial values.",
+      "path": "docs/usage.rst",
+      "cited": "``mocker.resetall()`` sets these attributes back to their initial values.",
+      "stale": false
+    },
+    {
+      "id": "stop-spy",
+      "text": "mocker.stop() works not only for spies but also for mocks made by mocker.patch calls.",
+      "path": "docs/usage.rst",
+      "cited": "``mocker.stop()`` can also be used by ``mocker.patch`` calls.",
+      "stale": false
+    },
+    {
+      "id": "async-stub-call",
+      "text": "A call to a stub from mocker.async_stub() is recorded as soon as the stub is called, so assert_called_once_with() passes even before the awaitable is awaited.",
+      "path": "docs/usage.rst",
+      "cited": "The call is recorded as soon as the stub is called, so call assertions such as ``assert_called_once_with`` pass even before the awaitable is awaited.",
+      "stale": false
+    },
+    {
+      "id": "context-manager-warning",
+      "text": "pytest-mock emits a warning when a mock from mocker.patch is used as a context manager, but not when it comes from mocker.patch.context_manager.",
+      "path": "docs/usage.rst",
+      "cited": "The purpose of this plugin is to make the use of context managers and function decorators for mocking unnecessary, so it will emit a warning when used as such. If you really intend to mock a context manager, ``mocker.patch.context_manager`` exists which won't issue the above warning.",
+      "stale": false
+    }
+  ]
+}

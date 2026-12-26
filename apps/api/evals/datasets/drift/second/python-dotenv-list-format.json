@@ -1,0 +1,84 @@
+{
+  "id": "python-dotenv-list-format",
+  "source": "https://github.com/theskumar/python-dotenv/compare/v0.20.0...v0.21.0",
+  "license": "BSD-3-Clause, Copyright 2014 Saurabh Kumar",
+  "project": "python-dotenv",
+  "old": "v0.20.0",
+  "new": "v0.21.0",
+  "released": "2022-09-03",
+  "packages": {
+    "old": [
+      "python-dotenv==0.20.0",
+      "click==8.1.8"
+    ],
+    "new": [
+      "python-dotenv==0.21.0",
+      "click==8.1.8"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [0.21.0] - 2022-09-03\n\n### Added\n\n- CLI: add support for invocations via 'python -m'. (#395 by [@theskumar])\n- `load_dotenv` function now returns `False`. (#388 by [@larsks])\n- CLI: add --format= option to list command. (#407 by [@sammck])\n\n### Fixed\n\n- Drop Python 3.5 and 3.6 and upgrade GA (#393 by [@eggplants])\n- Use `open` instead of `io.open`. (#389 by [@rabinadk1])\n- Improve documentation for variables without a value (#390 by [@bbc2])\n- Add `parse_it` to Related Projects (#410 by [@naorlivne])\n- Update README.md (#415 by [@harveer07])\n- Improve documentation with direct use of MkDocs (#398 by [@bbc2])"
+    }
+  ],
+  "facts": [
+    {
+      "id": "list-output",
+      "text": "After dotenv set USER foo and dotenv set EMAIL foo@example.org, dotenv list prints USER=foo and then EMAIL=foo@example.org.",
+      "path": "README.md",
+      "cited": "$ dotenv set USER foo $ dotenv set EMAIL foo@example.org $ dotenv list USER=foo EMAIL=foo@example.org",
+      "stale": true
+    },
+    {
+      "id": "run-command",
+      "text": "The command dotenv run -- python foo.py runs foo.py with the variables of the .env file in its environment.",
+      "path": "README.md",
+      "cited": "$ dotenv run -- python foo.py",
+      "stale": false
+    },
+    {
+      "id": "load-all",
+      "text": "load_dotenv parses a .env file and loads all the variables found as environment variables.",
+      "path": "src/dotenv/main.py",
+      "cited": "Parse a .env file and then load all the variables found as environment variables.",
+      "stale": false
+    },
+    {
+      "id": "values-no-environment",
+      "text": "dotenv_values does not touch the environment and only returns a dict with the values parsed from the .env file.",
+      "path": "README.md",
+      "cited": "The function `dotenv_values` works more or less the same way as `load_dotenv`, except it doesn't touch the environment, it just returns a `dict` with the values parsed from the `.env` file.",
+      "stale": false
+    },
+    {
+      "id": "bare-variable",
+      "text": "Bare variables such as $DOMAIN are not expanded in values, while ${DOMAIN} is.",
+      "path": "README.md",
+      "cited": "If you use variables in values, ensure they are surrounded with `{` and `}`, like `${DOMAIN}`, as bare variables such as `$DOMAIN` are not expanded.",
+      "stale": false
+    },
+    {
+      "id": "stream-argument",
+      "text": "load_dotenv and dotenv_values accept streams through their stream argument.",
+      "path": "README.md",
+      "cited": "`load_dotenv` and `dotenv_values` accept [streams][python_streams] via their `stream` argument.",
+      "stale": false
+    },
+    {
+      "id": "spaces-and-comments",
+      "text": "In a .env file, spaces before and after keys, equal signs and values are ignored, and values can be followed by a comment.",
+      "path": "README.md",
+      "cited": "Spaces before and after keys, equal signs, and values are ignored. Values can be followed by a comment.",
+      "stale": false
+    },
+    {
+      "id": "environment-first",
+      "text": "With load_dotenv(override=False), the value of a variable in the environment comes before its value in the .env file, and a default value comes after both.",
+      "path": "README.md",
+      "cited": "With `load_dotenv(override=False)`, the value of a variable is the first of the values defined in the following list: - Value of that variable in the environment. - Value of that variable in the `.env` file. - Default value, if provided.",
+      "stale": false
+    }
+  ]
+}

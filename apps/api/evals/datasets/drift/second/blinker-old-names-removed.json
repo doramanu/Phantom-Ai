@@ -1,0 +1,87 @@
+{
+  "id": "blinker-old-names-removed",
+  "source": "https://github.com/pallets-eco/blinker/compare/1.8.2...1.9.0",
+  "license": "MIT, Copyright 2010 Jason Kirtland",
+  "project": "blinker",
+  "old": "1.8.2",
+  "new": "1.9.0",
+  "released": "2024-11-08",
+  "packages": {
+    "old": [
+      "blinker==1.8.2"
+    ],
+    "new": [
+      "blinker==1.9.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "Version 1.9.0\n-------------\n\nReleased 2024-11-08\n\n-   Drop support for Python 3.8. :pr:`175`\n-   Remove previously deprecated ``__version__``, ``receiver_connected``,\n    ``Signal.temporarily_connected_to`` and ``WeakNamespace``. :pr:`172`\n-   Skip weakref signal cleanup if the interpreter is shutting down.\n    :issue:`173`"
+    },
+    {
+      "path": "src/blinker/base.py",
+      "before": "    def temporarily_connected_to(\n        self, receiver: c.Callable[..., t.Any], sender: t.Any = ANY\n    ) -> AbstractContextManager[None]:\n        \"\"\"Deprecated alias for :meth:`connected_to`.",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "temporarily-connected-to",
+      "text": "`Signal.temporarily_connected_to()` is a deprecated alias for `connected_to()`.",
+      "path": "src/blinker/base.py",
+      "cited": "Deprecated alias for :meth:`connected_to`.",
+      "stale": true
+    },
+    {
+      "id": "connected-to",
+      "text": "`Signal.connected_to()` is a context manager that connects a receiver to the signal while a `with` block executes and disconnects it when the block exits.",
+      "path": "src/blinker/base.py",
+      "cited": "A context manager that temporarily connects ``receiver`` to the signal while a ``with`` block executes. When the block exits, the receiver is disconnected.",
+      "stale": false
+    },
+    {
+      "id": "receiver-connected",
+      "text": "`Signal.receiver_connected` is emitted at the end of each `connect()` call, with the signal instance as the sender and `receiver`, `sender` and `weak` passed through.",
+      "path": "src/blinker/base.py",
+      "cited": "Emitted at the end of each :meth:`connect` call. The signal sender is the signal instance, and the :meth:`connect` arguments are passed through: ``receiver``, ``sender``, and ``weak``.",
+      "stale": false
+    },
+    {
+      "id": "weak-receivers",
+      "text": "A receiver connected with `weak` is disconnected automatically when it is garbage collected.",
+      "path": "src/blinker/base.py",
+      "cited": ":param weak: Track the receiver with a :mod:`weakref`. The receiver will be automatically disconnected when it is garbage collected.",
+      "stale": false
+    },
+    {
+      "id": "default-namespace",
+      "text": "`signal()` creates a `NamedSignal` in the default namespace, `default_namespace`.",
+      "path": "docs/index.rst",
+      "cited": "A default :class:`Namespace` for creating named signals. :func:`signal` creates a :class:`NamedSignal` in this namespace.",
+      "stale": false
+    },
+    {
+      "id": "ordered-receivers",
+      "text": "Setting `Signal.set_class` to an ordered set makes a signal call its receivers in the order they were registered.",
+      "path": "docs/index.rst",
+      "cited": "It can be advantageous to call a signal's receivers in the order they were registered. To achieve this the storage class for receivers should be changed from an (unordered) set to an ordered set,",
+      "stale": false
+    },
+    {
+      "id": "exceptions-propagate",
+      "text": "If a receiver raises an exception, that exception propagates out of `Signal.send()`.",
+      "path": "src/blinker/base.py",
+      "cited": "If a receiver raises an exception, that exception will propagate up.",
+      "stale": false
+    },
+    {
+      "id": "muted",
+      "text": "While a `with signal.muted()` block runs, no receivers are called if the signal is sent.",
+      "path": "src/blinker/base.py",
+      "cited": "A context manager that temporarily disables the signal. No receivers will be called if the signal is sent, until the ``with`` block exits.",
+      "stale": false
+    }
+  ]
+}

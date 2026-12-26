@@ -1,0 +1,82 @@
+{
+  "id": "msgspec-keys-buffers-errors",
+  "source": "https://github.com/jcrist/msgspec/compare/0.22.0...0.23.0",
+  "license": "BSD-3-Clause, Copyright 2021 Jim Crist-Harif",
+  "project": "msgspec",
+  "old": "0.22.0",
+  "new": "0.23.0",
+  "released": "2026-11-28",
+  "packages": {
+    "old": [
+      "msgspec==0.22.0"
+    ],
+    "new": [
+      "msgspec==0.23.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changelog.md",
+      "before": "",
+      "after": "## Version 0.23.0 (2026-11-28)\n\n### New features\n\n- Support converting non-dict mappings to `TypedDict` types with `convert`\n  ({pr}`1240`).\n- Include JSON Schema defaults for dataclass and `attrs` fields with builtin\n  `list`, `dict`, `set` or `bytearray` default factories ({pr}`1222`).\n\n### Bug fixes\n\n- Fix a reference leak when building a decoder for a `tuple` subclass whose\n  `_fields` attribute is not an exact `tuple` ({pr}`1377`).\n- Return one-dimensional unsigned-byte views for MessagePack binary values\n  decoded as `memoryview` and extension data passed to `ext_hook`, including\n  non-byte and multidimensional input buffers. Preserve shared storage and its\n  lifetime ({pr}`1373`).\n- Fix MessagePack list encoding races on free-threaded Python builds\n  ({pr}`1252`).\n- Fix races when types are first used concurrently for decoding or conversion,\n  and avoid reusing incomplete recursive `TypedDict` state after schema\n  construction fails ({pr}`1359`, {pr}`1258`).\n- Treat `attrs` fields without annotations as `Any`, or as their\n  `attr.ib(type=...)` type, during decoding, conversion, inspection and JSON\n  Schema generation ({pr}`1367`).\n- Propagate unexpected field-access and dictionary-lookup errors during\n  dataclass encoding, object conversion and sorted output\n  ({pr}`1271`, {pr}`1323`, {pr}`1369`).\n- Fix module namespace resolution and missing-annotation errors when defining\n  or inspecting `Struct` types ({pr}`1271`).\n- Apply inherited generic `TypedDict` arguments to subclass fields and resolve\n  PEP 695 type parameters correctly with postponed annotations, without\n  substituting same-named module-level `TypeVar` objects\n  ({pr}`1230`, {pr}`1130`).\n- Preserve `TypedDict` requiredness, constraints and schema metadata when\n  `Annotated` appears outside `Required` or `NotRequired` ({pr}`1321`).\n- Raise `DecodeError` instead of `UnicodeDecodeError` for invalid UTF-8 input\n  decoded as JSON, MessagePack or TOML ({pr}`1331`, {pr}`1270`).\n- Raise `DecodeError` for invalid YAML scalar values that previously raised\n  `ValueError`, `LookupError` or `AttributeError` during parsing ({pr}`1337`).\n- Raise `TypeError` instead of `AttributeError` from `toml.encode` when the\n  converted top-level value is not a table ({pr}`1370`).\n- Avoid shrinking `Encoder.encode_into` buffer capacity at an existing offset,\n  zero-fill gaps before an offset, and remove stale trailing contents after\n  failed encoding\n  ({pr}`1310`).\n- Quote `Decimal` JSON dictionary keys, including when\n  `decimal_format=\"number\"`, and reject non-finite `Decimal` values in number\n  mode ({pr}`1216`, {pr}`1263`).\n- Honor `str_keys=True` for dictionary keys even when their types appear in\n  `builtin_types`, including date and time keys in TOML\n  ({pr}`1217`).\n- Apply `dec_hook` when converting custom dictionary-key types ({pr}`1238`).\n- Raise path-aware `ValidationError` for unhashable set items or converted\n  dictionary keys, and reject objects without a `keys` attribute when converting\n  to a dictionary\n  ({pr}`1296`, {pr}`1309`).\n- Reject embedded NUL bytes in datetime and time strings, and report epoch\n  timestamps or rounding beyond year 9999 as `ValidationError`\n  ({pr}`1314`, {pr}`1212`).\n- Reject overflowing day counts when decoding ISO 8601 durations\n  ({pr}`1320`).\n- Correct encoding of UTC offsets within a minute of +/-24 hours, which were\n  previously written as `Z` ({pr}`1298`).\n- Use a fast path for subnormal JSON float parsing and initialize the portable\n  leading-zero-count fallback ({pr}`1237`, {pr}`1264`).\n- Preserve outer descriptive `Meta` values when `Annotated` layers are separated\n  by `NewType` or type aliases in inspection and JSON Schema. Validation\n  constraints are unchanged ({pr}`1371`).\n- Fix JSON Schema descriptions taken from multi-line docstrings keeping the\n  indentation of every line after the first on Python 3.12 and older, when the\n  summary starts on the line with the opening quotes. Tabs in such docstrings\n  are now expanded to spaces on those versions, as they already are on 3.13+\n  ({pr}`1375`, {pr}`1379`).\n- Support enums with custom metaclasses in inspection and JSON Schema\n  ({pr}`1346`).\n- Require valid `_fields` and `_field_defaults` metadata when identifying named\n  tuples, and use the same checks during inspection ({pr}`1259`, {pr}`1313`).\n- Generate distinct JSON Schema component names for types that share a module\n  and qualified name, and support empty component names, including recursive\n  types ({pr}`1225`, {pr}`1274`).\n- Omit empty `prefixItems` arrays from JSON schemas for fieldless array-like\n  structs and named tuples ({pr}`1360`).\n- Preserve string `Literal`, enum and union dictionary-key constraints in\n  JSON Schema `propertyNames` ({pr}`1273`, {pr}`1355`).\n- Include declared zero and composite `Flag` and `IntFlag` members in generated\n  JSON schemas ({pr}`1229`).\n- Copy dictionaries returned by `schema_hook` before adding field defaults,\n  avoiding mutation of the returned top-level dictionary ({pr}`1339`).\n- Correct JSON and MessagePack decoder stubs to use `TypeForm` for supported\n  type expressions. With mypy 2.1, enable\n  `--enable-incomplete-feature=TypeForm`; mypy 2.2 enables it by default\n  ({pr}`1245`).\n- Mark read-only attributes as `Final` in type stubs ({pr}`1244`).\n- Fix object lifetime handling for `Meta(pattern=...)` constraints and report\n  missing fields in `Struct.__rich_repr__` before comparing defaults\n  ({pr}`1256`, {pr}`1257`).\n- Propagate errors from `ClassVar` lookup instead of leaving an exception set\n  during `Struct` creation ({pr}`1223`, {pr}`1269`).\n- Fix error handling for oversized `Meta` numeric arguments, very large integer\n  `multiple_of` constraints and failed truth-value conversions\n  ({pr}`1260`, {pr}`1265`).\n- Propagate allocation failure when decoding ASCII JSON strings ({pr}`1241`).\n- Correct fixed-size type metadata for `Raw` ({pr}`1268`).\n- Fix reference leaks in JSON `encode_lines` iterators, replaced regex\n  constraints, UUID conversion error paths, Python 3.14 union resolution and\n  MessagePack sorted-encoding error paths\n  ({pr}`1284`, {pr}`1261`, {pr}`1327`, {pr}`1248`).\n- Release temporary import references during module initialization, including\n  references to `uuid` and `decimal` ({pr}`1081`, {pr}`1267`).\n- Fix MessagePack encoding of dictionary keys typed as `frozendict` on Python\n  3.15 ({pr}`1283`)."
+    }
+  ],
+  "facts": [
+    {
+      "id": "ext-hook-view",
+      "text": "The data argument that ext_hook receives is a memoryview attached to the larger buffer that contains the complete message being decoded.",
+      "path": "docs/extending.rst",
+      "cited": "Note that the ``data`` argument to ``ext_hook`` is a `memoryview`. This view is attached to the larger buffer containing the complete message being decoded.",
+      "stale": false
+    },
+    {
+      "id": "encode-into-capacity",
+      "text": "When Encoder.encode_into meets a large message it expands the buffer to be equally large, and the buffer is not reduced back to normal afterwards.",
+      "path": "docs/perf-tips.rst",
+      "cited": "This means that if a large message is encountered the buffer will be expanded to be equally large, but won't be reduced back to normal afterwards (possibly bloating memory usage).",
+      "stale": false
+    },
+    {
+      "id": "str-keys-all",
+      "text": "The str_keys option of msgspec.to_builtins says whether to convert all object keys to strings, and it is False by default.",
+      "path": "src/msgspec/_core.c",
+      "cited": "Whether to convert all object keys to strings. Default is False.",
+      "stale": false
+    },
+    {
+      "id": "malformed-vs-mismatch",
+      "text": "For malformed JSON msgspec raises DecodeError, and for valid JSON that does not match the schema it raises ValidationError, a subclass of DecodeError.",
+      "path": "docs/porting/orjson.rst",
+      "cited": "``msgspec`` distinguishes between malformed JSON (``DecodeError``) and valid JSON that doesn't match the schema (``ValidationError``, a subclass of ``DecodeError``).",
+      "stale": false
+    },
+    {
+      "id": "json-numbers",
+      "text": "Without a specified type, JSON numbers are decoded as integers if they have no decimal or exponent component, and as floats otherwise.",
+      "path": "docs/supported-types.rst",
+      "cited": "Numbers are decoded as integers if they contain no decimal or exponent components (e.g. ``1`` but not ``1.0`` or ``1e10``). All other numbers decode as floats.",
+      "stale": false
+    },
+    {
+      "id": "duration-segments",
+      "text": "msgspec decodes duration strings that use the H (hour) or M (minute) units, but the durations it encodes consist only of D (day) and S (second) segments.",
+      "path": "docs/supported-types.rst",
+      "cited": "While msgspec will decode duration strings making use of the ``H`` (hour) or ``M`` (minute) units, durations encoded by msgspec will only consist of ``D`` (day) and ``S`` (second) segments.",
+      "stale": false
+    },
+    {
+      "id": "array-keys-tuples",
+      "text": "When MessagePack is decoded without a type, arrays become tuples only where the array must be hashable, such as keys in a dict, and lists everywhere else by default.",
+      "path": "docs/supported-types.rst",
+      "cited": "Tuples are only used when the array type must be hashable (e.g. keys in a ``dict`` or ``set``). All other array types are deserialized as lists by default.",
+      "stale": false
+    },
+    {
+      "id": "asdict-raw-values",
+      "text": "msgspec.structs.asdict leaves nested Struct values as they are and does not convert value-level types such as bytes, datetime, UUID, Decimal and Enum.",
+      "path": "docs/usage.rst",
+      "cited": "Every field is included regardless of ``omit_defaults`` or `msgspec.UNSET`, ``rename`` and ``tag`` are ignored, nested `msgspec.Struct` / `dataclasses.dataclass` / attrs_ values are left as-is, and value-level types (`bytes`, `datetime.datetime`, `uuid.UUID`, `decimal.Decimal`, `enum.Enum`, ...) are not converted.",
+      "stale": false
+    }
+  ]
+}

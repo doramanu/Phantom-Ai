@@ -1,0 +1,102 @@
+{
+  "id": "tox-optional-environments",
+  "source": "https://github.com/tox-dev/tox/compare/4.35.0...4.36.0",
+  "license": "MIT, the tox contributors",
+  "project": "tox",
+  "old": "4.35.0",
+  "new": "4.36.0",
+  "released": "2026-02-15",
+  "packages": {
+    "old": [
+      "tox==4.35.0"
+    ],
+    "new": [
+      "tox==4.36.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changelog.rst",
+      "before": "",
+      "after": "4.36.0 (2026-02-15)\n*********************\n\n.. _release-4-36-0-added:\n\nAdded\n-----\n\n- Allow ``skip_missing_interpreters`` to be set per environment, overriding the global setting. This enables marking\n  specific environments as optional while keeping others required. (:issue:`435`)\n- Add ``--fail-fast`` CLI flag and ``fail_fast`` per-environment config option to stop executing remaining environments\n  when the first failure occurs - by :user:`gaborbernat`. (:issue:`578`)\n- Add shell completion support for bash, zsh, and fish via :pypi:`argcomplete` - by :user:`gaborbernat` (:issue:`918`)\n- Validate that configured extras exist in package metadata, raising a clear error for unknown extras - by\n  :user:`gaborbernat` (:issue:`1113`)\n- Add glob pattern support in ``depends`` (e.g. ``depends = py3*``) to match environments by wildcard instead of listing\n  them explicitly - by :user:`gaborbernat` (:issue:`1152`)\n- Add ``disallow_pass_env`` configuration option to exclude specific environment variables after ``pass_env`` glob\n  expansion - by :user:`gaborbernat` (:issue:`1387`)\n- Support ``file:`` URIs in ``--installpkg`` (e.g. ``--installpkg file:///path/to/pkg.whl``), including proper handling\n  of percent-encoded characters - by :user:`rahuldevikar`. (:issue:`3498`)\n- Add GitHub Actions workflow dispatch for release preparation as alternative to local ``tox r -e release`` command - by\n  :user:`gaborbernat` (:issue:`3704`)\n\n.. _release-4-36-0-changes:\n\nChanges\n-------\n\n- Switch type checker from ``mypy`` to ``ty`` - by :user:`gaborbernat`. (:issue:`3685`)\n\n.. _release-4-36-0-fixed:\n\nFixed\n-----\n\n- Raise an error when ``deps`` is configured on a PEP-517 packaging environment (e.g. ``.pkg``), since build\n  dependencies should be specified via the ``[build-system]`` table in ``pyproject.toml`` - by :user:`rahuldevikar`\n  (:issue:`3412`)\n- Follow `FORCE_COLOR <https://force-color.org/>`_ recommendations: any non-empty value now enables color (previously\n  only ``yes``, ``true``, or ``1`` were accepted, and other values caused a crash). Also add support for\n  ``TTY_COMPATIBLE`` (``1`` forces color, ``0`` disables it) — by :user:`rahuldevikar`. (:issue:`3579`)\n- Return non-zero exit code from tox config when configuration exceptions occur. (:issue:`3649`)\n- Fix flaky spinner test assertion caused by timing variations on slower systems. (:issue:`3692`)\n\n.. _release-4-36-0-documentation:\n\nDocumentation\n-------------\n\n- Document how to provide environments via ``toxfile.py`` inline plugins using ``tox_extend_envs`` and ``MemoryLoader``\n  by :user:`gaborbernat`. (:issue:`828`)\n- Document shell completion setup for bash, zsh, and fish in the CLI reference - by :user:`gaborbernat` (:issue:`918`)\n- Document negative factor conditions and multi-factor combinations with negation in the INI configuration reference -\n  by :user:`gaborbernat` (:issue:`3276`)\n- Add a substitution quick reference table covering all available ``{...}`` replacement variables - by\n  :user:`gaborbernat` (:issue:`3326`)\n- Add TOML configuration reference with complete examples for ``tox.toml`` and ``pyproject.toml`` formats, and emphasize\n  TOML as the recommended format throughout - by :user:`gaborbernat` (:issue:`3393`)\n- Document the ``tox exec`` subcommand with usage examples in the how-to guides - by :user:`gaborbernat` (:issue:`3403`)\n- Comprehensive documentation improvements: added how-to guides for tox exec, CI/CD, coverage, build backends, labels,\n  migration, debugging, and extras; expanded plugin documentation with all hook examples and packaging guide; added env\n  var handling guide, factor conditions reference, and substitution quick reference; integrated docstrfmt for consistent\n  RST formatting; fixed docstring issues in source code - by :user:`gaborbernat` (:issue:`3475`)\n- Update ``development.rst`` to reflect current standards: replace references to\n  ``flake8``/``black``/``isort``/``pyupgrade`` with ``ruff``, remove outdated Python 2.7 compatibility note, and fix CI\n  config filename - by :user:`rahuldevikar` (:issue:`3483`)\n- Drop ``setup.py`` mentions from the installation page — by :user:`rahuldevikar`. (:issue:`3588`)\n- Restructure documentation following the `Diataxis <https://diataxis.fr/>`_ framework: add a step-by-step tutorial\n  (``getting_started.rst``), consolidate how-to recipes (``howto.rst``), refocus the user guide on conceptual\n  explanation, and move plugin docs into their own ``plugins/`` subdirectory. Remove the obsolete tox 3-to-4 migration\n  guide (``upgrading.rst``) and FAQ, redistributing still-relevant content into the appropriate sections. All\n  configuration examples now show TOML first with INI alongside - by :user:`gaborbernat` (:issue:`3702`)\n\n.. _release-4-35-0:\n\n*********************"
+    },
+    {
+      "path": "docs/user_guide.rst",
+      "before": "  - ``all`` to run all invoked environments in parallel,\n  - ``auto`` to limit it to CPU count,\n  - or pass an integer to set that limit.\n- Parallel mode displays a progress spinner while running tox environments in parallel, and reports outcome of these as\n  soon as they have been completed with a human readable duration timing attached. To run parallelly without the spinner,\n  you can use the ``--parallel-no-spinner`` flag.\n- Parallel mode by default shows output only of failed environments and ones marked as :ref:`parallel_show_output`\n  ``=True``.\n- There's now a concept of dependency between environments (specified via :ref:`depends`), tox will re-order the\n  environment list to be run to satisfy these dependencies, also for sequential runs. Furthermore, in parallel mode,\n  tox will only schedule a tox environment to run once all of its dependencies have finished (independent of their outcome).",
+      "after": "- Parallel mode displays a progress spinner while running environments in parallel, and reports outcome as soon as\n  environments complete. To run without the spinner, use ``--parallel-no-spinner``.\n- Parallel mode by default shows output only of failed environments and ones marked as :ref:`parallel_show_output` ``=\n  true``.\n- Environments can declare dependencies on other environments via :ref:`depends`. tox re-orders the environment list to\n  satisfy these dependencies (also for sequential runs). In parallel mode, tox only schedules an environment once all of\n  its dependencies have finished (independent of their outcome)."
+    },
+    {
+      "path": "docs/upgrading.rst",
+      "before": "- We now use colors for reporting, to help make the output easier to read for humans. This can be disabled via the\n  ``TERM=dumb`` or ``NO_COLOR=1`` environment variables, or the ``--colored no`` CLI argument.",
+      "after": ""
+    },
+    {
+      "path": "docs/user_guide.rst",
+      "before": "CLI\n~~~\n- Each tox subcommand has a 1 (or 2) letter shortcut form too, e.g. ``tox run`` can also be written as ``tox r`` or\n  ``tox config`` can be shortened to ``tox c``.\n- To run all tox environments defined in the :ref:`env_list` run tox without any flags: ``tox``.\n- To run a single tox environment use the ``-e`` flag for the ``run`` sub-command as in ``tox run -e py310``.\n- To run two or more tox environment pass comma separated values, e.g. ``tox run -e format,py310``. The run command will\n  run the tox environments sequentially, one at a time, in the specified order.\n- To run two or more tox environment in parallel use the ``parallel`` sub-command , e.g. ``tox parallel -e py39,py310``.\n  The ``--parallel`` flag for this sub-command controls the degree of parallelism.\n- To view the configuration value for a given environment and a given configuration key use the config sub-command with\n  the ``-k`` flag to filter for targeted configuration values: ``tox config -e py310 -k pass_env``.\n- tox tries to automatically detect changes to your project dependencies and force a recreation when needed.\n  Unfortunately the detection is not always accurate, and it also won't detect changes on the PyPI index server. You can\n  force a fresh start for the tox environments by passing the ``-r`` flag to your run command. Whenever you see\n  something that should work but fails with some esoteric error it's recommended to use this flag to make sure you don't\n  have a stale Python environment; e.g. ``tox run -e py310 -r`` would clean the run environment and recreate it from\n  scratch.",
+      "after": ""
+    },
+    {
+      "path": "docs/config.rst",
+      "before": "      ``depends`` does not pull in dependencies into the run target, for example if you select ``py310,py39,coverage``\n      via the ``-e`` tox will only run those three (even if ``coverage`` may specify as ``depends`` other targets too -\n      such as ``py310, py39, py38``). This is solely meant to specify dependencies and order in between a target run\n      set.",
+      "after": "       ``depends`` does not pull in dependencies into the run target, for example if you select ``3.13,3.12,coverage``\n       via the ``-e`` tox will only run those three (even if ``coverage`` may specify as ``depends`` other targets too -\n       such as ``3.13, 3.12, 3.11``). This is solely meant to specify dependencies and order in between a target run\n       set."
+    }
+  ],
+  "facts": [
+    {
+      "id": "setting-true",
+      "text": "Setting skip_missing_interpreters to true makes tox return success even if some of the specified environments were missing.",
+      "path": "docs/config.rst",
+      "cited": "Setting this to ``true`` will force ``tox`` to return success even if some of the specified environments were\n   missing.",
+      "stale": false
+    },
+    {
+      "id": "depends-order",
+      "text": "When environments name others in their depends setting, tox re-orders the list of environments it runs so that these dependencies are satisfied, also in sequential runs.",
+      "path": "docs/user_guide.rst",
+      "cited": "There's now a concept of dependency between environments (specified via :ref:`depends`), tox will re-order the\n  environment list to be run to satisfy these dependencies, also for sequential runs.",
+      "stale": false
+    },
+    {
+      "id": "extras-installed",
+      "text": "The extras setting of an environment lists the extras of the package that tox installs along with it, like the names in square brackets in a pip install command.",
+      "path": "docs/config.rst",
+      "cited": "A list of \"extras\" from the package to be installed. For example, ``extras = testing`` is equivalent to ``[testing]``\n   in a ``pip install`` command.",
+      "stale": false
+    },
+    {
+      "id": "colors-off",
+      "text": "tox uses colors in its output, and this can be turned off with the environment variable TERM=dumb or NO_COLOR=1 or with the command line argument --colored no.",
+      "path": "docs/upgrading.rst",
+      "cited": "We now use colors for reporting, to help make the output easier to read for humans. This can be disabled via the\n  ``TERM=dumb`` or ``NO_COLOR=1`` environment variables, or the ``--colored no`` CLI argument.",
+      "stale": false
+    },
+    {
+      "id": "config-one-key",
+      "text": "The config sub-command with the -k flag shows the value of a given configuration key for a given environment.",
+      "path": "docs/user_guide.rst",
+      "cited": "To view the configuration value for a given environment and a given configuration key use the config sub-command with\n  the ``-k`` flag to filter for targeted configuration values: ``tox config -e py310 -k pass_env``.",
+      "stale": false
+    },
+    {
+      "id": "pass-env-wildcards",
+      "text": "The pass_env setting names the environment variables that are passed on to the tox environment, and its values can be UNIX shell-style wildcards.",
+      "path": "docs/config.rst",
+      "cited": "Environment variables to pass on to the tox environment. The values are evaluated as UNIX shell-style wildcards, see\n   `fnmatch <https://docs.python.org/3/library/fnmatch.html>`_",
+      "stale": false
+    },
+    {
+      "id": "depends-not-added",
+      "text": "An environment's depends setting does not add the environments it names to the run: when only that environment is selected with -e, only that one runs.",
+      "path": "docs/config.rst",
+      "cited": "``depends`` does not pull in dependencies into the run target, for example if you select ``py310,py39,coverage``\n      via the ``-e`` tox will only run those three",
+      "stale": false
+    },
+    {
+      "id": "dash-ignores-exit-code",
+      "text": "tox stops at the first command whose exit code is not zero and marks the environment as failed, but the exit code of a command that starts with a dash is ignored.",
+      "path": "docs/user_guide.rst",
+      "cited": "Whenever the exit code of any of them is not\n      zero, stop and mark the environment failed. When you start a command with a dash character, the exit code will be\n      ignored.",
+      "stale": false
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "psutil-process-iter-identity",
+  "source": "https://github.com/giampaolo/psutil/compare/v6.0.0...release-6.1.0",
+  "license": "BSD-3-Clause, Copyright 2009 Jay Loden, Dave Daeschler, Giampaolo Rodola",
+  "project": "psutil",
+  "old": "v6.0.0",
+  "new": "release-6.1.0",
+  "released": "2024-10-17",
+  "packages": {
+    "old": [
+      "psutil==6.0.0"
+    ],
+    "new": [
+      "psutil==6.1.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changelog.rst",
+      "before": "",
+      "after": "6.1.0 — 2024-10-17\n^^^^^^^^^^^^^^^^^^\n\n**Performance**\n\n- :gh:`2366`, [Windows]: drastically speedup :func:`process_iter` by using\n  process \"fast\" create time to determine process identity.\n- :gh:`2457`, [AIX]: significantly improve the speed of\n  :meth:`Process.open_files` for some edge cases.\n\n**Internals**\n\n- :gh:`2446`: use pytest instead of unittest.\n- :gh:`2448`: add ``make install-sysdeps`` target to install the necessary\n  system dependencies (python-dev, gcc, etc.) on all supported UNIX flavors.\n- :gh:`2449`: add ``make install-pydeps-test`` and ``make install-pydeps-dev``\n  targets. They can be used to install dependencies meant for running tests and\n  for local development. They can also be installed via ``pip install .[test]``\n  and ``pip install .[dev]``.\n- :gh:`2456`: allow running tests via ``python3 -m psutil.tests`` even if\n  ``pytest`` is not installed.\n\n**Bug fixes**\n\n- :gh:`2427`, :label:`critical`: psutil (segfault) on import in the\n  free-threaded (no GIL) version of Python 3.13.\n- :gh:`2455`, [Linux]: :exc:`IndexError` may occur when reading\n  :proc:`/proc/pid/stat` and field 40 (``blkio_ticks``) is missing.\n- :gh:`2460`, [OpenBSD]: :meth:`Process.num_fds` and :meth:`Process.open_files`\n  may fail with :exc:`NoSuchProcess` for PID 0. Instead, we now return \"null\"\n  values (``0`` and ``[]`` respectively)."
+    }
+  ],
+  "facts": [
+    {
+      "id": "created-once",
+      "text": "process_iter creates each Process instance only once and keeps it for its next call, as long as the process is alive.",
+      "path": "docs/index.rst",
+      "cited": "Every :class:`Process` instance is only created once, and then cached for the\n  next time :func:`psutil.process_iter()` is called (if PID is still alive).",
+      "stale": false
+    },
+    {
+      "id": "cache-clear",
+      "text": "Calling psutil.process_iter.cache_clear() clears the internal cache of process_iter.",
+      "path": "docs/index.rst",
+      "cited": "Clear internal cache::\n\n    >>> psutil.process_iter.cache_clear()",
+      "stale": false
+    },
+    {
+      "id": "hash-identifies",
+      "text": "The hash of a Process instance identifies a process over time, because it is made from the PID and the creation time, so instances can be put in a set.",
+      "path": "docs/index.rst",
+      "cited": "`hash`_ builtin can be used against instances of this class in order to\n  identify a process univocally over time (the hash is determined by mixing\n  process PID + creation time). As such it can also be used with `set`_.",
+      "stale": false
+    },
+    {
+      "id": "creation-time",
+      "text": "Process.create_time() returns the creation time of the process as a floating point number in seconds since the epoch.",
+      "path": "docs/index.rst",
+      "cited": "The process creation time as a floating point number expressed in seconds\n    since the epoch.",
+      "stale": false
+    },
+    {
+      "id": "sorted-by-pid",
+      "text": "process_iter returns the processes in the order of their PIDs.",
+      "path": "docs/index.rst",
+      "cited": "Sorting order in which processes are returned is based on their PID.",
+      "stale": false
+    },
+    {
+      "id": "info-attribute",
+      "text": "If attrs is given to process_iter, the result of Process.as_dict() is stored in an info attribute of the Process instances it returns.",
+      "path": "docs/index.rst",
+      "cited": "If *attrs* is specified :meth:`Process.as_dict()` result will be stored as a\n  ``info`` attribute attached to the returned :class:`Process` instances.",
+      "stale": false
+    },
+    {
+      "id": "own-pid-by-default",
+      "text": "psutil.Process() without a pid stands for the current process.",
+      "path": "docs/index.rst",
+      "cited": "If *pid* is omitted current process *pid* (`os.getpid`_) is used.",
+      "stale": false
+    },
+    {
+      "id": "unknown-pid",
+      "text": "psutil.Process raises NoSuchProcess if the given pid does not exist.",
+      "path": "docs/index.rst",
+      "cited": "Raise :class:`NoSuchProcess` if *pid* does not exist.",
+      "stale": false
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "id": "uvicorn-process-monitoring",
+  "source": "https://github.com/Kludex/uvicorn/compare/0.29.0...0.30.0",
+  "license": "BSD-3-Clause, Copyright 2017-present Encode OSS Ltd",
+  "project": "uvicorn",
+  "old": "0.29.0",
+  "new": "0.30.0",
+  "released": "2024-05-28",
+  "packages": {
+    "old": [
+      "uvicorn==0.29.0",
+      "click==8.1.7",
+      "h11==0.14.0",
+      "pyyaml==6.0.2"
+    ],
+    "new": [
+      "uvicorn==0.30.0",
+      "click==8.1.7",
+      "h11==0.14.0",
+      "pyyaml==6.0.2"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## 0.30.0 (May 28, 2024)\n\n### Added\n\n- New multiprocess manager (#2183)\n- Allow `ConfigParser` or a `io.IO[Any]` on `log_config` (#1976)\n\n### Fixed\n\n- Suppress side-effects of signal propagation (#2317)\n- Send `content-length` header on 5xx (#2304)\n\n### Deprecated\n\n- Deprecate the `uvicorn.workers` module (#2302)"
+    },
+    {
+      "path": "docs/deployment.md",
+      "before": "Uvicorn provides a lightweight way to run multiple worker processes, for example `--workers 4`, but does not provide any process monitoring.",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "no-process-monitoring",
+      "text": "Uvicorn can run multiple worker processes with `--workers`, but it does not monitor those processes.",
+      "path": "docs/deployment.md",
+      "cited": "Uvicorn provides a lightweight way to run multiple worker processes, for example `--workers 4`, but does not provide any process monitoring.",
+      "stale": true
+    },
+    {
+      "id": "workers-environment",
+      "text": "The number of worker processes defaults to the `$WEB_CONCURRENCY` environment variable if it is set, and to 1 otherwise.",
+      "path": "docs/settings.md",
+      "cited": "`--workers <int>` - Use multiple worker processes. Defaults to the `$WEB_CONCURRENCY` environment variable if available, or 1.",
+      "stale": false
+    },
+    {
+      "id": "import-string-needed",
+      "text": "Passing the application instance itself to `uvicorn.run` does not work together with `workers=NUM` or `reload=True`.",
+      "path": "docs/deployment.md",
+      "cited": "However, this style only works if you are not using multiprocessing (`workers=NUM`) or reloading (`reload=True`), so we recommend using the import string style.",
+      "stale": false
+    },
+    {
+      "id": "log-config-formats",
+      "text": "A `--log-config` file in .json or .yaml format is read with `dictConfig()`, and a file in any other format with `fileConfig()`.",
+      "path": "docs/settings.md",
+      "cited": "**Options:** *`dictConfig()` formats: .json, .yaml*. Any other format will be processed with `fileConfig()`.",
+      "stale": false
+    },
+    {
+      "id": "error-500",
+      "text": "If the ASGI application raises an exception before a response was sent, Uvicorn answers with HTTP status 500.",
+      "path": "docs/server-behavior.md",
+      "cited": "If an exception is raised by an ASGI application, and a response has not yet been sent on the connection, then a `500 Server Error` HTTP response will be sent.",
+      "stale": false
+    },
+    {
+      "id": "concurrency-503",
+      "text": "Once the concurrency limit is reached, new requests or connections get a \"503 Service Unavailable\" response.",
+      "path": "docs/server-behavior.md",
+      "cited": "Any new requests or connections that occur once this limit has been reached will result in a \"503 Service Unavailable\" response.",
+      "stale": false
+    },
+    {
+      "id": "chunked-without-length",
+      "text": "If the response has no `Content-Length` header, Uvicorn sends the body with chunked encoding and sets a `Transfer-Encoding` header if one is needed.",
+      "path": "docs/server-behavior.md",
+      "cited": "If no `Content-Length` header is included then Uvicorn will use chunked encoding for the response body, and will set a `Transfer-Encoding` header if required.",
+      "stale": false
+    },
+    {
+      "id": "max-requests",
+      "text": "The max requests limit sets how many HTTP requests a process serves before it is terminated.",
+      "path": "docs/server-behavior.md",
+      "cited": "If set, this provides a maximum number of HTTP requests that will be serviced before terminating a process.",
+      "stale": false
+    }
+  ]
+}

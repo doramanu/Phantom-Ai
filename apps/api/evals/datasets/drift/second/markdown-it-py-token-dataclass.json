@@ -1,0 +1,92 @@
+{
+  "id": "markdown-it-py-token-dataclass",
+  "source": "https://github.com/executablebooks/markdown-it-py/compare/v2.0.1...v2.1.0",
+  "license": "MIT, Copyright 2020 ExecutableBookProject",
+  "project": "markdown-it-py",
+  "old": "v2.0.1",
+  "new": "v2.1.0",
+  "released": "2022-04-16",
+  "packages": {
+    "old": [
+      "markdown-it-py==2.0.1"
+    ],
+    "new": [
+      "markdown-it-py==2.1.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## 2.1.0 - 2022-04-15\n\nThis release is primarily to replace the `attrs` package dependency,\nwith the built-in Python `dataclasses` package.\n\nThis should not be a breaking change, for most use cases.\n\n- ⬆️ UPGRADE: Drop support for EOL Python 3.6 (#194)\n- ♻️ REFACTOR: Move `Rule`/`Delimiter` classes from `attrs` to `dataclass` (#211)\n- ♻️ REFACTOR: Move `Token` class from `attrs` to `dataclass` (#211)\n- ‼️ Remove deprecated `NestedTokens` and `nest_tokens`\n- ✨ NEW: Save ordered list numbering (#192)\n- 🐛 FIX: Combination of blockquotes, list and newlines causes `IndexError` (#207)"
+    },
+    {
+      "path": "markdown_it/token.py",
+      "before": "        :param children: Also convert children to dicts\n        :param as_upstream: Ensure the output dictionary is equal to that created by markdown-it\n            For example, attrs are converted to null or lists\n        :param meta_serializer: hook for serializing ``Token.meta``\n        :param filter: A callable whose return code determines whether an\n            attribute or element is included (``True``) or dropped (``False``).\n            Is called with the `attr.Attribute` as the first argument and the\n            value as the second argument.\n        :param dict_factory: A callable to produce dictionaries from.\n            For example, to produce ordered dictionaries instead of normal Python\n            dictionaries, pass in ``collections.OrderedDict``.",
+      "after": "        :param children: Also convert children to dicts\n        :param as_upstream: Ensure the output dictionary is equal to that created by markdown-it\n            For example, attrs are converted to null or lists\n        :param meta_serializer: hook for serializing ``Token.meta``\n        :param filter: A callable whose return code determines whether an\n            attribute or element is included (``True``) or dropped (``False``).\n            Is called with the (key, value) pair.\n        :param dict_factory: A callable to produce dictionaries from.\n            For example, to produce ordered dictionaries instead of normal Python\n            dictionaries, pass in ``collections.OrderedDict``."
+    },
+    {
+      "path": "markdown_it/token.py",
+      "before": "def nest_tokens(tokens: List[Token]) -> List[Union[Token, NestedTokens]]:\n    \"\"\"Convert the token stream to a list of tokens and nested tokens.\n\n    ``NestedTokens`` contain the open and close tokens and a list of children\n    of all tokens in between (recursively nested)\n    \"\"\"\n    warnings.warn(\n        \"`markdown_it.token.nest_tokens` and `markdown_it.token.NestedTokens`\"\n        \" are deprecated. Please migrate to `markdown_it.tree.SyntaxTreeNode`\",\n        DeprecationWarning,\n    )",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "filter-gets-attribute",
+      "text": "The function given as filter to Token.as_dict is called with an attr.Attribute as its first argument and the value as its second.",
+      "path": "markdown_it/token.py",
+      "cited": "Is called with the `attr.Attribute` as the first argument and the\n            value as the second argument.",
+      "stale": true
+    },
+    {
+      "id": "nest-tokens",
+      "text": "The function nest_tokens converts a token stream to a list of tokens and NestedTokens, which hold the opening and closing tokens and a list of the children in between.",
+      "path": "markdown_it/token.py",
+      "cited": "Convert the token stream to a list of tokens and nested tokens.\n\n    ``NestedTokens`` contain the open and close tokens and a list of children\n    of all tokens in between (recursively nested)",
+      "stale": true
+    },
+    {
+      "id": "same-class",
+      "text": "All tokens are of the same class, and tokens of this class can also be created outside the parser.",
+      "path": "docs/using.md",
+      "cited": "All tokens are the same class, which can also be created outside the parser:",
+      "stale": false
+    },
+    {
+      "id": "token-to-dictionary",
+      "text": "Token.as_dict() turns a token and its children into a dictionary that can be written as JSON.",
+      "path": "docs/using.md",
+      "cited": "You can serialize a token (and its children) to a JSONable dictionary using:\n\n```{code-cell} python\nprint(tokens[1].as_dict())",
+      "stale": false
+    },
+    {
+      "id": "token-from-dictionary",
+      "text": "The dictionary made by Token.as_dict() can be turned back into a token with Token.from_dict().",
+      "path": "docs/using.md",
+      "cited": "This dictionary can also be deserialized:\n\n```{code-cell} python\nToken.from_dict(tokens[1].as_dict())",
+      "stale": false
+    },
+    {
+      "id": "inline-children",
+      "text": "Tokens of the type inline hold the inline tokens as their children.",
+      "path": "docs/using.md",
+      "cited": "The `'inline'` type token contain the inline tokens as children:",
+      "stale": false
+    },
+    {
+      "id": "nesting-sums-to-zero",
+      "text": "In the token stream every opening is closed, so the nesting values of all tokens add up to zero.",
+      "path": "docs/using.md",
+      "cited": "Naturally all openings should eventually be closed,\nsuch that:\n\n```{code-cell} python\nsum([t.nesting for t in tokens]) == 0",
+      "stale": false
+    },
+    {
+      "id": "syntax-tree",
+      "text": "SyntaxTreeNode converts the token stream into a syntax tree in which each pair of opening and closing tokens is a single node that contains its children.",
+      "path": "docs/using.md",
+      "cited": "In some use cases it may be useful to convert the token stream into a syntax tree,\nwith opening/closing tokens collapsed into a single token that contains children.",
+      "stale": false
+    }
+  ]
+}

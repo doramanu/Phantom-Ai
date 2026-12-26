@@ -1,0 +1,102 @@
+{
+  "id": "pip-tools-help-and-upload-date",
+  "source": "https://github.com/jazzband/pip-tools/compare/v7.5.3...v7.6.0",
+  "license": "BSD-3-Clause, Copyright (c) the pip-tools authors",
+  "project": "pip-tools",
+  "old": "v7.5.3",
+  "new": "v7.6.0",
+  "released": "2026-07-18",
+  "packages": {
+    "old": [
+      "pip-tools==7.5.3",
+      "pip==26.0.1",
+      "setuptools==80.9.0",
+      "wheel==0.45.1",
+      "build==1.3.0",
+      "click==8.1.8"
+    ],
+    "new": [
+      "pip-tools==7.6.0",
+      "pip==26.0.1",
+      "setuptools==80.9.0",
+      "wheel==0.45.1",
+      "build==1.3.0",
+      "click==8.1.8"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## v7.6.0\n\n*2026-07-13*\n\n### Features\n\n- The `--help` output for `pip-compile` and `pip-sync`\n  commands has been extended to include usage examples\n  -- by {user}`Dzhud`.\n\n  *PRs and issues:* {issue}`1142`\n\n- Added `--uploaded-prior-to` as a passthrough option for `pip-compile`, allowing\n  users to restrict package candidates to versions uploaded before a given\n  datetime. Requires pip >= 26.0 -- by {user}`miettal`.\n\n  *PRs and issues:* {issue}`2288`\n\n- `pip-tools` is now compatible with `pip` 26.1 -- {user}`gaborbernat`.\n\n  *PRs and issues:* {issue}`2379`\n\n### Improved documentation\n\n- Fixed the contents sidebar for the index doc -- by {user}`sirosen`.\n\n  *PRs and issues:* {issue}`2169`\n\n- `pip-tools` now has a policy regarding LLM-generated contributions, noted in the\n  contributing documentation -- by {user}`sirosen`.\n\n  Thanks to {user}`0cjs`, {user}`gpshead`, {user}`mr-c`, {user}`samdoran`,\n  {user}`webknjaz`, and everyone else in the broader community who helped us\n  to craft a policy which is considerate of contributors and protective of the\n  project and its maintainers.\n\n  *PRs and issues:* {issue}`2318`\n\n- `pip-tools`' documentation now features a section titled \"Reference\" covering\n  the CLI commands and configuration. Configuration documentation has been removed\n  from the readme.\n\n  -- by {user}`sirosen`\n\n### Contributor-facing changes\n\n- CI testing now runs on Intel and ARM macOS runners, and is pinned to a specific\n  macOS version -- by {user}`sirosen`.\n\n  *PRs and issues:* {issue}`2079`, {issue}`2132`, {issue}`2348`\n\n- `pip-tools` now has a policy regarding LLM-generated contributions, noted in the\n  contributing documentation -- by {user}`sirosen`.\n\n  Thanks to {user}`0cjs`, {user}`gpshead`, {user}`mr-c`, {user}`samdoran`,\n  {user}`webknjaz`, and everyone else in the broader community who helped us\n  to craft a policy which is considerate of contributors and protective of the\n  project and its maintainers.\n\n  *PRs and issues:* {issue}`2278`, {issue}`2318`\n\n- Started running {pypi}`zizmor` as a part of CI pipelines to improve\n  security of how we configure GitHub Actions CI/CD\n  -- by {user}`webknjaz`.\n\n  *PRs and issues:* {issue}`2327`\n\n- pip-tools docs now support GitHub Flavored Markdown admonition blocks\n  -- by {user}`webknjaz`.\n\n  *PRs and issues:* {issue}`2343`\n\n- Coverage reporting in `pip-tools` now skips `_t.TYPE_CHECKING` blocks -- by\n  {user}`gaborbernat`.\n\n  *PRs and issues:* {issue}`2386`\n\n- {class}`~piptools.repositories.LocalRequirementsRepository` now accepts any\n  {class}`~piptools.repositories.BaseRepository` subclass as its proxied\n  repository, not only {class}`~piptools.repositories.PyPIRepository`\n  -- by {user}`gaborbernat`.\n\n  *PRs and issues:* {issue}`2387`\n\n- A handful of f-string conversions in {mod}`piptools.utils` and the CLI\n  entry points in {mod}`piptools.scripts.compile` and\n  {mod}`piptools.scripts.sync` carried a stray space before `!s` (e.g.\n  `f\"...{value !s}...\"`). {pep}`498` forbids the whitespace before the\n  conversion flag and tooling differs on whether the form parses; the\n  literals are now in canonical `{value!s}` shape -- by\n  {user}`gaborbernat`.\n\n  *PRs and issues:* {issue}`2388`\n\n- A session-scoped autouse fixture in {file}`tests/conftest.py` now drops every\n  `PIP_*` environment variable before any other fixture runs, so the test\n  suite no longer flakes on contributor machines whose shell exports\n  `PIP_INDEX_URL`, `PIP_FIND_LINKS`, `PIP_TRUSTED_HOST`, and the rest of\n  the family for a corporate mirror. Tests that need a specific variable\n  keep their function-scoped {meth}`pytest:pytest.MonkeyPatch.setenv` and\n  supersede the session-level deletion -- by {user}`gaborbernat`.\n\n  *PRs and issues:* {issue}`2390`\n\n- The Sphinx configuration now resolves cross-references for\n  {external+packaging:doc}`packaging <index>`, {external+pip:doc}`pip <index>`,\n  {external+pip:doc}`click <index>`, {mod}`build`, and {mod}`importlib_metadata`\n  via intersphinx, and the deprecated `sphinx.util.console.bold` helper is\n  replaced with a plain `logger.info` call (the colour markup never rendered\n  in CI logs anyway). Cross-references in docstrings that previously fell\n  back to nitpick suppression now link to the upstream documentation -- by\n  {user}`gaborbernat`.\n\n  *PRs and issues:* {issue}`2391`\n\n- The `Notify Codecov` CI workflow job now only fails on privilege errors\n  in the upstream project repository runs. This fixes a problem\n  contributors face when running CI within their forks that are not filed\n  as true Codecov-side projects.\n\n  -- {user}`gaborbernat` and {user}`webknjaz`\n\n  *PRs and issues:* {issue}`2392`\n\n- Fixed incorrect nitpick ignore regexes -- by {user}`sirosen`.\n\n- `pip-tools` CI now pins GitHub Actions versions to hashes -- by {user}`sirosen`.\n\n- `pip-tools` now tests against PyPy 3.11 -- by {user}`sirosen` and {user}`webknjaz`.\n\n- `pip-tools`'s GitHub Actions config now specifies the Ubuntu and Windows runner\n  versions used."
+    },
+    {
+      "path": "README.md",
+      "before": "`pip-tools` supports default values for [all valid command-line\nflags](/cli/index.md) of its subcommands. Configuration keys may contain\nunderscores instead of dashes, so the above could also be specified in this\nformat:",
+      "after": ""
+    },
+    {
+      "path": "README.md",
+      "before": "This does not affect the `pip-sync` command, which also has a `--dry-run`\noption.\nNote that local settings take preference over the global ones of the same name,\nwhenever both are declared, thus this would also make `pip-compile` generate\nhashes, but discard the global dry-run setting:",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "pip-args",
+      "text": "Any valid `pip` flags or arguments can be passed on with the `--pip-args` option of `pip-compile`.",
+      "path": "README.md",
+      "cited": "Any valid `pip` flags or arguments may be passed on with `pip-compile`'s `--pip-args` option, e.g.",
+      "stale": false
+    },
+    {
+      "id": "config-all-flags",
+      "text": "The configuration file can hold default values for all valid command-line flags of the `pip-tools` subcommands.",
+      "path": "README.md",
+      "cited": "`pip-tools` supports default values for [all valid command-line flags](/cli/index.md) of its subcommands.",
+      "stale": false
+    },
+    {
+      "id": "config-local-first",
+      "text": "In the configuration file, a setting in the section of one command takes precedence over the global setting of the same name.",
+      "path": "README.md",
+      "cited": "Note that local settings take preference over the global ones of the same name, whenever both are declared, thus this would also make `pip-compile` generate hashes, but discard the global dry-run setting:",
+      "stale": false
+    },
+    {
+      "id": "sync-default-file",
+      "text": "Without arguments, `pip-sync` uses `requirements.txt`.",
+      "path": "README.md",
+      "cited": "Passing in empty arguments would cause it to default to `requirements.txt`.",
+      "stale": false
+    },
+    {
+      "id": "discarded-pin-warning",
+      "text": "When existing pins conflict with new packages, `pip-compile` updates the pins and emits a warning that it discards them.",
+      "path": "README.md",
+      "cited": "In such cases, `pip-compile` will update the pins and emit a warning (e.g., `Discarding foo=1.2.3 to proceed`).",
+      "stale": false
+    },
+    {
+      "id": "upgrade-one-package",
+      "text": "The `--upgrade-package` or `-P` flag updates one specific package to the latest or to a given version.",
+      "path": "README.md",
+      "cited": "To update a specific package to the latest or a specific version use the `--upgrade-package` or `-P` flag:",
+      "stale": false
+    },
+    {
+      "id": "upgrade-with-limit",
+      "text": "`--upgrade` and `--upgrade-package` can be combined in one command to limit which upgrades are allowed.",
+      "path": "README.md",
+      "cited": "You can combine `--upgrade` and `--upgrade-package` in one command, to provide constraints on the allowed upgrades.",
+      "stale": false
+    },
+    {
+      "id": "standard-output",
+      "text": "With `--output-file=-`, `pip-compile` writes the result to standard output.",
+      "path": "README.md",
+      "cited": "Or to output to standard output, use `--output-file=-`:",
+      "stale": false
+    }
+  ]
+}

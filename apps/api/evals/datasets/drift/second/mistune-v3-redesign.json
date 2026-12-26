@@ -1,0 +1,102 @@
+{
+  "id": "mistune-v3-redesign",
+  "source": "https://github.com/lepture/mistune/compare/v2.1.0...v3.0.0",
+  "license": "BSD-3-Clause, Copyright 2014 Hsiaoming Yang",
+  "project": "mistune",
+  "old": "v2.1.0",
+  "new": "v3.0.0",
+  "released": "2023-06-08",
+  "packages": {
+    "old": [
+      "mistune==2.1.0"
+    ],
+    "new": [
+      "mistune==3.0.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changes.rst",
+      "before": "",
+      "after": "Version 3.0.0\n-------------\n\n**Released on Jun 08, 2023**\n\n* Do not strip leading unicode spaces like emsp\n* Ensure new line at end of the text\n\nVersion 3.0.0rc5\n----------------\n\n**Released on Mar 22, 2023**\n\n* Fix fenced directives\n* Fix inline link parser\n* Fix block math plugin for multiple lines\n* Fix empty list item for markdown renderer\n\nVersion 3.0.0rc4\n----------------\n\n**Released on Nov 30, 2022**\n\n* Fix plugin footnotes when there is no newline at the end\n* Move safe HTML entities to HTMLRenderer\n* Redesign directives parsing\n* Add Image and Figure directive\n\nVersion 3.0.0rc3\n----------------\n\n**Released on Nov 25, 2022**\n\n* Render inline math with ``\\(`` and ``\\)``\n* Added ``RSTRenderer``, and ``MarkdownRenderer``\n* Fix ``toc_hook`` method\n* **Breaking change**, rename ``RstDirective`` to ``RSTDirective``\n\nVersion 3.0.0rc2\n----------------\n\n**Released on Nov 6, 2022**\n\n* Add **spoiler** plugin\n* Add ``collapse`` option for ``TableOfContents`` directive\n* **Breaking change** on directive design, added fenced directive\n\nVersion 3.0.0rc1\n----------------\n\n**Released on Sep 26, 2022**\n\n* Add **superscript** plugin\n\nVersion 3.0.0a3\n---------------\n\n**Released on Jul 14, 2022**\n\n* Fix ruby plugin\n* Change toc parameter ``depth`` to ``level``\n\nVersion 3.0.0a2\n---------------\n\n**Released on Jul 13, 2022**\n\n* Escape block code in HTMLRenderer\n* Fix parsing links\n\nVersion 3.0.0a1\n---------------\n\n**Released on Jul 12, 2022**\n\nThis is the first release of v3. Features included:\n\n* redesigned mistune\n* plugins\n* directives"
+    },
+    {
+      "path": "docs/guide.rst",
+      "before": "Mistune can produce AST by default with ``mistune.AstRenderer``::\n\n    markdown = mistune.create_markdown(renderer=mistune.AstRenderer())",
+      "after": "Mistune can produce AST by default without any renderer::\n\n    markdown = mistune.create_markdown(renderer=None)"
+    },
+    {
+      "path": "docs/directives.rst",
+      "before": "To enable admonitions::\n\n    import mistune\n    from mistune.directives import Admonition\n\n    markdown = mistune.create_markdown(\n        plugins=[Admonition()]\n    )",
+      "after": "To enable admonitions::\n\n    import mistune\n    from mistune.directives import Admonition\n\n    markdown = mistune.create_markdown(\n        plugins=[\n            ...\n            RSTDirective([Admonition()]),\n            # FencedDirective([Admonition()]),\n        ]\n    )"
+    },
+    {
+      "path": "docs/directives.rst",
+      "before": "The rendered HTML will show a TOC at the ``.. toc::`` position. To enable\nTOC plugin::\n\n    import mistune\n    from mistune.directives import DirectiveToc\n\n    markdown = mistune.create_markdown(\n        plugins=[DirectiveToc()]\n    )",
+      "after": "The rendered HTML will show a TOC at the ``.. toc::`` position. To enable\nTOC plugin::\n\n    import mistune\n    from mistune.directives import RSTDirective, TableOfContents\n\n    markdown = mistune.create_markdown(\n        plugins=[\n            # ...\n            RSTDirective([TableOfContents()]),\n        ]\n    )"
+    },
+    {
+      "path": "docs/advanced.rst",
+      "before": "    # inline level\n    text(self, text)\n    link(self, link, text=None, title=None)\n    image(self, src, alt=\"\", title=None)\n    emphasis(self, text)\n    strong(self, text)\n    codespan(self, text)\n    linebreak(self)\n    newline(self)\n    inline_html(self, html)",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "ast-renderer",
+      "text": "Mistune can produce an abstract syntax tree with `mistune.AstRenderer`, passed as `renderer=mistune.AstRenderer()` to `create_markdown`.",
+      "path": "docs/guide.rst",
+      "cited": "Mistune can produce AST by default with ``mistune.AstRenderer``:: markdown = mistune.create_markdown(renderer=mistune.AstRenderer())",
+      "stale": true
+    },
+    {
+      "id": "ast-string",
+      "text": "Passing `renderer='ast'` to `create_markdown` also creates a Markdown instance that produces a syntax tree.",
+      "path": "docs/guide.rst",
+      "cited": "It is also possible to pass ``renderer='ast'`` to create the markdown instance::",
+      "stale": true
+    },
+    {
+      "id": "admonition-plugin",
+      "text": "Admonitions are enabled by passing `plugins=[Admonition()]` to `mistune.create_markdown`.",
+      "path": "docs/directives.rst",
+      "cited": "To enable admonitions:: import mistune from mistune.directives import Admonition markdown = mistune.create_markdown( plugins=[Admonition()] )",
+      "stale": true
+    },
+    {
+      "id": "toc-plugin",
+      "text": "The table of contents plugin is enabled with `DirectiveToc()` from `mistune.directives`, and the HTML then shows the table at the `.. toc::` position.",
+      "path": "docs/directives.rst",
+      "cited": "The rendered HTML will show a TOC at the ``.. toc::`` position. To enable TOC plugin:: import mistune from mistune.directives import DirectiveToc markdown = mistune.create_markdown( plugins=[DirectiveToc()] )",
+      "stale": true
+    },
+    {
+      "id": "link-method",
+      "text": "The `link` function of a renderer has the signature `link(self, link, text=None, title=None)`.",
+      "path": "docs/advanced.rst",
+      "cited": "link(self, link, text=None, title=None)",
+      "stale": true
+    },
+    {
+      "id": "escaped-default",
+      "text": "`mistune.create_markdown()` without arguments creates an escaped Markdown instance without any plugins.",
+      "path": "docs/guide.rst",
+      "cited": "This method will create a \"escaped\" Markdown instance without any plugins, which means::",
+      "stale": false
+    },
+    {
+      "id": "html-features",
+      "text": "`mistune.html()` does not escape HTML tags and has the strikethrough, table and footnote plugins enabled.",
+      "path": "docs/guide.rst",
+      "cited": "The ``.html()`` methods has enabled all the features you might want by default: * No escape of HTML tags * With **strikethrough** plugin * With **table** plugin * With **footnote** plugin",
+      "stale": false
+    },
+    {
+      "id": "url-not-default",
+      "text": "The `url` plugin is not enabled by default in `mistune.html()`.",
+      "path": "docs/plugins.rst",
+      "cited": "This plugin is **NOT ENABLED** by default in ``mistune.html()``. Mistune values explicit, and we suggest writers to write links in:",
+      "stale": false
+    }
+  ]
+}

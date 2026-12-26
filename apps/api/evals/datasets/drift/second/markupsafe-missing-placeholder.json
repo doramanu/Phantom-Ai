@@ -1,0 +1,68 @@
+{
+  "id": "markupsafe-missing-placeholder",
+  "source": "https://github.com/pallets/markupsafe/compare/2.0.1...2.1.0",
+  "license": "BSD-3-Clause, Copyright 2010 Pallets",
+  "project": "markupsafe",
+  "old": "2.0.1",
+  "new": "2.1.0",
+  "released": "2022-02-17",
+  "packages": {
+    "old": [
+      "markupsafe==2.0.1"
+    ],
+    "new": [
+      "markupsafe==2.1.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "Version 2.1.0\n-------------\n\nReleased 2022-02-17\n\n-   Drop support for Python 3.6. :pr:`262`\n-   Remove ``soft_unicode``, which was previously deprecated. Use\n    ``soft_str`` instead. :pr:`261`\n-   Raise error on missing single placeholder during string\n    interpolation. :issue:`225`\n-   Disable speedups module for GraalPython. :issue:`277`"
+    }
+  ],
+  "facts": [
+    {
+      "id": "percent-escapes",
+      "text": "Percent formatting of a `Markup` object with a tuple works as for ordinary strings, except that the inserted values are escaped.",
+      "path": "docs/formatting.rst",
+      "cited": "Besides escaping, there's no special behavior involved with percent formatting.",
+      "stale": false
+    },
+    {
+      "id": "objects-formatted",
+      "text": "A `Markup` object can be used as a format string, and objects formatted into it are escaped first.",
+      "path": "docs/formatting.rst",
+      "cited": "The :class:`Markup` class can be used as a format string. Objects formatted into a markup string will be escaped first.",
+      "stale": false
+    },
+    {
+      "id": "soft-str",
+      "text": "`soft_str` converts an object to a string if it is not one already, and keeps a `Markup` string as it is, so that it is not escaped again.",
+      "path": "src/markupsafe/_native.py",
+      "cited": "Convert an object to a string if it isn't already. This preserves a :class:`Markup` string rather than converting it back to a basic string, so it will still be marked as safe and won't be escaped again.",
+      "stale": false
+    },
+    {
+      "id": "escape-silent",
+      "text": "`escape_silent` works like `escape` but treats `None` as the empty string.",
+      "path": "src/markupsafe/_native.py",
+      "cited": "Like :func:`escape` but treats ``None`` as the empty string.",
+      "stale": false
+    },
+    {
+      "id": "html-format-method",
+      "text": "With the `format` method, the `__html_format__` method of an object is called in place of `__format__`, and gets the format specifier.",
+      "path": "docs/formatting.rst",
+      "cited": "If an object has an ``__html_format__`` method, it is called as a replacement for the ``__format__`` method. It is passed a format specifier if it's given.",
+      "stale": false
+    },
+    {
+      "id": "escape-subclass",
+      "text": "The class method `Markup.escape` escapes a string and returns the right type for subclasses of `Markup`.",
+      "path": "src/markupsafe/__init__.py",
+      "cited": "Escape a string. Calls :func:`escape` and ensures that for subclasses the correct type is returned.",
+      "stale": false
+    }
+  ]
+}

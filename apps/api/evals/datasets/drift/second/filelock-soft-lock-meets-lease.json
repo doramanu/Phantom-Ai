@@ -1,0 +1,87 @@
+{
+  "id": "filelock-soft-lock-meets-lease",
+  "source": "https://github.com/tox-dev/filelock/compare/4.3.3...4.4.0",
+  "license": "MIT, Copyright 2025 Bernát Gábor and contributors",
+  "project": "filelock",
+  "old": "4.3.3",
+  "new": "4.4.0",
+  "released": "2026-12-09",
+  "packages": {
+    "old": [
+      "filelock==4.3.3"
+    ],
+    "new": [
+      "filelock==4.4.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changelog.rst",
+      "before": "",
+      "after": "4.4.0 (2026-12-09)\n********************\n\n.. _release-4-4-0-added:\n\nAdded\n=====\n\n- Entering the result of ``await lock.acquire()`` on an asyncio lock, and that result's ``lock`` attribute, are now\n  typed as the lock's own class, such as :class:`~filelock.AsyncSoftFileLock`, instead of\n  :class:`~filelock.BaseAsyncFileLock`, matching the synchronous :class:`~filelock.AcquireReturnProxy` (:pr:`1155`) by\n  :user:`arod19` and :user:`gaborbernat`.\n\n.. _release-4-4-0-changes:\n\nChanges\n=======\n\n- A :class:`~filelock.SoftFileLock` can now share a path with a :class:`~filelock.MarkerSoftFileLock` or\n  :class:`~filelock.SoftFileLease`: it waits for their live holder until the owner is proven gone or its own\n  ``lifetime`` expires the marker, instead of evicting it after two seconds while both processes held the lock\n  (:pr:`1156`) by :user:`radhika1314` and :user:`gaborbernat`.\n\n.. _release-4-4-0-fixed:\n\nFixed\n=====\n\n- :class:`~filelock.ReadWriteLock` and :class:`~filelock.AsyncReadWriteLock` now create a missing parent directory of\n  the lock database, like :class:`~filelock.FileLock`, instead of raising :class:`FileNotFoundError` (:pr:`1153`) by\n  :user:`YouKnowChatta` and :user:`gaborbernat`.\n- :class:`~filelock.ReadWriteLock` clamps a finite timeout too large to express in milliseconds, such as\n  ``sys.float_info.max``, to SQLite's longest busy timeout instead of raising :class:`OverflowError` (:pr:`1166`) by\n  :user:`pacocartones`.\n- After a compromised hold of :class:`~filelock.AsyncSoftReadWriteLock` is released or closed through the shared\n  :class:`~filelock.SoftReadWriteLock` singleton, the next async acquire takes a fresh hold, or reports the lock closed,\n  instead of reporting the released hold as lost every time (:pr:`1162`) by :user:`TranHoaiPhu` and :user:`gaborbernat`.\n- On Linux, ``ReadWriteLock`` and ``AsyncReadWriteLock`` no longer refuse their own database in a sticky directory when\n  the process runs as the kernel's overflow UID, such as 65534, or that setting can't be read (:pr:`1170`) by\n  :user:`gaborbernat` and :user:`perfloop-agent`.\n- Releasing a :class:`~filelock.SoftReadWriteLock` or :class:`~filelock.AsyncSoftReadWriteLock` no longer raises\n  :class:`~filelock.SoftFileLockProtocolError` after one withdrawal attempt stalls past ``stale_threshold`` while a peer\n  wins, or when a peer evicts the holder during that attempt; it raises only when peers keep winning. Acquiring retries\n  the same way (:pr:`1172`) by :user:`gaborbernat`.\n- When an async read-write lock fails to release at the end of an ``async with`` block that raised, the block's\n  exception now stays in the release error's context chain for :class:`~filelock.AsyncSoftReadWriteLock` and the\n  ``acquire_read()`` / ``acquire_write()`` proxies too (:pr:`1158`) by :user:`TranHoaiPhu` and :user:`gaborbernat`.\n- ``release(force=True)`` on :class:`~filelock.AsyncReadWriteLock` or :class:`~filelock.AsyncSoftReadWriteLock` now\n  returns, as documented, after the shared synchronous singleton released or closed the hold, instead of raising\n  :class:`RuntimeError` (:pr:`1163`) by :user:`TranHoaiPhu` and :user:`gaborbernat`.\n\n.. _release-4-3-3:\n\n********************"
+    },
+    {
+      "path": "docs/how-to.rst",
+      "before": "**Do not mix contracts on one path.** The two classes publish different records, and only one of them is safe to leave\nin front of a legacy contender. ``SoftFileLease`` writes a protocol 2 marker, which\n:class:`SoftFileLock <filelock.SoftFileLock>` reads as malformed and evicts once past its grace period, deleting a live\nlease. ``StrictSoftFileLock`` instead leaves a sentinel that a current ``SoftFileLock`` recognizes and preserves, so it\nblocks rather than breaking in. Only these combinations hold:",
+      "after": "**Do not mix contracts on one path.** The two classes publish different records, and an older legacy contender misreads\nboth. ``SoftFileLease`` writes a protocol 2 marker, which a :class:`SoftFileLock <filelock.SoftFileLock>` before 4.4.0\nreads as malformed and evicts once past its grace period, deleting a live lease. ``StrictSoftFileLock`` instead leaves a\nsentinel that a current ``SoftFileLock`` recognizes and preserves, so it blocks rather than breaking in. Only these\ncombinations hold:"
+    }
+  ],
+  "facts": [
+    {
+      "id": "lease-marker-evicted",
+      "text": "`SoftFileLock` reads the protocol 2 marker that `SoftFileLease` writes as malformed and evicts it once past its grace period, which deletes a live lease.",
+      "path": "docs/how-to.rst",
+      "cited": "``SoftFileLease`` writes a protocol 2 marker, which :class:`SoftFileLock <filelock.SoftFileLock>` reads as malformed and evicts once past its grace period, deleting a live lease.",
+      "stale": true
+    },
+    {
+      "id": "malformed-two-seconds",
+      "text": "A waiter may evict a malformed soft lock record once it has seen it unchanged for two seconds.",
+      "path": "docs/how-to.rst",
+      "cited": "Malformed records follow a different rule: a waiter may evict them once it has seen them unchanged for two seconds.",
+      "stale": false
+    },
+    {
+      "id": "parent-directories",
+      "text": "filelock creates the parent directories of the lock file automatically.",
+      "path": "docs/how-to.rst",
+      "cited": "filelock creates the lock file's parent directories automatically, but it does not create directories for the resource being protected.",
+      "stale": false
+    },
+    {
+      "id": "force-from-any-thread",
+      "text": "On a `ReadWriteLock`, `release(force=True)` and `close()` drop the lock from any thread.",
+      "path": "docs/how-to.rst",
+      "cited": "``release(force=True)`` and ``close()`` drop the lock from any thread.",
+      "stale": false
+    },
+    {
+      "id": "empty-marker-stays",
+      "text": "A waiter never evicts an empty marker for being malformed; a leftover one can be removed with `break_lock()`.",
+      "path": "docs/how-to.rst",
+      "cited": "An empty marker, which is all a ``SoftFileLock`` before 3.22 writes, is never evicted this way; remove a leftover one with ``break_lock()``.",
+      "stale": false
+    },
+    {
+      "id": "strict-sentinel-respected",
+      "text": "`StrictSoftFileLock` leaves a sentinel that `SoftFileLock` recognizes and preserves, so `SoftFileLock` is blocked.",
+      "path": "docs/how-to.rst",
+      "cited": "``StrictSoftFileLock`` instead leaves a sentinel that a current ``SoftFileLock`` recognizes and preserves, so it blocks rather than breaking in.",
+      "stale": false
+    },
+    {
+      "id": "owner-none",
+      "text": "The `owner` of a protocol 2 lock is `None` when the marker is missing, malformed or a protocol 1 marker.",
+      "path": "docs/how-to.rst",
+      "cited": "``None`` is ambiguous by design: a missing marker, a malformed one, and a protocol 1 one all read the same, because none of them names an owner this contract can trust.",
+      "stale": false
+    },
+    {
+      "id": "rw-singleton-default",
+      "text": "`ReadWriteLock` is a singleton by default, so calling it twice with the same path returns the same instance, unlike `FileLock`.",
+      "path": "docs/how-to.rst",
+      "cited": "``ReadWriteLock`` is singleton by default (``is_singleton=True``). Calling ``ReadWriteLock(\"data.db\")`` with the same path returns the same instance, unlike ``FileLock`` which defaults to ``is_singleton=False``.",
+      "stale": false
+    }
+  ]
+}

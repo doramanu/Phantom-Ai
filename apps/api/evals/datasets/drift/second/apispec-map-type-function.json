@@ -1,0 +1,98 @@
+{
+  "id": "apispec-map-type-function",
+  "source": "https://github.com/marshmallow-code/apispec/compare/5.2.2...6.0.0",
+  "license": "MIT, Copyright Steven Loria, Jérôme Lafréchoux, and contributors",
+  "project": "apispec",
+  "old": "5.2.2",
+  "new": "6.0.0",
+  "released": "2022-10-14",
+  "packages": {
+    "old": [
+      "apispec==5.2.2",
+      "marshmallow==3.18.0",
+      "setuptools==69.0.3",
+      "prance==23.6.21.0",
+      "openapi-spec-validator==0.6.0"
+    ],
+    "new": [
+      "apispec==6.0.0",
+      "marshmallow==3.18.0",
+      "setuptools==69.0.3",
+      "prance==23.6.21.0",
+      "openapi-spec-validator==0.6.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "6.0.0 (2022-10-15)\n******************\n\nFeatures:\n\n- Support ``fields.Enum`` (:pr:`802`).\n- *Backwards-incompatible*: Change ``MarshmallowPlugin.map_to_openapi_type``\n  from a decorator to a classic function, taking a field as first argument\n  (:pr:`804`).\n- *Backwards-incompatible*: Remove ``validate_spec`` from public API. Users may\n  call their validator of choice directly (:pr:`803`).\n\nOther changes:\n\n- Drop support for marshmallow < 3.18.0 (:pr:`802`).\n\n6.0.0b1 (2022-10-04)\n********************\n\nFeatures:\n\n- Add ``OpenAPIConverter.add_parameter_attribute_function`` to allow\n  documentation of custom list fields such as webargs ``DelimitedList``\n  (:pr:`778`).\n- *Backwards-incompatible*: Remove ``OpenAPIVersion`` and use ``packaging.Version``\n  instead (:pr:`801`)."
+    },
+    {
+      "path": "docs/using_plugins.rst",
+      "before": "apispec maps standard marshmallow fields to OpenAPI types and formats. If your\ncustom field subclasses a standard marshmallow `Field` class then it will\ninherit the default mapping. If you want to override the OpenAPI type and format\nfor custom fields, use the\n`map_to_openapi_type <apispec.ext.marshmallow.MarshmallowPlugin.map_to_openapi_type>`\ndecorator. It can be invoked with either a pair of strings providing the\nOpenAPI type and format, or a marshmallow `Field` that has the desired target mapping.",
+      "after": "apispec maps standard marshmallow fields to OpenAPI types and formats. If your\ncustom field subclasses a standard marshmallow `Field` class then it will\ninherit the default mapping. If you want to override the OpenAPI type and format\nfor custom fields, use the\n`map_to_openapi_type <apispec.ext.marshmallow.MarshmallowPlugin.map_to_openapi_type>`\nmethod. It can be invoked with either a pair of strings providing the\nOpenAPI type and format, or a marshmallow `Field` that has the desired target mapping."
+    },
+    {
+      "path": "src/apispec/utils.py",
+      "before": "def validate_spec(spec: APISpec) -> bool:\n    \"\"\"Validate the output of an :class:`APISpec` object against the\n    OpenAPI specification.",
+      "after": ""
+    },
+    {
+      "path": "src/apispec/utils.py",
+      "before": "    Parses an OpenAPI version expressed as string. Provides shortcut to digits\n    (major, minor, patch).",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "map-decorator",
+      "text": "To override the OpenAPI type and format of a custom field, you use `map_to_openapi_type` as a decorator, with either a type and a format or a marshmallow field that has the wanted mapping.",
+      "path": "docs/using_plugins.rst",
+      "cited": "If you want to override the OpenAPI type and format for custom fields, use the `map_to_openapi_type <apispec.ext.marshmallow.MarshmallowPlugin.map_to_openapi_type>` decorator. It can be invoked with either a pair of strings providing the OpenAPI type and format, or a marshmallow `Field` that has the desired target mapping.",
+      "stale": true
+    },
+    {
+      "id": "validate-spec",
+      "text": "`apispec.utils.validate_spec` validates the output of an `APISpec` object against the OpenAPI specification, and raises `OpenAPIError` if that fails.",
+      "path": "src/apispec/utils.py",
+      "cited": "Validate the output of an :class:`APISpec` object against the OpenAPI specification.",
+      "stale": true
+    },
+    {
+      "id": "openapi-version-class",
+      "text": "The class `OpenAPIVersion` in `apispec.utils` parses an OpenAPI version given as a string and offers its digits as `major`, `minor` and `patch`.",
+      "path": "src/apispec/utils.py",
+      "cited": "Parses an OpenAPI version expressed as string. Provides shortcut to digits (major, minor, patch).",
+      "stale": true
+    },
+    {
+      "id": "version-on-spec",
+      "text": "`APISpec` calls `init_spec` on each plugin at initialization, and the OpenAPI version is stored as `openapi_version` on the spec object it passes.",
+      "path": "docs/writing_plugins.rst",
+      "cited": "A typical use case is conditional code depending on the OpenAPI version, which is stored as ``openapi_version`` on the `spec` object.",
+      "stale": false
+    },
+    {
+      "id": "attribute-function",
+      "text": "The function you pass to `add_attribute_function` is bound to the converter and gets the converter as its first positional argument.",
+      "path": "docs/using_plugins.rst",
+      "cited": "The function passed to `add_attribute_function` will be bound to the converter. It must accept the converter instance as first positional argument.",
+      "stale": false
+    },
+    {
+      "id": "resolved-name",
+      "text": "A nested schema that was not added to the spec gets a name made from its class name without a trailing \"Schema\", so `PetSchema` becomes \"Pet\".",
+      "path": "docs/using_plugins.rst",
+      "cited": "The default `resolver <apispec.ext.marshmallow.resolver>` function will resolve a name based on the schema's class `__name__`, dropping a trailing \"Schema\" so that `class PetSchema(Schema)` resolves to \"Pet\".",
+      "stale": false
+    },
+    {
+      "id": "metadata-properties",
+      "text": "A metadata attribute of a field appears in the documentation if it is a valid OpenAPI property or if its name starts with `\"x-\"`.",
+      "path": "src/apispec/ext/marshmallow/__init__.py",
+      "cited": "A metadata attribute is used in the documentation either if it is a valid OpenAPI property, or if it starts with `\"x-\"` (vendor extension).",
+      "stale": false
+    }
+  ]
+}

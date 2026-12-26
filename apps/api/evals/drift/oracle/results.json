@@ -1737,5 +1737,2860 @@
         "verdict": "valid"
       }
     }
+  },
+  "janus-close-and-join": {
+    "old": [
+      "janus==1.1.0"
+    ],
+    "new": [
+      "janus==1.2.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "close-then-wait": {
+        "verdict": "valid"
+      },
+      "create-in-coroutine": {
+        "verdict": "valid"
+      },
+      "async-like-asyncio": {
+        "verdict": "valid"
+      },
+      "thread-joins": {
+        "verdict": "valid"
+      },
+      "sync-like-standard": {
+        "verdict": "valid"
+      },
+      "two-interfaces": {
+        "verdict": "valid"
+      },
+      "thread-and-asyncio": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "httpcore-async-optional": {
+    "old": [
+      "httpcore==0.18.0"
+    ],
+    "new": [
+      "httpcore==1.0.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "both-interfaces": {
+        "verdict": "stale"
+      },
+      "anyio-backend-asyncio": {
+        "verdict": "stale"
+      },
+      "pool-task-safe": {
+        "verdict": "stale"
+      },
+      "async-pool-aclose": {
+        "verdict": "stale"
+      },
+      "async-needs-await": {
+        "verdict": "valid"
+      },
+      "pool-thread-safe": {
+        "verdict": "valid"
+      },
+      "mock-backends": {
+        "verdict": "valid"
+      },
+      "request-reads-content": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "msgspec-keys-buffers-errors": {
+    "old": [
+      "msgspec==0.22.0"
+    ],
+    "new": [
+      "msgspec==0.23.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "ext-hook-view": {
+        "verdict": "valid"
+      },
+      "encode-into-capacity": {
+        "verdict": "valid"
+      },
+      "str-keys-all": {
+        "verdict": "valid"
+      },
+      "malformed-vs-mismatch": {
+        "verdict": "valid"
+      },
+      "json-numbers": {
+        "verdict": "valid"
+      },
+      "duration-segments": {
+        "verdict": "valid"
+      },
+      "array-keys-tuples": {
+        "verdict": "valid"
+      },
+      "asdict-raw-values": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "yarl-suffix-encoding": {
+    "old": [
+      "yarl==1.18.3"
+    ],
+    "new": [
+      "yarl==1.19.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "suffix-replaced": {
+        "verdict": "valid"
+      },
+      "suffix-encoded": {
+        "verdict": "valid"
+      },
+      "suffix-keep": {
+        "verdict": "valid"
+      },
+      "query-decoded": {
+        "verdict": "valid"
+      },
+      "name-replaced": {
+        "verdict": "valid"
+      },
+      "joinpath-encoded": {
+        "verdict": "valid"
+      },
+      "without-params": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "werkzeug-json-cookies-auth": {
+    "old": [
+      "werkzeug==2.2.3"
+    ],
+    "new": [
+      "werkzeug==2.3.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "json-content-type": {
+        "verdict": "stale"
+      },
+      "dump-cookie-path": {
+        "verdict": "stale"
+      },
+      "client-cookie-server": {
+        "verdict": "stale"
+      },
+      "set-basic-auth": {
+        "verdict": "valid"
+      },
+      "json-force": {
+        "verdict": "valid"
+      },
+      "json-silent": {
+        "verdict": "valid"
+      },
+      "cookie-sync-expires": {
+        "verdict": "valid"
+      },
+      "parse-cookie-repeated": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "svcs-pyramid-moved-out": {
+    "old": [
+      "svcs==26.1.0",
+      "aiohttp==3.14.5",
+      "fastapi==0.168.5",
+      "flask==3.1.3",
+      "pyramid==2.1",
+      "starlette==1.11.2"
+    ],
+    "new": [
+      "svcs==26.2.0",
+      "aiohttp==3.14.5",
+      "fastapi==0.168.5",
+      "flask==3.1.3",
+      "pyramid==2.1",
+      "starlette==1.11.2"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "five-frameworks": {
+        "verdict": "stale"
+      },
+      "pyramid-get": {
+        "verdict": "stale"
+      },
+      "pyramid-init-tween": {
+        "verdict": "stale"
+      },
+      "fastapi-lifespan-registry": {
+        "verdict": "valid"
+      },
+      "flask-storage": {
+        "verdict": "valid"
+      },
+      "flask-overwrite": {
+        "verdict": "valid"
+      },
+      "enter-defaults": {
+        "verdict": "valid"
+      },
+      "local-registry-first": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "webargs-async-decorators": {
+    "old": [
+      "webargs==8.1.0",
+      "marshmallow==3.26.1",
+      "aiohttp==3.9.5",
+      "flask==2.2.5",
+      "werkzeug==2.2.3"
+    ],
+    "new": [
+      "webargs==8.2.0",
+      "marshmallow==3.26.1",
+      "aiohttp==3.9.5",
+      "flask==2.2.5",
+      "werkzeug==2.2.3"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "aiohttp-generator-coroutines": {
+        "verdict": "stale"
+      },
+      "aiohttp-parse-coroutine": {
+        "verdict": "valid"
+      },
+      "aiohttp-args-last": {
+        "verdict": "valid"
+      },
+      "aiohttp-match-info": {
+        "verdict": "valid"
+      },
+      "location-loader": {
+        "verdict": "valid"
+      },
+      "error-handler": {
+        "verdict": "valid"
+      },
+      "kwargs-omit-missing": {
+        "verdict": "valid"
+      },
+      "pre-load-order": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "responses-reset-while-active": {
+    "old": [
+      "responses==0.19.0",
+      "requests==2.31.0",
+      "urllib3==1.26.18"
+    ],
+    "new": [
+      "responses==0.20.0",
+      "requests==2.31.0",
+      "urllib3==1.26.18"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "reset-all": {
+        "verdict": "valid"
+      },
+      "outside-context": {
+        "verdict": "valid"
+      },
+      "unfired-default": {
+        "verdict": "valid"
+      },
+      "unfired-off": {
+        "verdict": "valid"
+      },
+      "passthru-prefix": {
+        "verdict": "valid"
+      },
+      "passthru-regex": {
+        "verdict": "valid"
+      },
+      "remove-all": {
+        "verdict": "valid"
+      },
+      "replace-first": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "markdown-inline-search-resumes": {
+    "old": [
+      "markdown==3.10.3"
+    ],
+    "new": [
+      "markdown==3.11.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "abbr-turn-off": {
+        "verdict": "valid"
+      },
+      "second-call-data": {
+        "verdict": "valid"
+      },
+      "none-boundaries": {
+        "verdict": "valid"
+      },
+      "block-level-list": {
+        "verdict": "excluded",
+        "why": "The new text of this passage was seen before the statement was chosen"
+      },
+      "abbr-backslash": {
+        "verdict": "valid"
+      },
+      "nested-without-attribute": {
+        "verdict": "valid"
+      },
+      "key-value-overrides": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "stamina-timeout-zero-warning": {
+    "old": [
+      "stamina==25.2.0"
+    ],
+    "new": [
+      "stamina==26.1.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "timeout-none": {
+        "verdict": "valid"
+      },
+      "wait-max": {
+        "verdict": "valid"
+      },
+      "timedelta-arguments": {
+        "verdict": "valid"
+      },
+      "first-backoff": {
+        "verdict": "valid"
+      },
+      "last-exception": {
+        "verdict": "valid"
+      },
+      "custom-backoff": {
+        "verdict": "valid"
+      },
+      "testing-mode": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "tox-missing-interpreter-default": {
+    "old": [
+      "tox==4.55.1",
+      "virtualenv==21.19.0"
+    ],
+    "new": [
+      "tox==4.56.0",
+      "virtualenv==21.19.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "not-installed-skipped": {
+        "verdict": "stale"
+      },
+      "setting-true": {
+        "verdict": "valid"
+      },
+      "switch-overrides": {
+        "verdict": "valid"
+      },
+      "spec-only-when-configured": {
+        "verdict": "stale"
+      },
+      "skip-env-variable": {
+        "verdict": "valid"
+      },
+      "first-found-wins": {
+        "verdict": "valid"
+      },
+      "same-python-as-tox": {
+        "verdict": "valid"
+      },
+      "other-platform-skipped": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pygments-html-quotes-literal": {
+    "old": [
+      "pygments==2.20.0"
+    ],
+    "new": [
+      "pygments==2.21.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "html-quot": {
+        "verdict": "stale"
+      },
+      "bg-transparent": {
+        "verdict": "valid"
+      },
+      "list-one-category": {
+        "verdict": "valid"
+      },
+      "stripnl": {
+        "verdict": "valid"
+      },
+      "css-classes-default": {
+        "verdict": "valid"
+      },
+      "name-for-filename": {
+        "verdict": "valid"
+      },
+      "styles-as-json": {
+        "verdict": "valid"
+      },
+      "big-p-option": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "quart-sessions-limits-run": {
+    "old": [
+      "quart==0.20.0"
+    ],
+    "new": [
+      "quart==0.21.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "run-command-options": {
+        "verdict": "valid"
+      },
+      "session-plain-signed": {
+        "verdict": "valid"
+      },
+      "content-length-default": {
+        "verdict": "valid"
+      },
+      "uncaught-gives-500": {
+        "verdict": "valid"
+      },
+      "too-large-413": {
+        "verdict": "valid"
+      },
+      "body-timeout-408": {
+        "verdict": "valid"
+      },
+      "session-not-permanent": {
+        "verdict": "valid"
+      },
+      "env-prefix": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "apscheduler-jitter-later-only": {
+    "old": [
+      "apscheduler==3.6.3",
+      "tzlocal==2.1",
+      "setuptools==75.8.0"
+    ],
+    "new": [
+      "apscheduler==3.7.0",
+      "tzlocal==2.1",
+      "setuptools==75.8.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "interval-jitter": {
+        "verdict": "stale"
+      },
+      "cron-jitter": {
+        "verdict": "stale"
+      },
+      "asyncio-loop": {
+        "verdict": "valid"
+      },
+      "shutdown-waits": {
+        "verdict": "valid"
+      },
+      "no-changes-after-start": {
+        "verdict": "valid"
+      },
+      "tentative-job": {
+        "verdict": "valid"
+      },
+      "past-start-date": {
+        "verdict": "valid"
+      },
+      "coroutine-jobs": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "hypercorn-wsgi-and-asgi2": {
+    "old": [
+      "hypercorn==0.13.2"
+    ],
+    "new": [
+      "hypercorn==0.14.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "asgi2-supported": {
+        "verdict": "stale"
+      },
+      "wsgi-middleware": {
+        "verdict": "valid"
+      },
+      "wsgi-response-stored": {
+        "verdict": "valid"
+      },
+      "logconfig-file": {
+        "verdict": "valid"
+      },
+      "server-names-404": {
+        "verdict": "valid"
+      },
+      "shutdown-trigger": {
+        "verdict": "valid"
+      },
+      "wsgi-max-body": {
+        "verdict": "valid"
+      },
+      "dispatcher-order": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "tomlkit-encoder-parameters": {
+    "old": [
+      "tomlkit==0.13.3"
+    ],
+    "new": [
+      "tomlkit==0.14.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "encoder-single-value": {
+        "verdict": "valid"
+      },
+      "encoder-last-resort": {
+        "verdict": "valid"
+      },
+      "boolean-item": {
+        "verdict": "valid"
+      },
+      "string-kinds": {
+        "verdict": "valid"
+      },
+      "string-escape": {
+        "verdict": "valid"
+      },
+      "dump-sort-keys": {
+        "verdict": "valid"
+      },
+      "dotted-key": {
+        "verdict": "valid"
+      },
+      "array-multiline": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "uvicorn-websockets-default": {
+    "old": [
+      "uvicorn==0.49.0",
+      "click==8.1.8",
+      "h11==0.16.0",
+      "websockets==15.0.1",
+      "wsproto==1.2.0"
+    ],
+    "new": [
+      "uvicorn==0.50.0",
+      "click==8.1.8",
+      "h11==0.16.0",
+      "websockets==15.0.1",
+      "wsproto==1.2.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "ws-default-implementation": {
+        "verdict": "stale"
+      },
+      "ws-default-package": {
+        "verdict": "valid"
+      },
+      "no-date-header-websockets": {
+        "verdict": "valid"
+      },
+      "dead-worker-restarted": {
+        "verdict": "valid"
+      },
+      "lifespan-per-worker": {
+        "verdict": "valid"
+      },
+      "import-string-needed": {
+        "verdict": "valid"
+      },
+      "proxy-client-port": {
+        "verdict": "valid"
+      },
+      "proxy-repeated-headers": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "mistune-markdown-renderer-plugins": {
+    "old": [
+      "mistune==3.3.4"
+    ],
+    "new": [
+      "mistune==3.4.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "renderer-basic-only": {
+        "verdict": "stale"
+      },
+      "renderer-reformat": {
+        "verdict": "valid"
+      },
+      "inline-register": {
+        "verdict": "valid"
+      },
+      "def-list": {
+        "verdict": "valid"
+      },
+      "abbr-plugin": {
+        "verdict": "valid"
+      },
+      "speedup-ignored": {
+        "verdict": "valid"
+      },
+      "url-not-default": {
+        "verdict": "valid"
+      },
+      "reference-uppercase": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "platformdirs-private-directories": {
+    "old": [
+      "platformdirs==4.11.15"
+    ],
+    "new": [
+      "platformdirs==4.12.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "creates-parents": {
+        "verdict": "valid"
+      },
+      "no-home-raises": {
+        "verdict": "valid"
+      },
+      "public-is-machine-wide": {
+        "verdict": "valid"
+      },
+      "user-directory-first": {
+        "verdict": "valid"
+      },
+      "defaults-not-created": {
+        "verdict": "valid"
+      },
+      "override-variable": {
+        "verdict": "valid"
+      },
+      "override-incomplete": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "filelock-soft-mode-and-tuning": {
+    "old": [
+      "filelock==4.6.2"
+    ],
+    "new": [
+      "filelock==4.7.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "soft-files-inherit-acl": {
+        "verdict": "stale"
+      },
+      "singleton-keeps-tuning": {
+        "verdict": "stale"
+      },
+      "windows-owner-only": {
+        "verdict": "valid"
+      },
+      "singleton-timeout-differs": {
+        "verdict": "valid"
+      },
+      "get-lock-same": {
+        "verdict": "valid"
+      },
+      "stale-threshold-default": {
+        "verdict": "valid"
+      },
+      "filelock-singleton-frozen": {
+        "verdict": "valid"
+      },
+      "mode-checked": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "multidict-popitem-istr-keys": {
+    "old": [
+      "multidict==6.2.0"
+    ],
+    "new": [
+      "multidict==6.3.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "popitem-empty": {
+        "verdict": "valid"
+      },
+      "ci-comparisons": {
+        "verdict": "valid"
+      },
+      "keys-are-strings": {
+        "verdict": "valid"
+      },
+      "keys-with-duplicates": {
+        "verdict": "valid"
+      },
+      "proxy-dynamic": {
+        "verdict": "valid"
+      },
+      "setitem-replaces": {
+        "verdict": "valid"
+      },
+      "proxy-type-error": {
+        "verdict": "valid"
+      },
+      "popall-order": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "trio-idna-hostnames": {
+    "old": [
+      "trio==0.34.0"
+    ],
+    "new": [
+      "trio==0.35.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "getaddrinfo-idna": {
+        "verdict": "valid"
+      },
+      "ssl-server-name": {
+        "verdict": "valid"
+      },
+      "sni-callback": {
+        "verdict": "valid"
+      },
+      "notify-closing": {
+        "verdict": "valid"
+      },
+      "custom-resolver": {
+        "verdict": "valid"
+      },
+      "need-handshake": {
+        "verdict": "valid"
+      },
+      "socket-function": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "arrow-timestamp-now-method": {
+    "old": [
+      "arrow==0.17.0"
+    ],
+    "new": [
+      "arrow==1.0.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "timestamp-property": {
+        "verdict": "stale"
+      },
+      "span-range-end": {
+        "verdict": "valid"
+      },
+      "humanize-hour": {
+        "verdict": "valid"
+      },
+      "interval-two-hours": {
+        "verdict": "valid"
+      },
+      "shift-weekday": {
+        "verdict": "valid"
+      },
+      "is-between-default": {
+        "verdict": "valid"
+      },
+      "get-iso-tuple": {
+        "verdict": "valid"
+      },
+      "timestamp-string": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "nox-parallel-and-discovery": {
+    "old": [
+      "nox==2026.07.11"
+    ],
+    "new": [
+      "nox==2026.08.10"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "windows-launcher": {
+        "verdict": "stale"
+      },
+      "script-requires-python": {
+        "verdict": "stale"
+      },
+      "python-versions": {
+        "verdict": "valid"
+      },
+      "no-stop-on-first-error": {
+        "verdict": "valid"
+      },
+      "script-mode-none": {
+        "verdict": "valid"
+      },
+      "stacked-parametrize": {
+        "verdict": "valid"
+      },
+      "default-false": {
+        "verdict": "valid"
+      },
+      "usage-docstring": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pip-tools-help-and-upload-date": {
+    "old": [
+      "pip-tools==7.5.3",
+      "pip==26.0.1",
+      "setuptools==80.9.0",
+      "wheel==0.45.1",
+      "build==1.3.0",
+      "click==8.1.8"
+    ],
+    "new": [
+      "pip-tools==7.6.0",
+      "pip==26.0.1",
+      "setuptools==80.9.0",
+      "wheel==0.45.1",
+      "build==1.3.0",
+      "click==8.1.8"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "pip-args": {
+        "verdict": "valid"
+      },
+      "config-all-flags": {
+        "verdict": "valid"
+      },
+      "config-local-first": {
+        "verdict": "valid"
+      },
+      "sync-default-file": {
+        "verdict": "valid"
+      },
+      "discarded-pin-warning": {
+        "verdict": "valid"
+      },
+      "upgrade-one-package": {
+        "verdict": "valid"
+      },
+      "upgrade-with-limit": {
+        "verdict": "valid"
+      },
+      "standard-output": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "textual-ansi-colors-and-input": {
+    "old": [
+      "textual==0.79.1",
+      "rich==13.8.1"
+    ],
+    "new": [
+      "textual==0.80.0",
+      "rich==13.8.1"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "ansi-never": {
+        "verdict": "excluded",
+        "why": "Still true by default; a new switch allows it, so the answer depends on how it is read"
+      },
+      "integer-input": {
+        "verdict": "valid"
+      },
+      "type-validator": {
+        "verdict": "valid"
+      },
+      "log-end": {
+        "verdict": "valid"
+      },
+      "tree-space": {
+        "verdict": "valid"
+      },
+      "max-length": {
+        "verdict": "valid"
+      },
+      "valid-empty": {
+        "verdict": "valid"
+      },
+      "palette-fuzzy": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "apispec-default-metadata": {
+    "old": [
+      "apispec==4.7.1",
+      "marshmallow==3.18.0",
+      "setuptools==69.0.3"
+    ],
+    "new": [
+      "apispec==5.0.0",
+      "marshmallow==3.18.0",
+      "setuptools==69.0.3"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "doc-default": {
+        "verdict": "stale"
+      },
+      "default-from-missing": {
+        "verdict": "valid"
+      },
+      "get-ref": {
+        "verdict": "stale"
+      },
+      "schema-name": {
+        "verdict": "stale"
+      },
+      "component-merged": {
+        "verdict": "valid"
+      },
+      "resolver-inline": {
+        "verdict": "valid"
+      },
+      "custom-field-mapping": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "markupsafe-strip-not-escaped": {
+    "old": [
+      "markupsafe==2.1.5"
+    ],
+    "new": [
+      "markupsafe==3.0.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "methods-escape": {
+        "verdict": "excluded",
+        "why": "The guide speaks of all methods, but split and find never escaped their arguments, so it was not strictly true before"
+      },
+      "operators-escape": {
+        "verdict": "valid"
+      },
+      "formatted-escaped": {
+        "verdict": "valid"
+      },
+      "html-not-escaped": {
+        "verdict": "valid"
+      },
+      "format-specifier": {
+        "verdict": "valid"
+      },
+      "striptags": {
+        "verdict": "valid"
+      },
+      "constructor": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "psutil-process-iter-identity": {
+    "old": [
+      "psutil==6.0.0"
+    ],
+    "new": [
+      "psutil==6.1.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "created-once": {
+        "verdict": "valid"
+      },
+      "cache-clear": {
+        "verdict": "valid"
+      },
+      "hash-identifies": {
+        "verdict": "valid"
+      },
+      "creation-time": {
+        "verdict": "valid"
+      },
+      "sorted-by-pid": {
+        "verdict": "valid"
+      },
+      "info-attribute": {
+        "verdict": "valid"
+      },
+      "own-pid-by-default": {
+        "verdict": "valid"
+      },
+      "unknown-pid": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "requests-redirects-proxies-digest": {
+    "old": [
+      "requests==2.33.1"
+    ],
+    "new": [
+      "requests==2.34.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "history-order": {
+        "verdict": "valid"
+      },
+      "proxy-environment": {
+        "verdict": "valid"
+      },
+      "digest-auth": {
+        "verdict": "valid"
+      },
+      "too-many-redirects": {
+        "verdict": "valid"
+      },
+      "head-not-redirected": {
+        "verdict": "valid"
+      },
+      "proxy-scheme-host-key": {
+        "verdict": "valid"
+      },
+      "proxies-argument": {
+        "verdict": "valid"
+      },
+      "params-not-persisted": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pytest-xdist-auto-workers-groups": {
+    "old": [
+      "pytest-xdist==3.8.0",
+      "pytest==8.4.2",
+      "psutil==7.0.0"
+    ],
+    "new": [
+      "pytest-xdist==3.9.0",
+      "pytest==8.4.2",
+      "psutil==7.0.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "auto-physical-cores": {
+        "verdict": "valid"
+      },
+      "hook-over-variable": {
+        "verdict": "valid"
+      },
+      "loadgroup-joined": {
+        "verdict": "valid"
+      },
+      "crash-restart": {
+        "verdict": "valid"
+      },
+      "loadfile-same-worker": {
+        "verdict": "valid"
+      },
+      "worker-id-master": {
+        "verdict": "valid"
+      },
+      "worker-count-variable": {
+        "verdict": "valid"
+      },
+      "same-collection-needed": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pytest-cov-json-report": {
+    "old": [
+      "pytest-cov==4.0.0",
+      "pytest==7.3.1",
+      "coverage==7.2.5",
+      "pytest-xdist==3.3.1"
+    ],
+    "new": [
+      "pytest-cov==4.1.0",
+      "pytest==7.3.1",
+      "coverage==7.2.5",
+      "pytest-xdist==3.3.1"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "available-reports": {
+        "verdict": "stale"
+      },
+      "empty-report": {
+        "verdict": "valid"
+      },
+      "fail-under": {
+        "verdict": "valid"
+      },
+      "xdist-load": {
+        "verdict": "valid"
+      },
+      "data-file": {
+        "verdict": "valid"
+      },
+      "no-cov": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "python-dotenv-run-and-find": {
+    "old": [
+      "python-dotenv==1.0.1",
+      "click==8.1.8"
+    ],
+    "new": [
+      "python-dotenv==1.1.0",
+      "click==8.1.8"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "run-command": {
+        "verdict": "valid"
+      },
+      "find-higher": {
+        "verdict": "valid"
+      },
+      "load-uses-find": {
+        "verdict": "valid"
+      },
+      "list-json": {
+        "verdict": "valid"
+      },
+      "no-override": {
+        "verdict": "valid"
+      },
+      "load-returns": {
+        "verdict": "valid"
+      },
+      "name-without-value": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "argon2-cffi-rehash-bytes": {
+    "old": [
+      "argon2-cffi==23.1.0"
+    ],
+    "new": [
+      "argon2-cffi==25.1.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "needs-rehash": {
+        "verdict": "valid"
+      },
+      "verify-bytes-or-str": {
+        "verdict": "valid"
+      },
+      "default-parameters": {
+        "verdict": "valid"
+      },
+      "encoding": {
+        "verdict": "valid"
+      },
+      "random-salt": {
+        "verdict": "valid"
+      },
+      "verify-any-type": {
+        "verdict": "valid"
+      },
+      "cli-profile": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pyparsing-legacy-name-warnings": {
+    "old": [
+      "pyparsing==3.2.5"
+    ],
+    "new": [
+      "pyparsing==3.3.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "warnings-off-switch": {
+        "verdict": "stale"
+      },
+      "legacy-names-work": {
+        "verdict": "valid"
+      },
+      "custom-exception-message": {
+        "verdict": "valid"
+      },
+      "delimited-list-suppresses": {
+        "verdict": "valid"
+      },
+      "nested-expr-default-content": {
+        "verdict": "valid"
+      },
+      "indented-block-own-stack": {
+        "verdict": "valid"
+      },
+      "located-no-extra-level": {
+        "verdict": "valid"
+      },
+      "line-numbers-indent": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "frozenlist-deepcopy-support": {
+    "old": [
+      "frozenlist==1.6.2"
+    ],
+    "new": [
+      "frozenlist==1.7.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "two-additional": {
+        "verdict": "valid"
+      },
+      "no-thaw": {
+        "verdict": "valid"
+      },
+      "new-not-frozen": {
+        "verdict": "valid"
+      },
+      "modify-after-freeze": {
+        "verdict": "valid"
+      },
+      "hashable-frozen": {
+        "verdict": "valid"
+      },
+      "hash-error": {
+        "verdict": "valid"
+      },
+      "frozen-property": {
+        "verdict": "valid"
+      },
+      "dict-key": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "markdown-it-py-token-dataclass": {
+    "old": [
+      "markdown-it-py==2.0.1"
+    ],
+    "new": [
+      "markdown-it-py==2.1.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "filter-gets-attribute": {
+        "verdict": "stale"
+      },
+      "nest-tokens": {
+        "verdict": "stale"
+      },
+      "same-class": {
+        "verdict": "valid"
+      },
+      "token-to-dictionary": {
+        "verdict": "valid"
+      },
+      "token-from-dictionary": {
+        "verdict": "valid"
+      },
+      "inline-children": {
+        "verdict": "valid"
+      },
+      "nesting-sums-to-zero": {
+        "verdict": "valid"
+      },
+      "syntax-tree": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "blinker-receiver-order-cleanup": {
+    "old": [
+      "blinker==1.6.3"
+    ],
+    "new": [
+      "blinker==1.7.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "order-undefined": {
+        "verdict": "valid"
+      },
+      "weak-by-default": {
+        "verdict": "valid"
+      },
+      "disconnected-only-explicit": {
+        "verdict": "valid"
+      },
+      "async-receivers": {
+        "verdict": "valid"
+      },
+      "connect-via-strong": {
+        "verdict": "valid"
+      },
+      "same-named-signal": {
+        "verdict": "valid"
+      },
+      "send-returns-pairs": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pytest-asyncio-strict-fixtures": {
+    "old": [
+      "pytest-asyncio==0.24.0"
+    ],
+    "new": [
+      "pytest-asyncio==0.25.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "strict-only-own": {
+        "verdict": "valid"
+      },
+      "mark-scope-deprecated": {
+        "verdict": "valid"
+      },
+      "default-fixture-scope": {
+        "verdict": "valid"
+      },
+      "runs-as-task": {
+        "verdict": "valid"
+      },
+      "policy-per-parameter": {
+        "verdict": "valid"
+      },
+      "subpackages-own-loop": {
+        "verdict": "valid"
+      },
+      "auto-converts": {
+        "verdict": "valid"
+      },
+      "cached-same-loop": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "respx-call-response": {
+    "old": [
+      "respx==0.19.3",
+      "httpx==0.23.0"
+    ],
+    "new": [
+      "respx==0.20.0",
+      "httpx==0.23.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "call-history": {
+        "verdict": "valid"
+      },
+      "call-unpacking": {
+        "verdict": "valid"
+      },
+      "m-combines": {
+        "verdict": "valid"
+      },
+      "named-routes": {
+        "verdict": "valid"
+      },
+      "auto-mock": {
+        "verdict": "valid"
+      },
+      "iterable-effect": {
+        "verdict": "valid"
+      },
+      "reset-history": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pendulum-parse-and-locale-formats": {
+    "old": [
+      "pendulum==3.2.0"
+    ],
+    "new": [
+      "pendulum==3.3.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "parse-non-standard": {
+        "verdict": "valid"
+      },
+      "travel-extra": {
+        "verdict": "valid"
+      },
+      "add-over-transition": {
+        "verdict": "valid"
+      },
+      "locale-tokens": {
+        "verdict": "valid"
+      },
+      "add-negative": {
+        "verdict": "valid"
+      },
+      "set-timezone": {
+        "verdict": "valid"
+      },
+      "week-on-monday": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pytest-mock-introspection-reduced": {
+    "old": [
+      "pytest-mock==3.16.1"
+    ],
+    "new": [
+      "pytest-mock==3.17.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "introspection": {
+        "verdict": "valid"
+      },
+      "introspection-off": {
+        "verdict": "valid"
+      },
+      "introspection-native": {
+        "verdict": "valid"
+      },
+      "spy-attributes-reset": {
+        "verdict": "valid"
+      },
+      "stop-spy": {
+        "verdict": "valid"
+      },
+      "async-stub-call": {
+        "verdict": "valid"
+      },
+      "context-manager-warning": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "h2-flow-control-and-headers": {
+    "old": [
+      "h2==4.3.0",
+      "hpack==4.2.0",
+      "hyperframe==6.1.0"
+    ],
+    "new": [
+      "h2==4.4.0",
+      "hpack==4.2.0",
+      "hyperframe==6.1.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "flow-control-error": {
+        "verdict": "stale"
+      },
+      "end-stream-empty-frame": {
+        "verdict": "valid"
+      },
+      "body-length-error": {
+        "verdict": "valid"
+      },
+      "outbound-validation-switch": {
+        "verdict": "valid"
+      },
+      "never-indexed-headers": {
+        "verdict": "valid"
+      },
+      "settings-acknowledged-automatically": {
+        "verdict": "valid"
+      },
+      "window-is-the-smaller-one": {
+        "verdict": "valid"
+      },
+      "stream-ended-related-event": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "virtualenv-xonsh-activator": {
+    "old": [
+      "virtualenv==21.2.4"
+    ],
+    "new": [
+      "virtualenv==21.3.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "linux-activators": {
+        "verdict": "stale"
+      },
+      "shell-list": {
+        "verdict": "valid"
+      },
+      "plugin-available": {
+        "verdict": "valid"
+      },
+      "seed-defaults": {
+        "verdict": "valid"
+      },
+      "several-activators": {
+        "verdict": "valid"
+      },
+      "activate-this": {
+        "verdict": "valid"
+      },
+      "session-only-describes": {
+        "verdict": "valid"
+      },
+      "ignore-file": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "itsdangerous-lazy-sha1": {
+    "old": [
+      "itsdangerous==2.1.2"
+    ],
+    "new": [
+      "itsdangerous==2.2.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "default-digest": {
+        "verdict": "valid"
+      },
+      "dumps-type": {
+        "verdict": "valid"
+      },
+      "other-serializer": {
+        "verdict": "valid"
+      },
+      "fallback-sha1": {
+        "verdict": "valid"
+      },
+      "key-rotation": {
+        "verdict": "valid"
+      },
+      "salt-contexts": {
+        "verdict": "valid"
+      },
+      "loads-unsafe": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "httpcore-https-proxies": {
+    "old": [
+      "httpcore==0.17.3",
+      "h2==4.1.0"
+    ],
+    "new": [
+      "httpcore==0.18.0",
+      "h2==4.1.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "proxy-only-http11": {
+        "verdict": "valid"
+      },
+      "sni-hostname": {
+        "verdict": "valid"
+      },
+      "write-error": {
+        "verdict": "valid"
+      },
+      "proxy-ssl-context": {
+        "verdict": "valid"
+      },
+      "forward-or-tunnel": {
+        "verdict": "valid"
+      },
+      "proxy-auth-header": {
+        "verdict": "valid"
+      },
+      "http2-off-by-default": {
+        "verdict": "valid"
+      },
+      "reason-phrase-bytes": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "msgspec-memoryview-and-patterns": {
+    "old": [
+      "msgspec==0.19.0"
+    ],
+    "new": [
+      "msgspec==0.20.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "memoryview-direct": {
+        "verdict": "valid"
+      },
+      "memoryview-json-copy": {
+        "verdict": "valid"
+      },
+      "pattern-unanchored": {
+        "verdict": "valid"
+      },
+      "typeddict-fields": {
+        "verdict": "valid"
+      },
+      "bytes-base64": {
+        "verdict": "valid"
+      },
+      "inspect-metadata": {
+        "verdict": "valid"
+      },
+      "tz-constraint": {
+        "verdict": "valid"
+      },
+      "struct-order": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "yarl-join-empty-path": {
+    "old": [
+      "yarl==1.9.11"
+    ],
+    "new": [
+      "yarl==1.10.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "join-relative": {
+        "verdict": "valid"
+      },
+      "join-absolute": {
+        "verdict": "valid"
+      },
+      "only-class": {
+        "verdict": "valid"
+      },
+      "query-bool": {
+        "verdict": "valid"
+      },
+      "update-query": {
+        "verdict": "valid"
+      },
+      "port-fallback": {
+        "verdict": "valid"
+      },
+      "cache-keys": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "werkzeug-form-limit-cache-control": {
+    "old": [
+      "werkzeug==3.0.6"
+    ],
+    "new": [
+      "werkzeug==3.1.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "pbkdf2-default": {
+        "verdict": "stale"
+      },
+      "form-memory-limit": {
+        "verdict": "valid"
+      },
+      "request-max-age": {
+        "verdict": "valid"
+      },
+      "getlist-value-error": {
+        "verdict": "valid"
+      },
+      "form-parts-default": {
+        "verdict": "valid"
+      },
+      "scrypt-default": {
+        "verdict": "valid"
+      },
+      "cookie-path-default": {
+        "verdict": "valid"
+      },
+      "to-dict-lists": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "svcs-factory-gets-container": {
+    "old": [
+      "svcs==23.6.0",
+      "flask==2.3.2"
+    ],
+    "new": [
+      "svcs==23.7.0",
+      "flask==2.3.2"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "factory-or-value": {
+        "verdict": "valid"
+      },
+      "svcs-within-factories": {
+        "verdict": "valid"
+      },
+      "any-return-value": {
+        "verdict": "valid"
+      },
+      "generator-factory": {
+        "verdict": "valid"
+      },
+      "same-instance": {
+        "verdict": "valid"
+      },
+      "registry-close-failure": {
+        "verdict": "valid"
+      },
+      "aping-with-sync": {
+        "verdict": "valid"
+      },
+      "flask-storage": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "webargs-argument-passing": {
+    "old": [
+      "webargs==8.2.0",
+      "marshmallow==3.26.1",
+      "flask==2.2.5",
+      "werkzeug==2.2.3"
+    ],
+    "new": [
+      "webargs==8.3.0",
+      "marshmallow==3.26.1",
+      "flask==2.2.5",
+      "werkzeug==2.2.3"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "kwargs-same-parameters": {
+        "verdict": "stale"
+      },
+      "argmap-types": {
+        "verdict": "stale"
+      },
+      "decorators-inject": {
+        "verdict": "valid"
+      },
+      "flask-args-first": {
+        "verdict": "valid"
+      },
+      "mixed-locations": {
+        "verdict": "valid"
+      },
+      "validate-whole": {
+        "verdict": "valid"
+      },
+      "default-json-body": {
+        "verdict": "valid"
+      },
+      "flask-view-args": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "responses-retry-and-json-lists": {
+    "old": [
+      "responses==0.21.0",
+      "requests==2.31.0",
+      "urllib3==1.26.18"
+    ],
+    "new": [
+      "responses==0.22.0",
+      "requests==2.31.0",
+      "urllib3==1.26.18"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "requests-minimum": {
+        "verdict": "stale"
+      },
+      "retry-ordered": {
+        "verdict": "valid"
+      },
+      "json-matcher": {
+        "verdict": "valid"
+      },
+      "registry-after-test": {
+        "verdict": "valid"
+      },
+      "passthrough-response": {
+        "verdict": "valid"
+      },
+      "passthrough-attribute": {
+        "verdict": "valid"
+      },
+      "no-match-error": {
+        "verdict": "valid"
+      },
+      "call-count": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "markdown-abbr-tree-processor": {
+    "old": [
+      "markdown==3.6"
+    ],
+    "new": [
+      "markdown==3.7"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "abbr-no-options": {
+        "verdict": "stale"
+      },
+      "abbr-inline-class": {
+        "verdict": "stale"
+      },
+      "abbr-wrapped": {
+        "verdict": "excluded",
+        "why": "It says any abbreviation, and one special kind is not wrapped any more, so the answer depends on how strictly it is read"
+      },
+      "reset-registered": {
+        "verdict": "valid"
+      },
+      "footnotes-without-reset": {
+        "verdict": "valid"
+      },
+      "attr-inline": {
+        "verdict": "valid"
+      },
+      "extra-nested-options": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "stamina-testing-mode-added": {
+    "old": [
+      "stamina==24.2.0"
+    ],
+    "new": [
+      "stamina==24.3.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "on-exceptions": {
+        "verdict": "valid"
+      },
+      "on-required": {
+        "verdict": "valid"
+      },
+      "set-active": {
+        "verdict": "valid"
+      },
+      "attempts-maximum": {
+        "verdict": "valid"
+      },
+      "backoff-formula": {
+        "verdict": "valid"
+      },
+      "bound-caller": {
+        "verdict": "valid"
+      },
+      "block-context": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "tox-optional-environments": {
+    "old": [
+      "tox==4.35.0"
+    ],
+    "new": [
+      "tox==4.36.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "setting-true": {
+        "verdict": "valid"
+      },
+      "depends-order": {
+        "verdict": "valid"
+      },
+      "extras-installed": {
+        "verdict": "valid"
+      },
+      "colors-off": {
+        "verdict": "valid"
+      },
+      "config-one-key": {
+        "verdict": "valid"
+      },
+      "pass-env-wildcards": {
+        "verdict": "valid"
+      },
+      "depends-not-added": {
+        "verdict": "valid"
+      },
+      "dash-ignores-exit-code": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pygments-html-wrap-method": {
+    "old": [
+      "pygments==2.11.2"
+    ],
+    "new": [
+      "pygments==2.12.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "default-wrap": {
+        "verdict": "stale"
+      },
+      "custom-wrap": {
+        "verdict": "stale"
+      },
+      "linenos-table-cells": {
+        "verdict": "valid"
+      },
+      "all-lexers-tuples": {
+        "verdict": "valid"
+      },
+      "table-class": {
+        "verdict": "valid"
+      },
+      "filename-row": {
+        "verdict": "valid"
+      },
+      "nowrap": {
+        "verdict": "valid"
+      },
+      "wrapcode": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "quart-werkzeug-exceptions-flashes": {
+    "old": [
+      "quart==0.14.1",
+      "werkzeug==2.0.3",
+      "jinja2==3.0.3",
+      "itsdangerous==2.0.1",
+      "click==8.0.4",
+      "hypercorn==0.11.2"
+    ],
+    "new": [
+      "quart==0.15.0",
+      "werkzeug==2.0.3",
+      "jinja2==3.0.3",
+      "itsdangerous==2.0.1",
+      "click==8.0.4",
+      "hypercorn==0.11.2"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "abort-name": {
+        "verdict": "stale"
+      },
+      "flashes-popped": {
+        "verdict": "stale"
+      },
+      "serving-app-context": {
+        "verdict": "valid"
+      },
+      "host-matching": {
+        "verdict": "valid"
+      },
+      "websocket-only-400": {
+        "verdict": "valid"
+      },
+      "websocket-response-raised": {
+        "verdict": "valid"
+      },
+      "test-client-no-lifespan": {
+        "verdict": "valid"
+      },
+      "dict-is-json": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "hypercorn-shutdown-and-keep-alive": {
+    "old": [
+      "hypercorn==0.12.0"
+    ],
+    "new": [
+      "hypercorn==0.13.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "shutdown-trigger": {
+        "verdict": "valid"
+      },
+      "half-closed-client": {
+        "verdict": "valid"
+      },
+      "keep-alive-timeout": {
+        "verdict": "excluded",
+        "why": "It says which connections are ended, not that all of them are, so the answer depends on how it is read; the check also depends on timing"
+      },
+      "busy-not-inactive": {
+        "verdict": "valid"
+      },
+      "multiple-binds": {
+        "verdict": "valid"
+      },
+      "https-redirect": {
+        "verdict": "valid"
+      },
+      "send-after-disconnect": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "tomlkit-custom-encoders": {
+    "old": [
+      "tomlkit==0.11.8"
+    ],
+    "new": [
+      "tomlkit==0.12.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "item-from-python": {
+        "verdict": "valid"
+      },
+      "dump-sort-keys": {
+        "verdict": "valid"
+      },
+      "dotted-key": {
+        "verdict": "valid"
+      },
+      "integer-item": {
+        "verdict": "valid"
+      },
+      "float-item": {
+        "verdict": "valid"
+      },
+      "super-table": {
+        "verdict": "valid"
+      },
+      "array-add-line": {
+        "verdict": "valid"
+      },
+      "style-kept": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "uvicorn-process-monitoring": {
+    "old": [
+      "uvicorn==0.29.0",
+      "click==8.1.7",
+      "h11==0.14.0",
+      "pyyaml==6.0.2"
+    ],
+    "new": [
+      "uvicorn==0.30.0",
+      "click==8.1.7",
+      "h11==0.14.0",
+      "pyyaml==6.0.2"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "no-process-monitoring": {
+        "verdict": "stale"
+      },
+      "workers-environment": {
+        "verdict": "valid"
+      },
+      "import-string-needed": {
+        "verdict": "valid"
+      },
+      "log-config-formats": {
+        "verdict": "valid"
+      },
+      "error-500": {
+        "verdict": "valid"
+      },
+      "concurrency-503": {
+        "verdict": "valid"
+      },
+      "chunked-without-length": {
+        "verdict": "valid"
+      },
+      "max-requests": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "mistune-v3-redesign": {
+    "old": [
+      "mistune==2.1.0"
+    ],
+    "new": [
+      "mistune==3.0.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "ast-renderer": {
+        "verdict": "stale"
+      },
+      "ast-string": {
+        "verdict": "stale"
+      },
+      "admonition-plugin": {
+        "verdict": "stale"
+      },
+      "toc-plugin": {
+        "verdict": "stale"
+      },
+      "link-method": {
+        "verdict": "stale"
+      },
+      "escaped-default": {
+        "verdict": "valid"
+      },
+      "html-features": {
+        "verdict": "valid"
+      },
+      "url-not-default": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "platformdirs-macos-config": {
+    "old": [
+      "platformdirs==2.6.2"
+    ],
+    "new": [
+      "platformdirs==3.0.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "mac-user-config": {
+        "verdict": "stale"
+      },
+      "mac-site-config": {
+        "verdict": "stale"
+      },
+      "mac-user-data": {
+        "verdict": "valid"
+      },
+      "mac-state-is-data": {
+        "verdict": "valid"
+      },
+      "mac-user-cache": {
+        "verdict": "valid"
+      },
+      "version-isolation": {
+        "verdict": "valid"
+      },
+      "unix-config": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "filelock-soft-lock-meets-lease": {
+    "old": [
+      "filelock==4.3.3"
+    ],
+    "new": [
+      "filelock==4.4.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "lease-marker-evicted": {
+        "verdict": "stale"
+      },
+      "malformed-two-seconds": {
+        "verdict": "valid"
+      },
+      "parent-directories": {
+        "verdict": "valid"
+      },
+      "force-from-any-thread": {
+        "verdict": "valid"
+      },
+      "empty-marker-stays": {
+        "verdict": "valid"
+      },
+      "strict-sentinel-respected": {
+        "verdict": "valid"
+      },
+      "owner-none": {
+        "verdict": "valid"
+      },
+      "rw-singleton-default": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "trio-channel-close": {
+    "old": [
+      "trio==0.17.0"
+    ],
+    "new": [
+      "trio==0.18.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "channel-close": {
+        "verdict": "valid"
+      },
+      "not-on-collect": {
+        "verdict": "valid"
+      },
+      "clones": {
+        "verdict": "valid"
+      },
+      "run-finished": {
+        "verdict": "valid"
+      },
+      "consumer-closed": {
+        "verdict": "valid"
+      },
+      "no-buffer": {
+        "verdict": "valid"
+      },
+      "unbounded-buffer": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "arrow-zoneinfo-timezones": {
+    "old": [
+      "arrow==1.3.0",
+      "pytz==2025.2",
+      "tzdata==2025.2"
+    ],
+    "new": [
+      "arrow==1.4.0",
+      "pytz==2025.2",
+      "tzdata==2025.2"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "utc-tzinfo": {
+        "verdict": "stale"
+      },
+      "names-from-dateutil": {
+        "verdict": "stale"
+      },
+      "tzinfo-objects": {
+        "verdict": "valid"
+      },
+      "ambiguous-fold": {
+        "verdict": "valid"
+      },
+      "humanize-granularity": {
+        "verdict": "valid"
+      },
+      "dehumanize-days": {
+        "verdict": "valid"
+      },
+      "rfc3339-format": {
+        "verdict": "valid"
+      },
+      "replace-timezone": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "nox-default-sessions-micromamba": {
+    "old": [
+      "nox==2024.3.2"
+    ],
+    "new": [
+      "nox==2024.4.15"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "backend-names": {
+        "verdict": "stale"
+      },
+      "all-sessions-by-default": {
+        "verdict": "valid"
+      },
+      "install-without-venv": {
+        "verdict": "valid"
+      },
+      "run-env": {
+        "verdict": "valid"
+      },
+      "run-silent": {
+        "verdict": "valid"
+      },
+      "run-success-codes": {
+        "verdict": "valid"
+      },
+      "notify-once": {
+        "verdict": "valid"
+      },
+      "no-stop-on-first-error": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pip-tools-strip-extras": {
+    "old": [
+      "pip-tools==7.2.0",
+      "pip==23.2.1",
+      "setuptools==68.2.2",
+      "wheel==0.41.2",
+      "build==0.10.0",
+      "click==8.1.7"
+    ],
+    "new": [
+      "pip-tools==7.3.0",
+      "pip==23.2.1",
+      "setuptools==68.2.2",
+      "wheel==0.41.2",
+      "build==0.10.0",
+      "click==8.1.7"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "config-next-to-input": {
+        "verdict": "excluded",
+        "why": "did not hold on the old version (None)"
+      },
+      "config-file-order": {
+        "verdict": "valid"
+      },
+      "config-underscores": {
+        "verdict": "valid"
+      },
+      "config-lists": {
+        "verdict": "valid"
+      },
+      "custom-command": {
+        "verdict": "valid"
+      },
+      "two-resolvers": {
+        "verdict": "valid"
+      },
+      "existing-pins-kept": {
+        "verdict": "valid"
+      },
+      "layered-constraints": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "textual-anchor-on-container": {
+    "old": [
+      "textual==3.7.1",
+      "rich==14.0.0"
+    ],
+    "new": [
+      "textual==4.0.0",
+      "rich==14.0.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "anchor-in-view": {
+        "verdict": "stale"
+      },
+      "clear-anchor": {
+        "verdict": "stale"
+      },
+      "expected-type": {
+        "verdict": "valid"
+      },
+      "exactly-one": {
+        "verdict": "valid"
+      },
+      "no-matches": {
+        "verdict": "valid"
+      },
+      "last-wrong-type": {
+        "verdict": "valid"
+      },
+      "mask-length": {
+        "verdict": "valid"
+      },
+      "mask-uppercase": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "apispec-map-type-function": {
+    "old": [
+      "apispec==5.2.2",
+      "marshmallow==3.18.0",
+      "setuptools==69.0.3",
+      "prance==23.6.21.0",
+      "openapi-spec-validator==0.6.0"
+    ],
+    "new": [
+      "apispec==6.0.0",
+      "marshmallow==3.18.0",
+      "setuptools==69.0.3",
+      "prance==23.6.21.0",
+      "openapi-spec-validator==0.6.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "map-decorator": {
+        "verdict": "stale"
+      },
+      "validate-spec": {
+        "verdict": "stale"
+      },
+      "openapi-version-class": {
+        "verdict": "stale"
+      },
+      "version-on-spec": {
+        "verdict": "valid"
+      },
+      "attribute-function": {
+        "verdict": "valid"
+      },
+      "resolved-name": {
+        "verdict": "valid"
+      },
+      "metadata-properties": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "markupsafe-missing-placeholder": {
+    "old": [
+      "markupsafe==2.0.1"
+    ],
+    "new": [
+      "markupsafe==2.1.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "percent-escapes": {
+        "verdict": "valid"
+      },
+      "objects-formatted": {
+        "verdict": "valid"
+      },
+      "soft-str": {
+        "verdict": "valid"
+      },
+      "escape-silent": {
+        "verdict": "valid"
+      },
+      "html-format-method": {
+        "verdict": "valid"
+      },
+      "escape-subclass": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "psutil-installed-tests": {
+    "old": [
+      "psutil==7.1.3"
+    ],
+    "new": [
+      "psutil==7.2.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "run-tests-module": {
+        "verdict": "stale"
+      },
+      "tests-without-pytest": {
+        "verdict": "stale"
+      },
+      "nic-stats": {
+        "verdict": "valid"
+      },
+      "nic-duplex": {
+        "verdict": "valid"
+      },
+      "nic-addresses": {
+        "verdict": "valid"
+      },
+      "traffic-per-nic": {
+        "verdict": "valid"
+      },
+      "command-line-as-list": {
+        "verdict": "valid"
+      },
+      "executable-path": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "requests-chardet-prepared-proxies": {
+    "old": [
+      "requests==2.25.1"
+    ],
+    "new": [
+      "requests==2.26.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "guess-by-chardet": {
+        "verdict": "stale"
+      },
+      "prepared-ignores-environment": {
+        "verdict": "stale"
+      },
+      "prepared-ignores-ca-bundle": {
+        "verdict": "valid"
+      },
+      "gzip-deflate-decoded": {
+        "verdict": "valid"
+      },
+      "raw-not-transformed": {
+        "verdict": "valid"
+      },
+      "text-default-latin-1": {
+        "verdict": "valid"
+      },
+      "json-raises-value-error": {
+        "verdict": "valid"
+      },
+      "encoding-can-be-changed": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pytest-xdist-loadscope-order": {
+    "old": [
+      "pytest-xdist==3.7.0",
+      "pytest==8.4.2"
+    ],
+    "new": [
+      "pytest-xdist==3.8.0",
+      "pytest==8.4.2"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "loadscope-units": {
+        "verdict": "valid"
+      },
+      "loadscope-class-first": {
+        "verdict": "valid"
+      },
+      "workers-collect": {
+        "verdict": "valid"
+      },
+      "maxprocesses-limit": {
+        "verdict": "valid"
+      },
+      "n0-main-process": {
+        "verdict": "valid"
+      },
+      "mainargv": {
+        "verdict": "valid"
+      },
+      "tx-prefix": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pytest-cov-consistent-total": {
+    "old": [
+      "pytest-cov==7.0.0",
+      "pytest==8.4.2",
+      "coverage==7.11.0"
+    ],
+    "new": [
+      "pytest-cov==7.1.0",
+      "pytest==8.4.2",
+      "coverage==7.11.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "fail-under": {
+        "verdict": "valid"
+      },
+      "no-default-term": {
+        "verdict": "valid"
+      },
+      "combined-reports": {
+        "verdict": "valid"
+      },
+      "empty-report": {
+        "verdict": "valid"
+      },
+      "output-paths": {
+        "verdict": "valid"
+      },
+      "branch-option": {
+        "verdict": "valid"
+      },
+      "test-context": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "python-dotenv-list-format": {
+    "old": [
+      "python-dotenv==0.20.0",
+      "click==8.1.8"
+    ],
+    "new": [
+      "python-dotenv==0.21.0",
+      "click==8.1.8"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "list-output": {
+        "verdict": "stale"
+      },
+      "run-command": {
+        "verdict": "valid"
+      },
+      "load-all": {
+        "verdict": "valid"
+      },
+      "values-no-environment": {
+        "verdict": "valid"
+      },
+      "bare-variable": {
+        "verdict": "valid"
+      },
+      "stream-argument": {
+        "verdict": "valid"
+      },
+      "spaces-and-comments": {
+        "verdict": "valid"
+      },
+      "environment-first": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "argon2-cffi-rfc-defaults": {
+    "old": [
+      "argon2-cffi==21.1.0"
+    ],
+    "new": [
+      "argon2-cffi==21.2.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "memory-100-mb": {
+        "verdict": "stale"
+      },
+      "cli-defaults": {
+        "verdict": "stale"
+      },
+      "c-code-included": {
+        "verdict": "stale"
+      },
+      "argon2id-random-salt": {
+        "verdict": "valid"
+      },
+      "cli-arguments": {
+        "verdict": "valid"
+      },
+      "verify-any-type": {
+        "verdict": "valid"
+      },
+      "needs-rehash": {
+        "verdict": "valid"
+      },
+      "mismatch-error": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pyparsing-parse-errors-and-testing": {
+    "old": [
+      "pyparsing==3.1.4"
+    ],
+    "new": [
+      "pyparsing==3.2.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "line-numbers-match-debug": {
+        "verdict": "stale"
+      },
+      "set-break-debugger": {
+        "verdict": "valid"
+      },
+      "transform-string-replaces": {
+        "verdict": "valid"
+      },
+      "run-tests-output": {
+        "verdict": "valid"
+      },
+      "quoted-string-escapes": {
+        "verdict": "valid"
+      },
+      "regex-named-groups": {
+        "verdict": "valid"
+      },
+      "set-name-in-messages": {
+        "verdict": "valid"
+      },
+      "condition-raises": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "markdown-it-py-url-normalising": {
+    "old": [
+      "markdown-it-py==1.1.0",
+      "linkify-it-py==1.0.2"
+    ],
+    "new": [
+      "markdown-it-py==2.0.0",
+      "linkify-it-py==1.0.2"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "prohibited-links": {
+        "verdict": "valid"
+      },
+      "linkify-finds-links": {
+        "verdict": "valid"
+      },
+      "blank-target": {
+        "verdict": "valid"
+      },
+      "js-default-preset": {
+        "verdict": "valid"
+      },
+      "zero-preset": {
+        "verdict": "valid"
+      },
+      "inline-without-paragraph": {
+        "verdict": "valid"
+      },
+      "rules-reset": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "blinker-old-names-removed": {
+    "old": [
+      "blinker==1.8.2"
+    ],
+    "new": [
+      "blinker==1.9.0"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "temporarily-connected-to": {
+        "verdict": "stale"
+      },
+      "connected-to": {
+        "verdict": "valid"
+      },
+      "receiver-connected": {
+        "verdict": "valid"
+      },
+      "weak-receivers": {
+        "verdict": "valid"
+      },
+      "default-namespace": {
+        "verdict": "valid"
+      },
+      "ordered-receivers": {
+        "verdict": "valid"
+      },
+      "exceptions-propagate": {
+        "verdict": "valid"
+      },
+      "muted": {
+        "verdict": "valid"
+      }
+    }
+  },
+  "pytest-asyncio-event-loop-mark": {
+    "old": [
+      "pytest-asyncio==0.21.1",
+      "pytest==7.4.4"
+    ],
+    "new": [
+      "pytest-asyncio==0.22.0",
+      "pytest==7.4.4"
+    ],
+    "ran_on": "win32",
+    "facts": {
+      "wider-scope-needs-loop": {
+        "verdict": "stale"
+      },
+      "override-event-loop": {
+        "verdict": "valid"
+      },
+      "coroutine-as-task": {
+        "verdict": "valid"
+      },
+      "own-loop-per-test": {
+        "verdict": "valid"
+      },
+      "option-precedence": {
+        "verdict": "valid"
+      },
+      "strict-default": {
+        "verdict": "valid"
+      },
+      "loop-closed-at-end": {
+        "verdict": "valid"
+      },
+      "different-ports": {
+        "verdict": "valid"
+      }
+    }
   }
 }

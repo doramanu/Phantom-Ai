@@ -1,0 +1,75 @@
+{
+  "id": "trio-idna-hostnames",
+  "source": "https://github.com/python-trio/trio/compare/v0.34.0...v0.35.0",
+  "license": "MIT OR Apache-2.0, Copyright Contributors to the Trio project",
+  "project": "trio",
+  "old": "v0.34.0",
+  "new": "v0.35.0",
+  "released": "2026-10-31",
+  "packages": {
+    "old": [
+      "trio==0.34.0"
+    ],
+    "new": [
+      "trio==0.35.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/source/history.rst",
+      "before": "",
+      "after": "trio 0.35.0 (2026-10-31)\n------------------------\n\nFeatures\n~~~~~~~~\n\n- Mark that Trio supports 3.15. (`#3563 <https://github.com/python-trio/trio/issues/3563>`__)\n\n\nBugfixes\n~~~~~~~~\n\n- Ensure that Trio consistently encodes all hostnames using IDNA 2008. (`#11 <https://github.com/python-trio/trio/issues/11>`__)\n- Avoid erroring when running in a CPython built for an Android API version less than 24. (`#3493 <https://github.com/python-trio/trio/issues/3493>`__)\n- Ensure `trio.lowlevel.notify_closing` works even on events that have been deleted, e.g. because they were registered as one shot events. (`#3502 <https://github.com/python-trio/trio/issues/3502>`__)\n- `trio.Process` no longer emits an `EncodingWarning` on Linux when Python runs with\n  ``-X warn_default_encoding`` (or ``PYTHONWARNDEFAULTENCODING=1``). (`#3555 <https://github.com/python-trio/trio/issues/3555>`__)\n\n\nMiscellaneous internal changes\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n\n- The typing for :ref:`async-file-objects` is now consistent about what it exposes based on what is exposed by the underlying object. (`#3542 <https://github.com/python-trio/trio/issues/3542>`__)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "getaddrinfo-idna",
+      "text": "trio.socket.getaddrinfo() uses IDNA 2008 to process non-ASCII domain names, while the standard library's socket.getaddrinfo() uses IDNA 2003.",
+      "path": "src/trio/_socket.py",
+      "cited": "Also, :func:`trio.socket.getaddrinfo` correctly uses IDNA 2008 to process non-ASCII domain names. (:func:`socket.getaddrinfo` uses IDNA 2003, which can give the wrong result in some cases and cause you to connect to a different host than the one you intended; see `bpo-17305 <https://bugs.python.org/issue17305>`__.)",
+      "stale": false
+    },
+    {
+      "id": "ssl-server-name",
+      "text": "The server_hostname argument of trio.SSLStream can be a str, bytes or None, and it is the server name that is sent for SNI.",
+      "path": "src/trio/_ssl.py",
+      "cited": "server_hostname (str, bytes, or None): The name of the server being connected to. Used for `SNI <https://en.wikipedia.org/wiki/Server_Name_Indication>`__ and for validating the server's certificate (if hostname checking is enabled).",
+      "stale": false
+    },
+    {
+      "id": "sni-callback",
+      "text": "If you register an SNI callback through ssl.SSLContext.sni_callback, the first argument that the callback receives from a trio.SSLStream is an ssl.SSLObject.",
+      "path": "src/trio/_ssl.py",
+      "cited": "This also means that if you register a SNI callback using `~ssl.SSLContext.sni_callback`, then the first argument your callback receives will be a :class:`ssl.SSLObject`.",
+      "stale": false
+    },
+    {
+      "id": "notify-closing",
+      "text": "Calling trio.lowlevel.notify_closing() on a socket makes the wait_readable and wait_writable calls on it wake up at once and raise trio.ClosedResourceError.",
+      "path": "docs/source/reference-lowlevel.rst",
+      "cited": "This will cause any `wait_readable` or `wait_writable` calls on the given object to immediately wake up and raise `~trio.ClosedResourceError`.",
+      "stale": false
+    },
+    {
+      "id": "custom-resolver",
+      "text": "A custom hostname resolver that has been set affects all future calls to trio.socket.getaddrinfo() and trio.socket.getnameinfo() within the enclosing trio.run().",
+      "path": "src/trio/_socket.py",
+      "cited": "Setting a custom hostname resolver affects all future calls to :func:`getaddrinfo` and :func:`getnameinfo` within the enclosing call to :func:`trio.run`.",
+      "stale": false
+    },
+    {
+      "id": "need-handshake",
+      "text": "If a method that returns information about the encrypted connection, such as cipher(), is called before the handshake, trio.SSLStream raises NeedHandshakeError where ssl.SSLObject returns None.",
+      "path": "src/trio/_ssl.py",
+      "cited": "If you call them before the handshake, when they can't possibly return useful data, then :class:`ssl.SSLObject` returns None, but :class:`trio.SSLStream` raises :exc:`NeedHandshakeError`.",
+      "stale": false
+    },
+    {
+      "id": "socket-function",
+      "text": "trio.socket.socket is a function and not a class, and isinstance(obj, trio.socket.SocketType) tells whether an object is a Trio socket.",
+      "path": "docs/source/reference-io.rst",
+      "cited": "Unlike :class:`socket.socket`, :func:`trio.socket.socket` is a function, not a class; if you want to check whether an object is a Trio socket, use ``isinstance(obj, trio.socket.SocketType)``.",
+      "stale": false
+    }
+  ]
+}

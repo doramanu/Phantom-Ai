@@ -1,0 +1,92 @@
+{
+  "id": "psutil-installed-tests",
+  "source": "https://github.com/giampaolo/psutil/compare/v7.1.3...release-7.2.0",
+  "license": "BSD-3-Clause, Copyright 2009 Jay Loden, Dave Daeschler, Giampaolo Rodola",
+  "project": "psutil",
+  "old": "v7.1.3",
+  "new": "release-7.2.0",
+  "released": "2025-12-23",
+  "packages": {
+    "old": [
+      "psutil==7.1.3"
+    ],
+    "new": [
+      "psutil==7.2.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changelog.rst",
+      "before": "",
+      "after": "7.2.0 — 2025-12-23\n^^^^^^^^^^^^^^^^^^\n\n**New APIs**\n\n- :gh:`1275`: new :func:`heap_info` and :func:`heap_trim` functions, providing\n  direct access to the platform's native C :term:`heap` allocator (glibc,\n  mimalloc, libmalloc). Useful to create tools to detect memory leaks.\n\n**Build and packaging**\n\n- :gh:`2680`, :label:`breaking`: unit tests are no longer installed / part of\n  the distribution. They now live under ``tests/`` instead of ``psutil/tests``,\n  so ``import psutil.tests`` no longer works (it was never documented to begin\n  with).\n- :gh:`2403`, [Linux]: publish wheels for Linux musl.\n\n**Bug fixes**\n\n- :gh:`2684`, [FreeBSD], :label:`build-fail`: compilation fails on FreeBSD 14\n  due to missing include.\n- :gh:`2691`, [Windows], :label:`memleak`: fix memory leak in\n  :func:`net_if_stats` due to missing ``Py_CLEAR``."
+    },
+    {
+      "path": "docs/index.rst",
+      "before": "Running tests\n=============\n\n::\n\n    $ python3 -m psutil.tests",
+      "after": "Running tests\n=============\n\n::\n\n    $ make test"
+    },
+    {
+      "path": "docs/DEVGUIDE.rst",
+      "before": "- If you don't have the source code, and just want to test psutil installation.\n  This will work also if ``pytest`` module is not installed (e.g. production\n  environments) by using unittest's test runner:\n\n.. code-block:: bash\n\n    python3 -m psutil.tests",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "run-tests-module",
+      "text": "The tests of psutil can be run with the command python3 -m psutil.tests.",
+      "path": "docs/index.rst",
+      "cited": "Running tests\n=============\n\n::\n\n    $ python3 -m psutil.tests",
+      "stale": true
+    },
+    {
+      "id": "tests-without-pytest",
+      "text": "An installed psutil can be tested with python3 -m psutil.tests without having the source code, and this also works if pytest is not installed, because the test runner of unittest is used.",
+      "path": "docs/DEVGUIDE.rst",
+      "cited": "If you don't have the source code, and just want to test psutil installation.\n  This will work also if ``pytest`` module is not installed (e.g. production\n  environments) by using unittest's test runner:\n\n.. code-block:: bash\n\n    python3 -m psutil.tests",
+      "stale": true
+    },
+    {
+      "id": "nic-stats",
+      "text": "net_if_stats returns a dictionary whose keys are the names of the network cards and whose values are named tuples with fields such as isup, duplex, speed and mtu.",
+      "path": "docs/index.rst",
+      "cited": "Return information about each NIC (network interface card) installed on the\n  system as a dictionary whose keys are the NIC names and value is a named tuple\n  with the following fields:\n\n  - **isup**: a bool indicating whether the NIC is up and running (meaning\n    ethernet cable or Wi-Fi is connected).\n  - **duplex**: the duplex communication type;",
+      "stale": false
+    },
+    {
+      "id": "nic-duplex",
+      "text": "The duplex field that net_if_stats returns is NIC_DUPLEX_FULL, NIC_DUPLEX_HALF or NIC_DUPLEX_UNKNOWN.",
+      "path": "docs/index.rst",
+      "cited": "**duplex**: the duplex communication type;\n    it can be either :const:`NIC_DUPLEX_FULL`, :const:`NIC_DUPLEX_HALF` or\n    :const:`NIC_DUPLEX_UNKNOWN`.",
+      "stale": false
+    },
+    {
+      "id": "nic-addresses",
+      "text": "net_if_addrs returns a dictionary with a list for each network card, and the list holds named tuples with five fields, one for each address of the card.",
+      "path": "docs/index.rst",
+      "cited": "Return the addresses associated to each NIC (network interface card)\n  installed on the system as a dictionary whose keys are the NIC names and\n  value is a list of named tuples for each address assigned to the NIC.\n  Each named tuple includes 5 fields:",
+      "stale": false
+    },
+    {
+      "id": "traffic-per-nic",
+      "text": "With pernic=True, net_io_counters returns a dictionary with the names of the network interfaces as keys and their named tuples of counters as values.",
+      "path": "docs/index.rst",
+      "cited": "If *pernic* is ``True`` return the same information for every network\n  interface installed on the system as a dictionary with network interface\n  names as the keys and the named tuple described above as the values.",
+      "stale": false
+    },
+    {
+      "id": "command-line-as-list",
+      "text": "Process.cmdline() returns the command line the process was called with as a list of strings.",
+      "path": "docs/index.rst",
+      "cited": "The command line this process has been called with as a list of strings.",
+      "stale": false
+    },
+    {
+      "id": "executable-path",
+      "text": "Process.exe() returns the executable of the process as an absolute path.",
+      "path": "docs/index.rst",
+      "cited": "The process executable as an absolute path.",
+      "stale": false
+    }
+  ]
+}

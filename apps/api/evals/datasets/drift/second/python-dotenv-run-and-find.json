@@ -1,0 +1,82 @@
+{
+  "id": "python-dotenv-run-and-find",
+  "source": "https://github.com/theskumar/python-dotenv/compare/v1.0.1...v1.1.0",
+  "license": "BSD-3-Clause, Copyright 2014 Saurabh Kumar (python-dotenv), 2013 Ted Tieken (django-dotenv-rw), 2013 Jacob Kaplan-Moss (django-dotenv)",
+  "project": "python-dotenv",
+  "old": "v1.0.1",
+  "new": "v1.1.0",
+  "released": "2025-03-25",
+  "packages": {
+    "old": [
+      "python-dotenv==1.0.1",
+      "click==8.1.8"
+    ],
+    "new": [
+      "python-dotenv==1.1.0",
+      "click==8.1.8"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [1.1.0] - 2025-03-25\n\n### Added\n\n- Add support for python 3.13\n- Enhance `dotenv run`, switch to `execvpe` for better resource management and signal handling ([#523]) by [@eekstunt]\n\n### Fixed\n\n- `find_dotenv` and `load_dotenv` now correctly looks up at the current directory when running in debugger or pdb ([#553] by [@randomseed42])\n\n### Misc\n\n- Drop support for Python 3.8"
+    },
+    {
+      "path": "README.md",
+      "before": "By default, `load_dotenv` doesn't override existing environment variables.",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "run-command",
+      "text": "The command dotenv run -- python foo.py runs foo.py with the variables of the .env file in its environment.",
+      "path": "README.md",
+      "cited": "$ dotenv run -- python foo.py",
+      "stale": false
+    },
+    {
+      "id": "find-higher",
+      "text": "find_dotenv searches for the file in increasingly higher folders and returns its path, or an empty string if it is not found.",
+      "path": "src/dotenv/main.py",
+      "cited": "Search in increasingly higher folders for the given file Returns path to the file if found, or an empty string otherwise",
+      "stale": false
+    },
+    {
+      "id": "load-uses-find",
+      "text": "If both dotenv_path and stream are None, load_dotenv uses find_dotenv() to find the .env file.",
+      "path": "src/dotenv/main.py",
+      "cited": "If both `dotenv_path` and `stream` are `None`, `find_dotenv()` is used to find the .env file.",
+      "stale": false
+    },
+    {
+      "id": "list-json",
+      "text": "The command dotenv list --format=json prints the variables of the .env file as a JSON object.",
+      "path": "README.md",
+      "cited": "$ dotenv list --format=json { \"USER\": \"foo\", \"EMAIL\": \"foo@example.org\" }",
+      "stale": false
+    },
+    {
+      "id": "no-override",
+      "text": "By default, load_dotenv does not override existing environment variables.",
+      "path": "README.md",
+      "cited": "By default, `load_dotenv` doesn't override existing environment variables.",
+      "stale": false
+    },
+    {
+      "id": "load-returns",
+      "text": "load_dotenv returns True if at least one environment variable is set, else False.",
+      "path": "src/dotenv/main.py",
+      "cited": "Bool: True if at least one environment variable is set else False",
+      "stale": false
+    },
+    {
+      "id": "name-without-value",
+      "text": "For a variable without a value, dotenv_values gives the value None, while load_dotenv ignores the variable.",
+      "path": "README.md",
+      "cited": "It results in `dotenv_values` associating that variable name with the value `None` (e.g. `{\"FOO\": None}`. `load_dotenv`, on the other hand, simply ignores such variables.",
+      "stale": false
+    }
+  ]
+}

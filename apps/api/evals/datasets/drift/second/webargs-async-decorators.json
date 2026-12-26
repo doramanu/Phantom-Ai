@@ -1,0 +1,90 @@
+{
+  "id": "webargs-async-decorators",
+  "source": "https://github.com/marshmallow-code/webargs/compare/8.1.0...8.2.0",
+  "license": "MIT, Copyright 2014-2020 Steven Loria and contributors",
+  "project": "webargs",
+  "old": "8.1.0",
+  "new": "8.2.0",
+  "released": "2022-07-11",
+  "packages": {
+    "old": [
+      "webargs==8.1.0",
+      "marshmallow==3.26.1",
+      "aiohttp==3.9.5",
+      "flask==2.2.5",
+      "werkzeug==2.2.3"
+    ],
+    "new": [
+      "webargs==8.2.0",
+      "marshmallow==3.26.1",
+      "aiohttp==3.9.5",
+      "flask==2.2.5",
+      "werkzeug==2.2.3"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "8.2.0 (2022-07-11)\n******************\n\nFeatures:\n\n* A new method, ``webargs.Parser.async_parse``, can be used for async-aware\n  parsing from the base parser class. This can handle async location loader\n  functions and async error handlers.\n\n* ``webargs.Parser.use_args`` and ``use_kwargs`` can now be used to decorate\n  async functions, and will use  ``async_parse`` if the decorated function is\n  also async. They will call the non-async ``parse`` method when used to\n  decorate non-async functions.\n\n* As a result of the changes to ``webargs.Parser``, ``FlaskParser``,\n  ``DjangoParser``, and ``FalconParser`` now all support async views.\n  Thanks :user:`Isira-Seneviratne` for the initial PR.\n\nChanges:\n\n* The implementation of ``AsyncParser`` has changed. Now that\n  ``webargs.Parser`` has built-in support for async usage, the primary\n  purpose of ``AsyncParser`` is to redefine ``parse`` as an alias for\n  ``async_parse``\n\n* Set ``python_requires>=3.7.2`` in package metadata (:pr:`692`).\n  Thanks :user:`kasium` for the PR."
+    }
+  ],
+  "facts": [
+    {
+      "id": "aiohttp-generator-coroutines",
+      "text": "The aiohttp parser's `use_args` and `use_kwargs` decorators work with both `async def` coroutines and generator-based coroutines.",
+      "path": "docs/framework_support.rst",
+      "cited": "The :meth:`use_args <webargs.aiohttpparser.AIOHTTPParser.use_args>` and :meth:`use_kwargs <webargs.aiohttpparser.AIOHTTPParser.use_kwargs>` decorators will work with both `async def` coroutines and generator-based coroutines decorated with `asyncio.coroutine`.",
+      "stale": true
+    },
+    {
+      "id": "aiohttp-parse-coroutine",
+      "text": "The `parse` method of `AIOHTTPParser` is a coroutine.",
+      "path": "docs/framework_support.rst",
+      "cited": "The `parse <webargs.aiohttpparser.AIOHTTPParser.parse>` method of `AIOHTTPParser <webargs.aiohttpparser.AIOHTTPParser>` is a `coroutine <asyncio.coroutine>`.",
+      "stale": false
+    },
+    {
+      "id": "aiohttp-args-last",
+      "text": "With the aiohttp parser's `use_args` decorator on a handler, the dictionary of parsed arguments is the last positional argument.",
+      "path": "docs/framework_support.rst",
+      "cited": "When using the :meth:`use_args <webargs.aiohttpparser.AIOHTTPParser.use_args>` decorator on a handler, the parsed arguments dictionary will be the last positional argument.",
+      "stale": false
+    },
+    {
+      "id": "aiohttp-match-info",
+      "text": "`AIOHTTPParser` can parse values from a request's `match_info`.",
+      "path": "docs/framework_support.rst",
+      "cited": "The `AIOHTTPParser <webargs.aiohttpparser.AIOHTTPParser>` supports parsing values from a request's ``match_info``.",
+      "stale": false
+    },
+    {
+      "id": "location-loader",
+      "text": "A custom location is added by decorating a function that receives a request and a schema with `Parser.location_loader`.",
+      "path": "docs/advanced.rst",
+      "cited": "To add your own custom location handler, write a function that receives a request, and a :class:`Schema <marshmallow.Schema>`, then decorate that function with :func:`Parser.location_loader <webargs.core.Parser.location_loader>`.",
+      "stale": false
+    },
+    {
+      "id": "error-handler",
+      "text": "The error handling of a parser is replaced by decorating a function that receives the error, the request, the schema instance, the status code and the headers with `Parser.error_handler`.",
+      "path": "docs/quickstart.rst",
+      "cited": "To override the error handling callback, write a function that receives an error, the request, the `marshmallow.Schema` instance, status code, and headers. Then decorate that function with :func:`Parser.error_handler <webargs.core.Parser.error_handler>`.",
+      "stale": false
+    },
+    {
+      "id": "kwargs-omit-missing",
+      "text": "With `use_kwargs`, missing values are left out of the arguments passed to the view.",
+      "path": "docs/quickstart.rst",
+      "cited": "When using `use_kwargs`, any missing values will be omitted from the arguments.",
+      "stale": false
+    },
+    {
+      "id": "pre-load-order",
+      "text": "`Parser.pre_load` runs after the location is loaded and before `Schema.load` is called.",
+      "path": "docs/advanced.rst",
+      "cited": "Note that `Parser.pre_load <webargs.core.Parser.pre_load>` is run after location loading but before ``Schema.load`` is called.",
+      "stale": false
+    }
+  ]
+}

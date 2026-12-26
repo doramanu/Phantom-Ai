@@ -1,0 +1,117 @@
+{
+  "id": "mistune-markdown-renderer-plugins",
+  "source": "https://github.com/lepture/mistune/compare/v3.3.4...v3.4.0",
+  "license": "BSD-3-Clause, Copyright 2014 Hsiaoming Yang",
+  "project": "mistune",
+  "old": "v3.3.4",
+  "new": "v3.4.0",
+  "released": "2026-10-19",
+  "packages": {
+    "old": [
+      "mistune==3.3.4"
+    ],
+    "new": [
+      "mistune==3.4.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changes.rst",
+      "before": "",
+      "after": "Version 3.4.0\n-------------\n\n**Released on Oct 19, 2026**\n\n* Add Python 3.15 support and include it in the CI test matrix.\n* Require Python 3.10 or later.\n* Parse inline links with an opening-bracket stack and replace per-syntax\n  failure caches with source-local delimiter scanning.\n* Share one inline nesting budget across images, links, emphasis, and plugins.\n  Expose ``InlineParser.max_nested_level``; the older ``max_emphasis_depth``\n  and ``max_image_depth`` settings configure the same limit.\n* Preserve later valid syntax when a candidate fails or reaches a nesting\n  limit, rather than treating the remaining input as unparsed text.\n* Enforce CommonMark's 999-character reference label limit, balanced and\n  bounded destination parentheses, and link title constraints.\n* Improve performance for unclosed inline HTML, unmatched code delimiters,\n  deeply nested images, and repeated text fragments.\n* Recognize inline HTML comments permitted by CommonMark 0.31.2.\n* Parse links containing full reference images without treating the image's\n  reference label as a nested link.\n* Preserve reference definitions parsed inside multi-paragraph footnotes.\n* Accept definition-list markers indented by up to three spaces.\n* Prefer longer registered abbreviation matches over shorter prefixes.\n* Require at least one digit in ordered list continuation markers.\n* Add Markdown rendering for strikethrough, mark, and insert plugins.\n* Preserve escaped pipes in table code spans, literal trailing heading hashes,\n  meaningful code span edge spaces, and leading blank lines in Markdown output.\n* Keep images whose alt text matches their URL from becoming autolinks.\n* Preserve non-line-break separator characters in rendered lists and hard line\n  breaks in tight ReST list items.\n* Document per-document renderer context and correct the custom Markdown\n  renderer example.\n* Preserve literal backslashes, image introducers, HTML delimiters and entity\n  prefixes when rendering Markdown for a round trip.\n* Only recognize task list markers in a list item's leading paragraph,\n  preserving literal markers in headings.\n* Bound the global convenience-parser cache and avoid retaining caller-owned\n  renderers and plugin objects.\n* Add public HTML output helpers for raw HTML, attributes, and URL policy.\n* Share collision-safe default heading IDs between both TOC APIs.\n* Add explicit start-character hints for custom inline rules; unhinted custom\n  rules now use the correctness-first regular-expression scanner.\n* Consolidate adversarial parser growth tests and document the security model."
+    },
+    {
+      "path": "docs/renderers.rst",
+      "before": "The original ``MarkdownRenderer`` can **ONLY** render the basic Markdown syntax.\nIf you're using plugins, you would need to customize ``MarkdownRenderer`` with\nextra render methods. Take an example, you are going to add the :ref:`strikethrough`\nplugin:",
+      "after": ""
+    },
+    {
+      "path": "docs/renderers.rst",
+      "before": "The ``MarkdownRenderer`` can be used to reformat your Markdown text.",
+      "after": "Use ``MarkdownRenderer`` to reformat Markdown text."
+    },
+    {
+      "path": "docs/advanced.rst",
+      "before": "Function ``md.inline.register`` will register an inline level plugin. In the math example:",
+      "after": "The ``md.inline.register`` function registers an inline-level plugin. In the\nmath example:"
+    },
+    {
+      "path": "docs/plugins.rst",
+      "before": "def_list plugin enables creating html definition lists:",
+      "after": "The def_list plugin creates HTML definition lists:"
+    },
+    {
+      "path": "docs/plugins.rst",
+      "before": "abbr plugin enables creating abbreviations:",
+      "after": "The abbr plugin creates abbreviations:"
+    },
+    {
+      "path": "docs/plugins.rst",
+      "before": "    The historical ``speedup`` plugin is kept only for compatibility. Its\n    paragraph and inline text fast paths are now built into the core parsers, so\n    ``plugins=['speedup']`` is accepted but ignored.",
+      "after": "    Mistune keeps the historical ``speedup`` plugin only for compatibility.\n    The core parsers now include its paragraph and inline text fast paths.\n    Thus, Mistune accepts ``plugins=['speedup']`` but ignores it."
+    },
+    {
+      "path": "docs/plugins.rst",
+      "before": "This plugin is **NOT ENABLED** by default in ``mistune.html()``. Mistune\nvalues explicit, and we suggest writers to write links in:",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "renderer-basic-only",
+      "text": "The original `MarkdownRenderer` can only render the basic Markdown syntax.",
+      "path": "docs/renderers.rst",
+      "cited": "The original ``MarkdownRenderer`` can **ONLY** render the basic Markdown syntax.",
+      "stale": true
+    },
+    {
+      "id": "renderer-reformat",
+      "text": "The `MarkdownRenderer` can be used to reformat Markdown text.",
+      "path": "docs/renderers.rst",
+      "cited": "The ``MarkdownRenderer`` can be used to reformat your Markdown text.",
+      "stale": false
+    },
+    {
+      "id": "inline-register",
+      "text": "`md.inline.register` registers an inline level plugin.",
+      "path": "docs/advanced.rst",
+      "cited": "Function ``md.inline.register`` will register an inline level plugin.",
+      "stale": false
+    },
+    {
+      "id": "def-list",
+      "text": "The `def_list` plugin enables creating HTML definition lists.",
+      "path": "docs/plugins.rst",
+      "cited": "def_list plugin enables creating html definition lists:",
+      "stale": false
+    },
+    {
+      "id": "abbr-plugin",
+      "text": "The `abbr` plugin enables creating abbreviations.",
+      "path": "docs/plugins.rst",
+      "cited": "abbr plugin enables creating abbreviations:",
+      "stale": false
+    },
+    {
+      "id": "speedup-ignored",
+      "text": "`plugins=['speedup']` is accepted but ignored.",
+      "path": "docs/plugins.rst",
+      "cited": "Its paragraph and inline text fast paths are now built into the core parsers, so ``plugins=['speedup']`` is accepted but ignored.",
+      "stale": false
+    },
+    {
+      "id": "url-not-default",
+      "text": "The `url` plugin is not enabled by default in `mistune.html()`.",
+      "path": "docs/plugins.rst",
+      "cited": "This plugin is **NOT ENABLED** by default in ``mistune.html()``. Mistune values explicit, and we suggest writers to write links in:",
+      "stale": false
+    },
+    {
+      "id": "reference-uppercase",
+      "text": "For reference links and images, the AST token has a `ref` that is an uppercase version of the label, while `label` keeps its case.",
+      "path": "docs/advanced.rst",
+      "cited": "Both contain the same content, # but 'ref' is an uppercase version, while 'label' is case-sensitive.",
+      "stale": false
+    }
+  ]
+}

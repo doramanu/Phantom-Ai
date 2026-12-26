@@ -1,0 +1,75 @@
+{
+  "id": "pendulum-parse-and-locale-formats",
+  "source": "https://github.com/python-pendulum/pendulum/compare/3.2.0...3.3.0",
+  "license": "MIT, Copyright 2015 Sébastien Eustace",
+  "project": "pendulum",
+  "old": "3.2.0",
+  "new": "3.3.0",
+  "released": "2026-10-12",
+  "packages": {
+    "old": [
+      "pendulum==3.2.0"
+    ],
+    "new": [
+      "pendulum==3.3.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [3.3.0] - 2026-10-12\n\n### Added\n- Added support for PEP 703 free-threaded Python [#952](https://github.com/python-pendulum/pendulum/952)\n- Make `Timezone` and `FixedTimezone` hashable [#1021](https://github.com/python-pendulum/pendulum/1021)\n- Added support for Python 3.15 [#1037](https://github.com/python-pendulum/pendulum/1037)\n\n### Changed\n- Dropped support for Python 3.9 [#930](https://github.com/python-pendulum/pendulum/930)\n- Updated `time-machine` requirement to v3 [#927](https://github.com/python-pendulum/pendulum/927)\n- Fixed `substract(minutes=24)` example in documentation [#950](https://github.com/python-pendulum/pendulum/950)\n- `parse()` now raises `ParserError` for empty string [#965](https://github.com/python-pendulum/pendulum/965)\n- Fixed type annotation to allow `None` for `exc_tb` in `Traveller.__exit__` [#974](https://github.com/python-pendulum/pendulum/974)\n- Fixed wrong parameter name in `Time.diff_for_humans` docstring [#1007](https://github.com/python-pendulum/pendulum/1007)\n- Replaced deprecated `utcnow()` and `utcfromtimestamp()` with timezone-aware equivalents [#967](https://github.com/python-pendulum/pendulum/967)\n- Fixed `diff_for_humans` crash for `zh` locale [#1001](https://github.com/python-pendulum/pendulum/1001)\n- Bumped PyO3 to 0.29 [#978](https://github.com/python-pendulum/pendulum/978)\n- Removed call-stack inspection from `DateTime.__add__` [#1032](https://github.com/python-pendulum/pendulum/1032)\n- Fixed weekday modifiers after global `calendar` layout changes [#1039](https://github.com/python-pendulum/pendulum/1039)\n- Fixed `DateTime` pickling when container's timezone was set by copying `/etc/localtime` [#1040](https://github.com/python-pendulum/pendulum/1040)\n\n### Locales\n- Fixed Japanese locale to use Japanese date formats [#977](https://github.com/python-pendulum/pendulum/977)\n- Fixed Ukrainian locale to follow ISO 639 and updated it [#957](https://github.com/python-pendulum/pendulum/957)\n- Added Gujarati (gu) locale [#963](https://github.com/python-pendulum/pendulum/963)\n- Fixed Hindi locale date formats [#964](https://github.com/python-pendulum/pendulum/964)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "parse-non-standard",
+      "text": "pendulum.parse() raises an exception for a non-standard string.",
+      "path": "docs/docs/parsing.md",
+      "cited": "If you pass a non-standard or more complicated string, it will raise an exception, so it is advised to use the `from_format()` helper instead.",
+      "stale": false
+    },
+    {
+      "id": "travel-extra",
+      "text": "The time travel helpers are only available if Pendulum was installed with the test extra.",
+      "path": "docs/docs/testing.md",
+      "cited": "Note that these helpers are only available if you opted in the `test` extra during [installation](#installation).",
+      "stale": false
+    },
+    {
+      "id": "add-over-transition",
+      "text": "When you add time to a DateTime instance and meet a daylight saving transition, pendulum applies the transition.",
+      "path": "docs/docs/timezones.md",
+      "cited": "So, what happens when you add time to a `DateTime` instance and stumble upon a transition time? Well `pendulum`, provided with the context of the previous instance, will adopt the proper behavior and apply the transition accordingly.",
+      "stale": false
+    },
+    {
+      "id": "locale-tokens",
+      "text": "A few format tokens, such as L and LL, format an instance based on its locale.",
+      "path": "docs/docs/string_formatting.md",
+      "cited": "Because preferred formatting differs based on locale, there are a few tokens that can be used to format an instance based on its locale.",
+      "stale": false
+    },
+    {
+      "id": "add-negative",
+      "text": "Passing negative values to add() acts exactly like subtract().",
+      "path": "docs/docs/addition_subtraction.md",
+      "cited": "Passing negative values to `add()` is also possible and will act exactly like `subtract()`",
+      "stale": false
+    },
+    {
+      "id": "set-timezone",
+      "text": "Setting the timezone with set() makes no conversion, while in_timezone() converts the time to the timezone.",
+      "path": "docs/docs/fluent_helpers.md",
+      "cited": "Setting the timezone just modifies the timezone information without making any conversion, while `in_timezone()` (or `in_tz()`) converts the time in the appropriate timezone.",
+      "stale": false
+    },
+    {
+      "id": "week-on-monday",
+      "text": "start_of('week') returns the Monday of the week at 00:00:00.",
+      "path": "docs/docs/modifiers.md",
+      "cited": ">>> dt.start_of('week') '2012-01-30 00:00:00' >>> dt.day_of_week == pendulum.MONDAY True # ISO8601 week starts on Monday",
+      "stale": false
+    }
+  ]
+}

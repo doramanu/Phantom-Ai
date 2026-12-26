@@ -1,0 +1,77 @@
+{
+  "id": "markdown-it-py-url-normalising",
+  "source": "https://github.com/executablebooks/markdown-it-py/compare/v1.1.0...v2.0.0",
+  "license": "MIT, Copyright 2020 ExecutableBookProject",
+  "project": "markdown-it-py",
+  "old": "v1.1.0",
+  "new": "v2.0.0",
+  "released": "2021-12-03",
+  "packages": {
+    "old": [
+      "markdown-it-py==1.1.0",
+      "linkify-it-py==1.0.2"
+    ],
+    "new": [
+      "markdown-it-py==2.0.0",
+      "linkify-it-py==1.0.2"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## 2.0.0 - 2021-12-03\n\n- ⬆️ Update: Sync with markdown-it v12.1.0 and CommonMark v0.30\n- ♻️ REFACTOR: Port `mdurl` and `punycode` for URL normalisation (thanks to @hukkin!).\n  This port fixes the outstanding CommonMark compliance tests.\n- ♻️ REFACTOR: Remove `AttrDict`.\n  This is no longer used is core or mdit-py-plugins, instead standard dictionaries are used.\n- 👌 IMPROVE: Use `__all__` to signal re-exports"
+    }
+  ],
+  "facts": [
+    {
+      "id": "prohibited-links",
+      "text": "By default the parser prohibits links that start with javascript:, vbscript: or file:.",
+      "path": "docs/other.md",
+      "cited": "Also by default `markdown-it` prohibits some kind of links, which could be used\nfor XSS:\n\n- `javascript:`, `vbscript:`\n- `file:`",
+      "stale": false
+    },
+    {
+      "id": "linkify-finds-links",
+      "text": "With the linkify component, URIs in the text become links without being enclosed in angle brackets.",
+      "path": "docs/using.md",
+      "cited": "This allows URI autolinks to be identified, without the need for enclosing in `<>` brackets:",
+      "stale": false
+    },
+    {
+      "id": "blank-target",
+      "text": "A render rule for link_open that sets the attribute target to _blank and then calls renderToken adds target=\"_blank\" to all links.",
+      "path": "docs/architecture.md",
+      "cited": "Here is another example, how to add `target=\"_blank\"` to all links:",
+      "stale": false
+    },
+    {
+      "id": "js-default-preset",
+      "text": "Compared to the commonmark preset, the js-default preset disables HTML parsing and enables tables and strikethrough.",
+      "path": "docs/using.md",
+      "cited": "`js-default`: This is the default in the JavaScript version.\n  Compared to `commonmark`, it disables HTML parsing and enables the table and strikethrough components.",
+      "stale": false
+    },
+    {
+      "id": "zero-preset",
+      "text": "The zero preset only sets up the minimum to parse text, which is just paragraphs and text.",
+      "path": "docs/using.md",
+      "cited": "`zero`: This configures the minimum components to parse text (i.e. just paragraphs and text)",
+      "stale": false
+    },
+    {
+      "id": "inline-without-paragraph",
+      "text": "renderInline runs the parser with all block syntax rules disabled, and its result is not wrapped in p tags.",
+      "path": "markdown_it/main.py",
+      "cited": "Similar to [[MarkdownIt.render]] but for single paragraph content. Result\n        will NOT be wrapped into `<p>` tags.",
+      "stale": false
+    },
+    {
+      "id": "rules-reset",
+      "text": "The reset_rules context manager resets the enabled rules on exit, so that rules can be changed temporarily.",
+      "path": "markdown_it/main.py",
+      "cited": "A context manager, that will reset the current enabled rules on exit.",
+      "stale": false
+    }
+  ]
+}

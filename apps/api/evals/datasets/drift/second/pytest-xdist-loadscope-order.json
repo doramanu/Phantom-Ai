@@ -1,0 +1,77 @@
+{
+  "id": "pytest-xdist-loadscope-order",
+  "source": "https://github.com/pytest-dev/pytest-xdist/compare/v3.7.0...v3.8.0",
+  "license": "MIT, Copyright 2010 Holger Krekel and contributors",
+  "project": "pytest-xdist",
+  "old": "v3.7.0",
+  "new": "v3.8.0",
+  "released": "2025-07-01",
+  "packages": {
+    "old": [
+      "pytest-xdist==3.7.0",
+      "pytest==8.4.2"
+    ],
+    "new": [
+      "pytest-xdist==3.8.0",
+      "pytest==8.4.2"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "pytest-xdist 3.8.0 (2025-06-30)\n===============================\n\nFeatures\n--------\n\n- `#1083 <https://github.com/pytest-dev/pytest-xdist/issues/1083>`_: Add ``--no-loadscope-reorder`` and ``--loadscope-reorder`` option to control whether to automatically reorder tests in loadscope for tests where relative ordering matters. This only applies when using ``loadscope``. \n\n  For example, [test_file_1, test_file_2, ..., test_file_n] are given as input test files, if ``--no-loadscope-reorder`` is used, for either worker, the ``test_file_a`` will be executed before ``test_file_b`` only if ``a < b``.\n\n  The default behavior is to reorder the tests to maximize the number of tests that can be executed in parallel."
+    }
+  ],
+  "facts": [
+    {
+      "id": "loadscope-units",
+      "text": "With --dist loadscope, test functions are grouped by module and test methods by class, and all tests in a group run in the same process.",
+      "path": "docs/distribution.rst",
+      "cited": "Tests are grouped by **module** for *test functions* and by **class** for *test methods*. Groups are distributed to available workers as whole units. This guarantees that all tests in a group run in the same process.",
+      "stale": false
+    },
+    {
+      "id": "loadscope-class-first",
+      "text": "With --dist loadscope, grouping by class takes priority over grouping by module.",
+      "path": "docs/distribution.rst",
+      "cited": "Grouping by class takes priority over grouping by module.",
+      "stale": false
+    },
+    {
+      "id": "workers-collect",
+      "text": "Each worker performs a full test collection itself, and the controller does not perform any collection.",
+      "path": "docs/how-it-works.rst",
+      "cited": "**workers** at this point perform a full test collection, sending back the collected test-ids back to the **controller** which does not perform any collection itself.",
+      "stale": false
+    },
+    {
+      "id": "maxprocesses-limit",
+      "text": "The --maxprocesses option limits the maximum number of workers that process the tests.",
+      "path": "docs/distribution.rst",
+      "cited": "``--maxprocesses=maxprocesses``: limit the maximum number of workers to process the tests.",
+      "stale": false
+    },
+    {
+      "id": "n0-main-process",
+      "text": "With -n 0, xdist is disabled and all tests run in the main process.",
+      "path": "docs/distribution.rst",
+      "cited": "Use ``-n 0`` to disable xdist and run all tests in the main process.",
+      "stale": false
+    },
+    {
+      "id": "mainargv",
+      "text": "In a worker, request.config.workerinput[\"mainargv\"] holds the sys.argv that was passed on the command line of the controller node.",
+      "path": "docs/how-to.rst",
+      "cited": "To access the ``sys.argv`` passed to the command-line of the controller node, use ``request.config.workerinput[\"mainargv\"]``.",
+      "stale": false
+    },
+    {
+      "id": "tx-prefix",
+      "text": "Prefixing the --tx value with 3* creates three subprocesses and load-balances the tests across them.",
+      "path": "docs/subprocess.rst",
+      "cited": "then three subprocesses would be created and tests will be load-balanced across these three processes.",
+      "stale": false
+    }
+  ]
+}

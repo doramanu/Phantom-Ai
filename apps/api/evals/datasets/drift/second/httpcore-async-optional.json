@@ -1,0 +1,82 @@
+{
+  "id": "httpcore-async-optional",
+  "source": "https://github.com/encode/httpcore/compare/0.18.0...1.0.0",
+  "license": "BSD-3-Clause, Copyright 2020 Encode OSS Ltd",
+  "project": "httpcore",
+  "old": "0.18.0",
+  "new": "1.0.0",
+  "released": "2023-10-06",
+  "packages": {
+    "old": [
+      "httpcore==0.18.0"
+    ],
+    "new": [
+      "httpcore==1.0.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## 1.0.0 (October 6th, 2023)\n\nFrom version 1.0 our async support is now optional, as the package has minimal dependencies by default.\n\nFor async support use either `pip install 'httpcore[asyncio]'` or `pip install 'httpcore[trio]'`.\n\nThe project versioning policy is now explicitly governed by SEMVER. See https://semver.org/.\n\n- Async support becomes fully optional. (#809)\n- Add support for Python 3.12. (#807)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "both-interfaces",
+      "text": "httpcore provides both a sync and an async interface.",
+      "path": "docs/index.md",
+      "cited": "* Provides both sync and async interfaces.",
+      "stale": true
+    },
+    {
+      "id": "anyio-backend-asyncio",
+      "text": "`httpcore.AnyIOBackend` is suitable for use when you are running under `asyncio`.",
+      "path": "docs/network-backends.md",
+      "cited": "The `httpcore.AnyIOBackend` is suitable for usage if you're running under `asyncio`.",
+      "stale": true
+    },
+    {
+      "id": "pool-task-safe",
+      "text": "When `httpcore` is used in an async context, connection pools are task-safe.",
+      "path": "docs/connection-pools.md",
+      "cited": "Similarly, when using `httpcore` in an async context connection pools are task-safe.",
+      "stale": true
+    },
+    {
+      "id": "async-pool-aclose",
+      "text": "An `AsyncConnectionPool` that is not used as a context manager can be closed explicitly with `await http.aclose()`.",
+      "path": "docs/async.md",
+      "cited": "If you do want to use a connection pool without this style then you'll need to ensure that you explicitly close the pool once it is no longer required: ```python try: http = httpcore.AsyncConnectionPool() ... finally: await http.aclose() ```",
+      "stale": true
+    },
+    {
+      "id": "async-needs-await",
+      "text": "Sending requests with the async version of `httpcore` requires the `await` keyword.",
+      "path": "docs/async.md",
+      "cited": "Sending requests with the async version of `httpcore` requires the `await` keyword:",
+      "stale": false
+    },
+    {
+      "id": "pool-thread-safe",
+      "text": "A single connection pool instance can be shared by multiple threads.",
+      "path": "docs/connection-pools.md",
+      "cited": "This means that you can have a single connection pool instance shared by multiple threads.",
+      "stale": false
+    },
+    {
+      "id": "mock-backends",
+      "text": "The mock network backends accept a list of bytes and return network streams that return those bytes.",
+      "path": "docs/network-backends.md",
+      "cited": "These backends accept a list of bytes, and return network stream interfaces that return those byte streams.",
+      "stale": false
+    },
+    {
+      "id": "request-reads-content",
+      "text": "With `httpcore.request()`, the response body is automatically read to completion and made available in `response.content`.",
+      "path": "docs/quickstart.md",
+      "cited": "When using the `httpcore.request()` function, the response body will automatically be read to completion, and made available in the `response.content` attribute.",
+      "stale": false
+    }
+  ]
+}

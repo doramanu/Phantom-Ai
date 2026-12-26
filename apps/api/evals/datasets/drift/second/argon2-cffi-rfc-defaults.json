@@ -1,0 +1,107 @@
+{
+  "id": "argon2-cffi-rfc-defaults",
+  "source": "https://github.com/hynek/argon2-cffi/compare/21.1.0...21.2.0",
+  "license": "MIT, Copyright 2015 Hynek Schlawack and the argon2-cffi contributors",
+  "project": "argon2-cffi",
+  "old": "21.1.0",
+  "new": "21.2.0",
+  "released": "2021-12-08",
+  "packages": {
+    "old": [
+      "argon2-cffi==21.1.0"
+    ],
+    "new": [
+      "argon2-cffi==21.2.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [21.2.0](https://github.com/hynek/argon2-cffi/compare/21.1.0...21.2.0) - 2021-12-08\n\n### Removed\n\n- Python 3.5 is not supported anymore.\n\n- The CFFI bindings have been extracted into a separate project: [*argon2-cffi-bindings*]\n  This makes *argon2-cffi* a Python-only project und should make it easier to contribute to and have more frequent releases with high-level features.\n\n  This change is breaking for users who want to use a system-wide installation of Argon2 instead of our vendored code, because the argument to the ``--no-binary`` argument changed.\n  Please refer to the [installation guide](https://argon2-cffi.readthedocs.io/en/stable/installation.html).\n\n\n### Added\n\n- Thanks to lots of work within [*argon2-cffi-bindings*], there're pre-compiled wheels for many new platforms.\n  Including:\n    - Apple Silicon via `universal2`\n    - Linux on `amd64` and `arm64`\n    - [*musl libc*](https://musl.libc.org) ([Alpine Linux!](https://www.alpinelinux.org)) on `i686`, `amd64`, and `arm64`\n    - PyPy 3.8\n\n  We hope to provide wheels for Windows on `arm64` soon, but are waiting for GitHub Actions to support that.\n\n- `argon2.Parameters.from_parameters()` together with the `argon2.profiles` module that offers easy access to the RFC-recommended configuration parameters and then some.\n  [#101](https://github.com/hynek/argon2-cffi/pull/101)\n  [#110](https://github.com/hynek/argon2-cffi/pull/110)\n\n- The CLI interface now has a `--profile` option that takes any name from `argon2.profiles`.\n\n- Types!\n  *argon2-cffi* is now fully typed.\n  [#112](https://github.com/hynek/argon2-cffi/pull/112)\n\n\n### Changed\n\n- `argon2.PasswordHasher` now uses the RFC 9106 low-memory profile by default.\n  The old defaults are available as `argon2.profiles.PRE_21_2`."
+    },
+    {
+      "path": "docs/api.rst",
+      "before": "   The current memory requirement is set to rather conservative 100 MB.\n   However, in memory constrained environments like Docker containers that can lead to problems.\n   One possible non-obvious symptom are apparent freezes that are caused by swapping.",
+      "after": "   The current memory requirement is set to rather conservative 64 MB.\n   However, in memory constrained environments such as *Docker* containers that can lead to problems.\n   One possible non-obvious symptom are apparent freezes that are caused by swapping."
+    },
+    {
+      "path": "docs/cli.rst",
+      "before": "   $ python -m argon2\n   Running Argon2id 100 times with:\n   hash_len: 16 bytes\n   memory_cost: 102400 KiB\n   parallelism: 8 threads\n   time_cost: 2 iterations",
+      "after": "   $ python -m argon2\n   Running Argon2id 100 times with:\n   hash_len: 32 bytes\n   memory_cost: 65536 KiB\n   parallelism: 4 threads\n   time_cost: 3 iterations"
+    },
+    {
+      "path": "docs/installation.rst",
+      "before": "But since ``argon2-cffi`` vendors Argon2's C code by default, it can lead to complications depending on the platform.",
+      "after": "But since *argon2-cffi* depends on `argon2-cffi-bindings`_ that vendors *Argon2*'s C code by default, it can lead to complications depending on the platform."
+    },
+    {
+      "path": "docs/cli.rst",
+      "before": "To aid you with finding the parameters, ``argon2-cffi`` offers a CLI interface that can be accessed using ``python -m argon2``.\nIt will benchmark Argon2’s password *verification* in the current environment.\nYou can use command line arguments to set hashing parameters:",
+      "after": "To aid you with finding the parameters, *argon2-cffi* offers a CLI interface that can be accessed using ``python -m argon2``.\nIt will benchmark *Argon2*’s password *verification* in the current environment:"
+    },
+    {
+      "path": "src/argon2/_password_hasher.py",
+      "before": "    Uses Argon2\\ **id** by default and always uses a random salt_ for hashing.\n    But it can verify any type of Argon2 as long as the hash is correctly\n    encoded.",
+      "after": "    Uses Argon2\\ **id** by default and always uses a random salt_ for hashing.\n    But it can verify any type of *Argon2* as long as the hash is correctly\n    encoded."
+    }
+  ],
+  "facts": [
+    {
+      "id": "memory-100-mb",
+      "text": "The current memory requirement of argon2-cffi's default parameters is 100 MB.",
+      "path": "docs/api.rst",
+      "cited": "The current memory requirement is set to rather conservative 100 MB.",
+      "stale": true
+    },
+    {
+      "id": "cli-defaults",
+      "text": "Without arguments, `python -m argon2` runs its benchmark with a hash length of 16 bytes, a memory cost of 102400 KiB, 8 threads and 2 iterations.",
+      "path": "docs/cli.rst",
+      "cited": "$ python -m argon2 Running Argon2id 100 times with: hash_len: 16 bytes memory_cost: 102400 KiB parallelism: 8 threads time_cost: 2 iterations",
+      "stale": true
+    },
+    {
+      "id": "c-code-included",
+      "text": "argon2-cffi vendors Argon2's C code by default.",
+      "path": "docs/installation.rst",
+      "cited": "But since ``argon2-cffi`` vendors Argon2's C code by default, it can lead to complications depending on the platform.",
+      "stale": true
+    },
+    {
+      "id": "argon2id-random-salt",
+      "text": "PasswordHasher uses Argon2id by default and always uses a random salt for hashing.",
+      "path": "src/argon2/_password_hasher.py",
+      "cited": "Uses Argon2\\ **id** by default and always uses a random salt_ for hashing.",
+      "stale": false
+    },
+    {
+      "id": "cli-arguments",
+      "text": "The hashing parameters of the `python -m argon2` benchmark can be set with command line arguments.",
+      "path": "docs/cli.rst",
+      "cited": "You can use command line arguments to set hashing parameters:",
+      "stale": false
+    },
+    {
+      "id": "verify-any-type",
+      "text": "A PasswordHasher can verify hashes of any type of Argon2, as long as the hash is correctly encoded.",
+      "path": "src/argon2/_password_hasher.py",
+      "cited": "But it can verify any type of Argon2 as long as the hash is correctly encoded.",
+      "stale": false
+    },
+    {
+      "id": "needs-rehash",
+      "text": "PasswordHasher.check_needs_rehash() checks whether a hash was created using the instance's parameters.",
+      "path": "src/argon2/_password_hasher.py",
+      "cited": "Check whether *hash* was created using the instance's parameters.",
+      "stale": false
+    },
+    {
+      "id": "mismatch-error",
+      "text": "PasswordHasher.verify() raises a VerifyMismatchError if the hash is not valid for the password.",
+      "path": "src/argon2/_password_hasher.py",
+      "cited": ":raises argon2.exceptions.VerifyMismatchError: If verification fails because *hash* is not valid for *password*.",
+      "stale": false
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "yarl-join-empty-path",
+  "source": "https://github.com/aio-libs/yarl/compare/v1.9.11...v1.10.0",
+  "license": "Apache-2.0, Copyright 2016-2021 Andrew Svetlov and aio-libs team",
+  "project": "yarl",
+  "old": "v1.9.11",
+  "new": "v1.10.0",
+  "released": "2024-09-06",
+  "packages": {
+    "old": [
+      "yarl==1.9.11"
+    ],
+    "new": [
+      "yarl==1.10.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "1.10.0\n======\n\n*(2024-09-06)*\n\n\nBug fixes\n---------\n\n- Fixed joining a path when the existing path was empty -- by :user:`bdraco`.\n\n  A regression in :meth:`URL.join() <yarl.URL.join>` was introduced in :issue:`1082`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1118`.\n\n\nFeatures\n--------\n\n- Added :meth:`URL.without_query_params() <yarl.URL.without_query_params>` method, to drop some parameters from query string -- by :user:`hongquan`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`774`, :issue:`898`, :issue:`1010`.\n\n- The previously protected types ``_SimpleQuery``, ``_QueryVariable``, and ``_Query`` are now available for use externally as ``SimpleQuery``, ``QueryVariable``, and ``Query`` -- by :user:`bdraco`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1050`, :issue:`1113`.\n\n\nContributor-facing changes\n--------------------------\n\n- Replaced all :class:`~typing.Optional` with :class:`~typing.Union` -- by :user:`bdraco`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1095`.\n\n\nMiscellaneous internal changes\n------------------------------\n\n- Significantly improved performance of parsing the network location -- by :user:`bdraco`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1112`.\n\n- Added internal types to the cache to prevent future refactoring errors -- by :user:`bdraco`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`1117`.\n\n\n----"
+    }
+  ],
+  "facts": [
+    {
+      "id": "join-relative",
+      "text": "URL.join() combines a base URL with another URL and takes the parts that a relative URL lacks, such as the scheme, the network location and part of the path, from the base URL.",
+      "path": "docs/api.rst",
+      "cited": "Construct a full (“absolute”) URL by combining a “base URL” (``self``) with another URL (``url``). Informally, this uses components of the base URL, in particular the addressing scheme, the network location and (part of) the path, to provide missing components in the relative URL, e.g.:",
+      "stale": false
+    },
+    {
+      "id": "join-absolute",
+      "text": "If the URL passed to URL.join() is absolute, that is, starts with // or scheme://, the result has the host name and, if given, the scheme of that URL.",
+      "path": "docs/api.rst",
+      "cited": "If ``url`` is an absolute URL (that is, starting with ``//`` or ``scheme://``), the URL‘s host name and/or scheme will be present in the result, e.g.:",
+      "stale": false
+    },
+    {
+      "id": "only-class",
+      "text": "URL is the only public class of yarl.",
+      "path": "docs/api.rst",
+      "cited": "The only public *yarl* class is :class:`URL`:",
+      "stale": false
+    },
+    {
+      "id": "query-bool",
+      "text": "The query methods of yarl do not accept booleans as values.",
+      "path": "README.rst",
+      "cited": "The library doesn't accept booleans in the API; a user should convert bools into strings using own preferred translation protocol.",
+      "stale": false
+    },
+    {
+      "id": "update-query",
+      "text": "URL.update_query() does not replace the whole query, unlike URL.with_query().",
+      "path": "docs/api.rst",
+      "cited": "Unlike :meth:`with_query` the method does not replace query completely.",
+      "stale": false
+    },
+    {
+      "id": "port-fallback",
+      "text": "URL.explicit_port gives the port that the URL names and does not fall back to the default port of the scheme.",
+      "path": "docs/api.rst",
+      "cited": "*explicit_port* part of URL, without scheme-based fallback.",
+      "stale": false
+    },
+    {
+      "id": "cache-keys",
+      "text": "yarl.cache_info() returns a dictionary with the keys \"idna_encode\", \"idna_decode\" and \"ip_address\", and each value is a CacheInfo structure.",
+      "path": "docs/api.rst",
+      "cited": "Return a dictionary with ``\"idna_encode\"``, ``\"idna_decode\"``, and ``\"ip_address\"`` keys, each value points to corresponding ``CacheInfo`` structure (see :func:`functools.lru_cache` for details):",
+      "stale": false
+    }
+  ]
+}

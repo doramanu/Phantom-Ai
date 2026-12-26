@@ -1,0 +1,86 @@
+{
+  "id": "responses-reset-while-active",
+  "source": "https://github.com/getsentry/responses/compare/0.19.0...0.20.0",
+  "license": "Apache-2.0, Copyright David Cramer and the responses contributors",
+  "project": "responses",
+  "old": "0.19.0",
+  "new": "0.20.0",
+  "released": "2022-03-17",
+  "packages": {
+    "old": [
+      "responses==0.19.0",
+      "requests==2.31.0",
+      "urllib3==1.26.18"
+    ],
+    "new": [
+      "responses==0.20.0",
+      "requests==2.31.0",
+      "urllib3==1.26.18"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES",
+      "before": "",
+      "after": "0.20.0\n------\n\n* Deprecate `responses.assert_all_requests_are_fired`, `responses.passthru_prefixes`, `responses.target`\n  since they are not actual properties of the class instance.\n  Use `responses.mock.assert_all_requests_are_fired`,\n  `responses.mock.passthru_prefixes`, `responses.mock.target` instead.\n* Fixed the issue when `reset()` method was called in not stopped mock. See #511"
+    }
+  ],
+  "facts": [
+    {
+      "id": "reset-all",
+      "text": "The `reset` function removes all registered responses.",
+      "path": "README.rst",
+      "cited": "Finally, ``reset`` will reset all registered responses.",
+      "stale": false
+    },
+    {
+      "id": "outside-context",
+      "text": "Outside the `responses.RequestsMock()` context manager, requests go to the remote server.",
+      "path": "README.rst",
+      "cited": "# outside the context manager requests will hit the remote server",
+      "stale": false
+    },
+    {
+      "id": "unfired-default",
+      "text": "Used as a context manager, Responses raises an assertion error by default if a URL was registered but not accessed.",
+      "path": "README.rst",
+      "cited": "When used as a context manager, Responses will, by default, raise an assertion error if a url was registered but not accessed.",
+      "stale": false
+    },
+    {
+      "id": "unfired-off",
+      "text": "The assertion error for registered but unaccessed URLs can be turned off by passing `assert_all_requests_are_fired=False` to `RequestsMock`.",
+      "path": "README.rst",
+      "cited": "This can be disabled by passing the ``assert_all_requests_are_fired`` value:",
+      "stale": false
+    },
+    {
+      "id": "passthru-prefix",
+      "text": "After `add_passthru(prefix)`, requests that match the prefix and are not registered as a mock response go through to the real server.",
+      "path": "README.rst",
+      "cited": "This will allow any requests matching that prefix, that is otherwise not registered as a mock response, to passthru using the standard behavior.",
+      "stale": false
+    },
+    {
+      "id": "passthru-regex",
+      "text": "`add_passthru` also accepts a compiled regular expression, to let a whole domain or path subtree send real requests.",
+      "path": "README.rst",
+      "cited": "Pass through endpoints can be configured with regex patterns if you need to allow an entire domain or path subtree to send requests:",
+      "stale": false
+    },
+    {
+      "id": "remove-all",
+      "text": "`remove` takes a method and a URL and removes all matching responses from the registered list.",
+      "path": "README.rst",
+      "cited": "``remove`` takes a ``method`` and ``url`` argument and will remove **all** matched responses from the registered list.",
+      "stale": false
+    },
+    {
+      "id": "replace-first",
+      "text": "When several registered responses match, `replace` replaces only the first one.",
+      "path": "README.rst",
+      "cited": "Only the first matched ``response`` is replaced.",
+      "stale": false
+    }
+  ]
+}

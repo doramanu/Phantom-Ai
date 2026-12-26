@@ -1,0 +1,122 @@
+{
+  "id": "msgspec-memoryview-and-patterns",
+  "source": "https://github.com/jcrist/msgspec/compare/0.19.0...0.20.0",
+  "license": "BSD-3-Clause, Copyright 2021 Jim Crist-Harif",
+  "project": "msgspec",
+  "old": "0.19.0",
+  "new": "0.20.0",
+  "released": "2025-11-23",
+  "packages": {
+    "old": [
+      "msgspec==0.19.0"
+    ],
+    "new": [
+      "msgspec==0.20.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changelog.md",
+      "before": "",
+      "after": "## Version 0.20.0 (2025-11-23)\n\n- Support Python 3.14, including freethreaded mode ({pr}`852`, {pr}`877`).\n- Expose the `StructMeta` metaclass ({pr}`890`, {pr}`927`, {pr}`928`, {pr}`940`, {pr}`945`).\n- Add `msgspec.inspect.is_struct` and `msgspec.inspect.is_struct_type` functions for checking whether an object is a `msgspec.Struct`-like instance or class ({pr}`950`).\n- Support Windows `arm64` builds ({pr}`943`).\n- Enable ThinLTO on macOS `aarch64` builds ({pr}`937`).\n- Fix leaks of `re.Pattern` objects when using `pattern` constraints of `msgspec.Meta` ({pr}`899`).\n- Fixed `memoryview` support for `msgspec.msgpack` ({pr}`836`).\n- Fix crash when `typing.TypedDict` contains incorrect metadata ({pr}`853`, {pr}`947`).\n- Add `setuptools-scm` as a build dependency instead of vendoring `versioneer` ({pr}`905`).\n- Remove support for legacy packaging builds ({pr}`907`).\n- Improved the developer experience by adding the `just` command runner and Dev Container support ({pr}`918`)."
+    },
+    {
+      "path": "docs/source/supported-types.rst",
+      "before": "    For the ``msgpack`` protocol, `memoryview` objects will be decoded as\n    direct views into the larger buffer containing the input message being\n    decoded. This may be useful for implementing efficient zero-copy handling\n    of large binary messages, but is also a potential footgun. As long as a\n    decoded ``memoryview`` remains in memory, the input message buffer will\n    also be persisted, potentially resulting in unnecessarily large memory\n    usage. The usage of ``memoryview`` types in this manner is considered an\n    advanced topic, and should only be used when you know their usage will\n    result in a performance benefit.",
+      "after": ""
+    },
+    {
+      "path": "docs/source/supported-types.rst",
+      "before": "    For all other protocols `memoryview` objects will still result in a copy,\n    and will likely be slightly slower than decoding into a `bytes` object",
+      "after": ""
+    },
+    {
+      "path": "docs/source/constraints.rst",
+      "before": "- ``min_length``: The minimum valid length, inclusive.\n- ``max_length``: The maximum valid length, inclusive.\n- ``pattern``: A regular expression pattern that the value must match. Note\n  that patterns are treated as *unanchored*. This means that the pattern \"es\"\n  matches not just \"es\" but also \"expression\". If required, you must explicitly\n  anchor the pattern by adding a \"^\" prefix and \"$\" suffix. For example, the\n  pattern \"^es$\" only matches the string \"es\"",
+      "after": ""
+    },
+    {
+      "path": "docs/source/supported-types.rst",
+      "before": "`typing.TypedDict` types map to objects/maps in all protocols. During decoding,\nany extra fields are ignored. An error is raised during decoding if the type\ndoesn't match or if any required fields are missing.",
+      "after": ""
+    },
+    {
+      "path": "docs/source/supported-types.rst",
+      "before": "Bytes-like objects map to base64-encoded strings in JSON, YAML, and TOML. The\n``bin`` type is used for MessagePack.",
+      "after": ""
+    },
+    {
+      "path": "docs/source/inspect.rst",
+      "before": "Types with additional metadata like ``extra_json_schema`` or ``title`` will be\nwrapped in a `msgspec.inspect.Metadata` object. Note that all JSON schema\nspecific fields are merged into a single ``extra_json_schema`` dict.",
+      "after": ""
+    },
+    {
+      "path": "docs/source/constraints.rst",
+      "before": "- ``tz``: Whether the annotated type is required to be timezone-aware_. Set to\n  ``True`` to require timezone-aware values, or ``False`` to require\n  timezone-naive values. The default is ``None``, which accepts either\n  timezone-aware or timezone-naive values.",
+      "after": ""
+    },
+    {
+      "path": "docs/source/structs.rst",
+      "before": "By default struct types define an ``__eq__`` method based on the type\ndefinition. This enables support for equality comparisons. Additionally, you\nmay configure ``order=True`` to make a struct type *orderable* through\ngeneration of ``__lt__``, ``__le__``, ``__gt__``, and ``__ge__`` methods. These\nmethods compare and order instances of a struct type the same as if they were\ntuples of their field values (in definition order).",
+      "after": ""
+    }
+  ],
+  "facts": [
+    {
+      "id": "memoryview-direct",
+      "text": "With the msgpack protocol, memoryview objects are decoded as direct views into the larger buffer that contains the input message.",
+      "path": "docs/source/supported-types.rst",
+      "cited": "For the ``msgpack`` protocol, `memoryview` objects will be decoded as direct views into the larger buffer containing the input message being decoded.",
+      "stale": false
+    },
+    {
+      "id": "memoryview-json-copy",
+      "text": "With protocols other than msgpack, decoding to a memoryview still results in a copy.",
+      "path": "docs/source/supported-types.rst",
+      "cited": "For all other protocols `memoryview` objects will still result in a copy, and will likely be slightly slower than decoding into a `bytes` object",
+      "stale": false
+    },
+    {
+      "id": "pattern-unanchored",
+      "text": "A pattern constraint is treated as unanchored, so the pattern \"es\" matches \"expression\" as well as \"es\", while \"^es$\" only matches \"es\".",
+      "path": "docs/source/constraints.rst",
+      "cited": "Note that patterns are treated as *unanchored*. This means that the pattern \"es\" matches not just \"es\" but also \"expression\". If required, you must explicitly anchor the pattern by adding a \"^\" prefix and \"$\" suffix.",
+      "stale": false
+    },
+    {
+      "id": "typeddict-fields",
+      "text": "When a TypedDict is decoded, extra fields are ignored, and an error is raised if a type does not match or a required field is missing.",
+      "path": "docs/source/supported-types.rst",
+      "cited": "During decoding, any extra fields are ignored. An error is raised during decoding if the type doesn't match or if any required fields are missing.",
+      "stale": false
+    },
+    {
+      "id": "bytes-base64",
+      "text": "Bytes-like objects are encoded as base64 strings in JSON and as the bin type in MessagePack.",
+      "path": "docs/source/supported-types.rst",
+      "cited": "Bytes-like objects map to base64-encoded strings in JSON, YAML, and TOML. The ``bin`` type is used for MessagePack.",
+      "stale": false
+    },
+    {
+      "id": "inspect-metadata",
+      "text": "msgspec.inspect.type_info wraps a type that has a title or extra_json_schema in a Metadata object, and it merges all JSON schema specific fields into one extra_json_schema dict.",
+      "path": "docs/source/inspect.rst",
+      "cited": "Types with additional metadata like ``extra_json_schema`` or ``title`` will be wrapped in a `msgspec.inspect.Metadata` object. Note that all JSON schema specific fields are merged into a single ``extra_json_schema`` dict.",
+      "stale": false
+    },
+    {
+      "id": "tz-constraint",
+      "text": "The tz constraint requires timezone-aware values when it is True and timezone-naive values when it is False, and the default None accepts both.",
+      "path": "docs/source/constraints.rst",
+      "cited": "Set to ``True`` to require timezone-aware values, or ``False`` to require timezone-naive values. The default is ``None``, which accepts either timezone-aware or timezone-naive values.",
+      "stale": false
+    },
+    {
+      "id": "struct-order",
+      "text": "Setting order=True on a struct type gives it comparison methods that order instances as if they were tuples of their field values in definition order.",
+      "path": "docs/source/structs.rst",
+      "cited": "Additionally, you may configure ``order=True`` to make a struct type *orderable* through generation of ``__lt__``, ``__le__``, ``__gt__``, and ``__ge__`` methods. These methods compare and order instances of a struct type the same as if they were tuples of their field values (in definition order).",
+      "stale": false
+    }
+  ]
+}

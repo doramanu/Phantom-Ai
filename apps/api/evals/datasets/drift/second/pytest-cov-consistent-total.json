@@ -1,0 +1,89 @@
+{
+  "id": "pytest-cov-consistent-total",
+  "source": "https://github.com/pytest-dev/pytest-cov/compare/v7.0.0...v7.1.0",
+  "license": "MIT, Copyright 2010 Meme Dough",
+  "project": "pytest-cov",
+  "old": "v7.0.0",
+  "new": "v7.1.0",
+  "released": "2026-03-21",
+  "packages": {
+    "old": [
+      "pytest-cov==7.0.0",
+      "pytest==8.4.2",
+      "coverage==7.11.0"
+    ],
+    "new": [
+      "pytest-cov==7.1.0",
+      "pytest==8.4.2",
+      "coverage==7.11.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "7.1.0 (2026-03-21)\n------------------\n\n* Fixed total coverage computation to always be consistent, regardless of reporting settings.\n  Previously some reports could produce different total counts, and consequently can make --cov-fail-under behave different depending on\n  reporting options.\n  See `#641 <https://github.com/pytest-dev/pytest-cov/issues/641>`_.\n\n* Improve handling of ResourceWarning from sqlite3.\n\n  The plugin adds warning filter for sqlite3 ``ResourceWarning`` unclosed database (since 6.2.0).\n  It checks if there is already existing plugin for this message by comparing filter regular expression.\n  When filter is specified on command line the message is escaped and does not match an expected message.\n  A check for an escaped regular expression is added to handle this case.\n\n  With this fix one can suppress ``ResourceWarning`` from sqlite3 from command line::\n\n    pytest -W \"ignore:unclosed database in <sqlite3.Connection object at:ResourceWarning\" ...\n* Various improvements to documentation.\n  Contributed by Art Pelling in `#718 <https://github.com/pytest-dev/pytest-cov/pull/718>`_ and\n  \"vivodi\" in `#738 <https://github.com/pytest-dev/pytest-cov/pull/738>`_.\n  Also closed `#736 <https://github.com/pytest-dev/pytest-cov/issues/736>`_.\n* Fixed some assertions in tests.\n  Contributed by in Markéta Machová in `#722 <https://github.com/pytest-dev/pytest-cov/pull/722>`_.\n* Removed unnecessary coverage configuration copying (meant as a backup because reporting commands had configuration side-effects before coverage 5.0)."
+    },
+    {
+      "path": "docs/config.rst",
+      "before": "--cov=PATH            Measure coverage for filesystem path. (multi-allowed)\n--cov-report=type     Type of report to generate: term, term-missing,\n                      annotate, html, xml, json, markdown, markdown-append, lcov (multi-allowed). term, term-\n                      missing may be followed by \":skip-covered\". annotate,\n                      html, xml, json, markdown, markdown-append and lcov may be followed by \":DEST\" where DEST\n                      specifies the output location. Use --cov-report= to\n                      not generate any output.\n--cov-config=path     Config file for coverage. Default: .coveragerc\n--no-cov-on-fail      Do not report coverage if test run fails. Default:\n                      False\n--no-cov              Disable coverage report completely (useful for\n                      debuggers). Default: False\n--cov-reset           Reset cov sources accumulated in options so far.\n                      Mostly useful for scripts and configuration files.\n--cov-fail-under=MIN  Fail if the total coverage is less than MIN.\n--cov-append          Do not delete coverage but append to current. Default:\n                      False\n--cov-branch          Enable branch coverage.\n--cov-context         Choose the method for setting the dynamic context.",
+      "after": "CLI options:\n  --cov [SOURCE]        Path or package name to measure during execution (multi-allowed). Use --cov= to not do any source filtering and record everything.\n  --cov-reset           Reset cov sources accumulated in options so far.\n  --cov-report TYPE     Type of report to generate: term, term-missing, annotate, html, xml, json, markdown, markdown-append, lcov (multi-allowed). term, term-missing may be followed by \":skip-covered\".\n                        annotate, html, xml, json, markdown, markdown-append and lcov may be followed by \":DEST\" where DEST specifies the output location. Use --cov-report= to not generate any output.\n  --cov-config PATH     Config file for coverage. Default: .coveragerc\n  --no-cov-on-fail      Do not report coverage if test run fails. Default: False\n  --no-cov              Disable coverage report completely (useful for debuggers). Default: False\n  --cov-fail-under MIN  Fail if the total coverage is less than MIN.\n  --cov-append          Do not delete coverage but append to current. Default: False\n  --cov-branch          Enable branch coverage. Can also be specified in the `coverage config file`_ ``[run]`` section.\n  --cov-precision COV_PRECISION\n                        Override the reporting precision. Can also be specified in the `coverage config file`_ ``[report]`` section.\n  --cov-context CONTEXT\n                        Dynamic contexts to use. \"test\" for now."
+    },
+    {
+      "path": "docs/reporting.rst",
+      "before": "If any reporting options are used then the default (``--cov-report=term`` is not added automatically). For example this would not show any\nterminal output:",
+      "after": "If any reporting options are used then the default (``--cov-report=term``) is not added automatically. For example this would not show any\nterminal output:"
+    }
+  ],
+  "facts": [
+    {
+      "id": "fail-under",
+      "text": "With --cov-fail-under=MIN the test run fails if the total coverage is less than MIN.",
+      "path": "docs/config.rst",
+      "cited": "--cov-fail-under=MIN  Fail if the total coverage is less than MIN.",
+      "stale": false
+    },
+    {
+      "id": "no-default-term",
+      "text": "If any reporting option is used, the default terminal report is not added automatically.",
+      "path": "docs/reporting.rst",
+      "cited": "If any reporting options are used then the default (``--cov-report=term`` is not added automatically).",
+      "stale": false
+    },
+    {
+      "id": "combined-reports",
+      "text": "Any combination of the reports can be generated in a single test run.",
+      "path": "docs/reporting.rst",
+      "cited": "It is possible to generate any combination of the reports for a single test run.",
+      "stale": false
+    },
+    {
+      "id": "empty-report",
+      "text": "An empty report option, --cov-report=, disables the default terminal report.",
+      "path": "docs/reporting.rst",
+      "cited": "To disable the default ``term`` report provide an empty report:",
+      "stale": false
+    },
+    {
+      "id": "output-paths",
+      "text": "Output paths can be given for the reports: a file for the XML, JSON, Markdown and LCOV reports, and a directory for the HTML and annotated source code reports.",
+      "path": "docs/reporting.rst",
+      "cited": "You can specify output paths for reports. The output location for the XML, JSON, Markdown and LCOV report is a file. Where as the output location for the HTML and annotated source code reports are directories:",
+      "stale": false
+    },
+    {
+      "id": "branch-option",
+      "text": "If the --cov-branch option is used, it overrides the branch option of coverage's configuration.",
+      "path": "docs/config.rst",
+      "cited": "If you use the ``--cov-branch`` option then coverage's ``branch`` option will also get overridden.",
+      "stale": false
+    },
+    {
+      "id": "test-context",
+      "text": "With --cov-context=test, the context name recorded in the coverage database is the pytest test id and the phase of execution (setup, run or teardown), separated by a pipe symbol.",
+      "path": "docs/contexts.rst",
+      "cited": "The context name recorded in the coverage.py database is the pytest test id, and the phase of execution, one of \"setup\", \"run\", or \"teardown\".  These two are separated with a pipe symbol.",
+      "stale": false
+    }
+  ]
+}

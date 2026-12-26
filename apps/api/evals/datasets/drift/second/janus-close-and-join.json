@@ -1,0 +1,85 @@
+{
+  "id": "janus-close-and-join",
+  "source": "https://github.com/aio-libs/janus/compare/v1.1.0...v1.2.0",
+  "license": "Apache-2.0, Copyright 2015-2018 Andrew Svetlov and aio-libs team",
+  "project": "janus",
+  "old": "v1.1.0",
+  "new": "v1.2.0",
+  "released": "2024-12-13",
+  "packages": {
+    "old": [
+      "janus==1.1.0"
+    ],
+    "new": [
+      "janus==1.2.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "1.2.0 (2024-12-12)\n------------------\n\n- Optimize internal implementation for a little speedup #699\n\n- Make not-full and not-empty notifications faster #703\n\n- Add ``.aclose()`` async method #709\n\n- Reduce notifications for a minor speedup #704\n\n- Allow ``janus.Queue()`` instantiation without running asyncio event loop #710\n\n- Remove sync notifiers for a major speedup #714\n\n- Fix hang in ``AsyncQueue.join()`` #716"
+    },
+    {
+      "path": "README.rst",
+      "before": "    async def main() -> None:\n        queue: janus.Queue[int] = janus.Queue()\n        loop = asyncio.get_running_loop()\n        fut = loop.run_in_executor(None, threaded, queue.sync_q)\n        await async_coro(queue.async_q)\n        await fut\n        queue.close()\n        await queue.wait_closed()",
+      "after": "    async def main() -> None:\n        queue: janus.Queue[int] = janus.Queue()\n        loop = asyncio.get_running_loop()\n        fut = loop.run_in_executor(None, threaded, queue.sync_q)\n        await async_coro(queue.async_q)\n        await fut\n        await queue.aclose()"
+    },
+    {
+      "path": "README.rst",
+      "before": "Mixed sync-async queue, supposed to be used for communicating between\nclassic synchronous (threaded) code and asynchronous (in terms of\nasyncio_) one.",
+      "after": "Mixed sync-async queue, supposed to be used for communicating between\nclassic synchronous (threaded) code and asynchronous (in terms of\n`asyncio <https://docs.python.org/3/library/asyncio.html>`_) one."
+    }
+  ],
+  "facts": [
+    {
+      "id": "close-then-wait",
+      "text": "A janus queue is shut down by calling its close() method and then awaiting its wait_closed() method.",
+      "path": "README.rst",
+      "cited": "queue.close()\n        await queue.wait_closed()",
+      "stale": false
+    },
+    {
+      "id": "create-in-coroutine",
+      "text": "A janus queue can be created without any arguments inside a running coroutine.",
+      "path": "README.rst",
+      "cited": "async def main() -> None:\n        queue: janus.Queue[int] = janus.Queue()",
+      "stale": false
+    },
+    {
+      "id": "async-like-asyncio",
+      "text": "The asynchronous side of a janus queue follows the design of the asyncio queue.",
+      "path": "README.rst",
+      "cited": "Synchronous is fully compatible with `standard queue\n<https://docs.python.org/3/library/queue.html>`_, asynchronous one\nfollows `asyncio queue design\n<https://docs.python.org/3/library/asyncio-queue.html>`_.",
+      "stale": false
+    },
+    {
+      "id": "thread-joins",
+      "text": "A thread can put items on the synchronous side and then call join() there, while a coroutine takes the items from the asynchronous side and calls task_done() for each of them.",
+      "path": "README.rst",
+      "cited": "def threaded(sync_q: janus.SyncQueue[int]) -> None:\n        for i in range(100):\n            sync_q.put(i)\n        sync_q.join()\n\n\n    async def async_coro(async_q: janus.AsyncQueue[int]) -> None:\n        for i in range(100):\n            val = await async_q.get()\n            assert val == i\n            async_q.task_done()",
+      "stale": false
+    },
+    {
+      "id": "sync-like-standard",
+      "text": "The synchronous side of a janus queue is fully compatible with the queue of Python's standard library.",
+      "path": "README.rst",
+      "cited": "Synchronous is fully compatible with `standard queue\n<https://docs.python.org/3/library/queue.html>`_, asynchronous one\nfollows `asyncio queue design\n<https://docs.python.org/3/library/asyncio-queue.html>`_.",
+      "stale": false
+    },
+    {
+      "id": "two-interfaces",
+      "text": "A janus queue object has both a synchronous and an asynchronous interface.",
+      "path": "README.rst",
+      "cited": "Like `Janus god <https://en.wikipedia.org/wiki/Janus>`_ the queue\nobject from the library has two faces: synchronous and asynchronous\ninterface.",
+      "stale": false
+    },
+    {
+      "id": "thread-and-asyncio",
+      "text": "Janus is a queue for communicating between synchronous threaded code and asynchronous asyncio code.",
+      "path": "README.rst",
+      "cited": "Mixed sync-async queue, supposed to be used for communicating between\nclassic synchronous (threaded) code and asynchronous (in terms of\nasyncio_) one.",
+      "stale": false
+    }
+  ]
+}

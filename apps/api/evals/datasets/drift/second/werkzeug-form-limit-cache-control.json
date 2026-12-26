@@ -1,0 +1,87 @@
+{
+  "id": "werkzeug-form-limit-cache-control",
+  "source": "https://github.com/pallets/werkzeug/compare/3.0.6...3.1.0",
+  "license": "BSD-3-Clause, Copyright 2007 Pallets",
+  "project": "werkzeug",
+  "old": "3.0.6",
+  "new": "3.1.0",
+  "released": "2024-10-31",
+  "packages": {
+    "old": [
+      "werkzeug==3.0.6"
+    ],
+    "new": [
+      "werkzeug==3.1.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "Version 3.1.0\n-------------\n\nReleased 2024-10-31\n\n-   Drop support for Python 3.8. :pr:`2966`\n-   Remove previously deprecated code. :pr:`2967`\n-   ``Request.max_form_memory_size`` defaults to 500kB instead of unlimited.\n    Non-file form fields over this size will cause a ``RequestEntityTooLarge``\n    error. :issue:`2964`\n-   ``OrderedMultiDict`` and ``ImmutableOrderedMultiDict`` are deprecated.\n    Use ``MultiDict`` and ``ImmutableMultiDict`` instead. :issue:`2968`\n-   Behavior of properties on ``request.cache_control`` and\n    ``response.cache_control`` has been significantly adjusted.\n\n    -   Dict values are always ``str | None``. Setting properties will convert\n        the value to a string. Setting a property to ``False`` is equivalent to\n        setting it to ``None``. Getting typed properties will return ``None`` if\n        conversion raises ``ValueError``, rather than the string. :issue:`2980`\n    -   ``max_age`` is ``None`` if present without a value, rather than ``-1``.\n        :issue:`2980`\n    -   ``no_cache`` is a boolean for requests, it is ``True`` instead of\n        ``\"*\"`` when present. It remains a string for responses. :issue:`2980`\n    -   ``max_stale`` is ``True`` if present without a value, rather\n        than ``\"*\"``. :issue:`2980`\n    -   ``no_transform`` is a boolean. Previously it was mistakenly always\n        ``None``. :issue:`2881`\n    -   ``min_fresh`` is ``None`` if present without a value, rather than\n        ``\"*\"``. :issue:`2881`\n    -   ``private`` is ``True`` if present without a value, rather than ``\"*\"``.\n        :issue:`2980`\n    -   Added the ``must_understand`` property. :issue:`2881`\n    -   Added the ``stale_while_revalidate``, and ``stale_if_error``\n        properties. :issue:`2948`\n    -   Type annotations more accurately reflect the values. :issue:`2881`\n\n-   Support Cookie CHIPS (Partitioned Cookies). :issue:`2797`\n-   Add 421 ``MisdirectedRequest`` HTTP exception. :issue:`2850`\n-   Increase default work factor for PBKDF2 to 1,000,000 iterations.\n    :issue:`2969`\n-   Inline annotations for ``datastructures``, removing stub files.\n    :issue:`2970`\n-   ``MultiDict.getlist`` catches ``TypeError`` in addition to ``ValueError``\n    when doing type conversion. :issue:`2976`\n-   Implement ``|`` and ``|=`` operators for ``MultiDict``, ``Headers``, and\n    ``CallbackDict``, and disallow ``|=`` on immutable types. :issue:`2977`"
+    },
+    {
+      "path": "src/werkzeug/datastructures/structures.py",
+      "before": "        :param key: The key to be looked up.\n        :param type: A callable that is used to cast the value in the\n                     :class:`MultiDict`.  If a :exc:`ValueError` is raised\n                     by this callable the value will be removed from the list.\n        :return: a :class:`list` of all the values for the key.\n        \"\"\"\n        try:\n            rv = dict.__getitem__(self, key)\n        except KeyError:\n            return []\n        if type is None:\n            return list(rv)\n        result = []\n        for item in rv:\n            try:\n                result.append(type(item))\n            except ValueError:\n                pass\n        return result",
+      "after": "        :param key: The key to be looked up.\n        :param default: The default value to be returned if the key can't\n                        be looked up.  If not further specified `None` is\n                        returned.\n        :param type: A callable that is used to cast the value in the\n                     :class:`MultiDict`.  If a :exc:`ValueError` or a\n                     :exc:`TypeError` is raised by this callable the default\n                     value is returned."
+    }
+  ],
+  "facts": [
+    {
+      "id": "pbkdf2-default",
+      "text": "generate_password_hash's pbkdf2 method uses pbkdf2:sha256:600000 by default.",
+      "path": "src/werkzeug/security.py",
+      "cited": "``pbkdf2``, less secure. The parameters are ``hash_method`` and ``iterations``, the default is ``pbkdf2:sha256:600000``.",
+      "stale": true
+    },
+    {
+      "id": "form-memory-limit",
+      "text": "If Request.max_form_memory_size is set and the data in memory for post data is longer than that value, accessing form or files raises RequestEntityTooLarge.",
+      "path": "src/werkzeug/wrappers/request.py",
+      "cited": "When set and the #: :attr:`form` or :attr:`files` attribute is accessed and the #: data in memory for post data is longer than the specified value a #: :exc:`~werkzeug.exceptions.RequestEntityTooLarge` exception is raised.",
+      "stale": false
+    },
+    {
+      "id": "request-max-age",
+      "text": "For a request with the header Cache-Control: max-age=0, request.cache_control.max_age is 0.",
+      "path": "docs/quickstart.rst",
+      "cited": ">>> request.cache_control <RequestCacheControl 'max-age=0'> >>> request.cache_control.max_age 0",
+      "stale": false
+    },
+    {
+      "id": "getlist-value-error",
+      "text": "If the type callable given to MultiDict.getlist raises a ValueError for a value, that value is removed from the returned list.",
+      "path": "src/werkzeug/datastructures/structures.py",
+      "cited": ":param type: A callable that is used to cast the value in the :class:`MultiDict`.  If a :exc:`ValueError` is raised by this callable the value will be removed from the list.",
+      "stale": false
+    },
+    {
+      "id": "form-parts-default",
+      "text": "By default, Werkzeug stops reading request data if more than 1000 parts are sent in multipart form data.",
+      "path": "docs/request_data.rst",
+      "cited": ":attr:`~Request.max_form_parts` Stop reading request data if more than this number of parts are sent in multipart form data. This is useful to stop a very large number of very small parts, especially file parts. The default is 1000.",
+      "stale": false
+    },
+    {
+      "id": "scrypt-default",
+      "text": "generate_password_hash uses scrypt by default, with the parameters scrypt:32768:8:1.",
+      "path": "src/werkzeug/security.py",
+      "cited": "``scrypt``, the default. The parameters are ``n``, ``r``, and ``p``, the default is ``scrypt:32768:8:1``.",
+      "stale": false
+    },
+    {
+      "id": "cookie-path-default",
+      "text": "By default, a cookie set with Response.set_cookie spans the whole domain.",
+      "path": "src/werkzeug/sansio/response.py",
+      "cited": ":param path: limits the cookie to a given path, per default it will span the whole domain.",
+      "stale": false
+    },
+    {
+      "id": "to-dict-lists",
+      "text": "MultiDict.to_dict(flat=False) returns all values as lists, while flat=True returns only the first item of each key.",
+      "path": "src/werkzeug/datastructures/structures.py",
+      "cited": "If `flat` is `True` the returned dict will only have the first item present, if `flat` is `False` all values will be returned as lists.",
+      "stale": false
+    }
+  ]
+}

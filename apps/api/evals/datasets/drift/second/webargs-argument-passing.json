@@ -1,0 +1,88 @@
+{
+  "id": "webargs-argument-passing",
+  "source": "https://github.com/marshmallow-code/webargs/compare/8.2.0...8.3.0",
+  "license": "MIT, Copyright 2014-2020 Steven Loria and contributors",
+  "project": "webargs",
+  "old": "8.2.0",
+  "new": "8.3.0",
+  "released": "2023-07-11",
+  "packages": {
+    "old": [
+      "webargs==8.2.0",
+      "marshmallow==3.26.1",
+      "flask==2.2.5",
+      "werkzeug==2.2.3"
+    ],
+    "new": [
+      "webargs==8.3.0",
+      "marshmallow==3.26.1",
+      "flask==2.2.5",
+      "werkzeug==2.2.3"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "8.3.0 (2023-07-10)\n******************\n\nFeatures:\n\n* ``webargs.Parser`` now inherits from ``typing.Generic`` and is parametrizable\n  over the type of the request object. Various framework-specific parsers are\n  parametrized over their relevant request object classes.\n\n* ``webargs.Parser`` and its subclasses now support passing arguments as a\n  single keyword argument without expanding the parsed data into its\n  components. For more details, see advanced docs on\n  ``Argument Passing and arg_name``.\n\nOther changes:\n\n* Type annotations have been improved to allow ``Mapping`` for dict-like\n  schemas where previously ``dict`` was used. This makes the type covariant\n  rather than invariant (:issue:`836`).\n\n* Test against Python 3.11 (:pr:`787`)."
+    }
+  ],
+  "facts": [
+    {
+      "id": "kwargs-same-parameters",
+      "text": "`Parser.use_kwargs` receives the same positional and keyword arguments as `Parser.use_args`.",
+      "path": "src/webargs/core.py",
+      "cited": "Receives the same ``args`` and ``kwargs`` as :meth:`use_args`.",
+      "stale": true
+    },
+    {
+      "id": "argmap-types",
+      "text": "The `argmap` given to `Parser.parse` is either a marshmallow `Schema`, a `dict` of argument names to fields, or a callable that accepts a request and returns a `Schema`.",
+      "path": "src/webargs/core.py",
+      "cited": ":param argmap: Either a `marshmallow.Schema`, a `dict` of argname -> `marshmallow.fields.Field` pairs, or a callable which accepts a request and returns a `marshmallow.Schema`.",
+      "stale": true
+    },
+    {
+      "id": "decorators-inject",
+      "text": "`use_args` passes the parsed arguments to the view function as one dictionary parameter, and `use_kwargs` passes them as keyword arguments.",
+      "path": "docs/quickstart.rst",
+      "cited": "The parsed arguments dictionary will be injected as a parameter of your view function or as keyword arguments, respectively.",
+      "stale": false
+    },
+    {
+      "id": "flask-args-first",
+      "text": "With the Flask parser's `use_args` decorator, the arguments dictionary comes before any URL variable parameters.",
+      "path": "docs/framework_support.rst",
+      "cited": "When using the :meth:`use_args <webargs.flaskparser.FlaskParser.use_args>` decorator, the arguments dictionary will be *before* any URL variable parameters.",
+      "stale": false
+    },
+    {
+      "id": "mixed-locations",
+      "text": "Arguments from different locations can be combined on one view by passing `location` to each `use_args` call.",
+      "path": "docs/advanced.rst",
+      "cited": "Arguments for different locations can be specified by passing ``location`` to each `use_args <webargs.core.Parser.use_args>` call:",
+      "stale": false
+    },
+    {
+      "id": "validate-whole",
+      "text": "The full dictionary of arguments can be validated by passing `validate` to `Parser.parse`, `Parser.use_args` or `Parser.use_kwargs`.",
+      "path": "docs/quickstart.rst",
+      "cited": "The full arguments dictionary can also be validated by passing ``validate`` to :meth:`Parser.parse <webargs.core.Parser.parse>`, :meth:`Parser.use_args <webargs.core.Parser.use_args>`, :meth:`Parser.use_kwargs <webargs.core.Parser.use_kwargs>`.",
+      "stale": false
+    },
+    {
+      "id": "default-json-body",
+      "text": "Unless told otherwise, webargs looks for arguments in the request body as JSON.",
+      "path": "docs/quickstart.rst",
+      "cited": "By default, webargs will search for arguments from the request body as JSON.",
+      "stale": false
+    },
+    {
+      "id": "flask-view-args",
+      "text": "`FlaskParser` can parse values from a request's `view_args`.",
+      "path": "docs/framework_support.rst",
+      "cited": "The `FlaskParser` supports parsing values from a request's ``view_args``.",
+      "stale": false
+    }
+  ]
+}

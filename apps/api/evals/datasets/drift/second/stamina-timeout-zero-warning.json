@@ -1,0 +1,75 @@
+{
+  "id": "stamina-timeout-zero-warning",
+  "source": "https://github.com/hynek/stamina/compare/25.2.0...26.1.0",
+  "license": "MIT, Copyright 2022 Hynek Schlawack and the stamina contributors",
+  "project": "stamina",
+  "old": "25.2.0",
+  "new": "26.1.0",
+  "released": "2026-04-13",
+  "packages": {
+    "old": [
+      "stamina==25.2.0"
+    ],
+    "new": [
+      "stamina==26.1.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [26.1.0](https://github.com/hynek/stamina/compare/25.2.0...26.1.0) - 2026-04-13\n\n### Changed\n\n- Passing `timeout=0` now raises a warning since it counterintuitively disables all retries.\n  If you explicitly want to disable the timeout, use `timeout=None`.\n\n\n### Fixed\n\n- `_compute_backoff()` no longer raises `OverflowError` when the attempt number exceeds 1024 with a float *wait_exp_base*.\n  The exponential result is now clamped to *wait_max* on overflow.\n  [#137](https://github.com/hynek/stamina/issues/137)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "timeout-none",
+      "text": "In `stamina.retry`, `timeout` is the maximum total time for all retries, and `None` means that there is no timeout.",
+      "path": "src/stamina/_core.py",
+      "cited": "Maximum total time for all retries. Can be combined with *attempts*. `None` means *no* timeout.",
+      "stale": false
+    },
+    {
+      "id": "wait-max",
+      "text": "`wait_max` is the maximum backoff time between retries.",
+      "path": "src/stamina/_core.py",
+      "cited": "wait_max: Maximum backoff time between retries at any time.",
+      "stale": false
+    },
+    {
+      "id": "timedelta-arguments",
+      "text": "You can pass `datetime.timedelta` objects to `timeout`, `wait_initial`, `wait_max` and `wait_jitter`.",
+      "path": "docs/tutorial.md",
+      "cited": "Note how you can also pass {class}`datetime.timedelta` objects to *timeout*, *wait_initial*, *wait_max*, and *wait_jitter*.",
+      "stale": false
+    },
+    {
+      "id": "first-backoff",
+      "text": "With the default values, the first backoff is between 0.1 and 1.1 seconds long.",
+      "path": "src/stamina/_core.py",
+      "cited": "Thus, with default values between 0.1 and 1.1 seconds.",
+      "stale": false
+    },
+    {
+      "id": "last-exception",
+      "text": "If all retries fail, the last exception is let through.",
+      "path": "src/stamina/_core.py",
+      "cited": "If all retries fail, the *last* exception is let through.",
+      "stale": false
+    },
+    {
+      "id": "custom-backoff",
+      "text": "A backoff hook can return a number of seconds as a `float` or a `datetime.timedelta`, and this custom backoff overrides the default backoff.",
+      "path": "docs/tutorial.md",
+      "cited": "If you need more control, you can return a {class}`float` of seconds or a {class}`datetime.timedelta` to specify a custom backoff that overrides the default backoff instead of a boolean.",
+      "stale": false
+    },
+    {
+      "id": "testing-mode",
+      "text": "The testing mode of stamina, `stamina.set_testing`, turns off the backoff and limits the retries, by default to a single attempt.",
+      "path": "docs/testing.md",
+      "cited": "For this use-case, *stamina* comes with a dedicated testing mode that turns off backoff and caps retries -- by default to a single attempt: {func}`stamina.set_testing`.",
+      "stale": false
+    }
+  ]
+}

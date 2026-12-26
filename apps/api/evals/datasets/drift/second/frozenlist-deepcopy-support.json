@@ -1,0 +1,82 @@
+{
+  "id": "frozenlist-deepcopy-support",
+  "source": "https://github.com/aio-libs/frozenlist/compare/v1.6.2...v1.7.0",
+  "license": "Apache-2.0, Copyright Nikolay Kim, Andrew Svetlov and the aio-libs contributors",
+  "project": "frozenlist",
+  "old": "v1.6.2",
+  "new": "v1.7.0",
+  "released": "2025-06-09",
+  "packages": {
+    "old": [
+      "frozenlist==1.6.2"
+    ],
+    "new": [
+      "frozenlist==1.7.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.rst",
+      "before": "",
+      "after": "v1.7.0\n======\n\n*(2025-06-09)*\n\n\nFeatures\n--------\n\n- Added deepcopy support to FrozenList -- by :user:`bdraco`.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`659`.\n\n\nPackaging updates and notes for downstreams\n-------------------------------------------\n\n- Fixed an issue where ``frozenlist`` binary wheels would be built with debugging symbols and line tracing enabled, which significantly impacted performance. Line tracing is now disabled by default and can only be enabled explicitly -- by :user:`bdraco`.\n\n  This change ensures that production builds are optimized for performance. Developers who need line tracing for debugging purposes can still enable it by:\n\n  1. Setting the ``FROZENLIST_CYTHON_TRACING`` environment variable\n  2. Using the ``--config-setting=with-cython-tracing=true`` option with pip\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`660`.\n\n- Enabled ``PIP_CONSTRAINT`` environment variable in the build configuration to ensure the pinned Cython version from ``requirements/cython.txt`` is used during wheel builds.\n\n  *Related issues and pull requests on GitHub:*\n  :issue:`661`.\n\n\n----"
+    }
+  ],
+  "facts": [
+    {
+      "id": "two-additional",
+      "text": "`FrozenList` implements all `collections.abc.MutableSequence` methods plus two additional APIs.",
+      "path": "docs/index.rst",
+      "cited": "The list implements all :class:`collections.abc.MutableSequence` methods plus two additional APIs.",
+      "stale": false
+    },
+    {
+      "id": "no-thaw",
+      "text": "A frozen list cannot be thawed again.",
+      "path": "docs/index.rst",
+      "cited": "Freeze the list. There is no way to *thaw* it back.",
+      "stale": false
+    },
+    {
+      "id": "new-not-frozen",
+      "text": "`FrozenList(items)` constructs a new, non-frozen list from an iterable.",
+      "path": "docs/index.rst",
+      "cited": "Construct a new *non-frozen* list from *items* iterable.",
+      "stale": false
+    },
+    {
+      "id": "modify-after-freeze",
+      "text": "A `FrozenList` is mutable until `freeze` is called; after that, list modifications raise `RuntimeError`.",
+      "path": "docs/index.rst",
+      "cited": "The list is *mutable* until :meth:`~frozenlist.FrozenList.freeze` is called, after which list modifications raise :exc:`RuntimeError`.",
+      "stale": false
+    },
+    {
+      "id": "hashable-frozen",
+      "text": "A `FrozenList` instance is hashable only when it is frozen.",
+      "path": "docs/index.rst",
+      "cited": "A :class:`~frozenlist.FrozenList` instance is hashable, but only when frozen.",
+      "stale": false
+    },
+    {
+      "id": "hash-error",
+      "text": "Hashing a `FrozenList` that is not frozen raises a `RuntimeError`.",
+      "path": "docs/index.rst",
+      "cited": "Attempts to hash a non-frozen instance will result in a :exc:`RuntimeError` exception.",
+      "stale": false
+    },
+    {
+      "id": "frozen-property",
+      "text": "`frozen` is a read-only property that is `True` if the list is frozen.",
+      "path": "docs/index.rst",
+      "cited": "A read-only property, ``True`` is the list is *frozen* (modifications are forbidden).",
+      "stale": false
+    },
+    {
+      "id": "dict-key",
+      "text": "A frozen `FrozenList` can be used as a dictionary key.",
+      "path": "README.rst",
+      "cited": ">>> dictionary = {fl: 'Vikings'} # frozen fl can be a dict key",
+      "stale": false
+    }
+  ]
+}

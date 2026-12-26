@@ -1,0 +1,84 @@
+{
+  "id": "textual-ansi-colors-and-input",
+  "source": "https://github.com/Textualize/textual/compare/v0.79.1...v0.80.0",
+  "license": "MIT, Copyright 2021 Will McGugan",
+  "project": "textual",
+  "old": "v0.79.1",
+  "new": "v0.80.0",
+  "released": "2024-09-23",
+  "packages": {
+    "old": [
+      "textual==0.79.1",
+      "rich==13.8.1"
+    ],
+    "new": [
+      "textual==0.80.0",
+      "rich==13.8.1"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [0.80.0] - 2024-09-23\n\n### Added\n\n- Added `MaskedInput` widget https://github.com/Textualize/textual/pull/4783\n- Input validation for floats and integers accept embedded underscores, e.g., \"1_234_567\" is valid. https://github.com/Textualize/textual/pull/4784\n- Support for `\"none\"` value added to `dock`, `hatch` and `split` styles https://github.com/Textualize/textual/pull/4982\n- Support for `\"none\"` added to box and border style properties (e.g `widget.style.border = \"none\"`) https://github.com/Textualize/textual/pull/4982\n- Docstrings added to most style properties https://github.com/Textualize/textual/pull/4982\n- Added `ansi_color` switch to App to permit ANSI (themed) colors https://github.com/Textualize/textual/pull/5000\n- Added `:ansi` pseudo class https://github.com/Textualize/textual/pull/5000\n- Added `-ansi-scrollbar` style to widgets https://github.com/Textualize/textual/pull/5000\n- Added `App.INLINE_PADDING` to define the number of spaces above inline apps https://github.com/Textualize/textual/pull/5000\n- Added `nocolor` psuedoclass when NO_COLOR env var is set- `BINDING_GROUP_TITLE` now defaults to `None` https://github.com/Textualize/textual/pull/5023\n- Added `TreeNode.siblings`, `TreeNode.next_sibling`, `TreeNode.previous_sibling`, `TreeNode.is_collapsed` https://github.com/Textualize/textual/pull/5023\n- Added additional bindings to Tree widget https://github.com/Textualize/textual/pull/5023\n- Added `Tree.center_scroll` https://github.com/Textualize/textual/pull/5023\n- Added `Tree.unselect` https://github.com/Textualize/textual/pull/5023\n\n\n### Changed\n\n- Input validation for integers no longer accepts scientific notation like '1.5e2'; must be castable to int. https://github.com/Textualize/textual/pull/4784\n- Default `scrollbar-size-vertical` changed to `2` in inline styles to match Widget default CSS (unlikely to affect users) https://github.com/Textualize/textual/pull/4982\n- Removed border-right from `Toast` https://github.com/Textualize/textual/pull/4984\n- Some fixes in `RichLog` result in slightly different semantics, see docstrings for details https://github.com/Textualize/textual/pull/4978\n- Changed how scrollbars are rendered (will have no visual effect, but will break snapshot tests) https://github.com/Textualize/textual/pull/5000\n- Added `enabled` switch to filters (mostly used internally) https://github.com/Textualize/textual/pull/5000\n- `BINDING_GROUP_TITLE` now defaults to `None` https://github.com/Textualize/textual/pull/5023\n- Breaking change: Changed how scrollbars are rendered so they work in ansi mode (will break snapshots) https://github.com/Textualize/textual/pull/5023\n\n### Fixed\n\n- Input validation of floats no longer accepts NaN (not a number). https://github.com/Textualize/textual/pull/4784\n- Fixed issues with screenshots by simplifying segments only for snapshot tests https://github.com/Textualize/textual/issues/4929\n- Fixed `RichLog.write` not respecting `width` parameter https://github.com/Textualize/textual/pull/4978\n- Fixed `RichLog` writing at wrong width when `write` occurs before width is known (e.g. in `compose` or `on_mount`) https://github.com/Textualize/textual/pull/4978\n- Fixed `RichLog.write` incorrectly shrinking width to `RichLog.min_width` when `shrink=True` (now shrinks to fit content area instead) https://github.com/Textualize/textual/pull/4978\n- Fixed flicker when setting `dark` reactive on startup https://github.com/Textualize/textual/pull/4989\n- Fixed command palette not sorting search results by their match score https://github.com/Textualize/textual/pull/4994\n- Fixed `DataTable` cached height issue on re-populating the table when using auto-height rows https://github.com/Textualize/textual/pull/4992\n- Fixed inline app output being cleared when `inline_no_clear=True` https://github.com/Textualize/textual/issues/5019"
+    }
+  ],
+  "facts": [
+    {
+      "id": "ansi-never",
+      "text": "Textual does not generate escape sequences for the 16 themeable ANSI colors.",
+      "path": "docs/FAQ.md",
+      "cited": "Textual will not generate escape sequences for the 16 themeable *ANSI* colors.",
+      "stale": null
+    },
+    {
+      "id": "integer-input",
+      "text": "An `Input` with `type` set to `\"integer\"` restricts input to integers.",
+      "path": "docs/widgets/input.md",
+      "cited": "| `\"integer\"` | Restricts input to integers. |",
+      "stale": false
+    },
+    {
+      "id": "type-validator",
+      "text": "If `type` is set to something other than `\"text\"`, the `Input` applies the matching validator.",
+      "path": "docs/widgets/input.md",
+      "cited": "If you set `type` to something other than `\"text\"`, then the `Input` will apply the appropriate [validator](#validating-input).",
+      "stale": false
+    },
+    {
+      "id": "log-end",
+      "text": "`RichLog.write` writes content to the end of the `RichLog`.",
+      "path": "docs/widgets/rich_log.md",
+      "cited": "Call [RichLog.write][textual.widgets.RichLog.write] with a string or [Rich Renderable](https://rich.readthedocs.io/en/latest/protocol.html) to write content to the end of the RichLog.",
+      "stale": false
+    },
+    {
+      "id": "tree-space",
+      "text": "In a `Tree` widget, the space key toggles whether the current item is expanded or collapsed.",
+      "path": "src/textual/widgets/_tree.py",
+      "cited": "| space | Toggle the expand/collapsed space of the current item. |",
+      "stale": false
+    },
+    {
+      "id": "max-length",
+      "text": "Setting `max_length` to a value greater than zero prevents the user from typing more characters into an `Input` once that length is reached.",
+      "path": "docs/widgets/input.md",
+      "cited": "You can limit the length of the input by setting `max_length` to a value greater than zero. This will prevent the user from typing any more characters when the maximum has been reached.",
+      "stale": false
+    },
+    {
+      "id": "valid-empty",
+      "text": "With `valid_empty=True`, empty values bypass all validators of an `Input` and count as valid.",
+      "path": "docs/widgets/input.md",
+      "cited": "If you set `valid_empty=True` then empty values will bypass any validators, and empty values will be considered valid.",
+      "stale": false
+    },
+    {
+      "id": "palette-fuzzy",
+      "text": "The command palette shows commands that contain the typed keys in the same order, not necessarily at the start of the command.",
+      "path": "docs/guide/command_palette.md",
+      "cited": "Commands are looked up via a *fuzzy* search, which means Textual will show commands that match the keys you type in the same order, but not necessarily at the start of the command.",
+      "stale": false
+    }
+  ]
+}

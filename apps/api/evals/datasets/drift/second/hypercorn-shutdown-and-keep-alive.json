@@ -1,0 +1,75 @@
+{
+  "id": "hypercorn-shutdown-and-keep-alive",
+  "source": "https://github.com/pgjones/hypercorn/compare/0.12.0...0.13.0",
+  "license": "MIT, Copyright P G Jones 2018",
+  "project": "hypercorn",
+  "old": "0.12.0",
+  "new": "0.13.0",
+  "released": "2021-12-14",
+  "packages": {
+    "old": [
+      "hypercorn==0.12.0"
+    ],
+    "new": [
+      "hypercorn==0.13.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "0.13.0 2021-12-14\n-----------------\n\n* Bugfix eof and keep alive handling.\n* Bugfix Handle SSLErrors when reading.\n* Support websocket close reasons.\n* Improve the graceful shutdown, such that it works as expected.\n* Support a keyfile password argument.\n* Change the logging level to warning for lifespan not supported.\n* Shutdown the default executor.\n* Support additional headers for WS accept response."
+    }
+  ],
+  "facts": [
+    {
+      "id": "shutdown-trigger",
+      "text": "If the shutdown_trigger given to serve returns, Hypercorn starts a graceful shutdown.",
+      "path": "docs/how_to_guides/api_usage.rst",
+      "cited": "To shutdown the app the ``serve`` function takes an additional ``shutdown_trigger`` argument that will be awaited by Hypercorn. If the ``shutdown_trigger`` returns it will trigger a graceful shutdown.",
+      "stale": false
+    },
+    {
+      "id": "half-closed-client",
+      "text": "If the client sends an EOF, Hypercorn expects no further messages from it but still allows messages to be sent to the client.",
+      "path": "docs/discussion/closing.rst",
+      "cited": "If sent by the client Hypercorn will not expect any further messages, but will allow messages to be sent to the client.",
+      "stale": false
+    },
+    {
+      "id": "keep-alive-timeout",
+      "text": "The keep alive timeout ends only connections that are inactive before a request, or after a response and before the next request.",
+      "path": "docs/discussion/dos_mitigations.rst",
+      "cited": "So this will only timeout connections inactive before a request, or after a response and before the next request.",
+      "stale": null
+    },
+    {
+      "id": "busy-not-inactive",
+      "text": "A connection is not considered inactive while its request is being processed.",
+      "path": "docs/discussion/dos_mitigations.rst",
+      "cited": "Connections are not considered inactive whilst the request is being processed.",
+      "stale": false
+    },
+    {
+      "id": "multiple-binds",
+      "text": "Hypercorn can bind to multiple addresses and serve on all of them at the same time.",
+      "path": "docs/how_to_guides/binds.rst",
+      "cited": "Hypercorn supports binding to multiple addresses and serving on all of them at the same time.",
+      "stale": false
+    },
+    {
+      "id": "https-redirect",
+      "text": "HTTPToHTTPSRedirectMiddleware with host=\"example.com\" redirects HTTP requests to https://example.com.",
+      "path": "docs/how_to_guides/http_https_redirect.rst",
+      "cited": "If you want to redirect users from ``http://example.com`` to ``https://example.com`` the host should be ``example.com`` as in the example below,",
+      "stale": false
+    },
+    {
+      "id": "send-after-disconnect",
+      "text": "If the ASGI application sends messages after the server has sent it the disconnect message, Hypercorn does not raise an error and ignores them.",
+      "path": "docs/discussion/closing.rst",
+      "cited": "I've chosen to allow ASGI applications to continue to send messages to the server after the connection has closed and after the server has sent a disconnect message. Specifically Hypercorn will not error and instead no-op on receipt.",
+      "stale": false
+    }
+  ]
+}

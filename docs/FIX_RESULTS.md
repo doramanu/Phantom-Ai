@@ -68,7 +68,7 @@ and no bad one. But the idea comes from these cases, so they cannot prove it.
 The second try wrote 3 texts. Two are good. The third is for a **false alarm**: it would have
 removed a paragraph that was still right, without a warning. **By rule 3 it is taken out**, and
 no third version is tried on the same cases. The code of both versions is in the commits
-`f4b1aa2` (section first) and `7c266e1` (section as the second try).
+`1a44361` (section first) and `a096689` (section as the second try).
 
 ## What the app does, and how well
 

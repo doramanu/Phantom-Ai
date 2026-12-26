@@ -1,0 +1,90 @@
+{
+  "id": "uvicorn-websockets-default",
+  "source": "https://github.com/Kludex/uvicorn/compare/0.49.0...0.50.0",
+  "license": "BSD-3-Clause, Copyright 2017-present Encode OSS Ltd",
+  "project": "uvicorn",
+  "old": "0.49.0",
+  "new": "0.50.0",
+  "released": "2026-07-04",
+  "packages": {
+    "old": [
+      "uvicorn==0.49.0",
+      "click==8.1.8",
+      "h11==0.16.0",
+      "websockets==15.0.1",
+      "wsproto==1.2.0"
+    ],
+    "new": [
+      "uvicorn==0.50.0",
+      "click==8.1.8",
+      "h11==0.16.0",
+      "websockets==15.0.1",
+      "wsproto==1.2.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## 0.50.0 (July 4, 2026)\n\nIf you use WebSockets, note that `--ws auto` now picks the `websockets-sansio` implementation. You shouldn't need it, but you can pin `--ws websockets` to get the deprecated legacy one back.\n\n### Changed\n\n* Exit with the dedicated code 3 on any startup failure: app loading, socket bind and lifespan startup errors previously exited with a mix of 0, 1 and 3 (#3001)\n* Stop the multiprocess supervisor when a worker exits with code 3 instead of restarting it forever (#3001)\n* Default `--ws auto` to `websockets-sansio` when websockets is installed (#2985)\n* Skip the eager app import in the parent process with `--reload` or `--workers`, fixing a memory regression introduced in 0.47.0 (#3012)\n* Build a fresh `asgi` scope dict per request (#2977)\n* Cache the `asgi` scope sub-dict per connection (#2976)\n* Avoid copying single-frame WebSocket payloads in `websockets-sansio` (#2983)\n* Memoize trusted host checks in `ProxyHeadersMiddleware` (#2970)\n* Replace `click.style` with an internal ANSI style helper (#2981)\n\n### Deprecated\n\n* Deprecate the legacy `websockets` implementation; use `websockets-sansio` or `wsproto` instead (#2985)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "ws-default-implementation",
+      "text": "If `websockets` is installed, Uvicorn by default uses its `websockets` protocol implementation, not `websockets-sansio` or `wsproto`.",
+      "path": "docs/concepts/websockets.md",
+      "cited": "This implementation uses the [`websockets`](https://websockets.readthedocs.io/) package as dependency. By default, if you have `websockets` installed, Uvicorn will use this protocol.",
+      "stale": true
+    },
+    {
+      "id": "ws-default-package",
+      "text": "When the `websockets` package is installed, Uvicorn uses it by default to handle WebSockets.",
+      "path": "docs/installation.md",
+      "cited": "When `websockets` is installed, Uvicorn will use it by default for WebSocket handling.",
+      "stale": false
+    },
+    {
+      "id": "no-date-header-websockets",
+      "text": "The `--no-date-header` flag has no effect on the `websockets` implementation.",
+      "path": "docs/settings.md",
+      "cited": "The `--no-date-header` flag doesn't have effect on the `websockets` implementation.",
+      "stale": false
+    },
+    {
+      "id": "dead-worker-restarted",
+      "text": "Uvicorn's default process manager watches its child processes and automatically restarts one that dies unexpectedly.",
+      "path": "docs/deployment/index.md",
+      "cited": "The default process manager monitors the status of child processes and automatically restarts child processes that die unexpectedly.",
+      "stale": false
+    },
+    {
+      "id": "lifespan-per-worker",
+      "text": "With multiple workers, each worker runs the lifespan on its own.",
+      "path": "docs/concepts/lifespan.md",
+      "cited": "If you have multiple workers, each worker will execute the lifespan independently.",
+      "stale": false
+    },
+    {
+      "id": "import-string-needed",
+      "text": "Passing the application instance itself to `uvicorn.run` does not work together with `workers=NUM` or `reload=True`.",
+      "path": "docs/deployment/index.md",
+      "cited": "However, this style only works if you are not using multiprocessing (`workers=NUM`) or reloading (`reload=True`), so we recommend using the import string style.",
+      "stale": false
+    },
+    {
+      "id": "proxy-client-port",
+      "text": "When `ProxyHeadersMiddleware` obtains a trusted client value, it sets the client's port to `0`.",
+      "path": "docs/deployment/index.md",
+      "cited": "Currently if the `ProxyHeadersMiddleware` is able to retrieve a trusted client value then the client's port will be set to `0`.",
+      "stale": false
+    },
+    {
+      "id": "proxy-repeated-headers",
+      "text": "Repeated `X-Forwarded-For` fields are combined in order, while for repeated `X-Forwarded-Proto` fields the last one is used.",
+      "path": "docs/deployment/index.md",
+      "cited": "Repeated `X-Forwarded-For` fields are combined in order (as the equivalent comma-separated list, [RFC 9110, 5.3](https://www.rfc-editor.org/rfc/rfc9110#section-5.3)), while for `X-Forwarded-Proto` the last field is used.",
+      "stale": false
+    }
+  ]
+}

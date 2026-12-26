@@ -1,0 +1,77 @@
+{
+  "id": "respx-call-response",
+  "source": "https://github.com/lundberg/respx/compare/0.19.3...0.20.0",
+  "license": "BSD-3-Clause, Copyright 2019 5 Monkeys Agency AB",
+  "project": "respx",
+  "old": "0.19.3",
+  "new": "0.20.0",
+  "released": "2022-09-16",
+  "packages": {
+    "old": [
+      "respx==0.19.3",
+      "httpx==0.23.0"
+    ],
+    "new": [
+      "respx==0.20.0",
+      "httpx==0.23.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [0.20.0] - 2022-09-16\n\n### Changed\n\n- Type `Router.__getitem__` to not return optional routes, thanks @flaeppe (#216)\n- Change `Call.response` to raise instead of returning optional response (#217)\n- Change `CallList.last` to raise instead of return optional call (#217)\n- Type `M()` to not return optional pattern, by introducing a `Noop` pattern (#217)\n- Type `Route.pattern` to not be optional (#217)\n\n### Fixed\n\n- Correct type hints for side effects (#217)\n\n### Added\n\n- Runs `mypy` on both tests and respx (#217)\n- Added nox test session for python 3.11 (#217)\n- Added `Call.has_response` helper, now that `.response` raises (#217)"
+    }
+  ],
+  "facts": [
+    {
+      "id": "call-history",
+      "text": "respx.calls contains the captured calls as named tuples of request and response.",
+      "path": "docs/guide.md",
+      "cited": "The `respx` API includes a `.calls` object, containing captured (`request`, `response`) named tuples and MagicMock's *bells and whistles*, i.e. `call_count`, `assert_called` etc.",
+      "stale": false
+    },
+    {
+      "id": "call-unpacking",
+      "text": "A matched and mocked call from the call history can be unpacked into its request and its response, or you can access its request or response directly.",
+      "path": "docs/guide.md",
+      "cited": "A matched and mocked `Call` can be retrieved from call history, by either unpacking... ``` python request, response = respx.calls.last request, response = respx.calls[-2]  # by call order ``` ...or by accessing `request` or `response` directly...",
+      "stale": false
+    },
+    {
+      "id": "m-combines",
+      "text": "M() creates a reusable pattern and combines several arguments with the AND operator.",
+      "path": "docs/api.md",
+      "cited": "Creates a reusable pattern, combining multiple arguments using the [AND](#and) operator.",
+      "stale": false
+    },
+    {
+      "id": "named-routes",
+      "text": "A named route of a reusable router can be accessed directly as my_mock_router[<route name>].",
+      "path": "docs/guide.md",
+      "cited": "Named routes in a *reusable router* can be directly accessed via `my_mock_router[<route name>]`",
+      "stale": false
+    },
+    {
+      "id": "auto-mock",
+      "text": "If assert_all_mocked is disabled, all requests that match no route are mocked automatically with status code 200.",
+      "path": "docs/guide.md",
+      "cited": "If *disabled*, all non-routed requests will be auto-mocked with status code `200`.",
+      "stale": false
+    },
+    {
+      "id": "iterable-effect",
+      "text": "If a route's side effect is an iterable, each repeated request gets the next response returned, or exception raised, from it.",
+      "path": "docs/guide.md",
+      "cited": "If the side effect is an *iterable*, each repeated request will get the *next* [Response](api.md#response) returned, or [exception](#exceptions) raised, from the iterable.",
+      "stale": false
+    },
+    {
+      "id": "reset-history",
+      "text": "respx.reset() resets the call history during a test case.",
+      "path": "docs/guide.md",
+      "cited": "To manually *reset* call stats during a test case, use `respx.reset()` or `<your_router>.reset()`.",
+      "stale": false
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "quart-sessions-limits-run",
+  "source": "https://github.com/pallets/quart/compare/0.20.0...0.21.0",
+  "license": "MIT, Copyright 2017 Pallets",
+  "project": "quart",
+  "old": "0.20.0",
+  "new": "0.21.0",
+  "released": "2026-07-23",
+  "packages": {
+    "old": [
+      "quart==0.20.0"
+    ],
+    "new": [
+      "quart==0.21.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGES.md",
+      "before": "",
+      "after": "## Version 0.21.0\n\nReleased 2026-07-23\n\n- Support 3.14 and drop 3.10 and 3.9\n- Fix non-port-needing URI schemes with app run.\n- Fix propagating exceptions.\n- Add --debug/--no-debug flag for quart run.\n- Base Quart's default_config on Flask's\n- Remove invalid uses of AnyStr.\n- Improve file type hints.\n- Flask backport: Fix signing key selection order when key rotation is enabled\n  via ``SECRET_KEY_FALLBACKS``.\n  <https://github.com/pallets/flask/security/advisories/GHSA-4grg-w6v8-c28g>\n- Support partitioned cookies\n- Don't apply max_form_parts to non-multipart forms"
+    }
+  ],
+  "facts": [
+    {
+      "id": "run-command-options",
+      "text": "The quart run command has --host and --port options for where the app is served, and --certfile and --keyfile options for the SSL certificates to use.",
+      "path": "docs/how_to_guides/developing.rst",
+      "cited": "The ``quart run`` command comes with ``--host``, and ``--port`` to specify where the app is served, and ``--certfile`` and ``--keyfile`` to specify the SSL certificates to use.",
+      "stale": false
+    },
+    {
+      "id": "session-plain-signed",
+      "text": "Secure Cookie Sessions store the session information in the cookie in plain text, with a signature that ensures the client does not alter it.",
+      "path": "docs/how_to_guides/session_storage.rst",
+      "cited": "Secure Cookie Sessions store the session information on the Cookie in plain text with a signature to ensure that the information is not altered by the client.",
+      "stale": false
+    },
+    {
+      "id": "content-length-default",
+      "text": "The default value of MAX_CONTENT_LENGTH is 16 MB.",
+      "path": "docs/discussion/dos_mitigations.rst",
+      "cited": "The default value for MAX_CONTENT_LENGTH is 16 MB, which is chosen as it is the limit discussed in the Flask documentation.",
+      "stale": false
+    },
+    {
+      "id": "uncaught-gives-500",
+      "text": "By default an uncaught exception in a route handler becomes a 500 internal server error response.",
+      "path": "src/quart/app.py",
+      "cited": "Handle an uncaught exception. By default this switches the error response to a 500 internal server error.",
+      "stale": false
+    },
+    {
+      "id": "too-large-413",
+      "text": "A request with a body larger than MAX_CONTENT_LENGTH triggers a 413 Request Entity Too Large response.",
+      "path": "docs/discussion/dos_mitigations.rst",
+      "cited": "Any request with a body larger than this limit will trigger a Request Entity Too Large, 413, response.",
+      "stale": false
+    },
+    {
+      "id": "body-timeout-408",
+      "text": "If the request body is not completely received within BODY_TIMEOUT seconds, Quart responds with 408 RequestTimeout.",
+      "path": "docs/discussion/dos_mitigations.rst",
+      "cited": "If the body is needed, then the application config['BODY_TIMEOUT'] defines the number of seconds to wait for the body to be completely received. If the timeout is exhausted Quart would respond with RequestTimeout, 408.",
+      "stale": false
+    },
+    {
+      "id": "session-not-permanent",
+      "text": "By default the session cookies are not permanent, and session.permanent must be True when the session is modified to get permanent cookies.",
+      "path": "docs/how_to_guides/session_storage.rst",
+      "cited": "The cookies used by default are not set to be permanent (deleted when the browser's session ends) to have permanent cookies ``session.permanent`` must be ``True`` when the session is modified.",
+      "stale": false
+    },
+    {
+      "id": "env-prefix",
+      "text": "Config.from_prefixed_env loads only the environment variables that start with the prefix, which is QUART_ by default.",
+      "path": "docs/how_to_guides/configuration.rst",
+      "cited": "Only environment variables starting with the prefix, default ``QUART_`` will be loaded.",
+      "stale": false
+    }
+  ]
+}

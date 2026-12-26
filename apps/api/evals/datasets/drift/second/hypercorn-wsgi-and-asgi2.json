@@ -1,0 +1,92 @@
+{
+  "id": "hypercorn-wsgi-and-asgi2",
+  "source": "https://github.com/pgjones/hypercorn/compare/0.13.2...0.14.0",
+  "license": "MIT, Copyright P G Jones 2018",
+  "project": "hypercorn",
+  "old": "0.13.2",
+  "new": "0.14.0",
+  "released": "2022-08-29",
+  "packages": {
+    "old": [
+      "hypercorn==0.13.2"
+    ],
+    "new": [
+      "hypercorn==0.14.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.rst",
+      "before": "",
+      "after": "0.14.0 2022-08-29\n-----------------\n\n* Bugfix only recycle a HTTP/1.1 connection if client is DONE.\n* Bugfix uvloop may raise a RuntimeError.\n* Bugfix ensure 100ms sleep between Windows workers starting.\n* Bugfix ensure lifespan shutdowns occur.\n* Bugfix close idle Keep-Alive connections on graceful exit.\n* Bugfix don't suppress 412 bodies.\n* Bugfix don't idle close upgrade requests.\n* Allow control over date header addition.\n* Allow for logging configuration to be loaded from JSON or TOML\n  files.\n* Preserve response headers casing for HTTP/1.\n* Support the early hint ASGI-extension.\n* Alter the process and reloading system such that it should work\n  correctly in all configurations.\n* Directly support serving WSGI applications (and drop support for\n  ASGI-2, now ASGI-3 only)."
+    },
+    {
+      "path": "docs/how_to_guides/wsgi_apps.rst",
+      "before": "Hypercorn directly serves ASGI applications, but it can be used to\nserve WSGI applications by using ``AsyncioWSGIMiddleware`` or\n``TrioWSGIMiddleware`` middleware. To do so simply wrap the WSGI\napp with the appropriate middleware for the hypercorn worker,",
+      "after": "If a WSGI application is being combined with ASGI middleware it is\nbest to use either ``AsyncioWSGIMiddleware`` or ``TrioWSGIMiddleware``\nmiddleware. To do so simply wrap the WSGI app with the appropriate\nmiddleware for the hypercorn worker,"
+    },
+    {
+      "path": "docs/how_to_guides/wsgi_apps.rst",
+      "before": "As the request body is stored in memory before being processed it is\nimportant to limit the max size. Both the ``AsyncioWSGIMiddleware``\nand ``TrioWSGIMiddleware`` have a default max size that can be\nconfigured,",
+      "after": "As the request body is stored in memory before being processed it is\nimportant to limit the max size. This is configured by the\n``wsgi_max_body_size`` configuration attribute."
+    }
+  ],
+  "facts": [
+    {
+      "id": "asgi2-supported",
+      "text": "Hypercorn supports the ASGI/2 specification.",
+      "path": "README.rst",
+      "cited": "Hypercorn supports HTTP/1, HTTP/2, WebSockets (over HTTP/1 and HTTP/2), ASGI/2, and ASGI/3 specifications.",
+      "stale": true
+    },
+    {
+      "id": "wsgi-middleware",
+      "text": "Hypercorn can serve a WSGI application that is wrapped in AsyncioWSGIMiddleware.",
+      "path": "docs/how_to_guides/wsgi_apps.rst",
+      "cited": "Hypercorn directly serves ASGI applications, but it can be used to serve WSGI applications by using ``AsyncioWSGIMiddleware`` or ``TrioWSGIMiddleware`` middleware.",
+      "stale": false
+    },
+    {
+      "id": "wsgi-response-stored",
+      "text": "With the WSGI middleware, the full response from the WSGI app is stored in memory before it is sent, so the app cannot stream a response.",
+      "path": "docs/how_to_guides/wsgi_apps.rst",
+      "cited": "The full response from the WSGI app will be stored in memory before being sent. This prevents the WSGI app from streaming a response.",
+      "stale": false
+    },
+    {
+      "id": "logconfig-file",
+      "text": "The logconfig setting takes a Python logging configuration file.",
+      "path": "docs/how_to_guides/configuring.rst",
+      "cited": "logconfig                  ``--log-config``              A Python logging configuration file.",
+      "stale": false
+    },
+    {
+      "id": "server-names-404",
+      "text": "If server_names is set, requests with a host value that is not in the list are answered with a 404.",
+      "path": "docs/how_to_guides/server_names.rst",
+      "cited": "Any requests that have a host value not in this list will be responded to with a 404.",
+      "stale": false
+    },
+    {
+      "id": "shutdown-trigger",
+      "text": "If the shutdown_trigger given to serve returns, Hypercorn starts a graceful shutdown.",
+      "path": "docs/how_to_guides/api_usage.rst",
+      "cited": "To shutdown the app the ``serve`` function takes an additional ``shutdown_trigger`` argument that will be awaited by Hypercorn. If the ``shutdown_trigger`` returns it will trigger a graceful shutdown.",
+      "stale": false
+    },
+    {
+      "id": "wsgi-max-body",
+      "text": "AsyncioWSGIMiddleware has a default maximum request body size, which can be configured with max_body_size.",
+      "path": "docs/how_to_guides/wsgi_apps.rst",
+      "cited": "Both the ``AsyncioWSGIMiddleware`` and ``TrioWSGIMiddleware`` have a default max size that can be configured,",
+      "stale": false
+    },
+    {
+      "id": "dispatcher-order",
+      "text": "DispatcherMiddleware checks the root paths in the order of the dictionary, so /a must come after /a/b or it will match everything first.",
+      "path": "docs/how_to_guides/dispatch_apps.rst",
+      "cited": "The order of entry in this dictionary is important, as the root paths will be checked in this order. Hence it is important to add ``/a/b`` before ``/a`` or the latter will match everything first.",
+      "stale": false
+    }
+  ]
+}

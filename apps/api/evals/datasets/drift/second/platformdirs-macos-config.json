@@ -1,0 +1,85 @@
+{
+  "id": "platformdirs-macos-config",
+  "source": "https://github.com/tox-dev/platformdirs/compare/2.6.2...3.0.0",
+  "license": "MIT, Copyright 2010-202x The platformdirs developers",
+  "project": "platformdirs",
+  "old": "2.6.2",
+  "new": "3.0.0",
+  "released": "2023-02-06",
+  "packages": {
+    "old": [
+      "platformdirs==2.6.2"
+    ],
+    "new": [
+      "platformdirs==3.0.0"
+    ]
+  },
+  "changes": [
+    {
+      "path": "docs/changelog.rst",
+      "before": "",
+      "after": "3.0.0 (2023-02-06)\n********************\n\n.. _release-3-0-0-fixed:\n\nFixed\n=====\n\n- Point macOS :func:`~platformdirs.user_config_dir` and :func:`~platformdirs.site_config_dir` at ``*/Library/Application\n  Support`` to mirror the data dirs, and drop the trailing slash from :func:`~platformdirs.user_config_dir` and\n  :func:`~platformdirs.user_data_dir`. :pr:`137` - by :user:`ThomasWaldmann` and :user:`gaborbernat`.\n\n.. _release-2-6-2:\n\n********************"
+    },
+    {
+      "path": "src/platformdirs/macos.py",
+      "before": "    @property\n    def user_config_dir(self) -> str:\n        \"\"\":return: config directory tied to the user, e.g. ``~/Library/Preferences/$appname/$version``\"\"\"\n        return self._append_app_name_and_version(os.path.expanduser(\"~/Library/Preferences/\"))",
+      "after": "    @property\n    def user_config_dir(self) -> str:\n        \"\"\":return: config directory tied to the user, same as `user_data_dir`\"\"\"\n        return self.user_data_dir"
+    },
+    {
+      "path": "src/platformdirs/macos.py",
+      "before": "    @property\n    def site_config_dir(self) -> str:\n        \"\"\":return: config directory shared by the users, e.g. ``/Library/Preferences/$appname``\"\"\"\n        return self._append_app_name_and_version(\"/Library/Preferences\")",
+      "after": "    @property\n    def site_config_dir(self) -> str:\n        \"\"\":return: config directory shared by the users, same as `site_data_dir`\"\"\"\n        return self.site_data_dir"
+    }
+  ],
+  "facts": [
+    {
+      "id": "mac-user-config",
+      "text": "On macOS, user_config_dir is ~/Library/Preferences followed by the app name and the version.",
+      "path": "src/platformdirs/macos.py",
+      "cited": ":return: config directory tied to the user, e.g. ``~/Library/Preferences/$appname/$version``",
+      "stale": true
+    },
+    {
+      "id": "mac-site-config",
+      "text": "On macOS, the config directory shared by the users is /Library/Preferences followed by the app name.",
+      "path": "src/platformdirs/macos.py",
+      "cited": ":return: config directory shared by the users, e.g. ``/Library/Preferences/$appname``",
+      "stale": true
+    },
+    {
+      "id": "mac-user-data",
+      "text": "On macOS, user_data_dir is ~/Library/Application Support followed by the app name and the version.",
+      "path": "src/platformdirs/macos.py",
+      "cited": ":return: data directory tied to the user, e.g. ``~/Library/Application Support/$appname/$version``",
+      "stale": false
+    },
+    {
+      "id": "mac-state-is-data",
+      "text": "On macOS, user_state_dir is the same directory as user_data_dir.",
+      "path": "src/platformdirs/macos.py",
+      "cited": ":return: state directory tied to the user, same as `user_data_dir`",
+      "stale": false
+    },
+    {
+      "id": "mac-user-cache",
+      "text": "On macOS, user_cache_dir is ~/Library/Caches followed by the app name and the version.",
+      "path": "src/platformdirs/macos.py",
+      "cited": ":return: cache directory tied to the user, e.g. ``~/Library/Caches/$appname/$version``",
+      "stale": false
+    },
+    {
+      "id": "version-isolation",
+      "text": "Passing a version to PlatformDirs gives directories that are separate for each version of the app, so that several versions can be used side by side.",
+      "path": "README.rst",
+      "cited": "If you have multiple versions of your app in use that you want to be\nable to run side-by-side, then you may want version-isolation for these\ndirs::",
+      "stale": false
+    },
+    {
+      "id": "unix-config",
+      "text": "On Linux and other Unix systems, user_config_dir is ~/.config followed by the app name and the version, or the same below XDG_CONFIG_HOME when that is set.",
+      "path": "src/platformdirs/unix.py",
+      "cited": ":return: config directory tied to the user, e.g. ``~/.config/$appname/$version`` or\n         ``$XDG_CONFIG_HOME/$appname/$version``",
+      "stale": false
+    }
+  ]
+}

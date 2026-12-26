@@ -1,0 +1,89 @@
+{
+  "id": "svcs-factory-gets-container",
+  "source": "https://github.com/hynek/svcs/compare/23.6.0...23.7.0",
+  "license": "MIT, Copyright 2023 Hynek Schlawack",
+  "project": "svcs",
+  "old": "23.6.0",
+  "new": "23.7.0",
+  "released": "2023-08-02",
+  "packages": {
+    "old": [
+      "svcs==23.6.0",
+      "flask==2.3.2"
+    ],
+    "new": [
+      "svcs==23.7.0",
+      "flask==2.3.2"
+    ]
+  },
+  "changes": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "",
+      "after": "## [23.7.0](https://github.com/hynek/svcs/compare/23.6.0...23.7.0) - 2023-08-02\n\n### Added\n\n- Factories now may take a parameter called `svcs_container` or that is annotated to be `svcs.Container`.\n  In this case the factory will receive the current container as a first positional argument.\n  This allows for recursive factories without global state.\n  [#10](https://github.com/hynek/svcs/pull/10)"
+    },
+    {
+      "path": "README.md",
+      "before": "- puts the registry into `app.config[\"svcs_registry\"]`,\n- unifies the putting and caching of services on the `g` object by putting a container into `g.svcs_container`,\n- transparently retrieves them from there for you,\n- and installs a [`teardown_appcontext()`](http://flask.pocoo.org/docs/latest/api#flask.Flask.teardown_appcontext) handler that calls `close()` on the container when a request is done.",
+      "after": "- puts the registry into `app.config[\"svcs_registry\"]`,\n- unifies the caching of services on the `g` object by putting a container into `g.svcs_container`,\n- transparently retrieves them from there for you,\n- and installs a [`teardown_appcontext()`](http://flask.pocoo.org/docs/latest/api#flask.Flask.teardown_appcontext) handler that calls `close()` on the container when a request is done."
+    }
+  ],
+  "facts": [
+    {
+      "id": "factory-or-value",
+      "text": "A svcs registry accepts both factory callables and values.",
+      "path": "README.md",
+      "cited": "It is possible to register either factory callables or values:",
+      "stale": false
+    },
+    {
+      "id": "svcs-within-factories",
+      "text": "A factory registered with svcs.flask.register_factory() can itself get another service with svcs.flask.get().",
+      "path": "README.md",
+      "cited": "# You also use svcs WITHIN factories:",
+      "stale": false
+    },
+    {
+      "id": "any-return-value",
+      "text": "Registered values and the return values of factories do not have to be instances of the type they are registered for, but the types must be hashable.",
+      "path": "README.md",
+      "cited": "The values and return values of the factories don't have to be actual instances of the type they're registered for. But the types must be *hashable* because they're used as keys in a lookup dictionary.",
+      "stale": false
+    },
+    {
+      "id": "generator-factory",
+      "text": "When a factory is a generator that yields the instance, the container finishes that generator when container.close() is called.",
+      "path": "README.md",
+      "cited": "If a factory is a [generator](https://docs.python.org/3/tutorial/classes.html#generators) and *yields* the instance instead of returning it, the generator will be remembered by the container. At the end, you run `container.close()` and all generators will be finished (i.e. called `next(factory)` again).",
+      "stale": false
+    },
+    {
+      "id": "same-instance",
+      "text": "Calling get() again on the same container returns the same instance.",
+      "path": "README.md",
+      "cited": "# Calling get() again returns the SAME UUID instance!",
+      "stale": false
+    },
+    {
+      "id": "registry-close-failure",
+      "text": "If a callback that was registered for the closing of the registry fails, this is logged at warning level but otherwise ignored.",
+      "path": "README.md",
+      "cited": "If this callback fails, it's logged at warning level but otherwise ignored.",
+      "stale": false
+    },
+    {
+      "id": "aping-with-sync",
+      "text": "aping() also works with services that are not asynchronous.",
+      "path": "README.md",
+      "cited": "`aping()` works with sync resources too, so you can use it universally in async code.",
+      "stale": false
+    },
+    {
+      "id": "flask-storage",
+      "text": "The Flask integration of svcs puts the registry into app.config[\"svcs_registry\"] and a container into g.svcs_container.",
+      "path": "README.md",
+      "cited": "- puts the registry into `app.config[\"svcs_registry\"]`, - unifies the putting and caching of services on the `g` object by putting a container into `g.svcs_container`,",
+      "stale": false
+    }
+  ]
+}
