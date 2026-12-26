@@ -47,6 +47,7 @@ export function FixBox({
   approve,
   reject,
   readBack,
+  dismiss,
 }: {
   fix?: Fix;
   repos: string[];
@@ -58,6 +59,8 @@ export function FixBox({
   approve: (fix: Fix, repo: string, path: string) => void;
   reject: (fix: Fix) => void;
   readBack: (fix: Fix) => void;
+  /** The user says that the alarm was false. */
+  dismiss: () => void;
 }) {
   // Where the guide was fetched from, if it was and Phantom may write there.
   const home = repos.find((r) => r.toLowerCase() === source?.repo.toLowerCase());
@@ -73,6 +76,11 @@ export function FixBox({
     await suggest();
     setStarting(false);
   };
+  const falseAlarm = (
+    <button onClick={dismiss} disabled={busy} className={button.text}>
+      False alarm
+    </button>
+  );
   const row = "flex flex-wrap items-center gap-x-4 gap-y-3 border-t pt-6";
 
   if (fix?.status === "writing") {
@@ -106,6 +114,7 @@ export function FixBox({
               {starting ? "Starting..." : "Write another correction"}
             </button>
           )}
+          {arrived === "closed" && falseAlarm}
         </div>
       </div>
     );
@@ -116,6 +125,7 @@ export function FixBox({
         <button onClick={write} disabled={busy} className={button.soft}>
           {starting ? "Starting..." : fix ? "Write another correction" : "Write a correction"}
         </button>
+        {falseAlarm}
         {fix?.status === "failed" && <span className="text-sm text-unsure">{fix.note}.</span>}
       </div>
     );
@@ -198,8 +208,9 @@ export function FixBox({
           {starting ? "Starting..." : "Write it again"}
         </button>
         <button onClick={() => reject(fix)} disabled={busy || opening} className={button.text}>
-          Reject
+          Reject the text
         </button>
+        {!opening && falseAlarm}
       </div>
     </div>
   );

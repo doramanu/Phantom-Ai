@@ -41,6 +41,7 @@ type Result = {
   verdict: "wrong" | "unsure" | "true";
   quote: string | null;
   reason: string | null;
+  dismissed_at: string | null; // the user said that this alarm was false
   statements: { content: string; cited: string; page: number | null };
 };
 
@@ -186,11 +187,11 @@ function Results({
     };
   }, [load, working]);
 
-  const test = async (action: string, body?: object) => {
+  const test = async (action: string, body?: object, method = "POST") => {
     setBusy(true);
     try {
       await call(`${path}/${action}`, {
-        method: "POST",
+        method,
         headers: { "Content-Type": "application/json" },
         body: body && JSON.stringify(body),
       });
@@ -210,7 +211,12 @@ function Results({
   const results = details.results.toSorted(
     (a, b) => (place.get(a.statement_id) ?? 0) - (place.get(b.statement_id) ?? 0)
   );
-  const number = (verdict: string) => results.filter((r) => r.verdict === verdict).length;
+  const dismissed = results.filter((r) => r.dismissed_at);
+  const group = (verdict: string) =>
+    results.filter((r) => r.verdict === verdict && !r.dismissed_at);
+  const number = (verdict: string) => group(verdict).length;
+  const judge = (id: string, dismissed: boolean) =>
+    test(`alarms/${id}`, { dismissed }, "PUT");
   const [wrong, unsure] = [number("wrong"), number("unsure")];
   const headline = checking
     ? `${results.length} checked so far...`
@@ -218,7 +224,9 @@ function Results({
       ? `${many(wrong, "statement")} ${wrong === 1 ? "is" : "are"} wrong now${unsure ? `, and ${unsure} may be` : ""}.`
       : unsure > 0
         ? `${many(unsure, "statement")} may be wrong.`
-        : "No problem found.";
+        : dismissed.length > 0
+          ? "No open problem."
+          : "No problem found.";
   return (
     <div className="space-y-10">
       <header className="space-y-5">
@@ -234,7 +242,7 @@ function Results({
         <GuideLine
           marks={results.map((r) => ({
             id: r.statement_id,
-            verdict: r.verdict,
+            verdict: r.dismissed_at ? "true" : r.verdict,
             label: r.statements.content,
           }))}
         />
@@ -255,7 +263,7 @@ function Results({
         />
       )}
       {GROUPS.map(({ verdict, title, help, color }) => {
-        const found = results.filter((r) => r.verdict === verdict);
+        const found = group(verdict);
         if (found.length === 0) return null;
         if (verdict === "true") {
           return (
@@ -325,6 +333,7 @@ function Results({
                         }
                         reject={(fix) => test(`fixes/${fix.id}/reject`)}
                         readBack={(fix) => test(`fixes/${fix.id}/read-back`)}
+                        dismiss={() => judge(id, true)}
                       />
                     )}
                   </Alarm>
@@ -334,6 +343,38 @@ function Results({
           </section>
         );
       })}
+      {dismissed.length > 0 && (
+        <section className="space-y-4">
+          <div>
+            <h3 className="font-medium">
+              False alarms <span className="text-muted-foreground">{dismissed.length}</span>
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              You said that these are still right. Phantom does not ask about them again in this
+              check.
+            </p>
+          </div>
+          <ul className="divide-y pane px-6 sm:px-8">
+            {dismissed.map((r) => (
+              <li
+                key={r.statement_id}
+                className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 text-sm"
+              >
+                <p className="min-w-0 flex-1 basis-60 break-words">
+                  <Sentence>{r.statements.content}</Sentence>
+                </p>
+                <button
+                  onClick={() => judge(r.statement_id, false)}
+                  disabled={busy}
+                  className={button.text}
+                >
+                  Undo
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }
