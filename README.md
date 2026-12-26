@@ -220,7 +220,7 @@ approve, change or publish anything. What it reads goes to the AI model that the
 ```bash
 cd apps/api && uv run pytest && uv run ruff check .     # about 1,000 tests, no keys needed
 cd apps/web && pnpm lint && pnpm exec tsc --noEmit && pnpm build    # after the setup
-cd apps/api && uv run python -m evals.drift             # the results table, no keys needed
+cd apps/api && uv run python -m evals.drift.results exam    # the exam table, no keys needed
 ```
 
 GitHub runs the first two on every pull request. The chat, agent and memory features have

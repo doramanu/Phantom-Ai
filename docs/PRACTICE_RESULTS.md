@@ -85,4 +85,4 @@ Count them again with `uv run python -m evals.drift.paragraphs`.
   mention it.
 
 Reproduce the practice table without any keys:
-`cd apps/api && uv run python -m evals.drift.study`
+`cd apps/api && uv run python -m evals.drift.results practice`

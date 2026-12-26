@@ -98,4 +98,4 @@ much the scores profit from the model having read about the older releases.
   needs new releases.
 
 Reproduce the table without any keys, from the saved replies:
-`cd apps/api && uv run python -m evals.drift.study --group exam`
+`cd apps/api && uv run python -m evals.drift.results exam`
