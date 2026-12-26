@@ -1,8 +1,13 @@
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
 /** Sends a request as the signed-in user. Every error message can be shown. */
 export async function send(path: string, init: RequestInit = {}): Promise<Response> {
-  const { data } = await supabase.auth.getSession();
+  const { data, error } = await supabase.auth.getSession();
+  // The login has to be renewed every hour. If that fails without internet, it is still good.
+  if (error && isAuthRetryableFetchError(error)) {
+    throw new Error("Your login could not be renewed. Check the internet connection and try again.");
+  }
   let res: Response;
   try {
     res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${path}`, {

@@ -7,14 +7,15 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Literal
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+import httpx
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
 from app.core.config import settings
-from app.core.security import get_current_user
+from app.core.security import NO_CONNECTION, get_current_user
 from app.core.supabase_client import supabase_admin
 from app.routes.checks import router as checks_router
 from app.routes.documents import router as documents_router
@@ -91,6 +92,14 @@ app.include_router(projects_router)
 app.include_router(voice_router)
 app.include_router(memory_router)
 app.include_router(traces_router)
+
+
+@app.exception_handler(httpx.TransportError)
+async def no_connection(request: Request, exc: httpx.TransportError) -> JSONResponse:
+    """The database was not reached. As an unknown error, the browser got no readable
+    answer, and pages said that Phantom's server is not running."""
+    logger.warning("No connection in %s: %r", request.url.path, exc)
+    return JSONResponse({"detail": NO_CONNECTION}, status_code=503)
 
 
 @app.get("/health")
