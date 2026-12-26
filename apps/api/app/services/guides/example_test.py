@@ -10,6 +10,7 @@ import doctest
 import re
 
 from app.services.guides.judge import Ask
+from app.services.guides.rst import without_indent
 
 PROMPT = (
     "A Python example from a software guide is run to see if it shows what really "
@@ -101,7 +102,7 @@ def new_behaviour():
 
 def session(text: str) -> str | None:
     """The lines of an interactive example, without the marks of the code block."""
-    lines = text.strip().splitlines()
+    lines = without_indent(text).strip().splitlines()
     if lines and lines[0].lstrip().startswith(("```", "~~~")):
         lines = lines[1:-1]
     text = "\n".join(lines) + "\n"

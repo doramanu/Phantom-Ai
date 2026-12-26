@@ -4,8 +4,8 @@ Only saved rows are read and no model is asked. A sentence that was changed sinc
 check is left out, because the check says nothing about the new one."""
 
 from app.core.config import settings
-from app.services.guides.compare import word_changes
 from app.services.guides.read_back import trouble
+from app.services.guides.rst import word_changes
 from app.services.guides.store import _table
 from app.services.rag import store as documents
 

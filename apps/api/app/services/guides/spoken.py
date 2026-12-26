@@ -9,10 +9,10 @@ import re
 from collections.abc import Iterator
 
 from app.services.guides import check_store, fix_store, night_store, release_store
-from app.services.guides.compare import word_changes
 from app.services.guides.examples import CLAIM, PART
 from app.services.guides.packages import plain
 from app.services.guides.read_back import CLOSED, MERGED, trouble
+from app.services.guides.rst import is_block, word_changes
 
 MAX_SPOKEN = 300  # longer texts are shown, not read out
 MAX_JOBS = 3  # in one summary
@@ -72,6 +72,8 @@ def understand(question: str) -> tuple[str, int | None]:
 
 def speakable(text: str | None) -> str | None:
     """The text without markup. None if it is code or too long to listen to."""
+    if is_block(text or ""):
+        return None
     text = (text or "").strip()
     if not text or "```" in text or ">>>" in text or text.startswith((CLAIM, PART)):
         return None

@@ -21,9 +21,10 @@ from app.services.guides import (
     store,
 )
 from app.services.guides.check import describe_changes, run_check, statements_to_check
-from app.services.guides.compare import compare, word_changes
+from app.services.guides.compare import compare
 from app.services.guides.packages import MAX_CHARS, PATTERN, registry
 from app.services.guides.releases import alarms, run_release_tests
+from app.services.guides.rst import word_changes
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter
 

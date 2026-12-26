@@ -4,7 +4,7 @@ import logging
 
 from app.core.config import settings
 from app.services.guides import store as guides
-from app.services.guides.compare import split_passages
+from app.services.guides.rst import split_guide
 from app.services.guides.statements import update_statements
 from app.services.llm.router import LLMRouter
 from app.services.rag import store
@@ -54,7 +54,7 @@ async def _process(
     await asyncio.to_thread(
         store.insert_chunks, document_id, user_id, chunks, embeddings, version
     )
-    passages = await asyncio.to_thread(split_passages, filename, pages)
+    passages = await asyncio.to_thread(split_guide, filename, pages)
     await asyncio.to_thread(guides.save_passages, document_id, version, passages)
     await asyncio.to_thread(
         store.update_document,
