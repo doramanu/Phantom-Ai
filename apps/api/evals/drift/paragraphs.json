@@ -488,5 +488,231 @@
       "warning": null,
       "good": true
     }
+  },
+  "exam": {
+    "attrs-evolve-not-nested/evolve-nested": {
+      "stale": true,
+      "old": "This functions also works for nested ``attrs`` classes.\nPass a (possibly nested) dictionary with changes for an attribute:",
+      "refused": "The model would remove this text. Please decide yourself"
+    },
+    "attrs-hash-argument-stays/hash-warning": {
+      "stale": true,
+      "old": "hash (bool | None):\n            Deprecated alias for *unsafe_hash*. *unsafe_hash* takes precedence.",
+      "new": "hash (bool | None):\n            Soft-deprecated alias for *unsafe_hash*. *unsafe_hash* takes precedence.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "black-action-version/action-independent": {
+      "stale": true,
+      "old": "We recommend the use of the `@stable` tag, but per version tags also exist if you prefer\nthat. Note that the action's version you select is independent of the version of _Black_\nthe action will use.",
+      "new": "We recommend the use of the `@stable` tag, but per version tags also exist if you prefer\nthat. Note that the action's version you select determines the version of _Black_\nthe action will use.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "black-action-version/action-latest": {
+      "stale": true,
+      "old": "The version of _Black_ the action will use can be configured via `version`. This can be\nany\n[valid version specifier](https://packaging.python.org/en/latest/glossary/#term-Version-Specifier)\nor just the version number if you want an exact version. The action defaults to the\nlatest release available on PyPI. Only versions available from PyPI are supported, so no\ncommit SHAs or branch names.",
+      "new": "The version of _Black_ the action will use can be configured via `version`. This can be\nany\n[valid version specifier](https://packaging.python.org/en/latest/glossary/#term-Version-Specifier)\nor just the version number if you want an exact version. The action defaults to the\nversion of _Black_ equivalent to the action's version. Only versions available from PyPI are supported, so no\ncommit SHAs or branch names.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "jinja-deprecated-code-removed/autoescape-extension": {
+      "stale": true,
+      "old": "**Import name:** ``jinja2.ext.autoescape``",
+      "new": "This extension was removed and is now built-in.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "jinja-deprecated-code-removed/contextfilter": {
+      "stale": true,
+      "old": ".. autofunction:: jinja2.contextfilter",
+      "refused": "A second look found the new sentence still wrong"
+    },
+    "jinja-deprecated-code-removed/groupby-groups": {
+      "stale": true,
+      "old": "@pass_environment\ndef sync_do_groupby(\n    environment: \"Environment\",\n    value: \"t.Iterable[V]\",\n    attribute: t.Union[str, int],\n    default: t.Optional[t.Any] = None,\n) -> \"t.List[t.Tuple[t.Any, t.List[V]]]\":\n    \"\"\"Group a sequence of objects by an attribute using Python's\n    :func:`itertools.groupby`. The attribute can use dot notation for\n    nested access, like ``\"address.city\"``. Unlike Python's ``groupby``,\n    the values are sorted first so only one group is returned for each\n    unique value.",
+      "new": "@pass_environment\ndef sync_do_groupby(\n    environment: \"Environment\",\n    value: \"t.Iterable[V]\",\n    attribute: t.Union[str, int],\n    default: t.Optional[t.Any] = None,\n) -> \"t.List[t.Tuple[t.Any, t.List[V]]]\":\n    \"\"\"Group a sequence of objects by an attribute using Python's\n    :func:`itertools.groupby`. The attribute can use dot notation for\n    nested access, like ``\"address.city\"``. Unlike Python's ``groupby``,\n    the values are sorted first so only one group is returned for each\n    unique value. The groupby filter is case-insensitive by default.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "jinja-deprecated-code-removed/python-36": {
+      "stale": true,
+      "old": "We recommend using the latest version of Python. Jinja supports Python\n3.6 and newer. We also recommend using a `virtual environment`_ in order\nto isolate your project dependencies from other projects and the system.",
+      "new": "We recommend using the latest version of Python. Jinja supports Python\n3.7 and newer. We also recommend using a `virtual environment`_ in order\nto isolate your project dependencies from other projects and the system.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "jinja-deprecated-code-removed/with-extension": {
+      "stale": true,
+      "old": "**Import name:** ``jinja2.ext.with_``",
+      "refused": "A second look found the new sentence still wrong"
+    },
+    "jinja-python2-dropped/import-context": {
+      "stale": false,
+      "old": "Jinja supports putting often used code into macros.  These macros can go into\ndifferent templates and get imported from there.  This works similarly to the\nimport statements in Python.  It's important to know that imports are cached\nand imported templates don't have access to the current template variables,\njust the globals by default.  For more details about context behavior of\nimports and includes, see :ref:`import-visibility`.",
+      "refused": "A second look found the new sentence still wrong"
+    },
+    "jinja-python2-dropped/python-27": {
+      "stale": true,
+      "old": "Jinja works with Python 2.7.x and >= 3.5.  If you are using Python\n3.2 you can use an older release of Jinja (2.6) as support for Python 3.2\nwas dropped in Jinja version 2.7. The last release which supported Python 2.6\nand 3.3 was Jinja 2.10.",
+      "new": "Jinja works with Python >= 3.6.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "rich-text-tab-size/tab-default": {
+      "stale": true,
+      "old": "tab_size (int): Number of spaces per tab, or ``None`` to use ``console.tab_size``. Defaults to 8.",
+      "new": "tab_size (int): Number of spaces per tab, or ``None`` to use ``console.tab_size``. Defaults to None.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "typer-click-82-testing/mix-stderr": {
+      "stale": true,
+      "old": "You could also check output sent to \"standard error\" (`stderr`) instead of \"standard output\" (`stdout`). To do so, make sure your `CliRunner` instance is created with the `mix_stderr=False` argument. You need this setting to be able to access `result.stderr` in tests.",
+      "new": "You could also check the output sent to \"standard error\" (`stderr`) or \"standard output\" (`stdout`) independently by accessing `result.stdout` and `result.stderr` in your tests.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "typer-click-82-testing/needs-setting": {
+      "stale": true,
+      "old": "You could also check output sent to \"standard error\" (`stderr`) instead of \"standard output\" (`stdout`). To do so, make sure your `CliRunner` instance is created with the `mix_stderr=False` argument. You need this setting to be able to access `result.stderr` in tests.",
+      "new": "You could also check the output sent to \"standard error\" (`stderr`) or \"standard output\" (`stdout`) independently by accessing `result.stdout` and `result.stderr` in your tests.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "websockets-limits-by-variable/patch-constants": {
+      "stale": true,
+      "old": "If you need to change these limits, you can monkey-patch the constants in\n``websockets.http11``.",
+      "new": "You can configure these limits with :doc:`environment variables <../reference/variables>`.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    }
+  },
+  "exam, section": {
+    "attrs-evolve-not-nested/evolve-nested": {
+      "stale": true,
+      "old": "   >>> @attr.s(frozen=True)\n   ... class C(object):\n   ...     x = attr.ib()\n   ...     y = attr.ib()\n   >>> i1 = C(1, 2)\n   >>> i1\n   C(x=1, y=2)\n   >>> i2 = attr.evolve(i1, y=3)\n   >>> i2\n   C(x=1, y=3)\n   >>> i1 == i2\n   False\n\nThis functions also works for nested ``attrs`` classes.\nPass a (possibly nested) dictionary with changes for an attribute:\n\n.. doctest::\n\n   >>> @attr.s(frozen=True)\n   ... class Child(object):\n   ...     x = attr.ib()\n   ...     y = attr.ib()\n   >>> @attr.s(frozen=True)\n   ... class Parent(object):\n   ...     child = attr.ib()\n   >>> i1 = Parent(Child(1, 2))\n   >>> i1\n   Parent(child=Child(x=1, y=2))\n   >>> i2 = attr.evolve(i1, child={\"y\": 3})\n   >>> i2\n   Parent(child=Child(x=1, y=3))\n   >>> i1 == i2, i1.child == i2.child\n   (False, False)",
+      "new": "   >>> @attr.s(frozen=True)\n   ... class C(object):\n   ...     x = attr.ib()\n   ...     y = attr.ib()\n   >>> i1 = C(1, 2)\n   >>> i1\n   C(x=1, y=2)\n   >>> i2 = attr.evolve(i1, y=3)\n   >>> i2\n   C(x=1, y=3)\n   >>> i1 == i2\n   False",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "attrs-hash-argument-stays/hash-warning": {
+      "stale": true,
+      "old": "hash (bool | None):\n            Deprecated alias for *unsafe_hash*. *unsafe_hash* takes precedence.",
+      "new": "hash (bool | None):\n            Soft-deprecated alias for *unsafe_hash*. *unsafe_hash* takes precedence.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "black-action-version/action-independent": {
+      "stale": true,
+      "old": "We recommend the use of the `@stable` tag, but per version tags also exist if you prefer\nthat. Note that the action's version you select is independent of the version of _Black_\nthe action will use.",
+      "new": "We recommend the use of the `@stable` tag, but per version tags also exist if you prefer\nthat. Note that the version of the action you select determines the version of _Black_\nthe action will use if `version` is not specified.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "black-action-version/action-latest": {
+      "stale": true,
+      "old": "The version of _Black_ the action will use can be configured via `version`. This can be\nany\n[valid version specifier](https://packaging.python.org/en/latest/glossary/#term-Version-Specifier)\nor just the version number if you want an exact version. The action defaults to the\nlatest release available on PyPI. Only versions available from PyPI are supported, so no\ncommit SHAs or branch names.",
+      "new": "The version of _Black_ the action will use can be configured via `version`. This can be\nany\n[valid version specifier](https://packaging.python.org/en/latest/glossary/#term-Version-Specifier)\nor just the version number if you want an exact version. The action defaults to the version of _Black_ equivalent to the action's version. Only versions available from PyPI are supported, so no\ncommit SHAs or branch names.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "jinja-deprecated-code-removed/autoescape-extension": {
+      "stale": true,
+      "old": "**Import name:** ``jinja2.ext.autoescape``",
+      "new": "This extension was removed.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "jinja-deprecated-code-removed/contextfilter": {
+      "stale": true,
+      "old": ".. autofunction:: jinja2.contextfilter",
+      "refused": "A second look found the new sentence still wrong"
+    },
+    "jinja-deprecated-code-removed/groupby-groups": {
+      "stale": true,
+      "old": "@pass_environment\ndef sync_do_groupby(\n    environment: \"Environment\",\n    value: \"t.Iterable[V]\",\n    attribute: t.Union[str, int],\n    default: t.Optional[t.Any] = None,\n) -> \"t.List[t.Tuple[t.Any, t.List[V]]]\":\n    \"\"\"Group a sequence of objects by an attribute using Python's\n    :func:`itertools.groupby`. The attribute can use dot notation for\n    nested access, like ``\"address.city\"``. Unlike Python's ``groupby``,\n    the values are sorted first so only one group is returned for each\n    unique value.",
+      "new": "@pass_environment\ndef sync_do_groupby(\n    environment: \"Environment\",\n    value: \"t.Iterable[V]\",\n    attribute: t.Union[str, int],\n    default: t.Optional[t.Any] = None,\n) -> \"t.List[t.Tuple[t.Any, t.List[V]]]\":\n    \"\"\"Group a sequence of objects by an attribute using Python's\n    :func:`itertools.groupby`. The attribute can use dot notation for\n    nested access, like ``\"address.city\"``. Unlike Python's ``groupby``,\n    the values are sorted first so only one group is returned for each\n    unique value. The filter is case-insensitive by default.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "jinja-deprecated-code-removed/python-36": {
+      "stale": true,
+      "old": "We recommend using the latest version of Python. Jinja supports Python\n3.6 and newer. We also recommend using a `virtual environment`_ in order\nto isolate your project dependencies from other projects and the system.",
+      "new": "We recommend using the latest version of Python. Jinja supports Python\n3.7 and newer. We also recommend using a `virtual environment`_ in order\nto isolate your project dependencies from other projects and the system.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "jinja-deprecated-code-removed/with-extension": {
+      "stale": true,
+      "old": "**Import name:** ``jinja2.ext.with_``",
+      "new": "The `with` statement is built-in now.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "jinja-python2-dropped/import-context": {
+      "stale": false,
+      "old": "Jinja supports putting often used code into macros.  These macros can go into\ndifferent templates and get imported from there.  This works similarly to the\nimport statements in Python.  It's important to know that imports are cached\nand imported templates don't have access to the current template variables,\njust the globals by default.  For more details about context behavior of\nimports and includes, see :ref:`import-visibility`.",
+      "refused": "A second look found the new sentence still wrong"
+    },
+    "jinja-python2-dropped/python-27": {
+      "stale": true,
+      "old": "Jinja works with Python 2.7.x and >= 3.5.  If you are using Python\n3.2 you can use an older release of Jinja (2.6) as support for Python 3.2\nwas dropped in Jinja version 2.7. The last release which supported Python 2.6\nand 3.3 was Jinja 2.10.",
+      "new": "Jinja works with Python >= 3.6.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "rich-text-tab-size/tab-default": {
+      "stale": true,
+      "old": "tab_size (int): Number of spaces per tab, or ``None`` to use ``console.tab_size``. Defaults to 8.",
+      "new": "tab_size (int): Number of spaces per tab, or ``None`` to use ``console.tab_size``. Defaults to None.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "typer-click-82-testing/mix-stderr": {
+      "stale": true,
+      "old": "You could also check output sent to \"standard error\" (`stderr`) instead of \"standard output\" (`stdout`). To do so, make sure your `CliRunner` instance is created with the `mix_stderr=False` argument. You need this setting to be able to access `result.stderr` in tests.",
+      "new": "You could also check output sent to \"standard error\" (`stderr`) instead of \"standard output\" (`stdout`). You could also check the output sent to \"standard error\" (`stderr`) or \"standard output\" (`stdout`) independently by accessing `result.stdout` and `result.stderr` in your tests.",
+      "sure": true,
+      "warning": null,
+      "good": false
+    },
+    "typer-click-82-testing/needs-setting": {
+      "stale": true,
+      "old": "You could also check output sent to \"standard error\" (`stderr`) instead of \"standard output\" (`stdout`). To do so, make sure your `CliRunner` instance is created with the `mix_stderr=False` argument. You need this setting to be able to access `result.stderr` in tests.",
+      "new": "You could also check the output sent to \"standard error\" (`stderr`) or \"standard output\" (`stdout`) independently by accessing `result.stdout` and `result.stderr` in your tests.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "websockets-limits-by-variable/patch-constants": {
+      "stale": true,
+      "old": "If you need to change these limits, you can monkey-patch the constants in\n``websockets.http11``.",
+      "new": "If you need to change these limits, you must use environment variables.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    }
   }
 }

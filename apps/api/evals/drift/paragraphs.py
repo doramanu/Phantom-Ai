@@ -3,7 +3,7 @@
     uv run python -m evals.drift.paragraphs                 # count, no keys needed
     uv run python -m evals.drift.paragraphs --write         # practice: ask the model
     uv run python -m evals.drift.paragraphs --group exam --write   # after the exam ran
-    ... --way section        # small edits in the section first, as the app does it now
+    ... --way both           # small edits in the section where the paragraph gave nothing
 
 It corrects every alarm of the study's checker, in the guide as it was in the old
 release. Whether a text is good is read by hand and written down as "good": right after
@@ -29,6 +29,19 @@ from evals.drift.evidence import change_text
 
 RECORDED = Path(__file__).with_name("paragraphs.json")
 AT_ONCE = 3
+# The pilot cases name a pull request, not the two releases.
+PILOT = {
+    "click-deprecated-classes": "pallets/click/8.1.8",
+    "flask-env-deprecated": "pallets/flask/2.1.3",
+    "flask-old-settings-removed": "pallets/flask/2.2.5",
+    "flask-server-name": "pallets/flask/3.0.3",
+    "httpx-default-encoding": "encode/httpx/0.22.0",
+    "httpx-netrc-and-logging": "encode/httpx/0.23.3",
+    "httpx-redirects": "encode/httpx/0.19.0",
+    "pydantic-partial-json": "pydantic/pydantic/v2.12.5",
+    "pytest-collection-order": "pytest-dev/pytest/7.4.4",
+    "uv-macos-directories": "astral-sh/uv/0.4.30",
+}
 _COMPARE = re.compile(r"https://github\.com/([^/]+/[^/]+)/compare/(.+)\.\.\.")
 
 
@@ -37,8 +50,9 @@ def load() -> dict:
 
 
 def guide_url(case: Case, path: str) -> str:
-    repo, old = _COMPARE.match(case.source).groups()
-    return f"https://raw.githubusercontent.com/{repo}/{old}/{path}"
+    found = _COMPARE.match(case.source)
+    version = "/".join(found.groups()) if found else PILOT[case.id]
+    return f"https://raw.githubusercontent.com/{version}/{path}"
 
 
 async def write(group: str, way: str) -> list[str]:
@@ -92,7 +106,7 @@ async def write(group: str, way: str) -> list[str]:
                     change = around(change_text(case), alarm.quote)
                     section = find_section(fact.cited, guide)
                     asked = (fact.cited, fact.text, found, change)
-                    if way == "section":
+                    if way == "both":
                         place, row["new"], warning = await correct(
                             model, section, place, *asked
                         )
@@ -147,8 +161,10 @@ def report(rows: dict[str, dict]) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--group", choices=("practice", "exam"), default="practice")
-    parser.add_argument("--way", choices=("paragraph", "section"), default="paragraph")
+    parser.add_argument(
+        "--group", choices=("practice", "exam", "pilot"), default="practice"
+    )
+    parser.add_argument("--way", choices=("paragraph", "both"), default="paragraph")
     parser.add_argument("--write", action="store_true", help="ask the model")
     args = parser.parse_args()
     if args.write and (missing := asyncio.run(write(args.group, args.way))):

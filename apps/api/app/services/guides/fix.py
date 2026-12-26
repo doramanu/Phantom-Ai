@@ -136,26 +136,26 @@ async def correct(
     found: dict,
     change: str,
 ) -> tuple[Place, str, str | None]:
-    """What gets replaced, the new text and a warning. First as small edits in the whole
-    section. If that gives nothing, the paragraph is rewritten: on the practice releases
-    the two ways often failed on different statements."""
+    """What gets replaced, the new text and a warning. The paragraph is rewritten. Only
+    if that gives nothing, small edits in the whole section are tried: they can also
+    remove a paragraph about something that no longer exists (docs/FIX_RESULTS.md)."""
     asked = (cited, claim, found, change)
-    first = None
-    if section:  # not if the words stand in more than one place
-        try:
-            return await write_edits(ask_model, section, *asked)
-        except StillRight:
-            raise
-        except FixError as exc:
-            first = exc
     try:
         return place, *await write_fix(ask_model, place, *asked)
+    except StillRight:
+        raise
+    except FixError as exc:
+        first = exc
+    if not section:  # the words stand in more than one place, or not in the guide
+        raise first
+    try:
+        return await write_edits(ask_model, section, *asked)
     except FixError as second:
-        for exc in filter(None, (first, second)):
+        for exc in (first, second):
             old = getattr(exc, "place", None) or place
             if isinstance(exc, Refused) and may_overrule(old.text, exc.new):
                 raise exc from None  # a test can still decide about this one
-        raise (first or second) from None
+        raise first from None
 
 
 def new_claim(new: str, change: str) -> str:

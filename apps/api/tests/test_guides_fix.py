@@ -275,16 +275,16 @@ def correct(monkeypatch, edits, rewrite):
         return exc, tried
 
 
-def test_small_edits_come_first_and_a_rewrite_is_the_second_try(monkeypatch):
+def test_small_edits_are_the_second_try(monkeypatch):
     edited = (Place(OLD), NEW, None)
-    both = ["edits", "rewrite"]
-    assert correct(monkeypatch, edited, None) == (edited, ["edits"])
-    found = correct(monkeypatch, FixError("a"), (BETTER, None))
-    assert found == ((Place(EXAMPLE), BETTER, None), both)
+    both = ["rewrite", "edits"]
+    found = correct(monkeypatch, None, (BETTER, None))
+    assert found == ((Place(EXAMPLE), BETTER, None), ["rewrite"])
+    assert correct(monkeypatch, edited, FixError("b")) == (edited, both)
     found, tried = correct(monkeypatch, FixError("a"), FixError("b"))
-    assert str(found) == "a" and tried == both
+    assert str(found) == "b" and tried == both
     right = module.StillRight()  # then a second try would only invent something
-    assert correct(monkeypatch, right, None) == (right, ["edits"])
+    assert correct(monkeypatch, None, right) == (right, ["rewrite"])
 
 
 def test_a_refused_example_can_come_from_both_ways(monkeypatch):
@@ -402,6 +402,7 @@ def test_a_refused_example_is_shown_only_if_a_test_got_its_results(
         ("ready", "none", f"GitHub refused. {module.UNSURE}", True),
         ("failed", None, "The model did not change the sentence", True),
         ("failed", None, "Stopped early. Try again", False),
+        ("failed", None, str(module.StillRight()), False),
         ("opened", "failed", None, False),
         ("writing", None, None, False),
     ],
