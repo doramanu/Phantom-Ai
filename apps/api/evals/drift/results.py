@@ -1,11 +1,12 @@
 """The results again, from the saved replies, without any keys or settings:
 
-    uv run python -m evals.drift.results exam       # or: practice, second
+    uv run python -m evals.drift.results exam       # --help lists the others
 
-The commands of the studies need the settings of the app. Those files are locked, so this
+The other commands need the settings of the app, and some of those files are locked. So this
 one fills in made-up settings before it starts them. Nothing is sent anywhere."""
 
 import argparse
+import importlib
 import os
 import sys
 
@@ -17,18 +18,26 @@ MADE_UP = {
 }
 
 
+# name: (command, what it is asked for)
+RESULTS = {
+    "practice": ("study", ["--group", "practice"]),
+    "exam": ("study", ["--group", "exam"]),
+    "second": ("second_study", []),
+    "corrections": ("paragraphs", []),
+    "doubted-corrections": ("refused", []),
+    "code-examples": ("code_examples", []),
+    "size-of-a-study": ("power", []),
+}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("study", choices=("practice", "exam", "second"))
-    chosen = parser.parse_args().study
+    parser.add_argument("result", choices=RESULTS)
+    command, words = RESULTS[parser.parse_args().result]
     os.environ.update(MADE_UP)
-    # Only now, because importing them reads the settings.
-    from evals.drift import second_study, study
-
-    sys.argv = [sys.argv[0]]
-    if chosen != "second":
-        sys.argv += ["--group", chosen]
-    (second_study if chosen == "second" else study).main()
+    sys.argv = [sys.argv[0], *words]
+    # Only now, because importing it reads the settings.
+    importlib.import_module(f"evals.drift.{command}").main()
 
 
 if __name__ == "__main__":

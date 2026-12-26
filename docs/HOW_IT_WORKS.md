@@ -158,7 +158,7 @@ indented blocks of Markdown. A `.rst` guide that was uploaded before this was bu
 code blocks as changed once, at its next version. In a guide whose statements were listed before
 this was built, only examples that are new or changed since then are added.
 
-How well examples are judged (`python -m evals.drift.code_examples`, a small measurement):
+How well examples are judged (`python -m evals.drift.results code-examples`, a small measurement):
 in the HTTPX quickstart all 3 broken examples of 41 were found, without a false alarm. Of 10
 from the practice releases, 2 of 3 broken ones were found and the third was marked unsure.
 In two `.rst` guides (Flask, urllib3) all 6 outdated examples of 86 were found, without a false

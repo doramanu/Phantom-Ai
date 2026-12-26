@@ -95,4 +95,4 @@ not improved on:
   way was built because of the pilot's bad texts, so those cases are not fully new to it.
 - "Good" does not say if a maintainer saves time. Only real maintainers can show that.
 
-Count again without any keys: `cd apps/api && uv run python -m evals.drift.paragraphs`
+Count again without any keys: `cd apps/api && uv run python -m evals.drift.results corrections`
