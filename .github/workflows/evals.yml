@@ -3,6 +3,7 @@ name: Evals
 # Runs the quality evals against the real models. Not part of the normal CI:
 # it needs API keys, uses free-tier quota, and results vary a little run to run.
 # Add GROQ_API_KEY and GEMINI_API_KEY under Settings -> Secrets -> Actions first.
+# The weekly run is off until the variable WEEKLY_EVALS is set to true, next to the secrets.
 on:
   workflow_dispatch:
   schedule:
@@ -13,6 +14,7 @@ permissions:
 
 jobs:
   evals:
+    if: vars.WEEKLY_EVALS == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
