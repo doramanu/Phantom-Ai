@@ -11,6 +11,8 @@ and a suggested correction, and you decide what gets published.
 
 [![CI](https://github.com/doramanu/Phantom-Ai/actions/workflows/ci.yml/badge.svg)](https://github.com/doramanu/Phantom-Ai/actions/workflows/ci.yml)
 
+![The home page: 3 sentences in your guides are wrong, with the first correction below](docs/images/home.jpg)
+
 ## The problem
 
 Software changes, but the guides about it often stay the same. The hardest case is a
@@ -45,6 +47,28 @@ flowchart LR
 
 It can do this by itself while the app is running, continues after a crash or a daily limit,
 and lists the outcome on a report page. **It never publishes anything without your approval.**
+
+## What it looks like
+
+These are pictures of the running app, not drawings. The guide is a small one, written for this
+test: ten statements about HTTPX 0.19.0, three of which became wrong in 0.20.0. Phantom found
+these three and raised no false alarm. (On real guides it does miss some, see the results below.)
+
+**A check.** The old words are crossed out and the suggested ones are blue. The line shows what a
+test on real releases found: right in 0.19.0, wrong since 0.20.0. One of the three alarms got no
+clear answer from its test, and the page says so.
+
+![A check with three wrong statements, a correction and the release that made it wrong](docs/images/check.jpg)
+
+**A code example.** Here one AI doubted a correction that was right. Phantom ran the new example
+on the new release, got what the example shows, and kept it, with a note about the doubt.
+
+![A corrected code example that was proven by running it](docs/images/example.jpg)
+
+**Ask Phantom.** You ask by voice or by typing. The answers come from saved results, not from a
+model, and the evidence is shown with them.
+
+![Phantom reads out the first problem and shows the proof](docs/images/ask.jpg)
 
 The page `/demo` shows one real, recorded result, without an account: the quickstart of HTTPX
 0.19.0 against the release note of 0.20.0, with what Phantom got right, wrong and missed. It is
@@ -192,7 +216,7 @@ approve, change or publish anything. What it reads goes to the AI model that the
 ## Check it
 
 ```bash
-cd apps/api && uv run pytest && uv run ruff check .     # 700 tests, no keys needed
+cd apps/api && uv run pytest && uv run ruff check .     # about 1,000 tests, no keys needed
 cd apps/web && pnpm lint && pnpm exec tsc --noEmit && pnpm build    # after the setup
 cd apps/api && uv run python -m evals.drift             # the results table, no keys needed
 ```
