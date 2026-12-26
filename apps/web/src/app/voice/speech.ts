@@ -63,7 +63,8 @@ export function speak(text: string, done: () => void) {
 }
 
 export const HEARING_PROBLEMS: Record<string, string> = {
-  "not-allowed": "The microphone is blocked. Allow it in the browser, or type instead.",
+  "not-allowed": 
+    "The microphone is blocked here. Allow it for this page, or open the page in Chrome or Edge. Typing works too.",
   "service-not-allowed": "This browser does not allow listening here. Please type instead.",
   "audio-capture": "No microphone was found. Please type instead.",
   network: "The browser's speech service could not be reached. Please type instead.",
