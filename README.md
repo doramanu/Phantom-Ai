@@ -91,9 +91,10 @@ not by asking a model. Of 81 settled statements, 29 became wrong.
 - **Testing alarms on real releases helps.** 22 of 42 alarms were right before testing (52%).
   Of the 12 that a test confirmed, 10 were right (83%).
 - **It finds the right release.** 10 of 11 searches named the correct one.
-- **Fixing is the weakest part.** Of 24 wrong statements with an alarm, 8 got a good new
-  sentence. Correcting the whole paragraph works better: on 21 others from the larger study,
-  12 got a good text and 2 a bad one. That is why a person has to approve each one.
+- **Fixing got better, and has limits.** The first version gave 8 of 24 wrong statements a good
+  new sentence. Now Phantom corrects the whole paragraph: 25 of 36 got a good text, 2 a bad one,
+  and 9 none ([how this was measured](docs/FIX_RESULTS.md), with two ideas that failed their
+  test). For false alarms it sometimes writes a text too, so a person approves each one.
 
 These numbers are from a pilot: 12 changes picked by hand, and the checker was improved on them.
 

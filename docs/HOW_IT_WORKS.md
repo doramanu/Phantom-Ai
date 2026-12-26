@@ -43,9 +43,8 @@ works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md
    only for the old behaviour, `follow_redirects` only for the new one, and one line of the
    change names both. Code then looks for the old name in every other statement. Those that
    nobody had questioned move to *Needs a look* and get a test of their own.
-7. **Suggest a fix**: a model reads the whole section and says which words to replace or which
-   block to remove. Plain code puts that in, so nothing else changes. If it gives nothing, the
-   model rewrites the paragraph instead ([how well both work](FIX_RESULTS.md)). A
+7. **Suggest a fix**: a model corrects the paragraph with the wrong sentence, changing as
+   little as possible ([how well that works](FIX_RESULTS.md)). A
    second question checks it against the change, and if step 6 confirmed the alarm, a new test
    runs on real releases. If one of these checks does not end well, the page, the voice and the
    pull request say that the text is **only a draft and needs a rewrite by you**. For a sentence, that test mostly shows that the old one is out of
