@@ -153,6 +153,7 @@ function JobCard({ job, act }: { job: Job; act: (path: string) => void }) {
 export default function ReportPage() {
   const { user } = useAuth();
   const [jobs, setJobs] = useState<Job[] | null>(null);
+  const [decided, setDecided] = useState({ right: 0, false: 0 });
   const [byItself, setByItself] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -160,6 +161,7 @@ export default function ReportPage() {
     try {
       const body = await api("/api/report");
       setJobs(body.jobs);
+      setDecided(body.decided);
       setByItself(body.by_itself);
       setError(null);
     } catch (e) {
@@ -189,6 +191,7 @@ export default function ReportPage() {
   };
 
   const all = jobs ?? [];
+  const opinions = decided.right + decided.false;
   const open = all.filter(isOpen);
   const unread = all.filter((j) => !isOpen(j) && !j.read_at);
   const needsYou = unread.filter((j) => j.status === "failed" || alarms(j) > 0);
@@ -229,6 +232,17 @@ export default function ReportPage() {
               <Link href="/documents" className={button.main}>
                 Choose a guide
               </Link>
+            </div>
+          )}
+          {opinions > 0 && (
+            <div className="space-y-1">
+              <p className="text-xl font-medium tracking-tight">
+                {decided.right} of {many(opinions, "alarm")} right
+              </p>
+              <p className="max-w-xl text-sm text-muted-foreground">
+                Counted from your decisions: right when you approved the correction, false when you
+                marked a false alarm. Alarms you have not decided on are left out.
+              </p>
             </div>
           )}
           {groups.map(

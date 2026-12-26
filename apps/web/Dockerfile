@@ -32,7 +32,6 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 RUN addgroup -S -g 10001 phantom && adduser -S -u 10001 -G phantom phantom
 COPY --from=builder --chown=phantom:phantom /app/.next/standalone ./
 COPY --from=builder --chown=phantom:phantom /app/.next/static ./.next/static
-COPY --from=builder --chown=phantom:phantom /app/public ./public
 USER phantom
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \

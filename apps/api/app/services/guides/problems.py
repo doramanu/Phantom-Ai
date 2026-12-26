@@ -101,6 +101,20 @@ def open_problems(user_id: str) -> list[dict]:
     return sorted(best.values(), key=_sure)
 
 
+def track_record(user_id: str) -> dict:
+    """How often alarms were right, as far as the user decided. Right: its correction
+    was approved. False: marked as a false alarm. All others are not counted."""
+    fields = "check_id, statement_id, "
+    alarms = _own(
+        "guide_check_results", fields + "dismissed_at", user_id, ("verdict", "true")
+    )
+    fixes = _own("guide_fixes", fields + "status, note", user_id)
+    key = lambda row: (row["check_id"], row["statement_id"])  # noqa: E731
+    false = {key(a) for a in alarms if a.get("dismissed_at")}
+    right = {key(f) for f in fixes if not needs_user(f)} - false
+    return {"right": len(right), "false": len(false)}
+
+
 def _tested(test: dict | None) -> str:
     outcome = (test or {}).get("outcome")
     if outcome == "changed":

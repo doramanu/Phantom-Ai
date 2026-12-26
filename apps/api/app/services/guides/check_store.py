@@ -14,6 +14,7 @@ from app.services.guides.store import (
 
 CHECK_FIELDS = "id, title, source, version, status, note, created_at, started_at"
 STOPPED = "Stopped early. Continue to finish."
+STOPPED_BY_USER = "You stopped this. Continue to finish."
 
 
 class CheckRunning(Exception):
@@ -106,8 +107,48 @@ def claim_check(check_id: str, user_id: str) -> bool:
         return False
 
 
-def update_check(check_id: str, **fields) -> None:
-    _table("guide_checks").update(fields).eq("id", check_id).execute()
+def stop_check(check_id: str, user_id: str) -> bool:
+    """What was already judged is kept. False if the check is not running."""
+    stopped = (
+        _table("guide_checks")
+        .update({"status": "failed", "note": STOPPED_BY_USER})
+        .eq("id", check_id)
+        .eq("user_id", user_id)
+        .eq("status", "working")
+        .execute()
+        .data
+    )
+    return bool(stopped)
+
+
+def running_since(check_id: str, user_id: str) -> str | None:
+    """The time that marks the current run of a check. None if it is not running."""
+    rows = (
+        _table("guide_checks")
+        .select("started_at")
+        .eq("id", check_id)
+        .eq("user_id", user_id)
+        .eq("status", "working")
+        .execute()
+        .data
+    )
+    return rows[0]["started_at"] if rows else None
+
+
+def update_run(check_id: str, since: str, **fields) -> str | None:
+    """Changes a check only if it is still in the run that `since` marks, and returns
+    the new mark. None if it was stopped, deleted, or started again by another job."""
+    fields["started_at"] = datetime.now(UTC).isoformat()
+    rows = (
+        _table("guide_checks")
+        .update(fields)
+        .eq("id", check_id)
+        .eq("status", "working")
+        .eq("started_at", since)
+        .execute()
+        .data
+    )
+    return rows[0]["started_at"] if rows else None
 
 
 def delete_check(check_id: str, document_id: str, user_id: str) -> bool:
@@ -151,10 +192,8 @@ def dismiss(check_id: str, user_id: str, statement_id: str, dismissed: bool) -> 
 
 
 def save_results(check_id: str, user_id: str, rows: list[dict]) -> None:
-    """Saves a finished batch and shows that the job is still alive."""
     owned = [{"check_id": check_id, "user_id": user_id, **r} for r in rows]
     _table("guide_check_results").insert(owned).execute()
-    update_check(check_id, started_at=datetime.now(UTC).isoformat())
 
 
 def update_result(check_id: str, user_id: str, statement_id: str, **fields) -> None:

@@ -557,6 +557,15 @@ export default function Checks({
               ))}
             </ul>
             <div className="flex flex-wrap gap-x-4 gap-y-2 px-4">
+              {open.status === "working" && (
+                <button
+                  onClick={() => act(`${base}/${open.id}/stop`, { method: "POST" })}
+                  disabled={busy}
+                  className={button.text}
+                >
+                  Stop
+                </button>
+              )}
               {open.status === "failed" && (
                 <>
                   <p className="w-full text-sm break-words text-wrong">{open.note}</p>

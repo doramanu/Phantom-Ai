@@ -1,5 +1,15 @@
 import type { NextConfig } from "next";
 
+// The demo as plain files, for a host without a server: pnpm build:demo. Then only the files
+// named page.demo.tsx and layout.demo.tsx count as pages, so nothing of the app is in it.
+const demoSite: NextConfig = {
+  output: "export",
+  pageExtensions: ["demo.tsx"],
+  basePath: process.env.DEMO_PATH ?? "",
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+};
+
 const nextConfig: NextConfig = {
   // A self-contained server bundle, so the Docker image needs no node_modules.
   output: "standalone",
@@ -24,4 +34,4 @@ const nextConfig: NextConfig = {
   ],
 };
 
-export default nextConfig;
+export default process.env.DEMO_SITE === "1" ? demoSite : nextConfig;

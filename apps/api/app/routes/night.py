@@ -79,6 +79,7 @@ def home(user: dict = Depends(get_current_user)):
 def report(user: dict = Depends(get_current_user)):
     return {
         "jobs": night_store.list_jobs(user["sub"]),
+        "decided": problems.track_record(user["sub"]),
         "by_itself": settings.NIGHT_WORK,
     }
 

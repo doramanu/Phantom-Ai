@@ -188,6 +188,18 @@ def once():
     return asyncio.run(night.run_once(None))
 
 
+def test_a_check_that_the_user_stopped_is_not_started_again(world, monkeypatch):
+    note = world.check_store.STOPPED_BY_USER = check_store.STOPPED_BY_USER
+
+    async def stopped(check_id, *_):
+        world.checks[check_id] = {"status": "failed", "note": note}
+
+    monkeypatch.setattr(night, "run_check", stopped)
+    once()
+    assert world.job["status"] == "failed" and "You stopped" in world.job["note"]
+    assert world.log == []
+
+
 def test_one_night_does_everything_once(world):
     assert once() == 1
     assert world.log == ["check", "tests", "fix"]
