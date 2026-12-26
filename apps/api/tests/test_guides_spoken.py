@@ -81,6 +81,8 @@ def report(monkeypatch):
     monkeypatch.setattr(spoken.release_store, "get_run", lambda *_: {"id": "r"})
     monkeypatch.setattr(spoken.release_store, "list_tests", lambda *_: [state.test])
     monkeypatch.setattr(spoken.fix_store, "list_for_check", lambda *_: [state.fix])
+    state.by_hand = []
+    monkeypatch.setattr(spoken, "open_problems", lambda user: state.by_hand)
     return state
 
 
@@ -130,7 +132,63 @@ def test_the_summary_when_nothing_is_wrong(report):
     assert "4 statements checked, no problem found." in said
     assert "2 of 3 releases had no note" in said  # never sounds surer than it is
     report.jobs = []
-    assert "There is no work yet" in ask("what changed")["say"]
+    assert "I have nothing to report yet" in ask("what changed")["say"]
+
+
+def by_hand(report, fix: str = "ready", check: str = "own") -> list[dict]:
+    """The same problems, found by a check that the user started."""
+    guide = {"document_id": "d", "title": "0.20.0", "documents": {"filename": "own.md"}}
+    more = {"check_id": check, "guide_checks": guide}
+    third = {"test": report.test, "fix": report.fix | {"status": fix}}
+    return [
+        report.results[2] | more | third,
+        report.results[1] | more | {"test": None, "fix": None},
+    ]
+
+
+def test_checks_started_by_hand_are_known(report):
+    """The home page showed three wrong sentences, Phantom said "Nothing needs you"."""
+    report.jobs, report.by_hand = [], by_hand(report)
+    said = ask("what changed")["say"]
+    assert said.startswith(
+        "1 report needs you. In own.md, checked against 0.20.0: 2 statements are "
+        "wrong. 1 confirmed by a test. 1 fix is ready to read."
+    )
+    first = ask("read the first problem")
+    assert "own.md says: It follows redirects." in first["say"]
+    assert first["shown"]["check_id"] == "own"
+    item = first["item"]
+    assert "right in 0.19.0 and is wrong since 0.20.0" in ask("since when", item)["say"]
+    assert ask("why", item)["say"].startswith("The text about 0.20.0 says: Redirects")
+    assert "It does not follow redirects." in ask("what is the fix", item)["say"]
+    second = ask("next", item)
+    assert "Untested." in second["say"]
+    assert ask("since when", second["item"])["say"] == (
+        "I can not name the release. No test confirmed this."
+    )
+    assert ask("next", second["item"])["say"] == "That was the last one."
+
+
+def test_a_check_is_not_told_twice(report):
+    report.by_hand = by_hand(report, check="c")
+    assert ask("what changed")["say"].startswith("1 report needs you. In guide.md")
+    report.jobs = [job(read_at="now")]  # read on the report page, so done with
+    assert ask("what changed")["say"].startswith("Nothing needs you")
+
+
+def test_what_waits_in_a_pull_request_needs_nobody(report):
+    report.jobs, report.by_hand = [], by_hand(report, fix="opened")[:1]
+    said = ask("what changed")["say"]
+    assert said.startswith("Nothing needs you right now.")
+    assert "every correction waits in a pull request" in said
+
+
+def test_guides_of_both_kinds_are_told_one_after_the_other(report):
+    report.by_hand = by_hand(report)
+    assert ask("what changed")["say"].startswith("2 reports need you.")
+    assert "In own.md" in ask("what about own.md, is it outdated")["say"]
+    last = {"job_id": JOB, "statement_id": ONE}
+    assert ask("next", last)["shown"]["filename"] == "own.md"
 
 
 def test_failed_unfinished_and_read_work(report):

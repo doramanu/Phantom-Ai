@@ -11,6 +11,7 @@ from collections.abc import Iterator
 from app.services.guides import check_store, fix_store, night_store, release_store
 from app.services.guides.examples import CLAIM, PART
 from app.services.guides.packages import plain
+from app.services.guides.problems import open_problems
 from app.services.guides.read_back import CLOSED, MERGED, trouble
 from app.services.guides.rst import is_block, word_changes
 
@@ -103,7 +104,55 @@ def _guide(job: dict) -> str:
     return (job.get("documents") or {}).get("filename") or "a guide"
 
 
+def _release(job: dict) -> str:
+    """What the guide was checked against."""
+    if job.get("by_hand"):
+        return job["new_release"]
+    return f"{plain(job['package'])} {job['new_release']}"
+
+
 # ---------- the report ----------
+
+
+def _by_hand(jobs: list[dict], user_id: str) -> list[dict]:
+    """The checks that the user started, in the form of a job. Without them, Phantom
+    said that nothing needs the user while the home page showed wrong sentences."""
+    known = {j["check_id"] for j in jobs}
+    checks: dict[str, list[dict]] = {}
+    for problem in open_problems(user_id):
+        if problem["check_id"] not in known:
+            checks.setdefault(problem["check_id"], []).append(problem)
+    found = []
+    for check_id, rows in checks.items():
+        check = rows[0]["guide_checks"]
+        # As on the home page: what waits in a pull request does not need the user here.
+        left = [r for r in rows if (r["fix"] or {}).get("status") != "opened"]
+        verdicts = [r["verdict"] for r in left]
+        found.append(
+            {
+                "id": check_id,
+                "by_hand": True,
+                "rows": rows,
+                "document_id": check["document_id"],
+                "check_id": check_id,
+                "new_release": check["title"],
+                "status": "done",
+                "note": None,
+                "read_at": None,
+                "documents": check["documents"],
+                "summary": {
+                    "wrong": verdicts.count("wrong"),
+                    "unsure": verdicts.count("unsure"),
+                    "confirmed": sum(
+                        (r["test"] or {}).get("outcome") == "changed" for r in left
+                    ),
+                    "fixes": sum(
+                        (r["fix"] or {}).get("status") == "ready" for r in left
+                    ),
+                },
+            }
+        )
+    return found
 
 
 def _alarms(job: dict) -> int:
@@ -132,11 +181,16 @@ def _named(jobs: list[dict], question: str) -> list[dict]:
     def said(name: str) -> bool:
         return bool(re.search(rf"(?<![\w-]){re.escape(name.lower())}(?![\w-])", text))
 
-    return [j for j in jobs if said(plain(j["package"])) or said(_guide(j))]
+    return [
+        j
+        for j in jobs
+        if said(_guide(j)) or (not j.get("by_hand") and said(plain(j["package"])))
+    ]
 
 
 def _job_line(job: dict) -> str:
-    where = f"In {_guide(job)}, up to {plain(job['package'])} {job['new_release']}"
+    until = "checked against" if job.get("by_hand") else "up to"
+    where = f"In {_guide(job)}, {until} {_release(job)}"
     if job["status"] == "failed":
         note = speakable(job["note"]) or "It stopped early."
         return f"{where}, the work stopped. {note}"
@@ -152,13 +206,16 @@ def _job_line(job: dict) -> str:
             parts.append(
                 _many(s["unsure"], "statement needs", "statements need") + " a look"
             )
-        line = f"{where}: {' and '.join(parts)}, of {s.get('checked', 0)} checked."
+        of = f", of {s['checked']} checked" if s.get("checked") else ""
+        line = f"{where}: {' and '.join(parts)}{of}."
         line += f" {s.get('confirmed', 0)} confirmed by a test."
         if s.get("fixes"):
             line += f" {_many(s['fixes'], 'fix is', 'fixes are')} ready to read."
+    elif job.get("by_hand"):
+        line = f"{where}: every correction waits in a pull request."
     else:
         line = f"{where}: {checked} checked, no problem found."
-    if job["without_note"]:
+    if job.get("without_note"):
         line += (
             f" {job['without_note']} of {_many(job['releases'], 'release', 'releases')}"
             " had no note, so what they changed was not checked."
@@ -176,7 +233,7 @@ def _progress(jobs: list[dict]) -> str:
 def _summary(jobs: list[dict], question: str) -> str:
     if not jobs:
         return (
-            "There is no work yet. Open a guide and choose a package to watch, "
+            "I have nothing to report yet. Open a guide and choose a package to watch, "
             "then I can tell you what changed."
         )
     if named := _named(jobs, question):
@@ -186,12 +243,13 @@ def _summary(jobs: list[dict], question: str) -> str:
         lines = [_many(len(waiting), "report needs", "reports need") + " you."]
         lines += [_job_line(j) for j in waiting[:MAX_JOBS]]
         if len(waiting) > MAX_JOBS:
-            lines.append(f"{len(waiting) - MAX_JOBS} more are on the report page.")
+            lines.append(f"{len(waiting) - MAX_JOBS} more are on the home page.")
         if any(j["status"] == "done" for j in waiting):
             lines.append("Say: first problem, to hear them one by one.")
     else:
         lines = [NOTHING]
-        if done := [j for j in jobs if j["status"] == "done" and not _alarms(j)]:
+        done = [j for j in jobs if j["status"] == "done" and not _alarms(j)]
+        if done:
             lines.append(_job_line(done[0]))
     if _open(jobs):
         lines.append(_progress(jobs))
@@ -212,6 +270,8 @@ def _rank(problem: dict) -> int:
 
 def _problems(job: dict, user_id: str) -> list[dict]:
     """The alarms of one job, the surest first."""
+    if job.get("by_hand"):
+        return [r | {"job": job} for r in job["rows"]]
     check_id = job["check_id"]
     if job["status"] != "done" or not check_id or not _alarms(job):
         return []
@@ -310,7 +370,9 @@ def _say_why(problem: dict) -> str:
     if not problem["quote"]:
         before = "I have no line of the release notes for this. My reason is"
         return _said(before, problem["reason"], "My reason")
-    note = f"The release notes up to {plain(job['package'])} {job['new_release']} say"
+    note = f"The release notes up to {_release(job)} say"
+    if job.get("by_hand"):
+        note = f"The text about {_release(job)} says"
     said = _said(note, problem["quote"], "The line of the release notes")
     return f"{said} {_tested(problem)}"
 
@@ -319,6 +381,8 @@ def _say_since(problem: dict) -> str:
     if (problem["test"] or {}).get("outcome") in ("changed", "still_true"):
         return _tested(problem)
     job = problem["job"]
+    if job.get("by_hand"):
+        return f"I can not name the release. {_tested(problem)}"
     return (
         f"I can not name the release. {_tested(problem)} It is about the releases "
         f"after {plain(job['package'])} {job['old_release']}, "
@@ -391,6 +455,7 @@ def answer(question: str, item: dict | None, user_id: str) -> dict:
     if intent == "help":
         return same | {"say": HELP}
     jobs = night_store.list_jobs(user_id)
+    jobs = [*jobs, *_by_hand(jobs, user_id)]
     if intent == "summary":
         return {"say": _summary(jobs, question), "item": None, "shown": None}
     if intent == "working":
