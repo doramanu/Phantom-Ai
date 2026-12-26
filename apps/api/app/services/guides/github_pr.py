@@ -6,6 +6,7 @@ branch."""
 
 import base64
 import re
+from difflib import SequenceMatcher
 from urllib.parse import quote
 
 import httpx
@@ -28,6 +29,19 @@ def available() -> bool:
     return bool(settings.GITHUB_PR_TOKEN and allowed_repos())
 
 
+def _keep_spaces(there: str, old: str, new: str) -> str:
+    """The new text, with the spaces and line breaks that are in the file wherever the
+    correction did not change them. So the pull request shows only real changes."""
+    spaces, before, after = (re.findall(r"\s+", t.strip()) for t in (there, old, new))
+    words = new.split()
+    same = SequenceMatcher(None, old.split(), words, autojunk=False)
+    for a, b, size in same.get_matching_blocks():
+        for n in range(size - 1):
+            if after[b + n] == before[a + n]:
+                after[b + n] = spaces[a + n]
+    return "".join(w + s for w, s in zip(words, [*after, ""], strict=True))
+
+
 def replace_once(text: str, old: str, new: str) -> str:
     """The guide with the sentence replaced. Line wraps may differ, nothing else."""
     words = old.split()
@@ -37,12 +51,12 @@ def replace_once(text: str, old: str, new: str) -> str:
     start = r"(?<!\w)(?<!\d[.,])" if re.match(r"\w", words[0]) else ""
     end = r"(?!\w|[.,]\d)" if re.search(r"\w$", words[-1]) else ""
     pattern = re.compile(start + r"\s+".join(map(re.escape, words)) + end)
-    matches = pattern.findall(text)
+    matches = [m[0] for m in pattern.finditer(text)]
     if len(matches) != 1:
         found = "not found" if not matches else "found more than once"
         raise PullError(f"The old sentence was {found} in that file")
     # The spaces before an indented block are in the guide already.
-    new = new.lstrip()
+    new = _keep_spaces(matches[0].replace("\r\n", "\n"), old, new)
     if "\r\n" in text:  # written on Windows: the new lines must end like the others
         new = new.replace("\r\n", "\n").replace("\n", "\r\n")
     return pattern.sub(lambda _: new, text)
