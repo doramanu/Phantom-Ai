@@ -4,6 +4,7 @@ The [README](../README.md) says what Phantom is for. This page explains how each
 works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md).
 
 - [Guides: from a new release to a fix](#guides-from-a-new-release-to-a-fix)
+- [One guide in the terminal](#one-guide-in-the-terminal)
 - [Model routing](#model-routing)
 - [Chat with documents (RAG)](#chat-with-documents-rag)
 - [Agent mode](#agent-mode)
@@ -171,6 +172,28 @@ The search for replaced names then found the third. Among the 12 confirmed tests
 it saw one replaced name and pointed at no statement that was still right. That is one name in
 one library, so it shows that the search works, not how often it helps. Names that were removed
 without a new one are not looked for.
+
+## One guide in the terminal
+
+`uv run python -m app.check_guide GUIDE --package NAME --since RELEASE`
+([check_guide.py](../apps/api/app/check_guide.py)) uses the same parts as the app: it lists the
+statements, reads the notes of every later release on GitHub, compares, and doubts each alarm.
+A sentence that one release made wrong is not compared with later ones, so the first release
+is named. `--until` stops at a release. `--note FILE` reads your own text instead, for example
+the draft of your next release note.
+
+- It saves nothing and needs no database. The text of the guide goes to the AI provider whose
+  key you use (Groq, Google, or both).
+- It does **not** run the software, so an alarm is a suspicion with a quote, not a proof. The
+  app can test alarms.
+- Releases without a note on GitHub are named and not checked.
+- It counts the questions for reading and comparing, and stops if there are more than 80,
+  because free limits are per day: Groq's was 100 for this model in December 2026
+  (`--questions` allows more). A long guide takes some minutes: the free limits per minute
+  make it wait.
+- If a limit stops it, it shows what it has and says that the list is not complete.
+- It ends with 0 if nothing is wrong, 1 if a sentence is, 2 if it could not finish, so another
+  program can use the answer.
 
 ## Model routing
 

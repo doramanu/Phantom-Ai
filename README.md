@@ -154,9 +154,32 @@ Phantom began as an AI workspace, and the guide checker is built on it:
 - long-term memory that you can read, delete or switch off
 - pages for usage and for a timeline of each request
 
+## Try it with one command
+
+This checks a guide in the terminal. It needs [uv](https://docs.astral.sh/uv/) and one free key
+from [Groq](https://console.groq.com/keys), which it asks for. No database, no account for
+Phantom.
+
+```bash
+cd apps/api
+uv run python -m app.check_guide ../../examples/httpx-notes.rst --package httpx --since 0.19.0 --until 0.20.0
+```
+
+It reads the real release note and answers, among others:
+
+```text
+WRONG  httpx-notes.rst, line 20  (since httpx 0.20.0)
+  Guide: HTTPX follows redirects automatically for every request.
+  Note:  redirect responses are no longer automatically followed, unless specifically requested
+```
+
+Use your own guide and package the same way, `npm:name` for JavaScript.
+[What it can and cannot do](docs/HOW_IT_WORKS.md#one-guide-in-the-terminal)
+
 ## Run it
 
-You need Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22 with
+The whole app keeps your guides, looks for new releases, tests alarms and suggests
+corrections. You need Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 22 with
 [pnpm](https://pnpm.io/), and free accounts at Supabase, Groq and Google AI Studio.
 
 1. Create an empty project at [supabase.com](https://supabase.com/dashboard).
