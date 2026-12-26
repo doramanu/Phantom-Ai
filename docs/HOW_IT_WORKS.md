@@ -60,7 +60,7 @@ works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md
    outcome on the *Report* page.
 9. **Ask by voice**: on *Ask Phantom* you say "What changed?", "Read the first problem",
    "Why?", "Since which release?", "What is the fix?" or "Next", and hear the answer. The
-   evidence is shown next to it.
+   evidence is shown next to it. It knows the checks you start yourself as well as its own.
 
 The tests are written by a model, so they are not trusted. They never run in the app: GitHub
 runs them on a throwaway machine, in a container without network, secrets or write access
