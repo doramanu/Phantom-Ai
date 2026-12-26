@@ -242,3 +242,18 @@ def test_reading_a_long_guide_counts_too(tmp_path, monkeypatch, judged):
     with pytest.raises(Stop, match="at least 2 questions to a model, more than 1"):
         start(tmp_path, monkeypatch, model, questions=1)
     assert model.purposes == []
+
+
+def test_shows_what_it_has_when_it_is_stopped(tmp_path, monkeypatch, judged, capsys):
+    releases(monkeypatch, ("0.20.0", NOTE), ("0.21.0", "Faster."))
+
+    class Stopped(Judging):
+        async def stream_chat(self, *args, **options):
+            if len(self.purposes) == 2:
+                raise asyncio.CancelledError
+            async for part in super().stream_chat(*args, **options):
+                yield part
+
+    with pytest.raises(asyncio.CancelledError):
+        start(tmp_path, monkeypatch, Stopped())
+    assert "1 wrong" in capsys.readouterr().out

@@ -191,7 +191,7 @@ the draft of your next release note.
   because free limits are per day: Groq's was 100 for this model in December 2026
   (`--questions` allows more). A long guide takes some minutes: the free limits per minute
   make it wait.
-- If a limit stops it, it shows what it has and says that the list is not complete.
+- If a limit or Ctrl+C stops it, it shows what it has and says that the list is not complete.
 - It ends with 0 if nothing is wrong, 1 if a sentence is, 2 if it could not finish, so another
   program can use the answer.
 

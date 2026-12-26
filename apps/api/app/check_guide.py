@@ -159,10 +159,11 @@ async def compare(router, statements: list[dict], changes, say, found: list) -> 
 
     open_ones = list(statements)
     for name, text in changes:
-        say(f"Comparing {len(open_ones)} statements with {name}")
         wrong = []
         for start in range(0, len(open_ones), STATEMENTS_PER_CALL):
             batch = open_ones[start : start + STATEMENTS_PER_CALL]
+            last = start + len(batch)
+            say(f"{name}: statements {start + 1} to {last} of {len(open_ones)}")
             _, verdicts = await judge_and_doubt(
                 lambda messages: ask(router, messages, "local", "check"),
                 [s["content"] for s in batch],
@@ -242,6 +243,11 @@ async def run(args, keys: list[str], say) -> int:
         changes = await changes_of(args.package, args.since, args.until, say)
 
     router, found = _router(keys), []
+    text = "\n".join(page.text for page in pages)
+
+    def show() -> None:
+        print("\n" + report(found, text, args.guide.name, args.package))
+
     batches = make_batches(split_guide(args.guide.name, pages))
     # At least one more for each release.
     too_many(len(batches) + questions(1, changes), args.questions)
@@ -258,8 +264,11 @@ async def run(args, keys: list[str], say) -> int:
         done = True
     except (AllProvidersFailed, StreamInterrupted, ValueError):
         done = False
-    text = "\n".join(page.text for page in pages)
-    print("\n" + report(found, text, args.guide.name, args.package))
+    except asyncio.CancelledError:  # Ctrl+C
+        show()
+        say("Stopped. The list above is not complete.")
+        raise
+    show()
     if not done:
         raise Stop(
             "It stopped early, because no model answered. The free limit may be used "
