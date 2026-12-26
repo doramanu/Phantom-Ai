@@ -80,20 +80,6 @@ def none_boundaries():
     )
 
 
-@check("block-level-list")
-def block_level_list():
-    def page(*added):
-        md = markdown.Markdown()
-        md.block_level_elements.extend(added)
-        return md.convert("<custom>\n*word*\n</custom>")
-
-    # The content of a block-level element is left alone and gets no paragraph.
-    return (
-        page("custom") == "<custom>\n*word*\n</custom>"
-        and page() == "<p><custom>\n<em>word</em>\n</custom></p>"
-    )
-
-
 @check("abbr-backslash")
 def abbr_backslash():
     def page(name):

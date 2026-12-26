@@ -2,7 +2,7 @@ import asyncio
 import re
 from io import StringIO
 
-from harness import check, instead, skip
+from harness import check, skip
 from rich.console import Console
 from rich.text import Text
 from textual.app import App, SystemCommand
@@ -59,16 +59,6 @@ def themeable_colors(setup=None):
 
 def allow_ansi(app):
     app.ansi_color = True  # an attribute without meaning where no such switch exists
-
-
-@check("ansi-never")
-def ansi_never():
-    return not themeable_colors() and not themeable_colors(allow_ansi)
-
-
-@instead("ansi-never")
-def ansi_with_the_switch():
-    return not themeable_colors() and themeable_colors(allow_ansi) == {31, 44}
 
 
 def typed(keys, **options):

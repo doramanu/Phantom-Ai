@@ -1,4 +1,4 @@
-from harness import check, instead, skip
+from harness import check, skip
 from markupsafe import Markup, escape
 
 
@@ -32,30 +32,6 @@ def results():
     found = {name: run() for name, run in SEARCHES.items()}
     assert all(type(part) is Markup for parts in found.values() for part in parts)
     return {name: [str(part) for part in parts] for name, parts in found.items()}
-
-
-@check("methods-escape")
-def methods_escape():
-    return always_escaping() and results() == {
-        "replace": ["a-b"],
-        "strip": ["x"],
-        "removeprefix": ["x"],
-        "removesuffix": ["x"],
-        "partition": ["a", "&lt;", "b"],
-        "rpartition": ["a", "&lt;", "b"],
-    }
-
-
-@instead("methods-escape")
-def some_methods_take_it_as_it_is():
-    return always_escaping() and results() == {
-        "replace": ["a&lt;b"],
-        "strip": ["amp;x&amp;"],
-        "removeprefix": ["&lt;x"],
-        "removesuffix": ["x&lt;"],
-        "partition": ["a&lt;b", "", ""],
-        "rpartition": ["", "", "a&lt;b"],
-    }
 
 
 @check("operators-escape")

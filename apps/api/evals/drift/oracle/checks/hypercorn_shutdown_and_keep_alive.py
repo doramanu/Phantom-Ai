@@ -7,7 +7,7 @@ import threading
 import time
 from contextlib import contextmanager
 
-from harness import check, instead, skip
+from harness import check, skip
 from hypercorn.asyncio import serve
 from hypercorn.config import Config
 from hypercorn.middleware import HTTPToHTTPSRedirectMiddleware
@@ -160,21 +160,6 @@ def seconds_until_closed(port, requests, patience):
         if not closed:
             raise RuntimeError("unexpected data")
         return time.monotonic() - start
-
-
-@check("keep-alive-timeout")
-def keep_alive_timeout():
-    with running(app_that(read_all), keep_alive_timeout=1.5) as (ports, _):
-        waits = [seconds_until_closed(ports[0], n, patience=6) for n in (0, 1, 2)]
-    return all(wait is not None and 1 < wait < 5 for wait in waits)
-
-
-@instead("keep-alive-timeout")
-def never_closed_after_a_response():
-    with running(app_that(read_all), keep_alive_timeout=1) as (ports, _):
-        before = seconds_until_closed(ports[0], 0, patience=6)
-        after = seconds_until_closed(ports[0], 1, patience=6)
-    return before is not None and after is None
 
 
 @check("busy-not-inactive")

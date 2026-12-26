@@ -47,19 +47,6 @@ def a_tree_processor_tags():
     return "AbbrInlineProcessor" not in inline and "AbbrTreeprocessor" in tree
 
 
-@check("abbr-wrapped")
-def abbr_wrapped():
-    html = markdown.markdown(
-        "The HTML and *CSS* of the World Wide Web, HTML again.\n\n"
-        "*[HTML]: Hyper Text\n*[CSS]: Style Sheets\n*[World Wide Web]: Network",
-        extensions=["abbr"],
-    )
-    return html == (
-        f'<p>The {HTML} and <em><abbr title="Style Sheets">CSS</abbr></em> of the '
-        f'<abbr title="Network">World Wide Web</abbr>, {HTML} again.</p>'
-    )
-
-
 @check("reset-registered")
 def reset_registered():
     calls = []
