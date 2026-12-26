@@ -14,6 +14,7 @@ from app.services.guides.packages import plain
 from app.services.guides.problems import open_problems
 from app.services.guides.read_back import CLOSED, MERGED, needs_user, trouble
 from app.services.guides.rst import is_block, word_changes
+from app.services.guides.second_look import needs_rewrite
 
 MAX_SPOKEN = 300  # longer texts are shown, not read out
 MAX_JOBS = 3  # in one summary
@@ -413,7 +414,10 @@ def _say_fix(problem: dict) -> str:
         return "You rejected this fix. You can ask for a new one on the guide's page."
     if fix["status"] == "failed":
         note = speakable(fix["note"]) or "It stopped early"
-        return f"I could not write a fix. {note.rstrip('.')}."
+        said = f"I could not write a fix. {note.rstrip('.')}."
+        return (
+            f"{said} This one needs a rewrite by you." if needs_rewrite(fix) else said
+        )
     tested = (
         "A test passed, but it can miss mistakes."
         if fix["test_outcome"] == "passed"
@@ -421,6 +425,8 @@ def _say_fix(problem: dict) -> str:
     )
     warning = f" {fix['note'].rstrip('.')}." if fix["note"] else ""
     said = _said("The corrected text is", fix["new_text"], "The corrected text")
+    if needs_rewrite(fix):
+        return f"{said} {tested}{warning} It is only a draft. Please rewrite it."
     return f"{said} {tested}{warning} Please read it before you approve it."
 
 

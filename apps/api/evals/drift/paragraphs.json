@@ -316,5 +316,177 @@
       "warning": null,
       "good": true
     }
+  },
+  "practice, section": {
+    "cachetools-deprecated-parts-removed/cache-none": {
+      "stale": true,
+      "old": ">>> def foo(a=1):\n      ...     return _foo(a)\n      ...\n      >>> @cached(LRUCache(maxsize=100))\n      ... def _foo(a):\n      ...     print(f\"_foo({a}) called\")\n      ...\n      >>> foo()\n      _foo(1) called\n      >>> foo()\n      >>> foo(1)\n      >>> foo(a=1)\n\n.. deprecated:: 7.2\n\nPassing :const:`None` as `cache` parameter is deprecated, and\n      support will be removed in the next major version.  This is\n      mainly for consistency with :func:`cachedmethod`, which no\n      longer supports returning :const:`None` from `cache(self)`.",
+      "new": ">>> def foo(a=1):\n      ...     return _foo(a)\n      ...\n      >>> @cached(LRUCache(maxsize=100))\n      ... def _foo(a):\n      ...     print(f\"_foo({a}) called\")\n      ...\n      >>> foo()\n      _foo(1) called\n      >>> foo()\n      >>> foo(1)\n      >>> foo(a=1)",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "cachetools-deprecated-parts-removed/classmethod": {
+      "stale": true,
+      "old": "Using :func:`cachedmethod` with :func:`classmethod` is\n      deprecated, and support will be removed in the next major\n      version.  This is mostly due to the fact that chaining\n      descriptors, i.e. using descriptors with :func:`classmethod`,\n      was deprecated in Python 3.11 and removed in Python 3.13.  When\n      using :func:`cache_info()`, an instance method is already\n      required.",
+      "new": "Using :func:`cachedmethod` with :func:`classmethod` is no longer\n      supported, and now raises a :exc:`TypeError`.  This is mostly\n      due to the fact that chaining descriptors, i.e. using\n      descriptors with :func:`classmethod`, was deprecated in Python\n      3.11 and removed in Python 3.13.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "cachetools-deprecated-parts-removed/slots": {
+      "stale": true,
+      "old": "Using :func:`cachedmethod` with :func:`classmethod` is\n      deprecated, and support will be removed in the next major\n      version.  This is mostly due to the fact that chaining\n      descriptors, i.e. using descriptors with :func:`classmethod`,\n      was deprecated in Python 3.11 and removed in Python 3.13.  When\n      using :func:`cache_info()`, an instance method is already\n      required.\n\nUsing :func:`cachedmethod` with an instance that does not\n      provide a mutable :attr:`__dict__` attribute is deprecated, and\n      may inflict a noticeable performance penalty.  When using\n      :func:`cache_info()`, :attr:`__dict__` already has to be a\n      mutable mapping.",
+      "new": "Using :func:`cachedmethod` with :func:`classmethod` is no longer\n      supported, and now raises a :exc:`TypeError`.  This is mostly\n      due to the fact that chaining descriptors, i.e. using\n      descriptors with :func:`classmethod`, was deprecated in Python\n      3.11 and removed in Python 3.13.  When\n      using :func:`cache_info()`, an instance method is already\n      required.\n\nUsing :func:`cachedmethod` with an instance that does not\n      provide a mutable :attr:`__dict__` attribute is no longer\n      supported, and now raises a :exc:`TypeError`.  When using\n      :func:`cache_info()`, :attr:`__dict__` already has to be a\n      mutable mapping.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "cachetools-expiry-and-keys/cachedmethod-key": {
+      "stale": true,
+      "old": "The main difference between this and the :func:`cached` function\n   decorator is that `cache` and `lock` are not passed objects, but\n   functions.  Both will be called with :const:`self` (or :const:`cls`\n   for class methods) as their sole argument to retrieve the cache or\n   lock object for the method's respective instance or class.",
+      "new": "The main difference between this and the :func:`cached` function\n   decorator is that `cache`, `key` and `lock` are not passed objects, but\n   functions.  `cache` and `lock` will be called with :const:`self` (or :const:`cls`\n   for class methods) as their sole argument to retrieve the cache or\n   lock object for the method's respective instance or class, and `key` will\n   be called as ``key(self, *args, **kwargs)``.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "cachetools-expiry-and-keys/ttl-boundary": {
+      "stale": true,
+      "old": "This class associates a time-to-live value with each item.  Items\n   that expire because they have exceeded their time-to-live will be\n   no longer accessible, and will be removed eventually.  If no\n   expired items are there to remove, the least recently used items\n   will be discarded first to make space when necessary.",
+      "new": "This class associates a time-to-live value with each item.  Items that expire because their time-to-live has elapsed will be\n   no longer accessible, and will be removed eventually.  If no\n   expired items are there to remove, the least recently used items\n   will be discarded first to make space when necessary.",
+      "sure": true,
+      "warning": null,
+      "good": false
+    },
+    "cattrs-abstract-sets/abstract-set": {
+      "stale": true,
+      "old": "Types converting to sets are: - `collections.abc.Set[T]` - `collections.abc.MutableSet[T]` - `set[T]`",
+      "new": "Types converting to sets are: - `collections.abc.MutableSet[T]` - `set[T]`",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "cattrs-abstract-sets/mutable-set": {
+      "stale": false,
+      "old": "Types converting to sets are: - `collections.abc.Set[T]` - `collections.abc.MutableSet[T]` - `set[T]`",
+      "new": "Types converting to frozensets are: - `collections.abc.Set[T]` - `collections.abc.MutableSet[T]` - `set[T]`",
+      "sure": true,
+      "warning": null
+    },
+    "cattrs-abstract-sets/only-frozenset": {
+      "stale": true,
+      "old": "Types converting to frozensets are: - `frozenset[T]`",
+      "refused": "The model added more than a corrected sentence"
+    },
+    "cattrs-renamed-parameter/omit-class": {
+      "stale": true,
+      "old": "Note that the per-attribute value overrides the per-class value. A side-effect\nof this is the ability to force the presence of a subset of fields.\nFor example, consider a class with a `DateTime` field and a factory for it:\nskipping the unstructuring of the `DateTime` field would be inconsistent and\nbased on the current time. So we apply the `omit_if_default` rule to the class,\nbut not to the `DateTime` field.\n\n.. doctest::\n\n>>> from pendulum import DateTime\n    >>> from cattr.gen import make_dict_unstructure_fn, override\n    >>>\n    >>> @attr.s\n    ... class TestClass:\n    ...     a: Optional[int] = attr.ib(default=None)\n    ...     b: DateTime = attr.ib(factory=DateTime.utcnow)\n    >>>\n    >>> c = cattr.Converter()\n    >>> hook = make_dict_unstructure_fn(TestClass, c, omit_if_default=True, b=override(omit_if_default=False))\n    >>> c.register_unstructure_hook(TestClass, hook)\n    >>> c.unstructure(TestClass())\n    {'b': ...}",
+      "new": "Note that the per-attribute value overrides the per-class value. A side-effect\nof this is the ability to force the presence of a subset of fields.\nFor example, consider a class with a `DateTime` field and a factory for it:\nskipping the unstructuring of the `DateTime` field would be inconsistent and\nbased on the current time. So we apply the `_cattrs_omit_if_default` rule to the class,\nbut not to the `DateTime` field.\n\n.. doctest::\n\n>>> from pendulum import DateTime\n    >>> from cattr.gen import make_dict_unstructure_fn, override\n    >>>\n    >>> @attr.s\n    ... class TestClass:\n    ...     a: Optional[int] = attr.ib(default=None)\n    ...     b: DateTime = attr.ib(factory=DateTime.utcnow)\n    >>>\n    >>> c = cattr.Converter()\n    >>> hook = make_dict_unstructure_fn(TestClass, c, _cattrs_omit_if_default=True, b=override(omit_if_default=False))\n    >>> c.register_unstructure_hook(TestClass, hook)\n    >>> c.unstructure(TestClass())\n    {'b': ...}",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "isort-stdlib-list/stdlib-list": {
+      "stale": true,
+      "old": "**Default:** `('_dummy_thread', '_thread', 'abc', 'aifc', 'argparse',",
+      "new": "**Default:** `('_ast', '_dummy_thread', '_thread', 'abc', 'aifc', 'argparse',",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "more-itertools-breaking-cleanup/locate-pred": {
+      "stale": false,
+      "old": "Set *pred* to a custom function to, e.g., find the indexes for a particular\n    item.",
+      "new": "Set *pred* to a custom function accepting a variable number of arguments to, e.g., find the indexes for a particular\n    item.",
+      "sure": true,
+      "warning": null
+    },
+    "more-itertools-breaking-cleanup/unhashable": {
+      "stale": true,
+      "old": ">>> list(unique_everseen('AAAABBBCCDAABBB'))\n        ['A', 'B', 'C', 'D']\n        >>> list(unique_everseen('ABBCcAD', str.lower))\n        ['A', 'B', 'C', 'D']\n\nSequences with a mix of hashable and unhashable items can be used.\n    The function will be slower (i.e., `O(n^2)`) for unhashable items.\n\nRemember that ``list`` objects are unhashable - you can use the *key*\n    parameter to transform the list to a tuple (which is hashable) to\n    avoid a slowdown.\n\n>>> iterable = ([1, 2], [2, 3], [1, 2])\n        >>> list(unique_everseen(iterable))  # Slow\n        [[1, 2], [2, 3]]\n        >>> list(unique_everseen(iterable, key=tuple))  # Faster\n        [[1, 2], [2, 3]]\n\nSimilarly, you may want to convert unhashable ``set`` objects with\n    ``key=frozenset``. For ``dict`` objects,\n    ``key=lambda x: frozenset(x.items())`` can be used.",
+      "new": ">>> list(unique_everseen('AAAABBBCCDAABBB'))\n        ['A', 'B', 'C', 'D']\n        >>> list(unique_everseen('ABBCcAD', str.lower))\n        ['A', 'B', 'C', 'D']",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "more-itertools-breaking-cleanup/unhashable-slow": {
+      "stale": true,
+      "old": ">>> list(unique_everseen('AAAABBBCCDAABBB'))\n        ['A', 'B', 'C', 'D']\n        >>> list(unique_everseen('ABBCcAD', str.lower))\n        ['A', 'B', 'C', 'D']\n\nSequences with a mix of hashable and unhashable items can be used.\n    The function will be slower (i.e., `O(n^2)`) for unhashable items.",
+      "new": ">>> list(unique_everseen('AAAABBBCCDAABBB'))\n        ['A', 'B', 'C', 'D']\n        >>> list(unique_everseen('ABBCcAD', str.lower))\n        ['A', 'B', 'C', 'D']",
+      "sure": true,
+      "warning": null,
+      "good": false
+    },
+    "more-itertools-breaking-cleanup/zip-equal": {
+      "stale": true,
+      "old": "def zip_equal(*iterables):\n    \"\"\"``zip`` the input *iterables* together but raise\n    ``UnequalIterablesError`` if they aren't all the same length.",
+      "refused": "A second look found the new sentence still wrong"
+    },
+    "packaging-legacy-versions-removed/extra-error": {
+      "stale": true,
+      "old": "    >>> # Evaluating an extra marker with no environment is an error\n    >>> try:\n    ...     extra.evaluate()\n    ... except UndefinedEnvironmentName:\n    ...     pass",
+      "new": "    >>> extra.evaluate()\n        False",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "packaging-legacy-versions-removed/legacy-specifier": {
+      "stale": true,
+      "old": "This class abstracts handling specifying the dependencies of a project. It\n    can be passed a single specifier (``>=3.0``), a comma-separated list of\n    specifiers (``>=3.0,!=3.1``), or no specifier at all. Each individual\n    specifier will be attempted to be parsed as a PEP 440 specifier\n    (:class:`Specifier`) or as a legacy, setuptools style specifier\n    (deprecated :class:`LegacySpecifier`). You may combine\n    :class:`SpecifierSet` instances using the ``&`` operator\n    (``SpecifierSet(\">2\") & SpecifierSet(\"<4\")``).",
+      "new": "This class abstracts handling specifying the dependencies of a project. It\n    can be passed a single specifier (``>=3.0``), a comma-separated list of\n    specifiers (``>=3.0,!=3.1``), or no specifier at all. Each individual\n    specifier will be attempted to be parsed as a PEP 440 specifier\n    (:class:`Specifier`). You may combine\n    :class:`SpecifierSet` instances using the ``&`` operator\n    (``SpecifierSet(\">2\") & SpecifierSet(\"<4\")``).",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "packaging-legacy-versions-removed/parse-legacy": {
+      "stale": true,
+      "old": "This function takes a version string and will parse it as a\n    :class:`Version` if the version is a valid PEP 440 version, otherwise it\n    will parse it as a deprecated :class:`LegacyVersion`.",
+      "new": "This function takes a version string and will parse it as a\n    :class:`Version`.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "packaging-prerelease-rules/contains-default": {
+      "stale": true,
+      "old": "Whether or not to match prereleases with this Specifier. If set to ``None`` (the default), it uses :attr:`prereleases` to determine whether or not prereleases are allowed. >>> Specifier(\">=1.2.3\").contains(\"1.2.3\")",
+      "refused": "The model did not change the sentence"
+    },
+    "packaging-prerelease-rules/in-operator": {
+      "stale": true,
+      "old": ">>> \"1.2.3\" in SpecifierSet(\">=1.0.0,!=1.0.1\")\n        True\n        >>> Version(\"1.2.3\") in SpecifierSet(\">=1.0.0,!=1.0.1\")\n        True\n        >>> \"1.0.1\" in SpecifierSet(\">=1.0.0,!=1.0.1\")\n        False\n        >>> \"1.3.0a1\" in SpecifierSet(\">=1.0.0,!=1.0.1\")\n        False\n        >>> \"1.3.0a1\" in SpecifierSet(\">=1.0.0,!=1.0.1\", prereleases=True)\n        True\n        \"\"\"\n        return self.contains(item)",
+      "new": ">>> \"1.2.3\" in SpecifierSet(\">=1.0.0,!=1.0.1\")\n        True\n        >>> Version(\"1.2.3\") in SpecifierSet(\">=1.0.0,!=1.0.1\")\n        True\n        >>> \"1.0.1\" in SpecifierSet(\">=1.0.0,!=1.0.1\")\n        False\n        >>> \"1.3.0a1\" in SpecifierSet(\">=1.0.0,!=1.0.1\")\n        True\n        >>> \"1.3.0a1\" in SpecifierSet(\">=1.0.0,!=1.0.1\", prereleases=True)\n        True\n        \"\"\"",
+      "sure": false,
+      "warning": "The end of the text may be missing",
+      "good": false
+    },
+    "packaging-prerelease-rules/set-filter-only-pre": {
+      "stale": true,
+      "old": ">>> list(SpecifierSet(\">=1.2.3\").filter([\"1.2\", \"1.3\", \"1.5a1\"]))\n        ['1.3']\n        >>> list(SpecifierSet(\">=1.2.3\").filter([\"1.2\", \"1.3\", Version(\"1.4\")]))\n        ['1.3', <Version('1.4')>]\n        >>> list(SpecifierSet(\">=1.2.3\").filter([\"1.2\", \"1.5a1\"]))\n        []\n        >>> list(SpecifierSet(\">=1.2.3\").filter([\"1.3\", \"1.5a1\"], prereleases=True))\n        ['1.3', '1.5a1']\n        >>> list(SpecifierSet(\">=1.2.3\", prereleases=True).filter([\"1.3\", \"1.5a1\"]))\n        ['1.3', '1.5a1']",
+      "refused": "A second look found the new sentence still wrong"
+    },
+    "urllib3-secure-extra-removed/python-37": {
+      "stale": true,
+      "old": "- Python version must be **3.7 or later** (previously supported Python 2.7, 3.5, and 3.6).",
+      "new": "- Python version must be **3.8 or later** (previously supported Python 2.7, 3.5, 3.6, and 3.7).",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "urllib3-secure-extra-removed/secure-extra": {
+      "stale": true,
+      "old": "- Deprecated the ``urllib3[secure]`` extra, will be removed in v2.1.0.",
+      "new": "- Removed the ``urllib3[secure]`` extra.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    },
+    "urllib3-secure-extra-removed/securetransport": {
+      "stale": true,
+      "old": "To use this module, simply import and inject it: .. code-block:: python import urllib3.contrib.securetransport",
+      "new": "Support for the deprecated SecureTransport TLS implementation has been removed.",
+      "sure": true,
+      "warning": null,
+      "good": true
+    }
   }
 }

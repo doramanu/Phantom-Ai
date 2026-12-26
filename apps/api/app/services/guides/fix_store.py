@@ -5,13 +5,13 @@ from datetime import UTC, datetime
 
 from app.services.guides.check_store import CheckRunning, _write
 from app.services.guides.read_back import CLOSED
+from app.services.guides.second_look import STOPPED
 from app.services.guides.store import _stuck_before, _table
 
 FIELDS = (
     "id, check_id, statement_id, user_id, old_text, new_text, status, note, "
     "test_outcome, repo, path, pr_url"
 )
-STOPPED = "Stopped early. Try again"
 
 
 def list_for_check(check_id: str, user_id: str) -> list[dict]:
