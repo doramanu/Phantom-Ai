@@ -16,7 +16,8 @@ from app.services.guides import (
     github_pr,
     read_back,
 )
-from app.services.guides.fix import WARNINGS, run_fix
+from app.services.guides.fix import run_fix
+from app.services.guides.second_look import WARNINGS, needs_rewrite
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter
 
@@ -149,6 +150,12 @@ async def approve_fix(
             "Suggested by Phantom Docs Maintainer and approved by a person.\n\n"
             f"Before:\n{_quoted(fix['old_text'])}\n\n"
             f"After:\n{_quoted(fix['new_text'])}\n\n"
+            + (
+                "**Only a draft:** a check of this text did not end well, so it may "
+                "need a rewrite.\n\n"
+                if needs_rewrite(fix)
+                else ""
+            )
             + (
                 "A small release test passed. It can miss mistakes in the new "
                 "sentence, so please read it."

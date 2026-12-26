@@ -15,6 +15,8 @@ export type Fix = {
   status: "writing" | "ready" | "rejected" | "opening" | "opened" | "failed";
   note: string | null;
   test_outcome: "passed" | "failed" | "none" | null;
+  /** The alarm stands, but a person should write the correction. */
+  needs_rewrite: boolean;
   repo: string | null;
   path: string | null;
   pr_url: string | null;
@@ -126,7 +128,15 @@ export function FixBox({
           {starting ? "Starting..." : fix ? "Write another correction" : "Write a correction"}
         </button>
         {falseAlarm}
-        {fix?.status === "failed" && <span className="text-sm text-unsure">{fix.note}.</span>}
+        {fix?.status === "failed" && (
+          <p className="w-full text-sm text-unsure">
+            {fix.needs_rewrite && (
+              <strong className="font-semibold">Needs a rewrite by you. </strong>
+            )}
+            {fix.note}.
+            {fix.needs_rewrite && " The statement is still wrong: the proof is above."}
+          </p>
+        )}
       </div>
     );
   }
@@ -157,6 +167,9 @@ export function FixBox({
       {dialog}
       {!fix.words && <p className="leading-relaxed whitespace-pre-wrap text-fix">{fix.new_text}</p>}
       <p className="text-sm text-unsure">
+        {fix.needs_rewrite && (
+          <strong className="font-semibold">Only a draft, needs a rewrite by you. </strong>
+        )}
         {TESTED[fix.test_outcome ?? "none"]} Read it carefully.
       </p>
       <Notice>{fix.note && `${fix.note}.`}</Notice>

@@ -27,6 +27,7 @@ from app.services.guides.night import count_again
 from app.services.guides.packages import MAX_CHARS, PATTERN, registry
 from app.services.guides.releases import alarms, run_release_tests
 from app.services.guides.rst import word_changes
+from app.services.guides.second_look import needs_rewrite
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter
 
@@ -153,6 +154,7 @@ def get_check(
                 "words": word_changes(f["old_text"], f["new_text"])
                 if f["new_text"]
                 else None,
+                "needs_rewrite": needs_rewrite(f),
                 "arrived": read_back.state(f["note"])
                 if f["status"] == "opened"
                 else None,

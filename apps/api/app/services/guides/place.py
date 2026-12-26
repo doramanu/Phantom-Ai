@@ -19,6 +19,8 @@ class Place:
     text: str  # what gets replaced
     before: str = ""  # what stays, above and below it
     after: str = ""
+    # The changed blocks in it, each with its new text, when there are several.
+    parts: tuple[tuple["Place", str], ...] = ()
 
 
 def _end(text: str) -> str:

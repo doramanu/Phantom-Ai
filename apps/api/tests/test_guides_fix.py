@@ -15,6 +15,7 @@ from app.services.guides.compare import Passage
 from app.services.guides.fix import FixError, parse_fix, write_fix
 from app.services.guides.github_pr import PullError, replace_once
 from app.services.guides.place import AROUND_CHARS, MAX_TEXT_CHARS, Place, find_place
+from app.services.guides.second_look import needs_rewrite
 from app.services.llm.factory import get_router
 
 USER = "11111111-1111-1111-1111-111111111111"
@@ -208,6 +209,7 @@ def job(monkeypatch):
     monkeypatch.setattr(module, "check_store", checks)
     monkeypatch.setattr(module, "release_store", releases)
     monkeypatch.setattr(module, "available", lambda: True)
+    monkeypatch.setattr(module, "find_section", lambda *_: None)
 
     async def write(*_):
         return NEW, None
@@ -249,6 +251,47 @@ def test_a_run_that_never_started_says_nothing_about_the_sentence(job, monkeypat
     monkeypatch.setattr(module, "run_on_github", github)
     asyncio.run(module.run_fix(FIX, DOC, USER, None))
     assert fixes.update.call_args.kwargs["test_outcome"] == "none"
+
+
+def correct(monkeypatch, edits, rewrite):
+    """The outcome of both ways. A result that is an error is raised."""
+    tried = []
+
+    def way(name, result):
+        async def write(*_):
+            tried.append(name)
+            if isinstance(result, Exception):
+                raise result
+            return result
+
+        return write
+
+    monkeypatch.setattr(module, "write_edits", way("edits", edits))
+    monkeypatch.setattr(module, "write_fix", way("rewrite", rewrite))
+    asked = (Place(EXAMPLE), OLD, "c", FOUND, "Off now.")
+    try:
+        return asyncio.run(module.correct(None, "section", *asked)), tried
+    except FixError as exc:
+        return exc, tried
+
+
+def test_small_edits_come_first_and_a_rewrite_is_the_second_try(monkeypatch):
+    edited = (Place(OLD), NEW, None)
+    both = ["edits", "rewrite"]
+    assert correct(monkeypatch, edited, None) == (edited, ["edits"])
+    found = correct(monkeypatch, FixError("a"), (BETTER, None))
+    assert found == ((Place(EXAMPLE), BETTER, None), both)
+    found, tried = correct(monkeypatch, FixError("a"), FixError("b"))
+    assert str(found) == "a" and tried == both
+    right = module.StillRight()  # then a second try would only invent something
+    assert correct(monkeypatch, right, None) == (right, ["edits"])
+
+
+def test_a_refused_example_can_come_from_both_ways(monkeypatch):
+    refused = module.Refused(BETTER)
+    assert correct(monkeypatch, FixError("a"), refused)[0] is refused
+    refused = module.Refused(BETTER, Place(EXAMPLE))
+    assert correct(monkeypatch, refused, FixError("b"))[0] is refused
 
 
 def test_the_old_and_new_passage_are_saved_together(job):
@@ -347,6 +390,63 @@ def test_a_refused_example_is_shown_only_if_a_test_got_its_results(
         if "get(url)\n301" in new and new.endswith("```")
         else 0
     )
+
+
+@pytest.mark.parametrize(
+    ("status", "tested", "note", "expected"),
+    [
+        ("ready", "passed", None, False),
+        ("ready", "none", None, False),
+        ("ready", "passed", module.DOUBTED, False),
+        ("ready", "failed", None, True),
+        ("ready", "none", f"GitHub refused. {module.UNSURE}", True),
+        ("failed", None, "The model did not change the sentence", True),
+        ("failed", None, "Stopped early. Try again", False),
+        ("opened", "failed", None, False),
+        ("writing", None, None, False),
+    ],
+)
+def test_what_a_person_should_write_is_said_clearly(status, tested, note, expected):
+    fix = {"status": status, "test_outcome": tested, "note": note}
+    assert needs_rewrite(fix) is expected
+
+
+@pytest.mark.parametrize(
+    ("cited", "ran", "expected", "runs"),
+    [
+        (OLD, ["changed", "changed"], "passed", 2),  # the example, then the sentence
+        (OLD, ["changed", "still_true"], "failed", 2),
+        (OLD, ["still_true"], "failed", 1),  # a wrong example is enough
+        (">>> get(url, allow=False) 301", ["changed"], "passed", 1),
+    ],
+)
+def test_every_example_that_a_correction_changes_is_run(
+    monkeypatch, cited, ran, expected, runs
+):
+    place = Place(
+        f"{OLD}\n\n{EXAMPLE}", parts=((Place(OLD), NEW), (Place(EXAMPLE), BETTER))
+    )
+    sent = []
+
+    async def ask(*_):
+        return "```python\nfrom web import get\n```"
+
+    async def write(*_):
+        return "code"
+
+    async def github(payload, _alive):
+        sent.append(payload["tests"]["fix"])
+        return {"tests": {"fix": {"outcome": ran[len(sent) - 1]}}}
+
+    monkeypatch.setattr(module, "ask", ask)
+    monkeypatch.setattr(module, "write_test", write)
+    monkeypatch.setattr(module, "run_on_github", github)
+    fix = {"id": FIX, "user_id": USER, "new_text": f"{NEW}\n\n{BETTER}"}
+    monkeypatch.setattr(module, "fix_store", MagicMock())
+    claim = {"content": "c", "cited": cited}
+    found = module.test_fix(fix, place, claim, "x", "httpx", ("1", "2"), None)
+    assert asyncio.run(found) == expected
+    assert len(sent) == runs and "get(url)" in sent[0]
 
 
 def test_a_javascript_example_is_not_run_as_python():
@@ -492,6 +592,7 @@ def test_approval_publishes_once_and_only_what_was_shown(client, api):
     url = f"{URL}/{FIX}/approve"
     assert client.post(url, json=APPROVE).json()["pr_url"].endswith("/pr/1")
     assert len(opened) == 1 and "can miss mistakes" in opened[0][-1]
+    assert "Only a draft" not in opened[0][-1]
     fixes.move.return_value = False
     assert client.post(url, json=APPROVE).status_code == 409
     assert client.post(url, json=APPROVE | {"new_text": "other"}).status_code == 409
@@ -595,6 +696,13 @@ def test_guide_text_cannot_notify_people_from_the_pull_request(client, api):
     assert f"````text\n{text}\n````" in opened[0][-1]
 
 
+def test_the_pull_request_says_when_the_text_is_only_a_draft(client, api):
+    _, fixes, opened, _ = api
+    fixes.get.return_value |= {"test_outcome": "failed"}
+    assert client.post(f"{URL}/{FIX}/approve", json=APPROVE).status_code == 200
+    assert "Only a draft" in opened[0][-1]
+
+
 def test_only_an_unproven_alarm_may_be_called_still_right():
     asked = []
 
@@ -619,7 +727,19 @@ def test_a_part_of_a_number_or_word_is_not_replaced(text):
     whole = github_pr.replace_once(
         f"It {text}. It defaults\nto 10.", "defaults to 10", "defaults to 30"
     )
-    assert whole == f"It {text}. It defaults to 30."
+    assert whole == f"It {text}. It defaults\nto 30."
+
+
+def test_what_the_correction_did_not_change_keeps_its_lines():
+    text = "Use\n  `a` for\nthis.\n- one\n- two\n\n\n- three\n"
+    old = "Use `a` for this.\n\n- one\n- two\n- three"
+    new = "Use `b` for this.\n\n- one\n- three"
+    changed = github_pr.replace_once(text, old, new)
+    assert changed == "Use `b` for\nthis.\n- one\n- three\n"
+    code = "x = get()\ny = 1\n"  # new spaces count when they are the change
+    assert github_pr.replace_once(code, code, "with x:\n    y = 1\n") == (
+        "with x:\n    y = 1\n"
+    )
 
 
 def test_new_lines_end_like_the_others_in_the_file():
