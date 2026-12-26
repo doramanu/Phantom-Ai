@@ -1,0 +1,57 @@
+name: Demo site
+
+# Puts the demo page on GitHub Pages, without accounts, keys or a server. To switch it on:
+# Settings -> Pages -> Source "GitHub Actions", then the variable DEMO_SITE = true.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["apps/web/**", ".github/workflows/demo-site.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-site
+
+jobs:
+  build:
+    if: vars.DEMO_SITE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:demo
+        env:
+          DEMO_PATH: /${{ github.event.repository.name }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: apps/web/out
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - id: site
+        uses: actions/deploy-pages@v5

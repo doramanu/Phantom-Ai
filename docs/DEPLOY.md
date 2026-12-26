@@ -53,3 +53,17 @@ slow request you can ping `/health` every 10 minutes from a free uptime monitor.
 - The free LLM tiers have daily limits; anyone with an account can use them up.
   Keep sign-ups limited (Supabase -> Authentication -> disable sign-ups) if you
   share the link publicly, and create demo accounts yourself.
+
+## Only the demo, without accounts or a server
+
+The page `/demo` can also live on GitHub Pages, as plain files. It holds one recorded result, no
+sign-in, no keys and no database. On the free plan the project has to be public for this.
+
+1. On GitHub, open Settings > Pages and choose **GitHub Actions** as the source.
+2. Open Settings > Secrets and variables > Actions > Variables, and add `DEMO_SITE` with the
+   value `true`.
+3. Open Actions > Demo site > **Run workflow**. After that it is renewed by itself when the web
+   app changes.
+
+The address is `https://YOUR-NAME.github.io/YOUR-PROJECT/`. To build the same files on your
+computer: `cd apps/web && pnpm build:demo`. They are then in `apps/web/out`.

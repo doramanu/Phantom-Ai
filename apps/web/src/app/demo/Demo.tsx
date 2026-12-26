@@ -137,8 +137,9 @@ function Finding({ s }: { s: Statement }) {
   );
 }
 
-/** One real result to click through, for people without an account. */
-export default function Demo() {
+/** One real result to click through, for people without an account. On the demo site nobody can
+ * make one, so there the buttons lead to the `code`. */
+export default function Demo({ code }: { code?: string }) {
   const [at, setAt] = useState(0);
   const s = alarms[at];
   return (
@@ -147,8 +148,8 @@ export default function Demo() {
         <Link href="/" className="flex items-center gap-2.5 text-[17px] font-semibold tracking-tight">
           <Orb className="size-5" /> Phantom
         </Link>
-        <Link href="/register" className={button.soft}>
-          Create an account
+        <Link href={code ?? "/register"} className={button.soft}>
+          {code ? "See the code" : "Create an account"}
         </Link>
       </header>
 
@@ -274,8 +275,8 @@ export default function Demo() {
           <p className="text-2xl font-semibold tracking-tight text-balance">
             Your guides have a line like this too.
           </p>
-          <Link href="/register" className={button.main}>
-            Give Phantom a guide
+          <Link href={code ?? "/register"} className={button.main}>
+            {code ? "Run it with your own" : "Give Phantom a guide"}
           </Link>
         </section>
       </div>
