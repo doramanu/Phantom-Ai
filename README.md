@@ -241,3 +241,10 @@ their own [quality checks](apps/api/evals/RESULTS.md) with real models.
 | Warn other AI tools about outdated guides | built, only reads |
 
 The full plan is in the [roadmap](docs/ROADMAP.md).
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The study quotes short passages from the guides and
+release notes of other open-source projects. These passages stay under the licences of their
+projects, which are named with the source in every file of
+[`evals/datasets/drift`](apps/api/evals/datasets/drift).
