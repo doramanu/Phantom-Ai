@@ -134,7 +134,7 @@ export function FixBox({
               <strong className="font-semibold">Needs a rewrite by you. </strong>
             )}
             {fix.note}.
-            {fix.needs_rewrite && " The statement is still wrong: the proof is above."}
+            {fix.needs_rewrite && " The proof that the guide is wrong is above."}
           </p>
         )}
       </div>

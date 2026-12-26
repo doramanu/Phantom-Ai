@@ -27,6 +27,7 @@ CHECK_PROMPT = (
 
 
 STOPPED = "Stopped early. Try again"
+STILL_RIGHT = "The model thinks this sentence is still right"
 UNSURE = "A second look at the release note could not settle this sentence"
 LOST_END = "The end of the text may be missing"
 DOUBTED = "The AI doubted this example, but a test ran it and got what it shows"
@@ -38,7 +39,7 @@ def needs_rewrite(fix: dict) -> bool:
     text did not end well. The alarm and its proof are right all the same."""
     note = fix.get("note") or ""
     if fix["status"] == "failed":
-        return note != STOPPED
+        return note not in (STOPPED, STILL_RIGHT)
     doubtful = fix.get("test_outcome") == "failed" or UNSURE in note or LOST_END in note
     return fix["status"] in ("ready", "opening") and doubtful
 
@@ -49,7 +50,7 @@ class FixError(Exception):
 
 class StillRight(FixError):
     def __init__(self):
-        super().__init__("The model thinks this sentence is still right")
+        super().__init__(STILL_RIGHT)
 
 
 class Refused(FixError):
