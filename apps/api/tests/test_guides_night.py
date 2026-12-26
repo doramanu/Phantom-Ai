@@ -118,6 +118,7 @@ def world(monkeypatch):
     w.reading, w.found = [], [Release("0.20.0", "")]
     w.project_store.source_of.return_value = None
     w.check_store.CheckRunning = check_store.CheckRunning
+    w.check_store.is_alarm = check_store.is_alarm
     w.check_store.create_check = create_check
     w.check_store.get_check = lambda i, *_: w.checks.get(i)
     w.check_store.claim_check = lambda i, _u: claim(w.checks, i)
@@ -202,6 +203,28 @@ def test_one_night_does_everything_once(world):
     }
     assert world.runs["check-0.20.0"]["releases"] == ("httpx", "0.19.0", "0.20.0")
     assert once() == 0 and len(world.log) == 3
+
+
+def test_the_report_follows_what_the_user_dismissed(world, monkeypatch):
+    once()
+    saved = {}
+    monkeypatch.setattr(night_store, "finished_job", lambda *_: world.job)
+    monkeypatch.setattr(
+        night_store, "save_summary", lambda _id, _user, summary: saved.update(summary)
+    )
+    [alarm] = world.check_store.list_results.return_value
+    alarm["dismissed_at"] = "2026-12-26"
+    asyncio.run(night.count_again("check-0.20.0", "me"))
+    assert saved["checked"] == 1
+    assert [saved[k] for k in ("wrong", "unsure", "confirmed", "fixes")] == [0] * 4
+    alarm["dismissed_at"] = None
+    asyncio.run(night.count_again("check-0.20.0", "me"))
+    assert saved == world.job["summary"]
+
+
+def test_a_dismissed_alarm_gets_no_correction():
+    alarm = {"statement_id": "s", "verdict": "wrong", "dismissed_at": "2026-12-26"}
+    assert worth_fixing([alarm], {"s": "changed"}) == []
 
 
 @pytest.mark.parametrize("stage", [0, 1, 2])

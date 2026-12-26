@@ -1,5 +1,6 @@
 """Check a document's statements against a change, and read the results."""
 
+import asyncio
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
@@ -22,6 +23,7 @@ from app.services.guides import (
 )
 from app.services.guides.check import describe_changes, run_check, statements_to_check
 from app.services.guides.compare import compare
+from app.services.guides.night import count_again
 from app.services.guides.packages import MAX_CHARS, PATTERN, registry
 from app.services.guides.releases import alarms, run_release_tests
 from app.services.guides.rst import word_changes
@@ -186,6 +188,39 @@ def delete_check(
 ):
     if not check_store.delete_check(str(check_id), str(document_id), user["sub"]):
         raise HTTPException(status_code=404, detail="Check not found")
+
+
+class Opinion(BaseModel):
+    dismissed: bool
+
+
+@router.put("/{check_id}/alarms/{statement_id}", status_code=204)
+async def judge_alarm(
+    document_id: UUID,
+    check_id: UUID,
+    statement_id: UUID,
+    body: Opinion,
+    user: dict = Depends(get_current_user),
+):
+    """The user says that an alarm was false, or takes that back."""
+    ids = (str(check_id), user["sub"])
+    check = await asyncio.to_thread(_own_check, document_id, check_id, user["sub"])
+    if check["status"] != "ready":
+        raise HTTPException(status_code=409, detail="Finish this check first")
+    results = await asyncio.to_thread(check_store.list_results, *ids)
+    alarms_here = {r["statement_id"] for r in results if r["verdict"] != "true"}
+    if str(statement_id) not in alarms_here:
+        raise HTTPException(status_code=404, detail="No alarm for this statement")
+    if body.dismissed:
+        fixes = await asyncio.to_thread(fix_store.list_for_check, *ids)
+        fix = next((f for f in fixes if f["statement_id"] == str(statement_id)), None)
+        if fix and (fix["status"] == "opening" or read_back.in_review(fix)):
+            detail = "Close its pull request on GitHub first, then read it back here"
+            raise HTTPException(status_code=409, detail=detail)
+    await asyncio.to_thread(
+        check_store.dismiss, *ids, str(statement_id), body.dismissed
+    )
+    await count_again(*ids)
 
 
 class NewReleaseRun(BaseModel):

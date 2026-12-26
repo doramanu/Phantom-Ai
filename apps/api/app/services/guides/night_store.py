@@ -216,6 +216,17 @@ def list_jobs(user_id: str) -> list[dict]:
     )
 
 
+def finished_job(check_id: str, user_id: str) -> dict | None:
+    query = _table("night_jobs").select("*").eq("check_id", check_id)
+    rows = query.eq("user_id", user_id).eq("status", "done").execute().data
+    return rows[0] if rows else None
+
+
+def save_summary(job_id: str, user_id: str, summary: dict) -> None:
+    query = _table("night_jobs").update({"summary": summary})
+    query.eq("id", job_id).eq("user_id", user_id).execute()
+
+
 def retry(job_id: str, user_id: str) -> str | None:
     """Puts failed work back on the list. Returns its document."""
     fields = {

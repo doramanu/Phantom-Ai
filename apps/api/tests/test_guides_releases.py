@@ -36,6 +36,8 @@ CHANGED = {
 
 def test_only_alarms_are_tested_the_worst_first(monkeypatch):
     assert [r["statement_id"] for r in module.alarms(RESULTS)] == ["a", "b"]
+    dismissed = RESULTS[2] | {"dismissed_at": "2026-12-26"}
+    assert [r["statement_id"] for r in module.alarms([RESULTS[0], dismissed])] == ["b"]
     monkeypatch.setattr(module.settings, "MAX_RELEASE_TESTS_PER_RUN", 1)
     assert [r["statement_id"] for r in module.alarms(RESULTS)] == ["a"]
 

@@ -55,6 +55,8 @@ works, with its limits. New to the code? Start with the [code tour](CODE_TOUR.md
    passed and 0 of 10 that were wrong on purpose. That is a small test, written by us.
    Only after you approve does Phantom open **one draft pull request** with that one change.
    Then it reads the pull request back from GitHub. If anything else changed, it says "Do not merge".
+   If an alarm is wrong, press **False alarm**: Phantom stops showing, testing and correcting
+   it in this check, and you can undo it.
 8. **Run by itself**: link a guide to a package once. When PyPI or npm has a new release, Phantom
    reads its notes on GitHub, does steps 5 to 7 (without approving anything) and lists the
    outcome on the *Report* page.

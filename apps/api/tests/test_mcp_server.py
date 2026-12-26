@@ -156,6 +156,11 @@ def test_a_sentence_that_was_changed_since_is_left_out(rows):
     assert problems.open_problems(ME) == []
 
 
+def test_a_dismissed_alarm_is_left_out(rows):
+    rows["guide_check_results"][0]["dismissed_at"] = "2026-12-26"
+    assert problems.open_problems(ME) == []
+
+
 def test_a_version_that_was_not_compared_yet_hides_nothing(rows):
     document = rows["guide_check_results"][0]["guide_checks"]["documents"]
     document |= {"current_version": 2, "statements_followed": 1}

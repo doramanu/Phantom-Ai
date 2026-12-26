@@ -256,6 +256,7 @@ async def _outcomes(job: dict) -> dict[str, str]:
 
 def worth_fixing(results: list[dict], outcomes: dict[str, str]) -> list[dict]:
     """Confirmed alarms first, then the ones a test did not speak against."""
+    results = [r for r in results if check_store.is_alarm(r)]
     confirmed = [r for r in results if outcomes.get(r["statement_id"]) == "changed"]
     wrong = [
         r
@@ -306,18 +307,30 @@ async def _summary(job: dict) -> dict:
     fixes = await asyncio.to_thread(
         fix_store.list_for_check, job["check_id"], job["user_id"]
     )
-    verdicts = [r["verdict"] for r in results]
+    alarmed = {r["statement_id"] for r in results if check_store.is_alarm(r)}
+    verdicts = [r["verdict"] for r in results if r["statement_id"] in alarmed]
+    changed = [i for i, outcome in outcomes.items() if outcome == "changed"]
     return {
         "checked": len(results),
         "wrong": verdicts.count("wrong"),
         "unsure": verdicts.count("unsure"),
-        "confirmed": list(outcomes.values()).count("changed"),
-        "fixes": sum(f["status"] == "ready" for f in fixes),
+        "confirmed": len(alarmed.intersection(changed)),
+        "fixes": sum(
+            f["status"] == "ready" and f["statement_id"] in alarmed for f in fixes
+        ),
         # Why the alarms were not tested, although it was tried.
         "untested": run["note"] if run and run["status"] != "ready" else None,
         # A longer note is cut to this length, so its end was not read.
         "cut": len(job["change_text"]) >= MAX_CHANGE_CHARS,
     }
+
+
+async def count_again(check_id: str, user_id: str) -> None:
+    """The report keeps its numbers, so they must follow what the user dismissed."""
+    job = await asyncio.to_thread(night_store.finished_job, check_id, user_id)
+    if job:
+        summary = await _summary(job)
+        await asyncio.to_thread(night_store.save_summary, job["id"], user_id, summary)
 
 
 STEPS = {"check": (_check, "tests"), "tests": (_tests, "fixes"), "fixes": (_fixes, "")}

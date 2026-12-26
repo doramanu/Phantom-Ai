@@ -4,6 +4,7 @@ Only saved rows are read and no model is asked. A sentence that was changed sinc
 check is left out, because the check says nothing about the new one."""
 
 from app.core.config import settings
+from app.services.guides.check_store import is_alarm
 from app.services.guides.read_back import in_review, needs_user, trouble
 from app.services.guides.rst import word_changes
 from app.services.guides.store import _table
@@ -61,14 +62,14 @@ def open_problems(user_id: str) -> list[dict]:
         r
         for r in _own(
             "guide_check_results",
-            "check_id, statement_id, verdict, quote, reason, "
+            "check_id, statement_id, verdict, quote, reason, dismissed_at, "
             "statements(content, cited, page, last_version), "
             "guide_checks(document_id, title, "
             "documents(filename, current_version, statements_followed))",
             user_id,
             ("verdict", "true"),
         )
-        if _still_there(r)
+        if _still_there(r) and is_alarm(r)
     ]
     if not results:
         return []

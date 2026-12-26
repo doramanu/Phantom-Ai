@@ -291,8 +291,19 @@ def test_the_state_of_a_fix_is_said(report, change, said):
     assert said in ask("what is the fix", item)["say"]
 
 
+def test_a_dismissed_alarm_is_not_read_out(report):
+    report.results[2]["dismissed_at"] = "2026-12-26"
+    assert "Untested." in ask("read the first problem")["say"]
+
+
 def test_nothing_can_be_approved_by_voice(report):
-    for question in ("approve it", "publish the first one", "merge it", "reject it"):
+    for question in (
+        "approve it",
+        "ignore this",
+        "publish the first one",
+        "merge it",
+        "reject it",
+    ):
         assert ask(question)["say"] == spoken.ONLY_READING
 
 
