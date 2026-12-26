@@ -160,10 +160,13 @@ async def approve_fix(
         # The warning about the sentence itself must not disappear.
         kept = [w for w in WARNINGS if w in (fix["note"] or "")]
         note = ". ".join([str(exc), *kept])
-        fix_store.move(str(fix_id), user_id, "opening", status="ready", note=note)
+        await asyncio.to_thread(
+            fix_store.move, str(fix_id), user_id, "opening", status="ready", note=note
+        )
         raise HTTPException(status_code=502, detail=str(exc)) from None
     # Saved first: whatever happens while reading back, the address is not lost.
-    fix_store.move(
+    await asyncio.to_thread(
+        fix_store.move,
         str(fix_id),
         user_id,
         "opening",

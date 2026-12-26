@@ -6,6 +6,10 @@ from app.core.config import settings
 READ_TIMEOUTS_S = (6, 6, 30)  # the last try gets the time that a slow answer needs
 
 
+# There was a connection, but no answer came. (httpx itself repeats failed connections.)
+LOST = (httpx.ReadTimeout, httpx.ReadError, httpx.RemoteProtocolError)
+
+
 class RetryingTransport(httpx.HTTPTransport):
     """Asks again when the answer to a read got lost. Without this, one lost answer kept
     a page waiting for 30 seconds and then ended in an error. A write is never repeated:
@@ -20,7 +24,7 @@ class RetryingTransport(httpx.HTTPTransport):
             request.extensions["timeout"] = {**limits, "read": seconds}
             try:
                 return super().handle_request(request)
-            except httpx.ReadTimeout:
+            except LOST:
                 pass
         request.extensions["timeout"] = {**limits, "read": last}
         return super().handle_request(request)

@@ -14,7 +14,7 @@ def database(monkeypatch):
     def answer(_self, request):
         state["waited"].append(request.extensions["timeout"]["read"])
         if len(state["waited"]) <= state["lost"]:
-            raise httpx.ReadTimeout("lost", request=request)
+            raise state.get("error", httpx.ReadTimeout)("lost", request=request)
         return httpx.Response(200)
 
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", answer)
@@ -30,6 +30,15 @@ def test_a_lost_read_is_asked_again(database):
     database["lost"] = 2
     assert send("GET") == 200
     assert database["waited"] == list(READ_TIMEOUTS_S)
+
+
+@pytest.mark.parametrize("error", [httpx.ReadError, httpx.RemoteProtocolError])
+def test_a_connection_that_broke_is_asked_again(database, error):
+    database |= {"lost": 1, "error": error}
+    assert send("GET") == 200
+    with pytest.raises(error):
+        database["waited"].clear()
+        send("PATCH")
 
 
 def test_it_gives_up_after_the_last_try(database):

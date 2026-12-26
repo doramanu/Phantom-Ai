@@ -1,7 +1,10 @@
 """Confirms alarms by running code, and finds the release that made a claim wrong."""
 
 import asyncio
+import contextlib
 import logging
+
+import httpx
 
 from app.core.config import settings
 from app.services.guides import check_store, release_store
@@ -78,7 +81,9 @@ async def _run(
     quotes = {r["statement_id"]: r.get("quote") for r in results}
 
     async def alive() -> None:
-        await asyncio.to_thread(release_store.still_working, run["id"])
+        # A lost connection here is no reason to throw a written test away.
+        with contextlib.suppress(httpx.TransportError):
+            await asyncio.to_thread(release_store.still_working, run["id"])
 
     async def write(statement_id: str, problem: tuple | None = None) -> str | None:
         claim = claims[statement_id]

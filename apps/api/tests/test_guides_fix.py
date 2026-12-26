@@ -239,6 +239,18 @@ def test_the_new_sentence_is_run_on_both_releases(job, monkeypatch, outcome, exp
     )
 
 
+def test_a_run_that_never_started_says_nothing_about_the_sentence(job, monkeypatch):
+    """It was shown as "a release test could not confirm the new sentence"."""
+    fixes, _ = job
+
+    async def github(_payload, _alive):
+        return {"error": "The package could not be installed"}
+
+    monkeypatch.setattr(module, "run_on_github", github)
+    asyncio.run(module.run_fix(FIX, DOC, USER, None))
+    assert fixes.update.call_args.kwargs["test_outcome"] == "none"
+
+
 def test_the_old_and_new_passage_are_saved_together(job):
     fixes, releases = job
     releases.get_run.return_value = None
@@ -603,6 +615,12 @@ def test_a_part_of_a_number_or_word_is_not_replaced(text):
         f"It {text}. It defaults\nto 10.", "defaults to 10", "defaults to 30"
     )
     assert whole == f"It {text}. It defaults to 30."
+
+
+def test_new_lines_end_like_the_others_in_the_file():
+    text = "# Guide\r\n\r\nOne\r\ntwo.\r\nEnd\r\n"
+    changed = github_pr.replace_once(text, "One\ntwo.", "Three\nfour.")
+    assert changed == "# Guide\r\n\r\nThree\r\nfour.\r\nEnd\r\n"
 
 
 def test_signs_around_a_sentence_do_not_matter():

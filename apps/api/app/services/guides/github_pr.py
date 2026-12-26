@@ -11,6 +11,7 @@ from urllib.parse import quote
 import httpx
 
 from app.core.config import settings
+from app.services.guides import github_api
 
 API = "https://api.github.com"
 
@@ -41,7 +42,10 @@ def replace_once(text: str, old: str, new: str) -> str:
         found = "not found" if not matches else "found more than once"
         raise PullError(f"The old sentence was {found} in that file")
     # The spaces before an indented block are in the guide already.
-    return pattern.sub(lambda _: new.lstrip(), text)
+    new = new.lstrip()
+    if "\r\n" in text:  # written on Windows: the new lines must end like the others
+        new = new.replace("\r\n", "\n").replace("\n", "\r\n")
+    return pattern.sub(lambda _: new, text)
 
 
 def _client() -> httpx.AsyncClient:
@@ -57,7 +61,7 @@ def _client() -> httpx.AsyncClient:
 
 async def _call(client, method: str, path: str, ok=(), **kwargs):
     try:
-        reply = await client.request(method, path, **kwargs)
+        reply = await github_api.request(client, method, path, **kwargs)
     except httpx.HTTPError as exc:
         raise PullError("GitHub could not be reached") from exc
     if reply.status_code in ok:

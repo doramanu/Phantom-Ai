@@ -14,7 +14,7 @@ from app.services.guides.example_test import (
     prepare,
     same_subject,
 )
-from app.services.guides.github_runner import available, run_on_github
+from app.services.guides.github_runner import RunnerError, available, run_on_github
 from app.services.guides.judge import Ask, around
 from app.services.guides.model import ask
 from app.services.guides.packages import is_npm
@@ -250,6 +250,8 @@ async def test_fix(
     async def execute(code: str) -> dict:
         job = {"package": package, "old": releases[0], "new": releases[1]}
         answer = await run_on_github({**job, "tests": {"fix": code}}, alive)
+        if answer.get("error"):  # nothing ran, so it says nothing about the new text
+            raise RunnerError(str(answer["error"])[:200])
         return (answer.get("tests") or {}).get("fix") or {}
 
     new = fix["new_text"]
