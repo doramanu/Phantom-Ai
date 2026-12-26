@@ -3,13 +3,36 @@ from supabase import Client, ClientOptions, create_client
 
 from app.core.config import settings
 
+READ_TIMEOUTS_S = (6, 6, 30)  # the last try gets the time that a slow answer needs
+
+
+class RetryingTransport(httpx.HTTPTransport):
+    """Asks again when the answer to a read got lost. Without this, one lost answer kept
+    a page waiting for 30 seconds and then ended in an error. A write is never repeated:
+    it may have worked."""
+
+    def handle_request(self, request: httpx.Request) -> httpx.Response:
+        if request.method not in ("GET", "HEAD"):
+            return super().handle_request(request)
+        limits = request.extensions.get("timeout", {})
+        *short, last = READ_TIMEOUTS_S
+        for seconds in short:
+            request.extensions["timeout"] = {**limits, "read": seconds}
+            try:
+                return super().handle_request(request)
+            except httpx.ReadTimeout:
+                pass
+        request.extensions["timeout"] = {**limits, "read": last}
+        return super().handle_request(request)
+
+
 # One shared HTTP client for every Supabase call. HTTP/2 is disabled on purpose:
 # this client is used from many worker threads at once (asyncio.to_thread and
 # FastAPI's threadpool), and a shared HTTP/2 connection broke under concurrent
 # requests ("ConnectionTerminated"). HTTP/1.1 with a pool is thread-safe, and
 # transport-level retries absorb connections the server closed while idle.
 _http_client = httpx.Client(
-    transport=httpx.HTTPTransport(http2=False, retries=2),
+    transport=RetryingTransport(http2=False, retries=2),
     timeout=30.0,
 )
 
