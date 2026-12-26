@@ -62,3 +62,37 @@ and no bad one. But the idea comes from these cases, so they cannot prove it.
 3. The second try stays in the app only if it adds **at least one good text** and **no bad text
    without a warning**. A text for a false alarm counts as bad. Otherwise it is taken out.
 4. The first way is not judged here again: it is the same in both.
+
+## Result of the second test
+
+The second try wrote 3 texts. Two are good. The third is for a **false alarm**: it would have
+removed a paragraph that was still right, without a warning. **By rule 3 it is taken out**, and
+no third version is tried on the same cases. The code of both versions is in the commits
+`f4b1aa2` (section first) and `7c266e1` (section as the second try).
+
+## What the app does, and how well
+
+It keeps the paragraph way. The two tests are also the first measure of it on statements it was
+not improved on:
+
+| Really wrong statements | Text written | Good | Not good |
+|---|---|---|---|
+| Pilot, first version: quoted words only | 15 of 24 | 8 | 7 |
+| Pilot, paragraph | 16 of 22 | **14** | 2 (1 with a warning) |
+| Exam, paragraph | 11 of 14 | **11** | 0 |
+
+- **25 of 36 right alarms get a good correction** (69%), and 25 of the 27 written texts are good.
+- For 9 alarms nothing usable is written. The page then says that it needs a rewrite by a person
+  and shows the proof.
+- **False alarms are the weak spot:** for 3 of 6 a text was written, one of them with a warning.
+  That is one more reason why a person approves each one.
+
+## Limits
+
+- One reader decided what is good: the author's tool, not an independent person. In the exam the
+  texts were mixed and the way was hidden. In the second test they were read before it was shown.
+- The pilot alarms come from the checker of the study, so they are 22 and not 24. The paragraph
+  way was built because of the pilot's bad texts, so those cases are not fully new to it.
+- "Good" does not say if a maintainer saves time. Only real maintainers can show that.
+
+Count again without any keys: `cd apps/api && uv run python -m evals.drift.paragraphs`

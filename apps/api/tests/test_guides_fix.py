@@ -15,7 +15,6 @@ from app.services.guides.compare import Passage
 from app.services.guides.fix import FixError, parse_fix, write_fix
 from app.services.guides.github_pr import PullError, replace_once
 from app.services.guides.place import AROUND_CHARS, MAX_TEXT_CHARS, Place, find_place
-from app.services.guides.second_look import needs_rewrite
 from app.services.llm.factory import get_router
 
 USER = "11111111-1111-1111-1111-111111111111"
@@ -209,7 +208,6 @@ def job(monkeypatch):
     monkeypatch.setattr(module, "check_store", checks)
     monkeypatch.setattr(module, "release_store", releases)
     monkeypatch.setattr(module, "available", lambda: True)
-    monkeypatch.setattr(module, "find_section", lambda *_: None)
 
     async def write(*_):
         return NEW, None
@@ -251,47 +249,6 @@ def test_a_run_that_never_started_says_nothing_about_the_sentence(job, monkeypat
     monkeypatch.setattr(module, "run_on_github", github)
     asyncio.run(module.run_fix(FIX, DOC, USER, None))
     assert fixes.update.call_args.kwargs["test_outcome"] == "none"
-
-
-def correct(monkeypatch, edits, rewrite):
-    """The outcome of both ways. A result that is an error is raised."""
-    tried = []
-
-    def way(name, result):
-        async def write(*_):
-            tried.append(name)
-            if isinstance(result, Exception):
-                raise result
-            return result
-
-        return write
-
-    monkeypatch.setattr(module, "write_edits", way("edits", edits))
-    monkeypatch.setattr(module, "write_fix", way("rewrite", rewrite))
-    asked = (Place(EXAMPLE), OLD, "c", FOUND, "Off now.")
-    try:
-        return asyncio.run(module.correct(None, "section", *asked)), tried
-    except FixError as exc:
-        return exc, tried
-
-
-def test_small_edits_are_the_second_try(monkeypatch):
-    edited = (Place(OLD), NEW, None)
-    both = ["rewrite", "edits"]
-    found = correct(monkeypatch, None, (BETTER, None))
-    assert found == ((Place(EXAMPLE), BETTER, None), ["rewrite"])
-    assert correct(monkeypatch, edited, FixError("b")) == (edited, both)
-    found, tried = correct(monkeypatch, FixError("a"), FixError("b"))
-    assert str(found) == "b" and tried == both
-    right = module.StillRight()  # then a second try would only invent something
-    assert correct(monkeypatch, None, right) == (right, ["rewrite"])
-
-
-def test_a_refused_example_can_come_from_both_ways(monkeypatch):
-    refused = module.Refused(BETTER)
-    assert correct(monkeypatch, FixError("a"), refused)[0] is refused
-    refused = module.Refused(BETTER, Place(EXAMPLE))
-    assert correct(monkeypatch, refused, FixError("b"))[0] is refused
 
 
 def test_the_old_and_new_passage_are_saved_together(job):
@@ -398,56 +355,20 @@ def test_a_refused_example_is_shown_only_if_a_test_got_its_results(
         ("ready", "passed", None, False),
         ("ready", "none", None, False),
         ("ready", "passed", module.DOUBTED, False),
+        ("ready", "passed", module.UNSURE, False),
+        ("ready", "passed", module.LOST_END, True),
         ("ready", "failed", None, True),
         ("ready", "none", f"GitHub refused. {module.UNSURE}", True),
         ("failed", None, "The model did not change the sentence", True),
         ("failed", None, "Stopped early. Try again", False),
-        ("failed", None, str(module.StillRight()), False),
+        ("failed", None, module.STILL_RIGHT, False),
         ("opened", "failed", None, False),
         ("writing", None, None, False),
     ],
 )
 def test_what_a_person_should_write_is_said_clearly(status, tested, note, expected):
     fix = {"status": status, "test_outcome": tested, "note": note}
-    assert needs_rewrite(fix) is expected
-
-
-@pytest.mark.parametrize(
-    ("cited", "ran", "expected", "runs"),
-    [
-        (OLD, ["changed", "changed"], "passed", 2),  # the example, then the sentence
-        (OLD, ["changed", "still_true"], "failed", 2),
-        (OLD, ["still_true"], "failed", 1),  # a wrong example is enough
-        (">>> get(url, allow=False) 301", ["changed"], "passed", 1),
-    ],
-)
-def test_every_example_that_a_correction_changes_is_run(
-    monkeypatch, cited, ran, expected, runs
-):
-    place = Place(
-        f"{OLD}\n\n{EXAMPLE}", parts=((Place(OLD), NEW), (Place(EXAMPLE), BETTER))
-    )
-    sent = []
-
-    async def ask(*_):
-        return "```python\nfrom web import get\n```"
-
-    async def write(*_):
-        return "code"
-
-    async def github(payload, _alive):
-        sent.append(payload["tests"]["fix"])
-        return {"tests": {"fix": {"outcome": ran[len(sent) - 1]}}}
-
-    monkeypatch.setattr(module, "ask", ask)
-    monkeypatch.setattr(module, "write_test", write)
-    monkeypatch.setattr(module, "run_on_github", github)
-    fix = {"id": FIX, "user_id": USER, "new_text": f"{NEW}\n\n{BETTER}"}
-    monkeypatch.setattr(module, "fix_store", MagicMock())
-    claim = {"content": "c", "cited": cited}
-    found = module.test_fix(fix, place, claim, "x", "httpx", ("1", "2"), None)
-    assert asyncio.run(found) == expected
-    assert len(sent) == runs and "get(url)" in sent[0]
+    assert module.needs_rewrite(fix) is expected
 
 
 def test_a_javascript_example_is_not_run_as_python():

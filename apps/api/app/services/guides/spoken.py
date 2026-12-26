@@ -10,11 +10,11 @@ from collections.abc import Iterator
 
 from app.services.guides import check_store, fix_store, night_store, release_store
 from app.services.guides.examples import CLAIM, PART
+from app.services.guides.fix import needs_rewrite
 from app.services.guides.packages import plain
 from app.services.guides.problems import open_problems
 from app.services.guides.read_back import CLOSED, MERGED, needs_user, trouble
 from app.services.guides.rst import is_block, word_changes
-from app.services.guides.second_look import needs_rewrite
 
 MAX_SPOKEN = 300  # longer texts are shown, not read out
 MAX_JOBS = 3  # in one summary

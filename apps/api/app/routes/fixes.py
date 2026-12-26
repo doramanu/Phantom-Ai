@@ -16,8 +16,7 @@ from app.services.guides import (
     github_pr,
     read_back,
 )
-from app.services.guides.fix import run_fix
-from app.services.guides.second_look import WARNINGS, needs_rewrite
+from app.services.guides.fix import WARNINGS, needs_rewrite, run_fix
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter
 
