@@ -149,13 +149,17 @@ characters; 20 alarms tested per run. An alarm without a *confirmed* mark is onl
 reading of the change, and a weak test can miss a real problem.
 Versions of documents uploaded before this feature start at the next upload, because their
 original text was not kept. Statements in the text are suggested by a model, so some can be
-missing. Code examples are found in fenced blocks and in blocks that start with `>>>`, but not
-in the indented blocks of `.rst` guides. In a guide whose statements were listed before
+missing. Code examples are found in fenced blocks, in blocks that start with `>>>`, and in the
+indented blocks of `.rst` guides ([rst.py](../apps/api/app/services/guides/rst.py)), but not in
+indented blocks of Markdown. A `.rst` guide that was uploaded before this was built shows its
+code blocks as changed once, at its next version. In a guide whose statements were listed before
 this was built, only examples that are new or changed since then are added.
 
 How well examples are judged (`python -m evals.drift.code_examples`, a small measurement):
 in the HTTPX quickstart all 3 broken examples of 41 were found, without a false alarm. Of 10
 from the practice releases, 2 of 3 broken ones were found and the third was marked unsure.
+In two `.rst` guides (Flask, urllib3) all 6 outdated examples of 86 were found, without a false
+alarm. Those were easy ones: the release note names what was removed.
 The answer still depends on what is judged together: in the recording for the demo page, with
 the text around them, 2 of the same 3 were found and a harmless example was questioned.
 The search for replaced names then found the third. Among the 12 confirmed tests of the pilot

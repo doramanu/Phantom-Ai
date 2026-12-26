@@ -40,7 +40,8 @@ def replace_once(text: str, old: str, new: str) -> str:
     if len(matches) != 1:
         found = "not found" if not matches else "found more than once"
         raise PullError(f"The old sentence was {found} in that file")
-    return pattern.sub(lambda _: new, text)
+    # The spaces before an indented block are in the guide already.
+    return pattern.sub(lambda _: new.lstrip(), text)
 
 
 def _client() -> httpx.AsyncClient:

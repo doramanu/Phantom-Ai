@@ -4,6 +4,7 @@ guide claims, it left out 35 of 42 examples, and readers copy those first."""
 import re
 
 from app.services.guides.compare import Passage, flat
+from app.services.guides.rst import is_block, is_directive
 
 _FENCE = re.compile(r"(`{3,}|~{3,})\s*([\w+-]*)")
 _NO_CODE = {"mermaid", "math", "diff"}
@@ -15,7 +16,8 @@ MIN_CHARS = 12
 
 
 def is_example(text: str) -> bool:
-    return text.startswith(("```", "~~~", ">>> "))
+    marked = text.startswith(("```", "~~~", ">>> "))
+    return marked or is_block(text) or is_directive(text)
 
 
 def _code(text: str) -> list[str]:
@@ -43,7 +45,7 @@ def _parts(lines: list[str]) -> list[str]:
 def examples(passage: Passage) -> list[dict]:
     """One statement for a short example, more for a long one. Each quotes its lines
     exactly, so it can be followed and corrected like any other statement."""
-    if not is_example(passage.text):
+    if not is_example(passage.text) or is_directive(passage.text):
         return []
     lines = _code(passage.text)
     if all(_ONLY_NAMES.match(line) for line in lines):

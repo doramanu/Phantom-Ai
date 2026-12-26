@@ -16,7 +16,8 @@ from app.core.config import settings
 from app.core.security import get_current_user
 from app.services.guides import check_store
 from app.services.guides import store as guides
-from app.services.guides.compare import Change, compare, word_changes
+from app.services.guides.compare import Change, compare
+from app.services.guides.rst import word_changes
 from app.services.guides.statements import update_statements
 from app.services.llm.factory import get_router
 from app.services.llm.router import LLMRouter

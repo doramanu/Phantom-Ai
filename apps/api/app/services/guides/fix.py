@@ -20,6 +20,7 @@ from app.services.guides.model import ask
 from app.services.guides.packages import is_npm
 from app.services.guides.place import Place, find_place
 from app.services.guides.release_test import write_test
+from app.services.guides.rst import with_indent, without_indent
 from app.services.llm.router import LLMRouter
 
 logger = logging.getLogger(__name__)
@@ -137,6 +138,7 @@ async def write_fix(
     ask_model: Ask, place: Place, cited: str, claim: str, found: dict, change: str
 ) -> tuple[str, str | None]:
     """A new text that a second look does not find wrong, and a warning if needed."""
+    old = without_indent(place.text)
     raw = await ask_model(
         [
             {
@@ -147,15 +149,18 @@ async def write_fix(
             {
                 "role": "user",
                 "content": f"LINES BEFORE THE TEXT:\n{place.before or '(unknown)'}\n\n"
-                f"TEXT:\n{place.text}\n\n"
+                f"TEXT:\n{old}\n\n"
                 f"LINES AFTER THE TEXT:\n{place.after or '(unknown)'}\n\n"
                 f"THE WORDS THAT WERE CHECKED:\n{cited}\n\nWHAT THEY CLAIM: {claim}\n\n"
                 f"WHAT THE CHECK FOUND: {finding(found)}\n\nCHANGE:\n{change}",
             },
         ]
     )
-    new = parse_fix(raw, place.text)
-    answer = await second_look(ask_model, place.text, new, change)
+    new = parse_fix(raw, old)
+    answer = await second_look(ask_model, old, new, change)
+    new = with_indent(new, place.text)
+    if len(new) > MAX_NEW_CHARS:
+        raise FixError("The model's new sentence is empty or far too long")
     if answer == "wrong":
         raise Refused(new)
     if lost_end(place.text, new):
