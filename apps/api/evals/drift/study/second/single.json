@@ -1,0 +1,554 @@
+{
+  "1df08961e9446f3c": {
+    "case": "apispec-default-metadata",
+    "fact": "get-ref",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "293fe11d0ca75a9a": {
+    "case": "apispec-default-metadata",
+    "fact": "custom-field-mapping",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2dc4c5b16fcfe32d": {
+    "case": "apispec-default-metadata",
+    "fact": "schema-name",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "6fe3dcccbbb12416": {
+    "case": "apispec-default-metadata",
+    "fact": "component-merged",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "7289e6749a092b72": {
+    "case": "apispec-default-metadata",
+    "fact": "default-from-missing",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "a4dca1704c5f4c67": {
+    "case": "apispec-default-metadata",
+    "fact": "doc-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "d3f1b89f1c8c6d3f": {
+    "case": "apispec-default-metadata",
+    "fact": "resolver-inline",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "4a5135d478e4eff8": {
+    "case": "apispec-map-type-function",
+    "fact": "openapi-version-class",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "51c8283e20c2a915": {
+    "case": "apispec-map-type-function",
+    "fact": "map-decorator",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "528eaf3bfb142389": {
+    "case": "apispec-map-type-function",
+    "fact": "resolved-name",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "6a5b223f30a4f108": {
+    "case": "apispec-map-type-function",
+    "fact": "attribute-function",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "804eb02947d70950": {
+    "case": "apispec-map-type-function",
+    "fact": "metadata-properties",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "91e2ddf2478088ab": {
+    "case": "apispec-map-type-function",
+    "fact": "version-on-spec",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9cbe2e4caa4e5593": {
+    "case": "apispec-map-type-function",
+    "fact": "validate-spec",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "37083f1513a99682": {
+    "case": "apscheduler-jitter-later-only",
+    "fact": "no-changes-after-start",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "6eb523773ccd0051": {
+    "case": "apscheduler-jitter-later-only",
+    "fact": "asyncio-loop",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "74f3178e31134131": {
+    "case": "apscheduler-jitter-later-only",
+    "fact": "shutdown-waits",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "be7e1d2d65cae9af": {
+    "case": "apscheduler-jitter-later-only",
+    "fact": "tentative-job",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "c187a0bf77e3471e": {
+    "case": "apscheduler-jitter-later-only",
+    "fact": "cron-jitter",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "c61a6dd0410d6fe7": {
+    "case": "apscheduler-jitter-later-only",
+    "fact": "interval-jitter",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "e093888f4a53dd12": {
+    "case": "apscheduler-jitter-later-only",
+    "fact": "coroutine-jobs",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f0092e9d3a64d63a": {
+    "case": "apscheduler-jitter-later-only",
+    "fact": "past-start-date",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "372fe4004b191a4f": {
+    "case": "argon2-cffi-rehash-bytes",
+    "fact": "cli-profile",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "37425dfc22401966": {
+    "case": "argon2-cffi-rehash-bytes",
+    "fact": "encoding",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "411b38fa40fb5c0b": {
+    "case": "argon2-cffi-rehash-bytes",
+    "fact": "default-parameters",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "519d40b6fdcf78e4": {
+    "case": "argon2-cffi-rehash-bytes",
+    "fact": "verify-bytes-or-str",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "938c3be1e2cc715d": {
+    "case": "argon2-cffi-rehash-bytes",
+    "fact": "needs-rehash",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b6085a93580f0a07": {
+    "case": "argon2-cffi-rehash-bytes",
+    "fact": "verify-any-type",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "efa1377d27476eb6": {
+    "case": "argon2-cffi-rehash-bytes",
+    "fact": "random-salt",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "06d2de76b6b8a230": {
+    "case": "argon2-cffi-rfc-defaults",
+    "fact": "cli-arguments",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "3fccc604f9953285": {
+    "case": "argon2-cffi-rfc-defaults",
+    "fact": "mismatch-error",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "4ca3d936310a02f7": {
+    "case": "argon2-cffi-rfc-defaults",
+    "fact": "memory-100-mb",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "5bb93a45509f24a8": {
+    "case": "argon2-cffi-rfc-defaults",
+    "fact": "needs-rehash",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b2be61a258a1a90b": {
+    "case": "argon2-cffi-rfc-defaults",
+    "fact": "argon2id-random-salt",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ca50b83c9b9ebe5b": {
+    "case": "argon2-cffi-rfc-defaults",
+    "fact": "cli-defaults",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "d7a2d82bb32c6361": {
+    "case": "argon2-cffi-rfc-defaults",
+    "fact": "c-code-included",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "ef59c27fe47f0dd0": {
+    "case": "argon2-cffi-rfc-defaults",
+    "fact": "verify-any-type",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0320a63425778acc": {
+    "case": "arrow-timestamp-now-method",
+    "fact": "interval-two-hours",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "33a9e4c17ddbe230": {
+    "case": "arrow-timestamp-now-method",
+    "fact": "timestamp-property",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "581df1145b270167": {
+    "case": "arrow-timestamp-now-method",
+    "fact": "shift-weekday",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "8810d6404b3d17f4": {
+    "case": "arrow-timestamp-now-method",
+    "fact": "get-iso-tuple",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "92d4d00815eba85f": {
+    "case": "arrow-timestamp-now-method",
+    "fact": "is-between-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "cc441f1ea2cdf550": {
+    "case": "arrow-timestamp-now-method",
+    "fact": "humanize-hour",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e5ae9b8d47f70a93": {
+    "case": "arrow-timestamp-now-method",
+    "fact": "span-range-end",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "e61235a74edfb027": {
+    "case": "arrow-timestamp-now-method",
+    "fact": "timestamp-string",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "059afa03723e5cef": {
+    "case": "arrow-zoneinfo-timezones",
+    "fact": "tzinfo-objects",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "0fb7b7a4cf9c9cdb": {
+    "case": "arrow-zoneinfo-timezones",
+    "fact": "replace-timezone",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "222fd405d1b7c367": {
+    "case": "arrow-zoneinfo-timezones",
+    "fact": "names-from-dateutil",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "27d3d877540e2165": {
+    "case": "arrow-zoneinfo-timezones",
+    "fact": "ambiguous-fold",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "2f1b51c1db138c94": {
+    "case": "arrow-zoneinfo-timezones",
+    "fact": "utc-tzinfo",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "82703c6cbfe65a32": {
+    "case": "arrow-zoneinfo-timezones",
+    "fact": "humanize-granularity",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ecd1d7c3eb5ee961": {
+    "case": "arrow-zoneinfo-timezones",
+    "fact": "rfc3339-format",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f29206bd883eb5aa": {
+    "case": "arrow-zoneinfo-timezones",
+    "fact": "dehumanize-days",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "3cf5ec6037eabb68": {
+    "case": "blinker-old-names-removed",
+    "fact": "exceptions-propagate",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "409089794b084479": {
+    "case": "blinker-old-names-removed",
+    "fact": "ordered-receivers",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5c06ae697e4f068a": {
+    "case": "blinker-old-names-removed",
+    "fact": "receiver-connected",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "7b993d221d438d1d": {
+    "case": "blinker-old-names-removed",
+    "fact": "temporarily-connected-to",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "a2c009b369dca12e": {
+    "case": "blinker-old-names-removed",
+    "fact": "default-namespace",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ad31774441492d77": {
+    "case": "blinker-old-names-removed",
+    "fact": "weak-receivers",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e7db259df47a8efa": {
+    "case": "blinker-old-names-removed",
+    "fact": "muted",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f183f659938bac1a": {
+    "case": "blinker-old-names-removed",
+    "fact": "connected-to",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "43f12d5c804a3850": {
+    "case": "blinker-receiver-order-cleanup",
+    "fact": "disconnected-only-explicit",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "63684680a52866b0": {
+    "case": "blinker-receiver-order-cleanup",
+    "fact": "order-undefined",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "7f2c2d01491825ca": {
+    "case": "blinker-receiver-order-cleanup",
+    "fact": "async-receivers",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a8749098d4cbc559": {
+    "case": "blinker-receiver-order-cleanup",
+    "fact": "connect-via-strong",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "abda9da89011b2e2": {
+    "case": "blinker-receiver-order-cleanup",
+    "fact": "send-returns-pairs",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d4ccbaf8a7b361c9": {
+    "case": "blinker-receiver-order-cleanup",
+    "fact": "same-named-signal",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "fb6e8adc93a22279": {
+    "case": "blinker-receiver-order-cleanup",
+    "fact": "weak-by-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0a3b3b2c2cabe128": {
+    "case": "filelock-soft-lock-meets-lease",
+    "fact": "rw-singleton-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2bcaa6ff10fa9853": {
+    "case": "filelock-soft-lock-meets-lease",
+    "fact": "owner-none",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "416e56b3e03b5469": {
+    "case": "filelock-soft-lock-meets-lease",
+    "fact": "malformed-two-seconds",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "62affff05a6b5de6": {
+    "case": "filelock-soft-lock-meets-lease",
+    "fact": "parent-directories",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "6eb905be325d4369": {
+    "case": "filelock-soft-lock-meets-lease",
+    "fact": "empty-marker-stays",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "83edc993a438f1c8": {
+    "case": "filelock-soft-lock-meets-lease",
+    "fact": "lease-marker-evicted",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "9457703ac474ef2a": {
+    "case": "filelock-soft-lock-meets-lease",
+    "fact": "strict-sentinel-respected",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f7283c76f21a61db": {
+    "case": "filelock-soft-lock-meets-lease",
+    "fact": "force-from-any-thread",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0807e80d3b7b54c9": {
+    "case": "filelock-soft-mode-and-tuning",
+    "fact": "singleton-timeout-differs",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "134ed2d0c5f569ce": {
+    "case": "filelock-soft-mode-and-tuning",
+    "fact": "filelock-singleton-frozen",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "393b14960701b851": {
+    "case": "filelock-soft-mode-and-tuning",
+    "fact": "singleton-keeps-tuning",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "48d7b69615679a20": {
+    "case": "filelock-soft-mode-and-tuning",
+    "fact": "mode-checked",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "672acea9caf1147b": {
+    "case": "filelock-soft-mode-and-tuning",
+    "fact": "get-lock-same",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "86c2ce99bb742860": {
+    "case": "filelock-soft-mode-and-tuning",
+    "fact": "stale-threshold-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "88cacca1e49d9485": {
+    "case": "filelock-soft-mode-and-tuning",
+    "fact": "soft-files-inherit-acl",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "ab821a7ca4985645": {
+    "case": "filelock-soft-mode-and-tuning",
+    "fact": "windows-owner-only",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "1c1b09094e74128b": {
+    "case": "frozenlist-deepcopy-support",
+    "fact": "two-additional",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "3a29fbd82c468d30": {
+    "case": "frozenlist-deepcopy-support",
+    "fact": "hashable-frozen",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "7166ceaa66d28fba": {
+    "case": "frozenlist-deepcopy-support",
+    "fact": "modify-after-freeze",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "773e1d2f1e5287f8": {
+    "case": "frozenlist-deepcopy-support",
+    "fact": "no-thaw",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "88078570b4f60730": {
+    "case": "frozenlist-deepcopy-support",
+    "fact": "frozen-property",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e6a5624763b5eb41": {
+    "case": "frozenlist-deepcopy-support",
+    "fact": "new-not-frozen",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f5969cbedcc0585f": {
+    "case": "frozenlist-deepcopy-support",
+    "fact": "dict-key",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "59b39ffa110f6e94": {
+    "case": "h2-flow-control-and-headers",
+    "fact": "end-stream-empty-frame",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  }
+}

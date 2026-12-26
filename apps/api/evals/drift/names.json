@@ -1,10 +1,26 @@
 {
   "aiohttp-client-middleware": [],
   "aiohttp-zstd-compression": [],
+  "apispec-default-metadata": [
+    "doc_default"
+  ],
+  "apispec-map-type-function": [
+    "OpenAPIVersion",
+    "validate_spec"
+  ],
+  "apscheduler-jitter-later-only": [],
+  "argon2-cffi-rehash-bytes": [],
+  "argon2-cffi-rfc-defaults": [],
+  "arrow-timestamp-now-method": [],
+  "arrow-zoneinfo-timezones": [],
   "attrs-evolve-not-nested": [],
   "attrs-hash-argument-stays": [],
   "black-action-version": [],
   "black-gitignore-rules": [],
+  "blinker-old-names-removed": [
+    "temporarily_connected_to"
+  ],
+  "blinker-receiver-order-cleanup": [],
   "cachetools-deprecated-parts-removed": [],
   "cachetools-expiry-and-keys": [],
   "cattrs-abstract-sets": [],
@@ -13,6 +29,8 @@
   "click-flag-defaults": [],
   "coverage-html-index-pages": [],
   "coverage-separate-totals": [],
+  "filelock-soft-lock-meets-lease": [],
+  "filelock-soft-mode-and-tuning": [],
   "flask-env-deprecated": [],
   "flask-old-settings-removed": [
     "ENV",
@@ -22,6 +40,10 @@
     "connect"
   ],
   "flask-server-name": [],
+  "frozenlist-deepcopy-support": [],
+  "h2-flow-control-and-headers": [],
+  "httpcore-async-optional": [],
+  "httpcore-https-proxies": [],
   "httpx-default-encoding": [
     "charset_normalizer"
   ],
@@ -32,10 +54,14 @@
   "httpx-redirects": [
     "allow_redirects"
   ],
+  "hypercorn-shutdown-and-keep-alive": [],
+  "hypercorn-wsgi-and-asgi2": [],
   "isort-parallel-default": [],
   "isort-stdlib-list": [
     "toml"
   ],
+  "itsdangerous-lazy-sha1": [],
+  "janus-close-and-join": [],
   "jinja-deprecated-code-removed": [
     "contextfilter",
     "with_"
@@ -43,27 +69,88 @@
   "jinja-python2-dropped": [],
   "jsonschema-error-tree-assignment": [],
   "jsonschema-schema-format-check": [],
+  "markdown-abbr-tree-processor": [],
+  "markdown-inline-search-resumes": [],
+  "markdown-it-py-token-dataclass": [],
+  "markdown-it-py-url-normalising": [],
+  "markupsafe-missing-placeholder": [],
+  "markupsafe-strip-not-escaped": [],
   "marshmallow-ordered-deprecated": [],
   "marshmallow-timedelta-nan": [],
+  "mistune-markdown-renderer-plugins": [],
+  "mistune-v3-redesign": [
+    "AstRenderer",
+    "DirectiveToc",
+    "ast"
+  ],
   "more-itertools-breaking-cleanup": [
     "zip_equal"
   ],
   "more-itertools-stricter-sizes": [],
+  "msgspec-keys-buffers-errors": [],
+  "msgspec-memoryview-and-patterns": [],
+  "multidict-popitem-istr-keys": [],
+  "nox-default-sessions-micromamba": [],
+  "nox-parallel-and-discovery": [],
   "packaging-legacy-versions-removed": [
     "LegacyVersion"
   ],
   "packaging-prerelease-rules": [],
+  "pendulum-parse-and-locale-formats": [],
+  "pip-tools-help-and-upload-date": [],
+  "pip-tools-strip-extras": [],
+  "platformdirs-macos-config": [],
+  "platformdirs-private-directories": [],
   "pluggy-public-type-names": [],
   "pluggy-teardown-warning": [],
+  "psutil-installed-tests": [],
+  "psutil-process-iter-identity": [],
   "pydantic-partial-json": [],
+  "pygments-html-quotes-literal": [],
+  "pygments-html-wrap-method": [],
+  "pyparsing-legacy-name-warnings": [],
+  "pyparsing-parse-errors-and-testing": [],
+  "pytest-asyncio-event-loop-mark": [],
+  "pytest-asyncio-strict-fixtures": [],
   "pytest-collection-order": [],
+  "pytest-cov-consistent-total": [],
+  "pytest-cov-json-report": [],
+  "pytest-mock-introspection-reduced": [],
   "pytest-warnings-now-errors": [],
+  "pytest-xdist-auto-workers-groups": [],
+  "pytest-xdist-loadscope-order": [],
+  "python-dotenv-list-format": [],
+  "python-dotenv-run-and-find": [],
+  "quart-sessions-limits-run": [],
+  "quart-werkzeug-exceptions-flashes": [],
+  "requests-chardet-prepared-proxies": [
+    "deflate",
+    "gzip"
+  ],
+  "requests-redirects-proxies-digest": [],
+  "responses-reset-while-active": [],
+  "responses-retry-and-json-lists": [],
+  "respx-call-response": [],
   "rich-group-renamed": [],
   "rich-text-tab-size": [],
+  "stamina-testing-mode-added": [],
+  "stamina-timeout-zero-warning": [],
   "starlette-decorators-deprecated": [],
   "starlette-gzip-in-thread": [],
   "structlog-exception-groups": [],
   "structlog-proxy-context": [],
+  "svcs-factory-gets-container": [],
+  "svcs-pyramid-moved-out": [],
+  "textual-anchor-on-container": [
+    "clear_anchor"
+  ],
+  "textual-ansi-colors-and-input": [],
+  "tomlkit-custom-encoders": [],
+  "tomlkit-encoder-parameters": [],
+  "tox-missing-interpreter-default": [],
+  "tox-optional-environments": [],
+  "trio-channel-close": [],
+  "trio-idna-hostnames": [],
   "typer-click-82-testing": [],
   "typer-help-in-order": [],
   "urllib3-json-headers-kept": [],
@@ -71,6 +158,15 @@
     "securetransport"
   ],
   "uv-macos-directories": [],
+  "uvicorn-process-monitoring": [],
+  "uvicorn-websockets-default": [],
+  "virtualenv-xonsh-activator": [],
+  "webargs-argument-passing": [],
+  "webargs-async-decorators": [],
   "websockets-fragment-limit": [],
-  "websockets-limits-by-variable": []
+  "websockets-limits-by-variable": [],
+  "werkzeug-form-limit-cache-control": [],
+  "werkzeug-json-cookies-auth": [],
+  "yarl-join-empty-path": [],
+  "yarl-suffix-encoding": []
 }
