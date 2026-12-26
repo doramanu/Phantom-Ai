@@ -25,7 +25,7 @@ export type Fix = {
 const ARRIVED = {
   right: "Phantom read it back: only the text you approved is changed. Waiting for your review.",
   merged: "It was merged.",
-  closed: "It was closed without merging.",
+  closed: "It was closed without merging, so the guide is still wrong.",
   unread: "Phantom has not read it back yet.",
 };
 
@@ -41,6 +41,7 @@ export function FixBox({
   fix,
   repos,
   source,
+  lastFile,
   busy,
   suggest,
   approve,
@@ -50,6 +51,8 @@ export function FixBox({
   fix?: Fix;
   repos: string[];
   source: { repo: string; path: string } | null;
+  /** The file that another correction of this guide was opened for. */
+  lastFile?: string | null;
   busy: boolean;
   suggest: () => Promise<unknown>;
   approve: (fix: Fix, repo: string, path: string) => void;
@@ -59,11 +62,12 @@ export function FixBox({
   // Where the guide was fetched from, if it was and Phantom may write there.
   const home = repos.find((r) => r.toLowerCase() === source?.repo.toLowerCase());
   const [repo, setRepo] = useState(fix?.repo ?? home ?? "");
-  const [path, setPath] = useState(fix?.path ?? (home && source?.path) ?? "");
+  const [path, setPath] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [starting, setStarting] = useState(false);
   const { ask, dialog } = useConfirm();
   const target = repo || repos[0] || "";
+  const place = path ?? fix?.path ?? (home && source?.path) ?? lastFile ?? "";
   const write = async () => {
     setStarting(true);
     await suggest();
@@ -97,6 +101,11 @@ export function FixBox({
               {arrived === "unread" ? "Read it back now" : "Read it back again"}
             </button>
           )}
+          {arrived === "closed" && (
+            <button onClick={write} disabled={busy} className={button.text}>
+              {starting ? "Starting..." : "Write another correction"}
+            </button>
+          )}
         </div>
       </div>
     );
@@ -113,7 +122,7 @@ export function FixBox({
   }
 
   const opening = fix.status === "opening";
-  const file = path.trim();
+  const file = place.trim();
   const open = async () => {
     const sure = await ask({
       title: "Open a draft pull request?",
@@ -163,7 +172,7 @@ export function FixBox({
           </Field>
           <Field label="File">
             <input
-              value={path}
+              value={place}
               onChange={(e) => setPath(e.target.value)}
               placeholder="docs/guide.md"
               maxLength={200}
