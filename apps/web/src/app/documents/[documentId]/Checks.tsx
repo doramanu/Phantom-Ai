@@ -452,7 +452,7 @@ export default function Checks({
               disabled={blocked || !text.trim()}
               className={button.main}
             >
-              {running ? "Checking..." : "Check the guide"}
+              {running ? "Checking..." : busy ? "Starting..." : "Check the guide"}
             </button>
             {hasOlderVersion && (
               <button onClick={() => start({})} disabled={blocked} className={button.soft}>
