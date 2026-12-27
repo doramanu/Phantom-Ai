@@ -4,7 +4,9 @@
 project. **It is outdated on purpose**: three of its ten statements became wrong in 0.20.0. It
 is the guide in the pictures of the main README.
 
-1. In the app, open *Guides*, type `0.19.0` as the release and upload the file.
+The quickest way is [one command](../README.md#try-it-with-one-command). In the app:
+
+1. Open *Guides*, type `0.19.0` as the release and upload the file.
 2. Open the guide and press *Read the guide*.
 3. Paste this as *What changed*, with `0.20.0` as the name:
 

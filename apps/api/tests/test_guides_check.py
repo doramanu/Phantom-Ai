@@ -23,6 +23,7 @@ def statement(name, first=1, last=2):
     return {
         "id": name,
         "content": f"Statement {name}.",
+        "cited": f"Statement {name}.",
         "first_version": first,
         "last_version": last,
     }
@@ -330,3 +331,15 @@ def test_only_a_running_check_can_be_stopped(client, api):
     checks.stop_check.assert_called_once_with(CHECK, USER)
     checks.stop_check.return_value = False
     assert client.post(f"{URL}/{CHECK}/stop").status_code == 409
+
+
+def test_a_renamed_name_is_doubted_even_when_the_model_calls_it_fine(db, monkeypatch):
+    renamed = statement("s0") | {"cited": "Pass `allow_redirects=False` to stop."}
+    module.store.list_statements.return_value = [renamed, statement("s1")]
+    note = "- `allow_redirects` \u2192 `follow_redirects`"
+    change = {"version": 2, "source": "text", "change_text": note.lstrip("- ")}
+    db.get_check.return_value = change
+    judge_with(monkeypatch)
+    asyncio.run(run_check(CHECK, DOC, USER, None))
+    assert [r["verdict"] for r in db.saved] == ["unsure", "true"]
+    assert db.saved[0]["quote"] == change["change_text"]
