@@ -282,3 +282,19 @@ def _fixed(statements):
         return statements
 
     return read_guide
+
+
+@pytest.mark.parametrize("output_is_a_terminal", [True, False])
+def test_waits_for_a_typed_key_only_when_somebody_is_there(
+    tmp_path, monkeypatch, empty, output_is_a_terminal
+):
+    asked = []
+    monkeypatch.setattr(check_guide.sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(check_guide.sys.stdout, "isatty", lambda: output_is_a_terminal)
+    monkeypatch.setattr(
+        check_guide, "_ask_for_key", lambda: asked.append(1) or ("GROQ_API_KEY", "")
+    )
+    (tmp_path / "guide.md").write_text(GUIDE, encoding="utf-8")
+    code = check_guide.main(["guide.md", "--package", "httpx", "--since", "0.19.0"])
+    assert code == 2
+    assert bool(asked) is output_is_a_terminal

@@ -80,6 +80,11 @@ def _ask_for_key() -> tuple[str, str]:
     return AI_KEYS[0], getpass.getpass("Paste it here (it stays hidden): ").strip()
 
 
+def _somebody_there() -> bool:
+    # Both, because Windows calls an empty input a terminal, and it would wait forever.
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
 def clean(text: str) -> str:
     """Release notes come from strangers, so they must not control the terminal."""
     return _CONTROL.sub(" ", text).strip()
@@ -320,7 +325,7 @@ def arguments(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = arguments(argv)
     try:
-        keys = prepare(_ask_for_key if sys.stdin.isatty() else None)
+        keys = prepare(_ask_for_key if _somebody_there() else None)
         logging.disable(logging.WARNING)  # a busy model is no news here
         return asyncio.run(run(args, keys, lambda t: print(clean(t), file=sys.stderr)))
     except Stop as exc:
