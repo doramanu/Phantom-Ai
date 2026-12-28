@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'",
@@ -490,7 +490,7 @@ wheels = [
 
 [[package]]
 name = "fastapi"
-version = "0.168.3"
+version = "0.168.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -503,9 +503,9 @@ dependencies = [
     { name = "typing-inspection", version = "0.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
     { name = "typing-inspection", version = "0.4.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/10/90/26e35edac22d795c259f9c54dc97c28a08b53ec03c35225bfc5426974341/fastapi-0.168.3.tar.gz", hash = "sha256:cf94ae7ed632d1aefcd67c57367eef87550e553be913298775648f731fcc6c02", size = 569014, upload-time = "2026-12-17T21:44:07.009Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/af/d7/01905eb5767d515e69ba920cb0d498ec5d7d496840b16a6a9619caa042a2/fastapi-0.168.5.tar.gz", hash = "sha256:7d3b4f4377ac398b9e5ccb4bce7aa51f59151b871c6589cb09d5f6ec13e49706", size = 574327, upload-time = "2026-12-25T15:27:15.002Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/96/f77bb3a0a3fdaa6877bbe4cebf2b9792e495a267c3ded1483fe73f296b58/fastapi-0.168.3-py3-none-any.whl", hash = "sha256:8e53f25ff06f116f30b2478938bce798b8456b2c0ae0d3ef91939ae423226fcb", size = 165471, upload-time = "2026-12-17T21:44:05.508Z" },
+    { url = "https://files.pythonhosted.org/packages/53/a8/a3e5c64bf73a47ed5dcaebffa8f870e141cb764cc77315a99f88cf3e2962/fastapi-0.168.5-py3-none-any.whl", hash = "sha256:2abdef5085a70245d5e87ba742ef791abf14417879a9cd4471192712b967df64", size = 167103, upload-time = "2026-12-25T15:27:13.228Z" },
 ]
 
 [[package]]
@@ -1071,11 +1071,11 @@ wheels = [
 
 [[package]]
 name = "packaging"
-version = "26.2"
+version = "26.4"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d7/f1/e7a6dd94a8d4a5626c03e4e99c87f241ba9e350cd9e6d75123f992427270/packaging-26.2.tar.gz", hash = "sha256:ff452ff5a3e828ce110190feff1178bb1f2ea2281fa2075aadb987c2fb221661", size = 228134, upload-time = "2026-04-24T20:15:23.917Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c3/75/ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b/packaging-26.4.tar.gz", hash = "sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a", size = 355877, upload-time = "2026-11-23T21:44:11.152Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/df/b2/87e62e8c3e2f4b32e5fe99e0b86d576da1312593b39f47d8ceef365e95ed/packaging-26.2-py3-none-any.whl", hash = "sha256:5fc45236b9446107ff2415ce77c807cee2862cb6fac22b8a73826d0693b0980e", size = 100195, upload-time = "2026-04-24T20:15:22.081Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl", hash = "sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2", size = 140049, upload-time = "2026-11-23T21:44:09.531Z" },
 ]
 
 [[package]]
