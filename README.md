@@ -9,6 +9,8 @@ about. Phantom reads every new release, compares it with each claim in the guide
 its suspicions by running the old and the new version. You see the wrong sentence, the proof
 and a suggested correction, and you decide what gets published.
 
+**[See a real result, no account needed](https://doramanu.github.io/Phantom-Ai/)**
+
 [![CI](https://github.com/doramanu/Phantom-Ai/actions/workflows/ci.yml/badge.svg)](https://github.com/doramanu/Phantom-Ai/actions/workflows/ci.yml)
 
 ![The home page: 3 sentences in your guides are wrong, with the first correction below](docs/images/home.jpg)
