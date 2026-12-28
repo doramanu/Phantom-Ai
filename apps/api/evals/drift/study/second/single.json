@@ -533,6 +533,12 @@
     "model": "gemini-3.5-flash-lite",
     "verdict": "valid"
   },
+  "dda3e4c34141b0f3": {
+    "case": "frozenlist-deepcopy-support",
+    "fact": "hash-error",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
   "e6a5624763b5eb41": {
     "case": "frozenlist-deepcopy-support",
     "fact": "new-not-frozen",
@@ -545,9 +551,3117 @@
     "model": "gemini-3.5-flash-lite",
     "verdict": "valid"
   },
+  "37ae69588a897cc8": {
+    "case": "h2-flow-control-and-headers",
+    "fact": "stream-ended-related-event",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
   "59b39ffa110f6e94": {
     "case": "h2-flow-control-and-headers",
     "fact": "end-stream-empty-frame",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "7151bc632aa711b5": {
+    "case": "h2-flow-control-and-headers",
+    "fact": "body-length-error",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "90753293c42d8441": {
+    "case": "h2-flow-control-and-headers",
+    "fact": "window-is-the-smaller-one",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e343b82f6d6036ce": {
+    "case": "h2-flow-control-and-headers",
+    "fact": "outbound-validation-switch",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e600e4135df07507": {
+    "case": "h2-flow-control-and-headers",
+    "fact": "never-indexed-headers",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f397b3b461c8f72b": {
+    "case": "h2-flow-control-and-headers",
+    "fact": "flow-control-error",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "fe1454d5d2596f7e": {
+    "case": "h2-flow-control-and-headers",
+    "fact": "settings-acknowledged-automatically",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "05bf2ceeddb42a55": {
+    "case": "httpcore-async-optional",
+    "fact": "pool-thread-safe",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "64394f784d6a4bb7": {
+    "case": "httpcore-async-optional",
+    "fact": "both-interfaces",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "769c44625afc130a": {
+    "case": "httpcore-async-optional",
+    "fact": "pool-task-safe",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9cf0b5e139a40832": {
+    "case": "httpcore-async-optional",
+    "fact": "anyio-backend-asyncio",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b61157f14e48d2c3": {
+    "case": "httpcore-async-optional",
+    "fact": "mock-backends",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "c067108609584cbb": {
+    "case": "httpcore-async-optional",
+    "fact": "request-reads-content",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ccd098282fa65490": {
+    "case": "httpcore-async-optional",
+    "fact": "async-needs-await",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "df2f71e65e4096b3": {
+    "case": "httpcore-async-optional",
+    "fact": "async-pool-aclose",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "03a93de69ea02da4": {
+    "case": "httpcore-https-proxies",
+    "fact": "proxy-auth-header",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "2aca9332bce1ee14": {
+    "case": "httpcore-https-proxies",
+    "fact": "sni-hostname",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2bc3c0ba88601b43": {
+    "case": "httpcore-https-proxies",
+    "fact": "forward-or-tunnel",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "51ba5a4d5ed77c9c": {
+    "case": "httpcore-https-proxies",
+    "fact": "proxy-ssl-context",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "7330f670d778f263": {
+    "case": "httpcore-https-proxies",
+    "fact": "write-error",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ab24814e6c11c508": {
+    "case": "httpcore-https-proxies",
+    "fact": "http2-off-by-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "c02e3912228c7b8b": {
+    "case": "httpcore-https-proxies",
+    "fact": "proxy-only-http11",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "f7df81858bbb98f7": {
+    "case": "httpcore-https-proxies",
+    "fact": "reason-phrase-bytes",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "14a6c32c3ffdc872": {
+    "case": "hypercorn-shutdown-and-keep-alive",
+    "fact": "https-redirect",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "16f54dedc38e42de": {
+    "case": "hypercorn-shutdown-and-keep-alive",
+    "fact": "shutdown-trigger",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "35d995f3a2671949": {
+    "case": "hypercorn-shutdown-and-keep-alive",
+    "fact": "multiple-binds",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "57d1bea6160cba39": {
+    "case": "hypercorn-shutdown-and-keep-alive",
+    "fact": "keep-alive-timeout",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "6f8958553f131159": {
+    "case": "hypercorn-shutdown-and-keep-alive",
+    "fact": "send-after-disconnect",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9e907cb4c7901508": {
+    "case": "hypercorn-shutdown-and-keep-alive",
+    "fact": "half-closed-client",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "f71bbdc454658285": {
+    "case": "hypercorn-shutdown-and-keep-alive",
+    "fact": "busy-not-inactive",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "11abe46248e618c1": {
+    "case": "hypercorn-wsgi-and-asgi2",
+    "fact": "logconfig-file",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "12990f128709e2ef": {
+    "case": "hypercorn-wsgi-and-asgi2",
+    "fact": "wsgi-response-stored",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1381c31430d01ecf": {
+    "case": "hypercorn-wsgi-and-asgi2",
+    "fact": "dispatcher-order",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "80c1d5258b841f50": {
+    "case": "hypercorn-wsgi-and-asgi2",
+    "fact": "shutdown-trigger",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "8aa6ff0ca94fe960": {
+    "case": "hypercorn-wsgi-and-asgi2",
+    "fact": "wsgi-middleware",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "c0a7dc15a70ca3be": {
+    "case": "hypercorn-wsgi-and-asgi2",
+    "fact": "wsgi-max-body",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "c66e5c91bb920e61": {
+    "case": "hypercorn-wsgi-and-asgi2",
+    "fact": "asgi2-supported",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "eb4f08bd80f734c3": {
+    "case": "hypercorn-wsgi-and-asgi2",
+    "fact": "server-names-404",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "2011a986cd69bfcc": {
+    "case": "itsdangerous-lazy-sha1",
+    "fact": "default-digest",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "454ac836691ec643": {
+    "case": "itsdangerous-lazy-sha1",
+    "fact": "key-rotation",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "52800aac99c258f0": {
+    "case": "itsdangerous-lazy-sha1",
+    "fact": "dumps-type",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "7160af45859f0f3b": {
+    "case": "itsdangerous-lazy-sha1",
+    "fact": "loads-unsafe",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "8b55ecd14b9a669f": {
+    "case": "itsdangerous-lazy-sha1",
+    "fact": "other-serializer",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a51005e60c6c4422": {
+    "case": "itsdangerous-lazy-sha1",
+    "fact": "fallback-sha1",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "afffd224448b32c0": {
+    "case": "itsdangerous-lazy-sha1",
+    "fact": "salt-contexts",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "00b62ca56c6b7e05": {
+    "case": "janus-close-and-join",
+    "fact": "close-then-wait",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "0bc1569b257a3785": {
+    "case": "janus-close-and-join",
+    "fact": "sync-like-standard",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "5d67d0b4e881611e": {
+    "case": "janus-close-and-join",
+    "fact": "async-like-asyncio",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "65fed1fd184feaf3": {
+    "case": "janus-close-and-join",
+    "fact": "thread-and-asyncio",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "85f7c36007ee5b76": {
+    "case": "janus-close-and-join",
+    "fact": "two-interfaces",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d61d883c10c995bb": {
+    "case": "janus-close-and-join",
+    "fact": "thread-joins",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d979bac5a125e6a6": {
+    "case": "janus-close-and-join",
+    "fact": "create-in-coroutine",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0818f48b5b75e1d4": {
+    "case": "markdown-abbr-tree-processor",
+    "fact": "abbr-no-options",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "106fbb28252ee91b": {
+    "case": "markdown-abbr-tree-processor",
+    "fact": "abbr-wrapped",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "31b17fcf05bf1357": {
+    "case": "markdown-abbr-tree-processor",
+    "fact": "abbr-inline-class",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "77f1c4b1b4494666": {
+    "case": "markdown-abbr-tree-processor",
+    "fact": "extra-nested-options",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9091448e50ce0971": {
+    "case": "markdown-abbr-tree-processor",
+    "fact": "attr-inline",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "bd93f7c58ed2e068": {
+    "case": "markdown-abbr-tree-processor",
+    "fact": "reset-registered",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "de17d0e565d27dd3": {
+    "case": "markdown-abbr-tree-processor",
+    "fact": "footnotes-without-reset",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "04cd012b959db72e": {
+    "case": "markdown-inline-search-resumes",
+    "fact": "none-boundaries",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "10723f02263d30f5": {
+    "case": "markdown-inline-search-resumes",
+    "fact": "key-value-overrides",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "237bd86389873504": {
+    "case": "markdown-inline-search-resumes",
+    "fact": "abbr-turn-off",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "3989aae818c9999e": {
+    "case": "markdown-inline-search-resumes",
+    "fact": "second-call-data",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "46ebbf1efb8c4ac2": {
+    "case": "markdown-inline-search-resumes",
+    "fact": "nested-without-attribute",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "47b40ab902912813": {
+    "case": "markdown-inline-search-resumes",
+    "fact": "abbr-backslash",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "8fff41557ebb9853": {
+    "case": "markdown-inline-search-resumes",
+    "fact": "block-level-list",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "27c466eab80d03d9": {
+    "case": "markdown-it-py-token-dataclass",
+    "fact": "nesting-sums-to-zero",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "3834df451e32b570": {
+    "case": "markdown-it-py-token-dataclass",
+    "fact": "token-from-dictionary",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "8e0667ff756bfc2b": {
+    "case": "markdown-it-py-token-dataclass",
+    "fact": "filter-gets-attribute",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "97e2f4e2cc6387f1": {
+    "case": "markdown-it-py-token-dataclass",
+    "fact": "inline-children",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "97f26a45dd7bfce3": {
+    "case": "markdown-it-py-token-dataclass",
+    "fact": "syntax-tree",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "adeab8893bc3c44b": {
+    "case": "markdown-it-py-token-dataclass",
+    "fact": "token-to-dictionary",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b8ac45b6b4a63d40": {
+    "case": "markdown-it-py-token-dataclass",
+    "fact": "nest-tokens",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "cd51de30d75e481f": {
+    "case": "markdown-it-py-token-dataclass",
+    "fact": "same-class",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1a28142c08eff564": {
+    "case": "markdown-it-py-url-normalising",
+    "fact": "prohibited-links",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "252ddf426a8b2d87": {
+    "case": "markdown-it-py-url-normalising",
+    "fact": "rules-reset",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "708f4edc64ad3492": {
+    "case": "markdown-it-py-url-normalising",
+    "fact": "inline-without-paragraph",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "9996962b0474c631": {
+    "case": "markdown-it-py-url-normalising",
+    "fact": "zero-preset",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "cf4126448ae49bff": {
+    "case": "markdown-it-py-url-normalising",
+    "fact": "linkify-finds-links",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d1abaa871b907586": {
+    "case": "markdown-it-py-url-normalising",
+    "fact": "js-default-preset",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "da4a92d657094b79": {
+    "case": "markdown-it-py-url-normalising",
+    "fact": "blank-target",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "23e2b741ad8978ba": {
+    "case": "markupsafe-missing-placeholder",
+    "fact": "percent-escapes",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5421b459d3035dae": {
+    "case": "markupsafe-missing-placeholder",
+    "fact": "soft-str",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "8a2dc694b1351645": {
+    "case": "markupsafe-missing-placeholder",
+    "fact": "escape-silent",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a24f06c808a78a92": {
+    "case": "markupsafe-missing-placeholder",
+    "fact": "objects-formatted",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ab37b178644727e1": {
+    "case": "markupsafe-missing-placeholder",
+    "fact": "escape-subclass",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "be804ffbfb030e33": {
+    "case": "markupsafe-missing-placeholder",
+    "fact": "html-format-method",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0a301c394a7dbf7f": {
+    "case": "markupsafe-strip-not-escaped",
+    "fact": "striptags",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0a753d66d2f70dea": {
+    "case": "markupsafe-strip-not-escaped",
+    "fact": "operators-escape",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "0abd911642219277": {
+    "case": "markupsafe-strip-not-escaped",
+    "fact": "formatted-escaped",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "229a4c66b9c94fbf": {
+    "case": "markupsafe-strip-not-escaped",
+    "fact": "html-not-escaped",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "27ace78a9fbbeb13": {
+    "case": "markupsafe-strip-not-escaped",
+    "fact": "constructor",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "37dbe26c51ffa2ae": {
+    "case": "markupsafe-strip-not-escaped",
+    "fact": "methods-escape",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "d6384f3d26a41c38": {
+    "case": "markupsafe-strip-not-escaped",
+    "fact": "format-specifier",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "37d86c04f2ce8b7a": {
+    "case": "mistune-markdown-renderer-plugins",
+    "fact": "inline-register",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "568dbdaabc959d5f": {
+    "case": "mistune-markdown-renderer-plugins",
+    "fact": "abbr-plugin",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "6d54e25925e0f2e7": {
+    "case": "mistune-markdown-renderer-plugins",
+    "fact": "def-list",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "7873916a620aa65c": {
+    "case": "mistune-markdown-renderer-plugins",
+    "fact": "renderer-reformat",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "8a5a2c766d816e7a": {
+    "case": "mistune-markdown-renderer-plugins",
+    "fact": "url-not-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "9522ca8870691e22": {
+    "case": "mistune-markdown-renderer-plugins",
+    "fact": "reference-uppercase",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a27f6a7d8ca1c71a": {
+    "case": "mistune-markdown-renderer-plugins",
+    "fact": "renderer-basic-only",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "fbc4ca6a88e29a69": {
+    "case": "mistune-markdown-renderer-plugins",
+    "fact": "speedup-ignored",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0375baa0d67f119a": {
+    "case": "mistune-v3-redesign",
+    "fact": "admonition-plugin",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "33ec90854abd9e3e": {
+    "case": "mistune-v3-redesign",
+    "fact": "link-method",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "4c9fef8cb5bb6b7c": {
+    "case": "mistune-v3-redesign",
+    "fact": "ast-string",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "77752143bc00731c": {
+    "case": "mistune-v3-redesign",
+    "fact": "toc-plugin",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "ada5de42f37eecdb": {
+    "case": "mistune-v3-redesign",
+    "fact": "ast-renderer",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "cbbef1128a46f470": {
+    "case": "mistune-v3-redesign",
+    "fact": "html-features",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "ec8ddcfb514ee709": {
+    "case": "mistune-v3-redesign",
+    "fact": "escaped-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f4007a6c7720af9c": {
+    "case": "mistune-v3-redesign",
+    "fact": "url-not-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0e600f3cb35906d8": {
+    "case": "msgspec-keys-buffers-errors",
+    "fact": "duration-segments",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "22d97c8fbc9a5da7": {
+    "case": "msgspec-keys-buffers-errors",
+    "fact": "json-numbers",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "405c79d6e4767a97": {
+    "case": "msgspec-keys-buffers-errors",
+    "fact": "malformed-vs-mismatch",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "4ec62b5d0ee7d467": {
+    "case": "msgspec-keys-buffers-errors",
+    "fact": "encode-into-capacity",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "80e7b1905e1cee2b": {
+    "case": "msgspec-keys-buffers-errors",
+    "fact": "ext-hook-view",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ac598a29602e619a": {
+    "case": "msgspec-keys-buffers-errors",
+    "fact": "str-keys-all",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "adfe79e56cfddfb2": {
+    "case": "msgspec-keys-buffers-errors",
+    "fact": "asdict-raw-values",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f47ea46dc86f228c": {
+    "case": "msgspec-keys-buffers-errors",
+    "fact": "array-keys-tuples",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0511183bfc8a4765": {
+    "case": "msgspec-memoryview-and-patterns",
+    "fact": "typeddict-fields",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "179cd84a007a7c09": {
+    "case": "msgspec-memoryview-and-patterns",
+    "fact": "memoryview-json-copy",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2bdda65e0b74e09a": {
+    "case": "msgspec-memoryview-and-patterns",
+    "fact": "memoryview-direct",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "3c19b09a14285344": {
+    "case": "msgspec-memoryview-and-patterns",
+    "fact": "struct-order",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "7655deda4ce20d90": {
+    "case": "msgspec-memoryview-and-patterns",
+    "fact": "tz-constraint",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d006308d34ad0992": {
+    "case": "msgspec-memoryview-and-patterns",
+    "fact": "bytes-base64",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d3c21bee47a7741f": {
+    "case": "msgspec-memoryview-and-patterns",
+    "fact": "inspect-metadata",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f93896c80b95726a": {
+    "case": "msgspec-memoryview-and-patterns",
+    "fact": "pattern-unanchored",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "213c5a0532faa15f": {
+    "case": "multidict-popitem-istr-keys",
+    "fact": "keys-are-strings",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "4d48fdb025a0999e": {
+    "case": "multidict-popitem-istr-keys",
+    "fact": "keys-with-duplicates",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "85affde16aca3b18": {
+    "case": "multidict-popitem-istr-keys",
+    "fact": "proxy-dynamic",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "90892100555cda1b": {
+    "case": "multidict-popitem-istr-keys",
+    "fact": "popall-order",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "abc0d7856f0bd712": {
+    "case": "multidict-popitem-istr-keys",
+    "fact": "setitem-replaces",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b5707e4f77e6f5dc": {
+    "case": "multidict-popitem-istr-keys",
+    "fact": "proxy-type-error",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f0cef0de04004a42": {
+    "case": "multidict-popitem-istr-keys",
+    "fact": "popitem-empty",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "fe15f363fba20da2": {
+    "case": "multidict-popitem-istr-keys",
+    "fact": "ci-comparisons",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "04a5d15318fb5389": {
+    "case": "nox-default-sessions-micromamba",
+    "fact": "notify-once",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "30fe2e30435680be": {
+    "case": "nox-default-sessions-micromamba",
+    "fact": "all-sessions-by-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "3e1aba9440b4002e": {
+    "case": "nox-default-sessions-micromamba",
+    "fact": "install-without-venv",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "75fa3f7479d5d3e6": {
+    "case": "nox-default-sessions-micromamba",
+    "fact": "no-stop-on-first-error",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "8e097a1b979b9a47": {
+    "case": "nox-default-sessions-micromamba",
+    "fact": "run-success-codes",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "8ec4cea6eae4ed6d": {
+    "case": "nox-default-sessions-micromamba",
+    "fact": "backend-names",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "9094e1639601ac5f": {
+    "case": "nox-default-sessions-micromamba",
+    "fact": "run-env",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d7138d8020a1e1ca": {
+    "case": "nox-default-sessions-micromamba",
+    "fact": "run-silent",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0d442b5da5cbac97": {
+    "case": "nox-parallel-and-discovery",
+    "fact": "windows-launcher",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "23f22b6bff4568be": {
+    "case": "nox-parallel-and-discovery",
+    "fact": "stacked-parametrize",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "288dba328d8f65e2": {
+    "case": "nox-parallel-and-discovery",
+    "fact": "no-stop-on-first-error",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "3ea16348b265e32b": {
+    "case": "nox-parallel-and-discovery",
+    "fact": "script-requires-python",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "4725a7700c6dca3d": {
+    "case": "nox-parallel-and-discovery",
+    "fact": "script-mode-none",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b85021f3eb118a6f": {
+    "case": "nox-parallel-and-discovery",
+    "fact": "usage-docstring",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d0f38def0fcf31ab": {
+    "case": "nox-parallel-and-discovery",
+    "fact": "python-versions",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "df1389b8e7caf739": {
+    "case": "nox-parallel-and-discovery",
+    "fact": "default-false",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "04aa72ae7bd7916b": {
+    "case": "pendulum-parse-and-locale-formats",
+    "fact": "add-negative",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5200e9623e1e917a": {
+    "case": "pendulum-parse-and-locale-formats",
+    "fact": "add-over-transition",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "589bf440cece7346": {
+    "case": "pendulum-parse-and-locale-formats",
+    "fact": "week-on-monday",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "716111a02cd09d3a": {
+    "case": "pendulum-parse-and-locale-formats",
+    "fact": "parse-non-standard",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "7b8dffe6337a67ef": {
+    "case": "pendulum-parse-and-locale-formats",
+    "fact": "locale-tokens",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b5992781a64d23cb": {
+    "case": "pendulum-parse-and-locale-formats",
+    "fact": "travel-extra",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "dd33a06ccb9ee070": {
+    "case": "pendulum-parse-and-locale-formats",
+    "fact": "set-timezone",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "08b6eb1a708962e4": {
+    "case": "pip-tools-help-and-upload-date",
+    "fact": "config-all-flags",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "121d4912f52bd42e": {
+    "case": "pip-tools-help-and-upload-date",
+    "fact": "discarded-pin-warning",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1e24bcc780f288df": {
+    "case": "pip-tools-help-and-upload-date",
+    "fact": "upgrade-with-limit",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "56d0a800f3977e02": {
+    "case": "pip-tools-help-and-upload-date",
+    "fact": "standard-output",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "7bd4630a716fd932": {
+    "case": "pip-tools-help-and-upload-date",
+    "fact": "config-local-first",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9203cb60df79d6b3": {
+    "case": "pip-tools-help-and-upload-date",
+    "fact": "sync-default-file",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "99a910e4917b71fb": {
+    "case": "pip-tools-help-and-upload-date",
+    "fact": "pip-args",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a7d9fc9166505785": {
+    "case": "pip-tools-help-and-upload-date",
+    "fact": "upgrade-one-package",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "4389a8c96706ed57": {
+    "case": "pip-tools-strip-extras",
+    "fact": "config-next-to-input",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "4584e3bc7ebbe0b8": {
+    "case": "pip-tools-strip-extras",
+    "fact": "config-file-order",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "772ba933350f9ef4": {
+    "case": "pip-tools-strip-extras",
+    "fact": "custom-command",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "7bc85f453506115c": {
+    "case": "pip-tools-strip-extras",
+    "fact": "config-lists",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "813c7bccc70b9713": {
+    "case": "pip-tools-strip-extras",
+    "fact": "layered-constraints",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f836dd2bc1aa8fcf": {
+    "case": "pip-tools-strip-extras",
+    "fact": "two-resolvers",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f9e4fecf24d8492d": {
+    "case": "pip-tools-strip-extras",
+    "fact": "config-underscores",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "fbb91a5c8074303b": {
+    "case": "pip-tools-strip-extras",
+    "fact": "existing-pins-kept",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "47de9ecf99711a78": {
+    "case": "platformdirs-macos-config",
+    "fact": "version-isolation",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "63b22f6fe9601498": {
+    "case": "platformdirs-macos-config",
+    "fact": "unix-config",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9e0bbdccd2154fe9": {
+    "case": "platformdirs-macos-config",
+    "fact": "mac-site-config",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "a21e4e9625a4ff2f": {
+    "case": "platformdirs-macos-config",
+    "fact": "mac-user-data",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "c5d533d380ffebb7": {
+    "case": "platformdirs-macos-config",
+    "fact": "mac-state-is-data",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "cea4ff31be7bc709": {
+    "case": "platformdirs-macos-config",
+    "fact": "mac-user-cache",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f5aecf4430b97186": {
+    "case": "platformdirs-macos-config",
+    "fact": "mac-user-config",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "0cc043dd5a0701ba": {
+    "case": "platformdirs-private-directories",
+    "fact": "creates-parents",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0e85878262f0c28e": {
+    "case": "platformdirs-private-directories",
+    "fact": "override-incomplete",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2c106d70cb5a5312": {
+    "case": "platformdirs-private-directories",
+    "fact": "no-home-raises",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "4b2bb5a63a5f3c1b": {
+    "case": "platformdirs-private-directories",
+    "fact": "user-directory-first",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "846afbcda1821167": {
+    "case": "platformdirs-private-directories",
+    "fact": "override-variable",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a8f03887409a250e": {
+    "case": "platformdirs-private-directories",
+    "fact": "public-is-machine-wide",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "b208f48d945be812": {
+    "case": "platformdirs-private-directories",
+    "fact": "defaults-not-created",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2603e159638096b1": {
+    "case": "psutil-installed-tests",
+    "fact": "command-line-as-list",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "72173f41e10182f2": {
+    "case": "psutil-installed-tests",
+    "fact": "nic-addresses",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "836d2c7db828a163": {
+    "case": "psutil-installed-tests",
+    "fact": "tests-without-pytest",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "a0492ec0091a405a": {
+    "case": "psutil-installed-tests",
+    "fact": "executable-path",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "acd8926e751c93e5": {
+    "case": "psutil-installed-tests",
+    "fact": "nic-stats",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b5b6ad5cd2e28ef2": {
+    "case": "psutil-installed-tests",
+    "fact": "traffic-per-nic",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "bb5191b51a4e2f6e": {
+    "case": "psutil-installed-tests",
+    "fact": "nic-duplex",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "cacf81270b422e9b": {
+    "case": "psutil-installed-tests",
+    "fact": "run-tests-module",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "16b4408c4626cb05": {
+    "case": "psutil-process-iter-identity",
+    "fact": "unknown-pid",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5362a2f6631e52e4": {
+    "case": "psutil-process-iter-identity",
+    "fact": "cache-clear",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "6a5c3884ebc27af1": {
+    "case": "psutil-process-iter-identity",
+    "fact": "created-once",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "969e03e178c7e92a": {
+    "case": "psutil-process-iter-identity",
+    "fact": "creation-time",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a1dd1cf3d40088e0": {
+    "case": "psutil-process-iter-identity",
+    "fact": "own-pid-by-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b2671f6a396180bb": {
+    "case": "psutil-process-iter-identity",
+    "fact": "hash-identifies",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "c2bd537c3de3444c": {
+    "case": "psutil-process-iter-identity",
+    "fact": "sorted-by-pid",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d0eff933af864f0f": {
+    "case": "psutil-process-iter-identity",
+    "fact": "info-attribute",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "16e06e356a67daf7": {
+    "case": "pygments-html-quotes-literal",
+    "fact": "stripnl",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "3a5946b29a7b846c": {
+    "case": "pygments-html-quotes-literal",
+    "fact": "name-for-filename",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "588ea22541bee541": {
+    "case": "pygments-html-quotes-literal",
+    "fact": "big-p-option",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "6007bcb79d4ac448": {
+    "case": "pygments-html-quotes-literal",
+    "fact": "bg-transparent",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "695416a21ba0b67f": {
+    "case": "pygments-html-quotes-literal",
+    "fact": "styles-as-json",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "cc760c041c39df08": {
+    "case": "pygments-html-quotes-literal",
+    "fact": "html-quot",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "ef2486c57c25d8bc": {
+    "case": "pygments-html-quotes-literal",
+    "fact": "css-classes-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "fd4fa08e10c8c77f": {
+    "case": "pygments-html-quotes-literal",
+    "fact": "list-one-category",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1a6fbd2c8bbc853e": {
+    "case": "pygments-html-wrap-method",
+    "fact": "custom-wrap",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5486ee16cbdd66ac": {
+    "case": "pygments-html-wrap-method",
+    "fact": "default-wrap",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "63ed394b10539c2e": {
+    "case": "pygments-html-wrap-method",
+    "fact": "all-lexers-tuples",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "7a96f01e3001b223": {
+    "case": "pygments-html-wrap-method",
+    "fact": "table-class",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "95ef3ed6df312d55": {
+    "case": "pygments-html-wrap-method",
+    "fact": "wrapcode",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9fc0d870b16d32ac": {
+    "case": "pygments-html-wrap-method",
+    "fact": "nowrap",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "aa3a05fd52c82b4c": {
+    "case": "pygments-html-wrap-method",
+    "fact": "linenos-table-cells",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "f32bd2789321a7ab": {
+    "case": "pygments-html-wrap-method",
+    "fact": "filename-row",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0b06e85af4f80020": {
+    "case": "pyparsing-legacy-name-warnings",
+    "fact": "legacy-names-work",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "21c0315348380560": {
+    "case": "pyparsing-legacy-name-warnings",
+    "fact": "warnings-off-switch",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "3a017b72b30da1b9": {
+    "case": "pyparsing-legacy-name-warnings",
+    "fact": "custom-exception-message",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "7a50f0fb054763e0": {
+    "case": "pyparsing-legacy-name-warnings",
+    "fact": "delimited-list-suppresses",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a32868111ce7f688": {
+    "case": "pyparsing-legacy-name-warnings",
+    "fact": "line-numbers-indent",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "cfc2f9b7225b6cd2": {
+    "case": "pyparsing-legacy-name-warnings",
+    "fact": "located-no-extra-level",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "ef8d1112fe04f0e4": {
+    "case": "pyparsing-legacy-name-warnings",
+    "fact": "nested-expr-default-content",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "fd2e808645b9b33b": {
+    "case": "pyparsing-legacy-name-warnings",
+    "fact": "indented-block-own-stack",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "14f8f34398704e8b": {
+    "case": "pyparsing-parse-errors-and-testing",
+    "fact": "regex-named-groups",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "45f7f4474decb3c9": {
+    "case": "pyparsing-parse-errors-and-testing",
+    "fact": "set-break-debugger",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "4bf9731e1192d871": {
+    "case": "pyparsing-parse-errors-and-testing",
+    "fact": "quoted-string-escapes",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "84e5167255917fef": {
+    "case": "pyparsing-parse-errors-and-testing",
+    "fact": "line-numbers-match-debug",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "98ccea15632b7748": {
+    "case": "pyparsing-parse-errors-and-testing",
+    "fact": "condition-raises",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "c56ef0d591a36263": {
+    "case": "pyparsing-parse-errors-and-testing",
+    "fact": "transform-string-replaces",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d8ac314ba810b3a4": {
+    "case": "pyparsing-parse-errors-and-testing",
+    "fact": "run-tests-output",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ef36a154845b29e1": {
+    "case": "pyparsing-parse-errors-and-testing",
+    "fact": "set-name-in-messages",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5b6fd8eab097d176": {
+    "case": "pytest-asyncio-event-loop-mark",
+    "fact": "different-ports",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "7fce848712d1342a": {
+    "case": "pytest-asyncio-event-loop-mark",
+    "fact": "option-precedence",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "80578f8ac9639723": {
+    "case": "pytest-asyncio-event-loop-mark",
+    "fact": "override-event-loop",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "8c8c3d81e763f753": {
+    "case": "pytest-asyncio-event-loop-mark",
+    "fact": "strict-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "9d960cb7a61891a3": {
+    "case": "pytest-asyncio-event-loop-mark",
+    "fact": "own-loop-per-test",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b47f4a9b37f1639d": {
+    "case": "pytest-asyncio-event-loop-mark",
+    "fact": "loop-closed-at-end",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e212a564879ab6ac": {
+    "case": "pytest-asyncio-event-loop-mark",
+    "fact": "wider-scope-needs-loop",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "e5f04080d2a8fdd5": {
+    "case": "pytest-asyncio-event-loop-mark",
+    "fact": "coroutine-as-task",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0b9e13fddf6cfb01": {
+    "case": "pytest-asyncio-strict-fixtures",
+    "fact": "default-fixture-scope",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1979183a6b96c208": {
+    "case": "pytest-asyncio-strict-fixtures",
+    "fact": "mark-scope-deprecated",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1d002d8deecf786a": {
+    "case": "pytest-asyncio-strict-fixtures",
+    "fact": "runs-as-task",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "71b80e4aa4a3d51e": {
+    "case": "pytest-asyncio-strict-fixtures",
+    "fact": "strict-only-own",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "84b53dc4562a9218": {
+    "case": "pytest-asyncio-strict-fixtures",
+    "fact": "subpackages-own-loop",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ba3210b0710c7dcb": {
+    "case": "pytest-asyncio-strict-fixtures",
+    "fact": "auto-converts",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d842ebb25c702a97": {
+    "case": "pytest-asyncio-strict-fixtures",
+    "fact": "cached-same-loop",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ddc92c1c89ad9055": {
+    "case": "pytest-asyncio-strict-fixtures",
+    "fact": "policy-per-parameter",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0d48f5bb8b29ca05": {
+    "case": "pytest-cov-consistent-total",
+    "fact": "fail-under",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "174b05bfa363d26a": {
+    "case": "pytest-cov-consistent-total",
+    "fact": "no-default-term",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2719b2dc4162d510": {
+    "case": "pytest-cov-consistent-total",
+    "fact": "branch-option",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5e0d198be798e2ca": {
+    "case": "pytest-cov-consistent-total",
+    "fact": "empty-report",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "671a84216caf0713": {
+    "case": "pytest-cov-consistent-total",
+    "fact": "test-context",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "cd87ae47b7af3ec6": {
+    "case": "pytest-cov-consistent-total",
+    "fact": "combined-reports",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ecefe141f150f0c1": {
+    "case": "pytest-cov-consistent-total",
+    "fact": "output-paths",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2ab47ddccb43387e": {
+    "case": "pytest-cov-json-report",
+    "fact": "available-reports",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "3893beb6daffd2f7": {
+    "case": "pytest-cov-json-report",
+    "fact": "no-cov",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "51acbb345dcd4ba8": {
+    "case": "pytest-cov-json-report",
+    "fact": "data-file",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9b737482c2b9bd39": {
+    "case": "pytest-cov-json-report",
+    "fact": "fail-under",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "c8c01eae40d7aefd": {
+    "case": "pytest-cov-json-report",
+    "fact": "empty-report",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e2d79253a7be13ec": {
+    "case": "pytest-cov-json-report",
+    "fact": "xdist-load",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1a4988fc09efe785": {
+    "case": "pytest-mock-introspection-reduced",
+    "fact": "introspection-off",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "30daf2c8574fe49a": {
+    "case": "pytest-mock-introspection-reduced",
+    "fact": "introspection-native",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "6f015f06744bf2fc": {
+    "case": "pytest-mock-introspection-reduced",
+    "fact": "spy-attributes-reset",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "8945e03dc8917fc4": {
+    "case": "pytest-mock-introspection-reduced",
+    "fact": "async-stub-call",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9143114933fd01c3": {
+    "case": "pytest-mock-introspection-reduced",
+    "fact": "context-manager-warning",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9d8a5e712ebe9f2f": {
+    "case": "pytest-mock-introspection-reduced",
+    "fact": "stop-spy",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a9b14e31b5cb5977": {
+    "case": "pytest-mock-introspection-reduced",
+    "fact": "introspection",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "0a1c7020daea61bc": {
+    "case": "pytest-xdist-auto-workers-groups",
+    "fact": "worker-count-variable",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1e1f0d5a1d174376": {
+    "case": "pytest-xdist-auto-workers-groups",
+    "fact": "same-collection-needed",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "266778f5ba6b9e26": {
+    "case": "pytest-xdist-auto-workers-groups",
+    "fact": "crash-restart",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "3460286ce53a8325": {
+    "case": "pytest-xdist-auto-workers-groups",
+    "fact": "loadfile-same-worker",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "4eaf0e4f4ee9f8dd": {
+    "case": "pytest-xdist-auto-workers-groups",
+    "fact": "hook-over-variable",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a57c2ddbfabea642": {
+    "case": "pytest-xdist-auto-workers-groups",
+    "fact": "worker-id-master",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "af4d5297530ba1d8": {
+    "case": "pytest-xdist-auto-workers-groups",
+    "fact": "auto-physical-cores",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d95129f108e9ac53": {
+    "case": "pytest-xdist-auto-workers-groups",
+    "fact": "loadgroup-joined",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "311df13d551133e3": {
+    "case": "pytest-xdist-loadscope-order",
+    "fact": "mainargv",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "38a4aa6aee396482": {
+    "case": "pytest-xdist-loadscope-order",
+    "fact": "loadscope-class-first",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "3dca26ebaaba2d7e": {
+    "case": "pytest-xdist-loadscope-order",
+    "fact": "workers-collect",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "55516aeae49a1013": {
+    "case": "pytest-xdist-loadscope-order",
+    "fact": "n0-main-process",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b71c29a34b7ec6f6": {
+    "case": "pytest-xdist-loadscope-order",
+    "fact": "maxprocesses-limit",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "c0adf9ff86d94dfd": {
+    "case": "pytest-xdist-loadscope-order",
+    "fact": "tx-prefix",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ed52bb7aeccc6c3b": {
+    "case": "pytest-xdist-loadscope-order",
+    "fact": "loadscope-units",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1dae7ba9933026f3": {
+    "case": "python-dotenv-list-format",
+    "fact": "bare-variable",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "3639dd2583653d4d": {
+    "case": "python-dotenv-list-format",
+    "fact": "list-output",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "6ba73c3b4e326c02": {
+    "case": "python-dotenv-list-format",
+    "fact": "stream-argument",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "87cf66ece5659bbe": {
+    "case": "python-dotenv-list-format",
+    "fact": "values-no-environment",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "991eb1c42e29ae9f": {
+    "case": "python-dotenv-list-format",
+    "fact": "load-all",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "de77814e8f434638": {
+    "case": "python-dotenv-list-format",
+    "fact": "environment-first",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e63918a5ff38ea2e": {
+    "case": "python-dotenv-list-format",
+    "fact": "spaces-and-comments",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "fe0517d3381d1e70": {
+    "case": "python-dotenv-list-format",
+    "fact": "run-command",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "00a03c5dec172ba3": {
+    "case": "python-dotenv-run-and-find",
+    "fact": "no-override",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2ec91606a971310b": {
+    "case": "python-dotenv-run-and-find",
+    "fact": "find-higher",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "82f77be375bda9cc": {
+    "case": "python-dotenv-run-and-find",
+    "fact": "list-json",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "884b1debf65bda29": {
+    "case": "python-dotenv-run-and-find",
+    "fact": "run-command",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "dd09a76eff3dc300": {
+    "case": "python-dotenv-run-and-find",
+    "fact": "name-without-value",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e34542f4fc371563": {
+    "case": "python-dotenv-run-and-find",
+    "fact": "load-returns",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e9e53dd1af2ef155": {
+    "case": "python-dotenv-run-and-find",
+    "fact": "load-uses-find",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "04b0c5670efe216f": {
+    "case": "quart-sessions-limits-run",
+    "fact": "content-length-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2237b6ae6535f3f5": {
+    "case": "quart-sessions-limits-run",
+    "fact": "run-command-options",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "41b5af5153edf7b0": {
+    "case": "quart-sessions-limits-run",
+    "fact": "body-timeout-408",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "837e0bda3a677c7c": {
+    "case": "quart-sessions-limits-run",
+    "fact": "env-prefix",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "996023cd4d77aed2": {
+    "case": "quart-sessions-limits-run",
+    "fact": "uncaught-gives-500",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a3e71cf57776125d": {
+    "case": "quart-sessions-limits-run",
+    "fact": "session-plain-signed",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a76da9b08c21f447": {
+    "case": "quart-sessions-limits-run",
+    "fact": "too-large-413",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e8767d8b9bb1a3be": {
+    "case": "quart-sessions-limits-run",
+    "fact": "session-not-permanent",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0938d50d268aba05": {
+    "case": "quart-werkzeug-exceptions-flashes",
+    "fact": "test-client-no-lifespan",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0ce5390499ec1a92": {
+    "case": "quart-werkzeug-exceptions-flashes",
+    "fact": "websocket-only-400",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "108cdf0628e9851d": {
+    "case": "quart-werkzeug-exceptions-flashes",
+    "fact": "abort-name",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "4ff1ffca6c52c463": {
+    "case": "quart-werkzeug-exceptions-flashes",
+    "fact": "flashes-popped",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "cfa717834bab225e": {
+    "case": "quart-werkzeug-exceptions-flashes",
+    "fact": "websocket-response-raised",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "db0e0a458315657d": {
+    "case": "quart-werkzeug-exceptions-flashes",
+    "fact": "dict-is-json",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "eb667e71ee9b7be7": {
+    "case": "quart-werkzeug-exceptions-flashes",
+    "fact": "host-matching",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f6905c3c0d865bd7": {
+    "case": "quart-werkzeug-exceptions-flashes",
+    "fact": "serving-app-context",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "050dc9c472abc78c": {
+    "case": "requests-chardet-prepared-proxies",
+    "fact": "prepared-ignores-ca-bundle",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0fb8040136afbbce": {
+    "case": "requests-chardet-prepared-proxies",
+    "fact": "text-default-latin-1",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "303f716515699f49": {
+    "case": "requests-chardet-prepared-proxies",
+    "fact": "json-raises-value-error",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "330f6904a52d63b9": {
+    "case": "requests-chardet-prepared-proxies",
+    "fact": "guess-by-chardet",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "3a2289997bab3cb0": {
+    "case": "requests-chardet-prepared-proxies",
+    "fact": "encoding-can-be-changed",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "bac7eb5408f668f0": {
+    "case": "requests-chardet-prepared-proxies",
+    "fact": "prepared-ignores-environment",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "d2a16e4643a482c0": {
+    "case": "requests-chardet-prepared-proxies",
+    "fact": "raw-not-transformed",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f3f3c12e1c2a89bb": {
+    "case": "requests-chardet-prepared-proxies",
+    "fact": "gzip-deflate-decoded",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1272a46869b6824a": {
+    "case": "requests-redirects-proxies-digest",
+    "fact": "proxy-scheme-host-key",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5ead13828af542b6": {
+    "case": "requests-redirects-proxies-digest",
+    "fact": "digest-auth",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "8cfd7bd57fe41964": {
+    "case": "requests-redirects-proxies-digest",
+    "fact": "history-order",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "c10d9390e746c18a": {
+    "case": "requests-redirects-proxies-digest",
+    "fact": "proxies-argument",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e015f848ca315f72": {
+    "case": "requests-redirects-proxies-digest",
+    "fact": "too-many-redirects",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ee49ccc386a8202a": {
+    "case": "requests-redirects-proxies-digest",
+    "fact": "head-not-redirected",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ee8e913b0f40c223": {
+    "case": "requests-redirects-proxies-digest",
+    "fact": "proxy-environment",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f8ad0fed23a2e402": {
+    "case": "requests-redirects-proxies-digest",
+    "fact": "params-not-persisted",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0a900125c933043e": {
+    "case": "responses-reset-while-active",
+    "fact": "unfired-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0f1576fa59a8ae79": {
+    "case": "responses-reset-while-active",
+    "fact": "reset-all",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0f4382253021fd59": {
+    "case": "responses-reset-while-active",
+    "fact": "remove-all",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2eac793ac44a6703": {
+    "case": "responses-reset-while-active",
+    "fact": "passthru-regex",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5a23a8ee80566ac6": {
+    "case": "responses-reset-while-active",
+    "fact": "replace-first",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a59acfdb15ebb8b4": {
+    "case": "responses-reset-while-active",
+    "fact": "unfired-off",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "a8ce82f554173dda": {
+    "case": "responses-reset-while-active",
+    "fact": "passthru-prefix",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "fae476f565283bba": {
+    "case": "responses-reset-while-active",
+    "fact": "outside-context",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "093bf322c6c687a5": {
+    "case": "responses-retry-and-json-lists",
+    "fact": "no-match-error",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "142d2ee1cd3e4d86": {
+    "case": "responses-retry-and-json-lists",
+    "fact": "passthrough-response",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "3af44f072eadae07": {
+    "case": "responses-retry-and-json-lists",
+    "fact": "requests-minimum",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "41ec48a508fd1b85": {
+    "case": "responses-retry-and-json-lists",
+    "fact": "retry-ordered",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "4848a17375b0aef4": {
+    "case": "responses-retry-and-json-lists",
+    "fact": "registry-after-test",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "764e972d0804df41": {
+    "case": "responses-retry-and-json-lists",
+    "fact": "passthrough-attribute",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b2393c8ec670b4cc": {
+    "case": "responses-retry-and-json-lists",
+    "fact": "json-matcher",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ed026d1ab1832f36": {
+    "case": "responses-retry-and-json-lists",
+    "fact": "call-count",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "58e03d9ce7ece789": {
+    "case": "respx-call-response",
+    "fact": "call-unpacking",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "7ba1b7cbd487e969": {
+    "case": "respx-call-response",
+    "fact": "call-history",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9e7f5f687f63a0ed": {
+    "case": "respx-call-response",
+    "fact": "auto-mock",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9f2109070977c354": {
+    "case": "respx-call-response",
+    "fact": "m-combines",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a4d21c271b5d0fbd": {
+    "case": "respx-call-response",
+    "fact": "iterable-effect",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e8998ef0366bf458": {
+    "case": "respx-call-response",
+    "fact": "reset-history",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ee67b7b3cf20f2f4": {
+    "case": "respx-call-response",
+    "fact": "named-routes",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1b6e26bb943693fe": {
+    "case": "stamina-testing-mode-added",
+    "fact": "on-exceptions",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "30e30fe1dbcaa829": {
+    "case": "stamina-testing-mode-added",
+    "fact": "block-context",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "4160f90d9a0000ed": {
+    "case": "stamina-testing-mode-added",
+    "fact": "on-required",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "94740fcbe1da28b8": {
+    "case": "stamina-testing-mode-added",
+    "fact": "attempts-maximum",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "aed8f2a5cd88468f": {
+    "case": "stamina-testing-mode-added",
+    "fact": "bound-caller",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b49aac71e78a703e": {
+    "case": "stamina-testing-mode-added",
+    "fact": "backoff-formula",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ee5048fd31140f5b": {
+    "case": "stamina-testing-mode-added",
+    "fact": "set-active",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1710c757375d095a": {
+    "case": "stamina-timeout-zero-warning",
+    "fact": "custom-backoff",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "28a2727fbbc5afcd": {
+    "case": "stamina-timeout-zero-warning",
+    "fact": "testing-mode",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "619fa7106bbe7c13": {
+    "case": "stamina-timeout-zero-warning",
+    "fact": "last-exception",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "6b2e21f6d91d72f7": {
+    "case": "stamina-timeout-zero-warning",
+    "fact": "wait-max",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "6b839936b9789083": {
+    "case": "stamina-timeout-zero-warning",
+    "fact": "timedelta-arguments",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "7c664326cfa4bfb6": {
+    "case": "stamina-timeout-zero-warning",
+    "fact": "first-backoff",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "be9bd555dc49fe8b": {
+    "case": "stamina-timeout-zero-warning",
+    "fact": "timeout-none",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "260612e030f38724": {
+    "case": "svcs-factory-gets-container",
+    "fact": "factory-or-value",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5830a87372455275": {
+    "case": "svcs-factory-gets-container",
+    "fact": "svcs-within-factories",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5e0a61c0460cb0d3": {
+    "case": "svcs-factory-gets-container",
+    "fact": "registry-close-failure",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "629a39a9e886fc03": {
+    "case": "svcs-factory-gets-container",
+    "fact": "flask-storage",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "66809838b98f2db4": {
+    "case": "svcs-factory-gets-container",
+    "fact": "any-return-value",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a4d4819b3c01cc65": {
+    "case": "svcs-factory-gets-container",
+    "fact": "generator-factory",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f07aded3ce0476ec": {
+    "case": "svcs-factory-gets-container",
+    "fact": "aping-with-sync",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ffe063baabe4a728": {
+    "case": "svcs-factory-gets-container",
+    "fact": "same-instance",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "171e45337eedb9d2": {
+    "case": "svcs-pyramid-moved-out",
+    "fact": "flask-storage",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1f7ab65c16c55862": {
+    "case": "svcs-pyramid-moved-out",
+    "fact": "pyramid-get",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "2a697a7ba52fedb2": {
+    "case": "svcs-pyramid-moved-out",
+    "fact": "enter-defaults",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "3edb3fafa46c797a": {
+    "case": "svcs-pyramid-moved-out",
+    "fact": "flask-overwrite",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "4e952df8bd484ddb": {
+    "case": "svcs-pyramid-moved-out",
+    "fact": "fastapi-lifespan-registry",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "91bd32d09e4fa4c5": {
+    "case": "svcs-pyramid-moved-out",
+    "fact": "local-registry-first",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9a4fdec6df348c2b": {
+    "case": "svcs-pyramid-moved-out",
+    "fact": "five-frameworks",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "b33c2c79fbdc24ed": {
+    "case": "svcs-pyramid-moved-out",
+    "fact": "pyramid-init-tween",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "569e414428ec2943": {
+    "case": "textual-anchor-on-container",
+    "fact": "exactly-one",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "6a50640d33e5760b": {
+    "case": "textual-anchor-on-container",
+    "fact": "clear-anchor",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "72cbf7a5f863d295": {
+    "case": "textual-anchor-on-container",
+    "fact": "mask-uppercase",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "75f4ac8fe5bb0e55": {
+    "case": "textual-anchor-on-container",
+    "fact": "mask-length",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "95ceb0d005db37a6": {
+    "case": "textual-anchor-on-container",
+    "fact": "no-matches",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e280a350696b4e54": {
+    "case": "textual-anchor-on-container",
+    "fact": "anchor-in-view",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "eda4ffcf2e2474d7": {
+    "case": "textual-anchor-on-container",
+    "fact": "last-wrong-type",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ff1e0a6af2fdf7d8": {
+    "case": "textual-anchor-on-container",
+    "fact": "expected-type",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2a1443eb163118ca": {
+    "case": "textual-ansi-colors-and-input",
+    "fact": "ansi-never",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "416b2e16c9623092": {
+    "case": "textual-ansi-colors-and-input",
+    "fact": "log-end",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "8ade71bcae0038da": {
+    "case": "textual-ansi-colors-and-input",
+    "fact": "max-length",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b19af6ad1901193b": {
+    "case": "textual-ansi-colors-and-input",
+    "fact": "tree-space",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "c37f726e01a0c92d": {
+    "case": "textual-ansi-colors-and-input",
+    "fact": "palette-fuzzy",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "cabf0a33ee7ddd10": {
+    "case": "textual-ansi-colors-and-input",
+    "fact": "type-validator",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d396ddf7c02dc2a2": {
+    "case": "textual-ansi-colors-and-input",
+    "fact": "valid-empty",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d7068510f16a2c5e": {
+    "case": "textual-ansi-colors-and-input",
+    "fact": "integer-input",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "01fcef241d35e378": {
+    "case": "tomlkit-custom-encoders",
+    "fact": "item-from-python",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "16e20b0f2a81a91a": {
+    "case": "tomlkit-custom-encoders",
+    "fact": "integer-item",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "458adb45b23c2540": {
+    "case": "tomlkit-custom-encoders",
+    "fact": "style-kept",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5b9e83a51b3ef29b": {
+    "case": "tomlkit-custom-encoders",
+    "fact": "dump-sort-keys",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b2b9e015c0c47603": {
+    "case": "tomlkit-custom-encoders",
+    "fact": "dotted-key",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "c0d9622736d8a406": {
+    "case": "tomlkit-custom-encoders",
+    "fact": "float-item",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e7d2fc382eef7658": {
+    "case": "tomlkit-custom-encoders",
+    "fact": "super-table",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f2757609c9e97106": {
+    "case": "tomlkit-custom-encoders",
+    "fact": "array-add-line",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1337d9209fab343b": {
+    "case": "tomlkit-encoder-parameters",
+    "fact": "dotted-key",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "23dfeb96b2c0f80f": {
+    "case": "tomlkit-encoder-parameters",
+    "fact": "string-escape",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2e118d7eaa872ff7": {
+    "case": "tomlkit-encoder-parameters",
+    "fact": "array-multiline",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "35fa12abc42fd7d0": {
+    "case": "tomlkit-encoder-parameters",
+    "fact": "string-kinds",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "50ca88045541e5cc": {
+    "case": "tomlkit-encoder-parameters",
+    "fact": "encoder-last-resort",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "940960428934ea9c": {
+    "case": "tomlkit-encoder-parameters",
+    "fact": "dump-sort-keys",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "c85ca207c731cabb": {
+    "case": "tomlkit-encoder-parameters",
+    "fact": "encoder-single-value",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "fff904f2d6d9d7aa": {
+    "case": "tomlkit-encoder-parameters",
+    "fact": "boolean-item",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "059a11646cba951f": {
+    "case": "tox-missing-interpreter-default",
+    "fact": "not-installed-skipped",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "06448a76ee8f37b6": {
+    "case": "tox-missing-interpreter-default",
+    "fact": "setting-true",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5db6ee979fb31e64": {
+    "case": "tox-missing-interpreter-default",
+    "fact": "switch-overrides",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "6c2c0e7daee7606a": {
+    "case": "tox-missing-interpreter-default",
+    "fact": "skip-env-variable",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "81b1829d1937ee01": {
+    "case": "tox-missing-interpreter-default",
+    "fact": "other-platform-skipped",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "84a572aeaa8f862c": {
+    "case": "tox-missing-interpreter-default",
+    "fact": "same-python-as-tox",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9ca1a4907a805c4b": {
+    "case": "tox-missing-interpreter-default",
+    "fact": "spec-only-when-configured",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "b1044ef37330ecec": {
+    "case": "tox-missing-interpreter-default",
+    "fact": "first-found-wins",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0691c185fad0ad38": {
+    "case": "tox-optional-environments",
+    "fact": "colors-off",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0dfe9b8e2df2a8fc": {
+    "case": "tox-optional-environments",
+    "fact": "depends-order",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "1912a6efdb8e025a": {
+    "case": "tox-optional-environments",
+    "fact": "depends-not-added",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "85b1dfcc2f52c038": {
+    "case": "tox-optional-environments",
+    "fact": "setting-true",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9f2d1b85fb367ebe": {
+    "case": "tox-optional-environments",
+    "fact": "dash-ignores-exit-code",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d342dd560c3b714f": {
+    "case": "tox-optional-environments",
+    "fact": "pass-env-wildcards",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d810e51b736648d8": {
+    "case": "tox-optional-environments",
+    "fact": "config-one-key",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ddbe0abad749c323": {
+    "case": "tox-optional-environments",
+    "fact": "extras-installed",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0b6f11871ae6f6b5": {
+    "case": "trio-channel-close",
+    "fact": "no-buffer",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2d2d80095c98c746": {
+    "case": "trio-channel-close",
+    "fact": "clones",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2e9b2f522883fba8": {
+    "case": "trio-channel-close",
+    "fact": "channel-close",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "58b5eef07379b4c7": {
+    "case": "trio-channel-close",
+    "fact": "not-on-collect",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "607ce431827cee34": {
+    "case": "trio-channel-close",
+    "fact": "run-finished",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "679f31f0e6cd64b4": {
+    "case": "trio-channel-close",
+    "fact": "consumer-closed",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "894ec84e08e7bb72": {
+    "case": "trio-channel-close",
+    "fact": "unbounded-buffer",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "55f95fc5324a5da7": {
+    "case": "trio-idna-hostnames",
+    "fact": "ssl-server-name",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5793b863e9385616": {
+    "case": "trio-idna-hostnames",
+    "fact": "custom-resolver",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "acc5ae4369bc7ee3": {
+    "case": "trio-idna-hostnames",
+    "fact": "sni-callback",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b5a62e9ac5735342": {
+    "case": "trio-idna-hostnames",
+    "fact": "need-handshake",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d000bb8c77f6cff7": {
+    "case": "trio-idna-hostnames",
+    "fact": "socket-function",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d630b348179fb0d7": {
+    "case": "trio-idna-hostnames",
+    "fact": "getaddrinfo-idna",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "ec601c626c8b1537": {
+    "case": "trio-idna-hostnames",
+    "fact": "notify-closing",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "145f9af9716a1133": {
+    "case": "uvicorn-process-monitoring",
+    "fact": "concurrency-503",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "14cc6a4290f4c52f": {
+    "case": "uvicorn-process-monitoring",
+    "fact": "import-string-needed",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "17e6c3eca8fe3607": {
+    "case": "uvicorn-process-monitoring",
+    "fact": "max-requests",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "2c4e343925adcbdf": {
+    "case": "uvicorn-process-monitoring",
+    "fact": "workers-environment",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "3d96d8255c175d44": {
+    "case": "uvicorn-process-monitoring",
+    "fact": "error-500",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "52023873c4a9efc4": {
+    "case": "uvicorn-process-monitoring",
+    "fact": "chunked-without-length",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "663f32701e924d47": {
+    "case": "uvicorn-process-monitoring",
+    "fact": "log-config-formats",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "a8a729026c62fb40": {
+    "case": "uvicorn-process-monitoring",
+    "fact": "no-process-monitoring",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "1007f4a5816f39bc": {
+    "case": "uvicorn-websockets-default",
+    "fact": "import-string-needed",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "25936b84e5187daa": {
+    "case": "uvicorn-websockets-default",
+    "fact": "ws-default-package",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "499977fd0d2181c6": {
+    "case": "uvicorn-websockets-default",
+    "fact": "proxy-repeated-headers",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "79ed8db7a80b5fa0": {
+    "case": "uvicorn-websockets-default",
+    "fact": "lifespan-per-worker",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "8b0464ecc8203739": {
+    "case": "uvicorn-websockets-default",
+    "fact": "dead-worker-restarted",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "9fbdf600b778a25b": {
+    "case": "uvicorn-websockets-default",
+    "fact": "proxy-client-port",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "dafe3365c139ee9a": {
+    "case": "uvicorn-websockets-default",
+    "fact": "no-date-header-websockets",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "e784934d74408768": {
+    "case": "uvicorn-websockets-default",
+    "fact": "ws-default-implementation",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "0f0e7a9335291633": {
+    "case": "virtualenv-xonsh-activator",
+    "fact": "several-activators",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "20a38c310d50f947": {
+    "case": "virtualenv-xonsh-activator",
+    "fact": "activate-this",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "3057c4313c06651c": {
+    "case": "virtualenv-xonsh-activator",
+    "fact": "session-only-describes",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "49a8ee1b5976fb57": {
+    "case": "virtualenv-xonsh-activator",
+    "fact": "seed-defaults",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5793dfae06422831": {
+    "case": "virtualenv-xonsh-activator",
+    "fact": "linux-activators",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "59f3f9e96869376f": {
+    "case": "virtualenv-xonsh-activator",
+    "fact": "ignore-file",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9557a01224686f49": {
+    "case": "virtualenv-xonsh-activator",
+    "fact": "shell-list",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "eec94d8aab554693": {
+    "case": "virtualenv-xonsh-activator",
+    "fact": "plugin-available",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2266433774b663cd": {
+    "case": "webargs-argument-passing",
+    "fact": "flask-args-first",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5141d053579bc72c": {
+    "case": "webargs-argument-passing",
+    "fact": "default-json-body",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "56a1865ef1038014": {
+    "case": "webargs-argument-passing",
+    "fact": "flask-view-args",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "581e3e2678f9e643": {
+    "case": "webargs-argument-passing",
+    "fact": "argmap-types",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9ce9beb6bed5902c": {
+    "case": "webargs-argument-passing",
+    "fact": "validate-whole",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b3023ddd8e0030a7": {
+    "case": "webargs-argument-passing",
+    "fact": "mixed-locations",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d1f71c5330854779": {
+    "case": "webargs-argument-passing",
+    "fact": "decorators-inject",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d24b790460df8c68": {
+    "case": "webargs-argument-passing",
+    "fact": "kwargs-same-parameters",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "0216780411331691": {
+    "case": "webargs-async-decorators",
+    "fact": "aiohttp-match-info",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "24165d2c29b3f3fc": {
+    "case": "webargs-async-decorators",
+    "fact": "aiohttp-parse-coroutine",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "2c3523d749298eb9": {
+    "case": "webargs-async-decorators",
+    "fact": "pre-load-order",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "48abb2b18303a221": {
+    "case": "webargs-async-decorators",
+    "fact": "aiohttp-generator-coroutines",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "64206874dc0c805f": {
+    "case": "webargs-async-decorators",
+    "fact": "location-loader",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "900262adf192b253": {
+    "case": "webargs-async-decorators",
+    "fact": "kwargs-omit-missing",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "a6e2100cb458d605": {
+    "case": "webargs-async-decorators",
+    "fact": "aiohttp-args-last",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "ca092dea31b40f49": {
+    "case": "webargs-async-decorators",
+    "fact": "error-handler",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "0a80753e452a2c83": {
+    "case": "werkzeug-form-limit-cache-control",
+    "fact": "getlist-value-error",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "2ae2cbeb833335cd": {
+    "case": "werkzeug-form-limit-cache-control",
+    "fact": "to-dict-lists",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "36733b61aa4d70f0": {
+    "case": "werkzeug-form-limit-cache-control",
+    "fact": "pbkdf2-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "6c82f2d7152d1c52": {
+    "case": "werkzeug-form-limit-cache-control",
+    "fact": "form-memory-limit",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "adcbce41ba84ed4f": {
+    "case": "werkzeug-form-limit-cache-control",
+    "fact": "form-parts-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b338dcf2ee948d3e": {
+    "case": "werkzeug-form-limit-cache-control",
+    "fact": "scrypt-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d85e44da3667883c": {
+    "case": "werkzeug-form-limit-cache-control",
+    "fact": "cookie-path-default",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "e1f645a36d8f6f37": {
+    "case": "werkzeug-form-limit-cache-control",
+    "fact": "request-max-age",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "4d6f26460d01d025": {
+    "case": "werkzeug-json-cookies-auth",
+    "fact": "json-force",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "5c6a3126b9f1ca27": {
+    "case": "werkzeug-json-cookies-auth",
+    "fact": "json-silent",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "677ca6460aad10fd": {
+    "case": "werkzeug-json-cookies-auth",
+    "fact": "client-cookie-server",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "8ab3669bb9b29c0e": {
+    "case": "werkzeug-json-cookies-auth",
+    "fact": "cookie-sync-expires",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "b1b9e3dfb4f725a5": {
+    "case": "werkzeug-json-cookies-auth",
+    "fact": "json-content-type",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "c70a795e0b88395e": {
+    "case": "werkzeug-json-cookies-auth",
+    "fact": "parse-cookie-repeated",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "e877e78b9f31d4d5": {
+    "case": "werkzeug-json-cookies-auth",
+    "fact": "set-basic-auth",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "f984a863211f1b41": {
+    "case": "werkzeug-json-cookies-auth",
+    "fact": "dump-cookie-path",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "3d9c6eb6b01f6105": {
+    "case": "yarl-join-empty-path",
+    "fact": "join-relative",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "485ed990fd4cd146": {
+    "case": "yarl-join-empty-path",
+    "fact": "only-class",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "4fd631df3636d7c9": {
+    "case": "yarl-join-empty-path",
+    "fact": "update-query",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "57b7893d2e704369": {
+    "case": "yarl-join-empty-path",
+    "fact": "join-absolute",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "be733a388fcd3098": {
+    "case": "yarl-join-empty-path",
+    "fact": "cache-keys",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d552b8d984718afb": {
+    "case": "yarl-join-empty-path",
+    "fact": "query-bool",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "unsure"
+  },
+  "deb3af0a36154b46": {
+    "case": "yarl-join-empty-path",
+    "fact": "port-fallback",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "31c676a6e54a0d4f": {
+    "case": "yarl-suffix-encoding",
+    "fact": "query-decoded",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "43804fce3cd2d8af": {
+    "case": "yarl-suffix-encoding",
+    "fact": "without-params",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "85ad0a642b206064": {
+    "case": "yarl-suffix-encoding",
+    "fact": "name-replaced",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "9a7044dc690637ba": {
+    "case": "yarl-suffix-encoding",
+    "fact": "joinpath-encoded",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "d1cc1e117d56e563": {
+    "case": "yarl-suffix-encoding",
+    "fact": "suffix-encoded",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "stale"
+  },
+  "df8c6b97b0f774bc": {
+    "case": "yarl-suffix-encoding",
+    "fact": "suffix-keep",
+    "model": "gemini-3.5-flash-lite",
+    "verdict": "valid"
+  },
+  "f1335509d7fa6942": {
+    "case": "yarl-suffix-encoding",
+    "fact": "suffix-replaced",
     "model": "gemini-3.5-flash-lite",
     "verdict": "valid"
   }
