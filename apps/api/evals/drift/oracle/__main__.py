@@ -53,7 +53,17 @@ for _folder in (GROUPS["practice"], GROUPS["exam"], DATA_DIR / "second"):
         _case = json.loads(_path.read_text(encoding="utf-8"))
         VERSIONS[_case["id"]] = (_case["packages"]["old"], _case["packages"]["new"])
 # Behaviour that only exists on one operating system.
-ONLY_ON = {"uv-macos-directories": "darwin"}
+ONLY_ON = {
+    "uv-macos-directories": "darwin",
+    # Measured on Windows; on a Mac some of their checks cannot run.
+    "filelock-soft-mode-and-tuning": "win32",
+    "hypercorn-wsgi-and-asgi2": "win32",
+    "nox-parallel-and-discovery": "win32",
+    "platformdirs-macos-config": "win32",
+    "platformdirs-private-directories": "win32",
+    "tox-missing-interpreter-default": "win32",
+    "tox-optional-environments": "win32",
+}
 
 
 def check_file(case_id):
