@@ -252,8 +252,8 @@ export default function Demo({ code }: { code?: string }) {
             <p className="leading-relaxed text-muted-foreground">
               This release was used while Phantom was built, and the model may have known it. So
               Phantom was measured on 24 other releases: it found 14 of 17 wrong statements, and 14 of
-              its 15 alarms were right. That it finds more than simply watching the changed text is
-              not proven yet.
+              its 15 alarms were right. In a second study on 80 more releases it found 37 of 71, fewer
+              than simply watching the changed text (43), but 37 of its 49 alarms were right.
             </p>
           </div>
           <div className="space-y-3">

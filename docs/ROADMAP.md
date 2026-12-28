@@ -52,7 +52,9 @@ under [rules fixed beforehand](STUDY_PLAN.md), the checker was improved on 14 mo
 ([exam results](EXAM_RESULTS.md)). It found 14 of 17 wrong statements, and 14 of its 15 alarms
 were right. That it finds more than watching the cited text is not proven. Step 8 is built: Phantom answers spoken questions about its report, and only
 reads. Other AI tools can ask it too, over MCP, and are warned about outdated sentences.
-A bigger second study is [planned](SECOND_STUDY_PLAN.md) for the goal that stayed unproven.
+A bigger [second study](SECOND_STUDY_RESULTS.md) on 80 releases did not prove it either: Phantom
+found 37 of 71 wrong statements and watching the cited text 43, though Phantom's alarms were
+right far more often.
 
 ## Step 1: the small test
 

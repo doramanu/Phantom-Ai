@@ -112,8 +112,21 @@ These numbers are from a pilot: 12 changes picked by hand, and the checker was i
 | Watch the cited text | 9 of 17 | **0 of 8** | 9 of 25 |
 
 Two of the three goals set beforehand were met. The third was not: with only 17 wrong
-statements, it is **not proven** that Phantom finds more than watching the cited text.
+statements, it was **not proven** that Phantom finds more than watching the cited text.
 
+**The second study** asked only that, once, on 80 more releases. 71 statements had become wrong.
+
+| On 80 more releases | Found | Hidden ones found | Alarms that were right |
+|---|---|---|---|
+| **Phantom** | 37 of 71 | 7 of 28 | **37 of 49** |
+| Recheck everything | 55 of 71 | 13 of 28 | 55 of 107 |
+| Watch the cited text | 43 of 71 | **0 of 28** | 43 of 97 |
+
+**Phantom did not find more than watching the cited text.** The difference is within chance
+(-21 to +3 points), but it points the wrong way. What held up is that its alarms are right far
+more often (76% against 44%), and that it sees some hidden changes, which watching never can.
+
+[Second study](docs/SECOND_STUDY_RESULTS.md) ·
 [Exam results](docs/EXAM_RESULTS.md) ·
 [Practice results](docs/PRACTICE_RESULTS.md) ·
 [Pilot results](docs/PILOT_RESULTS.md) ·
@@ -265,6 +278,7 @@ their own [quality checks](apps/api/evals/RESULTS.md) with real models.
 | Suggest a fix, open a draft pull request | works, sentences need a careful read |
 | Run by itself | works while the app is running, or on GitHub's machines twice a day |
 | Full study on 50 changes | done, two of three goals met |
+| Second study on 80 releases | done, its one goal was not met |
 | Ask by voice "What changed?" | built |
 | Warn other AI tools about outdated guides | built, only reads |
 
