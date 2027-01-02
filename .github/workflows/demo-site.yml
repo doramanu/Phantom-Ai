@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["apps/web/**", ".github/workflows/demo-site.yml"]
+    paths: ["apps/web/**", "docs/phantom.mp4", ".github/workflows/demo-site.yml"]
 
 permissions:
   contents: read
@@ -38,6 +38,8 @@ jobs:
       - run: pnpm build:demo
         env:
           DEMO_PATH: /${{ github.event.repository.name }}
+      # The video from the README, next to the demo page
+      - run: cp ../../docs/phantom.mp4 out/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/web/out

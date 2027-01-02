@@ -13,7 +13,9 @@ and a suggested correction, and you decide what gets published.
 
 [![CI](https://github.com/doramanu/Phantom-Ai/actions/workflows/ci.yml/badge.svg)](https://github.com/doramanu/Phantom-Ai/actions/workflows/ci.yml)
 
-![The home page: 3 sentences in your guides are wrong, with the first correction below](docs/images/home.jpg)
+[![Play the video: what Phantom does and how it works](docs/images/video.jpg)](https://doramanu.github.io/Phantom-Ai/phantom.mp4)
+
+*Click the picture to watch the video (2 min 41 s, with sound and captions).*
 
 ## The problem
 
@@ -60,6 +62,8 @@ These are pictures of the running app, not drawings. The guide is a small one, w
 test: ten statements about HTTPX 0.19.0, three of which became wrong in 0.20.0. Phantom found
 these three and raised no false alarm. (On real guides it does miss some, see the results below.)
 You can [try it with the same guide](examples/README.md).
+
+![The home page: 3 sentences in your guides are wrong, with the first correction below](docs/images/home.jpg)
 
 **A check.** The old words are crossed out and the suggested ones are blue. The line shows what a
 test on real releases found: right in 0.19.0, wrong since 0.20.0. One of the three alarms got no
